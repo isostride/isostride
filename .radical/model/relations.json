@@ -4736,6 +4736,12 @@
     "targetId": "1a767a75-6088-48ab-bed9-a2498217b013"
   },
   {
+    "id": "815e1155-5af4-480c-bb57-bd21cf1645ce",
+    "relationType": "verifies",
+    "sourceId": "3ae8a707-d591-480d-8fbe-52e7f089abe5",
+    "targetId": "926b6151-74aa-4ef8-a743-8930a57ae529"
+  },
+  {
     "id": "8172b24d-0483-4f62-bd01-d4e6d8ac2126",
     "relationType": "verifies",
     "sourceId": "04d3b18e-9640-44dd-8bfc-87b827bd8719",
@@ -7517,6 +7523,12 @@
     "quote": "dopracuj widok biegow ... wyglada kiepsko",
     "relationType": "derives",
     "sourceId": "edf14cec-c720-4d6e-b09b-f2ad6d867283",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "ced71d2e-eaa3-49dd-ba89-7a6c6096ab19",
+    "relationType": "derives",
+    "sourceId": "926b6151-74aa-4ef8-a743-8930a57ae529",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {

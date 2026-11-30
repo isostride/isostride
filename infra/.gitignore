@@ -3,3 +3,5 @@
 *.tfstate.*
 *.tfvars
 !example.tfvars
+# The site's access logs synced by npm run analytics (analytics.mjs)
+.analytics/

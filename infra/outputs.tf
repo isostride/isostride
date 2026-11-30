@@ -41,6 +41,11 @@ output "ci_role_arn" {
   value       = aws_iam_role.ci.arn
 }
 
+output "logs_bucket" {
+  description = "The site's access logs, read by npm run analytics (infra/analytics.mjs)"
+  value       = aws_s3_bucket.logs.bucket
+}
+
 output "test_data_bucket" {
   description = "GitHub variable TEST_DATA_BUCKET; filled from apps/app/test_data (infra/README.md)"
   value       = aws_s3_bucket.test_data.bucket

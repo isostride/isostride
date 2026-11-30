@@ -1391,3 +1391,7 @@ A: (użytkownik) przez terraform
 A: (użytkownik) tak zrob 1 (no requirement)
 A: (użytkownik) dkim: zmail._domainkey v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDiRQlvf/oTUwawpOsWtp8/90hLnMbwWXx+LKTxHbC5Nau3vmhEjvjbgAtn06L83lP48FKndb53KYCd7RKZKCO+O+5eBVhASY4JxnIDdypsURQw5EUlprlk2K9b0B+RZW6AbbAo5UYSjF0XliFvlQY/xn4Y0gqErL3u83f9Nsih4QIDAQAB
 A: (użytkownik) tak ale dodaktowo dodaj contact na stronie i wtedy zrob pr
+Q: (użytkownik) dodaj mi prosta analityke na stronie, ale nie taka ktora wymaga consent screena
+Q: (model) Którą analitykę bez cookies dodać do isostride.com? (Każda poza ostatnią to skrypt na stronie plus wpis w CSP w infra/csp.json; żadna nie zapisuje nic na urządzeniu, więc nie potrzebuje bannera) [GoatCounter (Recommended) | Plausible | Umami Cloud | Tylko CloudFront, bez skryptu]
+A: (użytkownik) Tylko CloudFront, bez skryptu
+A: (użytkownik) zrob apply i pr ... .radical changes zostaw (no requirement)
