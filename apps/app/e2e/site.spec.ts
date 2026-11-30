@@ -83,4 +83,12 @@ test.describe('Site without layout shift', () => {
       await expect(page.locator('footer.foot').getByRole('link', { name: 'contact@isostride.com' })).toHaveAttribute('href', 'mailto:contact@isostride.com');
     }
   });
+
+  test('Site gives the YouTube channel', async ({ page }) => {
+    // The footer of both languages links IsoStride's channel (requirement "Site links the YouTube channel").
+    for (const url of [SITE, `${SITE}pl`]) {
+      await page.goto(url);
+      await expect(page.locator('footer.foot').getByRole('link', { name: 'YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/@isostride');
+    }
+  });
 });

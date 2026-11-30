@@ -12,3 +12,6 @@ export const REPO_URL = 'https://github.com/isostride/isostride';
 
 /** Where to write: a Zoho Mail mailbox at the domain (infra/mail.json). */
 export const CONTACT_EMAIL = 'contact@isostride.com';
+
+/** The channel of IsoStride on YouTube. */
+export const YOUTUBE_URL = 'https://www.youtube.com/@isostride';

@@ -1395,3 +1395,5 @@ Q: (użytkownik) dodaj mi prosta analityke na stronie, ale nie taka ktora wymaga
 Q: (model) Którą analitykę bez cookies dodać do isostride.com? (Każda poza ostatnią to skrypt na stronie plus wpis w CSP w infra/csp.json; żadna nie zapisuje nic na urządzeniu, więc nie potrzebuje bannera) [GoatCounter (Recommended) | Plausible | Umami Cloud | Tylko CloudFront, bez skryptu]
 A: (użytkownik) Tylko CloudFront, bez skryptu
 A: (użytkownik) zrob apply i pr ... .radical changes zostaw (no requirement)
+Q: (użytkownik) aha .. przy okazji dodaj link do youtube ... https://www.youtube.com/@isostride
+A: (użytkownik) chcialem abys to wypchnac
