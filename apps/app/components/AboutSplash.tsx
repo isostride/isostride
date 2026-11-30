@@ -46,7 +46,7 @@ export function AboutSplash({ onClose }: { onClose: () => void }) {
             {APP_BUILT && <> · {t('built {date}', { date: APP_BUILT })}</>}
           </span>
         </div>
-        <p className="powered-by muted small">{t('Powered by')} <a className="radical-link" href={RADICAL_URL}><img src="/radical.svg" alt="" width={14} height={14} />radical.tools</a></p>
+        <p className="powered-by muted small">{t('Powered by')} <a className="radical-link" href={RADICAL_URL}><img src="/radical.svg" alt="" width={14} height={14} />radical.tools</a>{/* i18n-ignore: the tool's name, the same in every language */}</p>
         <div className="splash-actions">
           <a className="btn" href={releaseNotesUrl(APP_VERSION)}>{t('Release notes')}</a>
           <button type="button" className="btn primary splash-close" onClick={onClose}>{t('Close')}</button>

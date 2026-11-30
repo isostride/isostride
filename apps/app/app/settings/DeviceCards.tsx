@@ -149,7 +149,7 @@ export function AboutCard() {
             {APP_COMMIT && <> · {t('commit')} <a href={`${REPO_URL}/commit/${APP_COMMIT}`}><code>{APP_COMMIT}</code></a></>}
             {APP_BUILT && <> · {t('built {date}', { date: APP_BUILT })}</>}
           </div>
-          <div className="powered-by muted small">{t('Powered by')} <a className="radical-link" href={RADICAL_URL}><img src="/radical.svg" alt="" width={14} height={14} />radical.tools</a></div>
+          <div className="powered-by muted small">{t('Powered by')} <a className="radical-link" href={RADICAL_URL}><img src="/radical.svg" alt="" width={14} height={14} />radical.tools</a>{/* i18n-ignore: the tool's name, the same in every language */}</div>
         </div>
         <a className="btn" href={releaseNotesUrl(APP_VERSION)}>{t('Release notes')}</a>
       </div>
