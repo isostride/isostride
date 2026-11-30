@@ -10,8 +10,8 @@ test.describe('Performance model', () => {
     await openWithFolder(page, await fitFiles(30, '2026-08-20'));
     await importAll(page);
 
-    // The navigation: Runs, Analysis, Performance, Settings.
-    const screens = page.locator('.sidebar nav').getByRole('link');
+    // The navigation: Runs, Analysis, Performance, Settings; where the data are, over Settings, is no screen.
+    const screens = page.locator('.sidebar nav a.nav-item');
     expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Runs', 'Segments', 'Compare', 'Performance', 'Settings']);
     // Under each screen a line of facts, read from the data (requirement "Side menu with the data"); no week's running.
     await expect(screens.nth(1)).toHaveAccessibleDescription(/^\d+ runs · last \w{3} \d+|^\d+ runs · last \d+ \w{3}/);
@@ -22,6 +22,10 @@ test.describe('Performance model', () => {
     const settings = (await screens.last().boundingBox())!;
     const performance = (await screens.nth(4).boundingBox())!;
     expect(side.y + side.height - (settings.y + settings.height)).toBeLessThan(40);
+    // Where the data are, right over Settings ("daj to ponad settings").
+    const place = (await page.locator('.sidebar nav').getByRole('link', { name: /^Your data/ }).boundingBox())!;
+    expect(settings.y - (place.y + place.height)).toBeLessThan(12);
+    expect(place.y - (performance.y + performance.height)).toBeGreaterThan(60);
     expect(settings.y - (performance.y + performance.height)).toBeGreaterThan(100);
     // The app's version under its name (requirement "App version shown"), and in Settings, Display, with the release notes of the version.
     const pkgVersion = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../../package.json'), 'utf8')).version as string;

@@ -1408,3 +1408,4 @@ A: (model) Safari cannot clone a handle of a folder in its private storage into 
 A: (użytkownik) teraz dziala
 Q: (użytkownik) ok co ze strona ? trzeba ja zaktualizowac?
 A: (model) Yes: the site said the app runs only in Chrome, Edge or Opera and that the data always stay in a folder on the disk. Now, in English and Polish: Chrome, Edge, Opera, Safari or Firefox on a computer; where the data are in each (the folder, or the browser's own storage, cleared with the site's data); the start steps for Safari and Firefox. The iPhone is not named until it is checked there. (no requirement)
+A: (użytkownik) ok daj to ponad settings ... a nie na gore
