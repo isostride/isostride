@@ -45,6 +45,17 @@ From then on every push and pull request runs the whole check (`npm run check`: 
 
 `contact@<domain>` is a Zoho Mail (EU) mailbox. Its records are in `mail.json`, which `mail.tf` reads: MX, one TXT at the domain (Zoho's verification and SPF), DMARC, and DKIM once Zoho shows its key (`"dkim": { "selector": "zmail", "value": "v=DKIM1; k=rsa; p=…" }`). Use `terraform apply` after each change, then check the record in Zoho's setup.
 
+## Analytics
+
+The site has no analytics script and sets no cookie, so it needs no consent screen. CloudFront writes the site's access logs (standard logging v2, `analytics.tf`) into the private bucket `isostride-logs-<account>` in us-east-1, without the visitor's IP address, cookies or query strings; they are deleted after 400 days. To read them:
+
+```sh
+npm run analytics                                  # the last 30 days
+npm run analytics -- --days 90                     # or more
+```
+
+It syncs the bucket to `infra/.analytics/` (kept out of git) and prints the page views and entries by day, the pages, where the entries came from, the countries, the devices and the browsers; bots are left out by their user agent. The logs arrive a few minutes after the requests. CloudFront's own reports (console → CloudFront → Reports & analytics) show the popular files, referrers and viewers of the last 60 days as well.
+
 ## Costs
 
 The hosted zone costs 0.50 USD a month and the domain its yearly fee. The certificate is free. For a site this size, S3 and CloudFront cost cents a month: CloudFront's free tier covers 1 TB of transfer and 10 million requests a month.
