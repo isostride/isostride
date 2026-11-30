@@ -38,6 +38,7 @@ export const SETTINGS: Dictionary = {
   commit: 'commit',
   'built {date}': 'zbudowano {date}',
   'Release notes': 'Informacje o wydaniu',
+  'Powered by': 'Napędzane przez',
   // The language in a tab of its own.
   'Language & region': 'Język i region',
   Units: 'Jednostki',

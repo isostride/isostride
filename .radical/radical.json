@@ -1154,6 +1154,10 @@
     ] },
     { "element": "54218d0e-72a6-4879-9c70-02e7be91fa5b", "name": "Runs kept in the browser", "tests": [
       "e2e/unsupported.spec.ts › Library in the browser › Safari keeps runs in the browser"
+    ] },
+    { "element": "f8a02b16-3186-40eb-b32f-280d7e19e209", "name": "Site and app name Radical", "tests": [
+      "e2e/site.spec.ts › Site without layout shift › Site and app name Radical",
+      "e2e/performance.spec.ts › Performance model › Load model set and form drawn"
     ] }
   ]
 }

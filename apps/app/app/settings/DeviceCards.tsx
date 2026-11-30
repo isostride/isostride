@@ -3,7 +3,7 @@
 import { Diagnostics } from './Diagnostics';
 import { useChartSettings, useLanguage, useMapTiles, useNarrowMenu, useTheme, useUnits, type ChartSettings, type Theme } from '@/lib/client';
 import { LOCALES, t, type Units } from '@/lib/i18n';
-import { APP_BUILT, APP_COMMIT, APP_VERSION, REPO_URL, releaseNotesUrl, versionLabel } from '@/lib/kernel';
+import { APP_BUILT, APP_COMMIT, APP_VERSION, RADICAL_URL, REPO_URL, releaseNotesUrl, versionLabel } from '@/lib/kernel';
 
 /** A setting of a choice among a few: its name and what it does on the left, the choice on the right. */
 function Choice<T extends string | boolean>({ name, hint, label, value, options, onChange }: { name: string; hint: string; label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
@@ -149,6 +149,7 @@ export function AboutCard() {
             {APP_COMMIT && <> · {t('commit')} <a href={`${REPO_URL}/commit/${APP_COMMIT}`}><code>{APP_COMMIT}</code></a></>}
             {APP_BUILT && <> · {t('built {date}', { date: APP_BUILT })}</>}
           </div>
+          <div className="powered-by muted small">{t('Powered by')} <a className="radical-link" href={RADICAL_URL}><img src="/radical.svg" alt="" width={14} height={14} />radical.tools</a></div>
         </div>
         <a className="btn" href={releaseNotesUrl(APP_VERSION)}>{t('Release notes')}</a>
       </div>
