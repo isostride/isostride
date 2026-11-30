@@ -143,6 +143,12 @@
     "targetId": "df4990c9-dd90-49cc-9eca-6507c3d5dd66"
   },
   {
+    "id": "045b19ce-b581-4c20-a346-f95974867abf",
+    "relationType": "derives",
+    "sourceId": "a9387e8f-4704-47bd-af06-366c75e597e7",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
     "id": "0539615a-eec1-46f6-ba3b-259d9fbc108c",
     "quote": "szacowanie VO2max z tempa i tętna: opiera się na wzorach populacyjnych, a CS liczę z Twoich własnych najlepszych odcinków.\nmozesz to zrobic\nzrob je\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
     "relationType": "derives",
@@ -8857,6 +8863,12 @@
     "relationType": "derives",
     "sourceId": "8b327d4c-863b-4f48-b84f-e250fb54bf39",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "f44e60a3-01bb-40a7-87cf-c583a0d16fff",
+    "relationType": "verifies",
+    "sourceId": "3e565216-491e-47ec-bc17-088374417f97",
+    "targetId": "a9387e8f-4704-47bd-af06-366c75e597e7"
   },
   {
     "id": "f4748f47-b264-4bc2-b8e9-de555b0909e7",

@@ -1145,6 +1145,9 @@
     ] },
     { "element": "3ae8a707-d591-480d-8fbe-52e7f089abe5", "name": "Site's visits counted from logs", "tests": [
       "tests/unit/hosting.test.ts › Site analytics without consent › Site's visits counted from logs"
+    ] },
+    { "element": "3e565216-491e-47ec-bc17-088374417f97", "name": "Site gives the YouTube channel", "tests": [
+      "e2e/site.spec.ts › Site without layout shift › Site gives the YouTube channel"
     ] }
   ]
 }
