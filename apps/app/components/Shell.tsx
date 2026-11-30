@@ -149,6 +149,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <Icon d={ICONS.search} size={15} />
           <span className="label">{t('Search…')}</span><span className="kbd label">⌘K</span>
         </button>
+        {/* Where the data are, under the search: Settings stays at the very bottom ("na sam dol przenies settings"). */}
+        <DataPlace name={state.folder.name} demo={!!state.demo} library={!!state.library} />
         <nav className="nav" aria-label={t('Screens')}>
           {NAV.map((n) => (
             // Named by the screen alone (its facts hidden from the name); the facts describe it.
@@ -162,7 +164,6 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <DataPlace name={state.folder.name} demo={!!state.demo} library={!!state.library} />
         <SidebarFacts folder={state.folder} path={path} onFacts={setFacts} />
       </aside>
       <div className="main">

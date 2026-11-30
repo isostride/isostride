@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 /**
  * Where the data are, said on every screen (the runner's request of 30 Nov 2026: "chce abys za kazdym razem
  * informowal gdzie leza dane"): the folder of the disk by its name, the library in this browser, or the
- * demo's; at the foot of the side menu, and in the top bar on a phone. It leads to the Data tab of Settings.
+ * demo's; under the search of the side menu (Settings kept at its very bottom), and in the top bar on a phone. It leads to the Data tab of Settings.
  */
 export function DataPlace({ name, demo, library }: { name: string; demo: boolean; library: boolean }) {
   const named = browserName();
