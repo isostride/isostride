@@ -81,8 +81,8 @@ export const CONTENT: Record<Lang, Content> = {
     other: { name: 'Polski', short: 'PL' },
     hero: {
       h1: 'IsoStride is an open platform for analysing your running training.',
-      lead: 'It reads the FIT files your watch exports and analyses their metrics in your browser. It is open source, so you can add your own models and analyses. There is no account and no cloud: the files, and everything computed from them, stay in a folder on your disk.',
-      facts: <>Free, MIT licence · {GH} · Chrome, Edge or Opera on a desktop</>,
+      lead: 'It reads the FIT files your watch exports and analyses their metrics in your browser. It is open source, so you can add your own models and analyses. There is no account and no cloud: the files, and everything computed from them, stay on your computer: in a folder on your disk, or, in Safari and Firefox, in the browser itself.',
+      facts: <>Free, MIT licence · {GH} · Chrome, Edge, Opera, Safari or Firefox on a computer</>,
     },
     heroShot: {
       alt: 'The Dashboard of IsoStride: this week’s running, form, the last run, fitness and fatigue, critical speed and recent runs.',
@@ -102,7 +102,7 @@ export const CONTENT: Record<Lang, Content> = {
       h2: 'Local and open source',
       lead: 'Runs are health data, with the places where you live and train. IsoStride is built so that they never leave your computer.',
       qa: [
-        ['Where is my data?', 'In a folder you choose on your disk. IsoStride reads the FIT files there and writes what it computes next to them, in .isostride/, as JSON files you can open, copy or delete.'],
+        ['Where is my data?', 'In Chrome, Edge or Opera: in a folder you choose on your disk. IsoStride reads the FIT files there and writes what it computes next to them, in .isostride/, as JSON files you can open, copy or delete. Safari and Firefox cannot open a folder, so there the FIT files you add are copied into the browser’s own storage on this computer: clearing the site’s data in the browser removes them. The app always shows where your data are.'],
         ['What is sent to a server?', 'Nothing. There is no server and no account. The app is a static web page; your files are read by your browser and never uploaded. The network is used only for the map background, off until you switch it on, and for COROS if you connect it: then your browser talks to COROS directly and downloads your runs from it.'],
         ['Can I check that?', 'Yes. The code is on GitHub, with its tests. You can read it, build it and run it yourself.'],
         ['Which watches?', 'Any watch that exports FIT files. It is tested on files from COROS and Garmin; files from Suunto, Wahoo or Polar should read too, and if one does not, an issue with the file helps.'],
@@ -162,8 +162,8 @@ export const CONTENT: Record<Lang, Content> = {
       h2: 'Getting started',
       steps: [
         'Export your runs as FIT files (COROS: Training Hub, Export; Garmin Connect: Export Original) and put them in one folder. With COROS you can skip this: connect your account in the app and it fetches them.',
-        <>Open {APP} in Chrome, Edge or Opera on a desktop. Safari and Firefox cannot give a web page access to a folder.</>,
-        <>Choose the folder: the runs are imported by themselves, and so is every new file you add. To run the app yourself, clone the {REPO('repository')} and run <code>npm install</code>, then <code>npm run dev</code>.</>,
+        <>Open {APP} on a computer. In Chrome, Edge or Opera it works on a folder on your disk; Safari and Firefox cannot give a web page a folder, so there it keeps your runs in the browser.</>,
+        <>Choose the folder (in Safari or Firefox, add your FIT files): the runs are imported by themselves, and so is every new file you add. To run the app yourself, clone the {REPO('repository')} and run <code>npm install</code>, then <code>npm run dev</code>.</>,
       ],
     },
     foot: { source: <>{GH} (MIT)</>, notes: 'release notes' },
@@ -186,8 +186,8 @@ export const CONTENT: Record<Lang, Content> = {
     other: { name: 'English', short: 'EN' },
     hero: {
       h1: 'IsoStride: otwarta platforma do analizy treningu biegowego.',
-      lead: 'Wskazujesz pliki FIT wyeksportowane z zegarka, a IsoStride analizuje je w przeglądarce. Kod jest otwarty, więc możesz dodać własne modele i analizy. Nie zakładasz konta i nic nie trafia do chmury: pliki i wszystkie wyniki zostają w folderze na Twoim dysku.',
-      facts: <>Bezpłatnie, licencja MIT · {GH_PL} · Chrome, Edge lub Opera na komputerze</>,
+      lead: 'Wskazujesz pliki FIT wyeksportowane z zegarka, a IsoStride analizuje je w przeglądarce. Kod jest otwarty, więc możesz dodać własne modele i analizy. Nie zakładasz konta i nic nie trafia do chmury: pliki i wszystkie wyniki zostają na Twoim komputerze: w folderze na dysku albo, w Safari i Firefoksie, w samej przeglądarce.',
+      facts: <>Bezpłatnie, licencja MIT · {GH_PL} · Chrome, Edge, Opera, Safari lub Firefox na komputerze</>,
     },
     heroShot: {
       alt: 'Pulpit IsoStride: kilometry z tego tygodnia, forma, ostatni bieg, sprawność i zmęczenie, prędkość krytyczna i ostatnie biegi.',
@@ -207,7 +207,7 @@ export const CONTENT: Record<Lang, Content> = {
       h2: 'Dane zostają u Ciebie',
       lead: 'Biegi to dane o zdrowiu, a przy okazji mapa miejsc, w których mieszkasz i trenujesz. Dlatego IsoStride nigdzie ich nie wysyła.',
       qa: [
-        ['Gdzie są moje dane?', 'W folderze, który sam wskażesz na dysku. IsoStride czyta z niego pliki FIT, a wyniki zapisuje obok, w podfolderze .isostride/, jako zwykłe pliki JSON. Możesz je otworzyć, skopiować albo usunąć.'],
+        ['Gdzie są moje dane?', 'W Chrome, Edge i Operze: w folderze, który sam wskażesz na dysku. IsoStride czyta z niego pliki FIT, a wyniki zapisuje obok, w podfolderze .isostride/, jako zwykłe pliki JSON. Możesz je otworzyć, skopiować albo usunąć. Safari i Firefox nie otwierają folderów, więc tam dodane pliki FIT są kopiowane do magazynu przeglądarki na tym komputerze: wyczyszczenie danych witryny w przeglądarce je usuwa. Aplikacja zawsze pokazuje, gdzie są Twoje dane.'],
         ['Czy coś trafia na serwer?', 'Nie. Nie ma serwera ani kont. Aplikacja to statyczna strona, a pliki czyta Twoja przeglądarka i nigdzie ich nie wysyła. Internetu potrzebuje tylko podkład mapy, domyślnie wyłączony, i COROS, jeśli go połączysz. Wtedy przeglądarka łączy się bezpośrednio z COROS i pobiera z niego Twoje biegi.'],
         ['Jak mogę to sprawdzić?', 'Cały kod, razem z testami, jest na GitHubie. Możesz go przejrzeć, zbudować i uruchomić u siebie.'],
         ['Jakie zegarki są obsługiwane?', 'Każdy, który eksportuje pliki FIT. Aplikację testujemy na plikach z COROS i Garmina; pliki z Suunto, Wahoo czy Polara też powinny się wczytać. Jeśli któryś nie zadziała, zgłoś to na GitHubie i dołącz plik.'],
@@ -278,8 +278,8 @@ export const CONTENT: Record<Lang, Content> = {
       h2: 'Jak zacząć',
       steps: [
         'Wyeksportuj biegi jako pliki FIT (COROS: Training Hub → Export; Garmin Connect: Export Original) i zapisz je w jednym folderze. Z COROS możesz ten krok pominąć: połącz konto w aplikacji, a ona sama je pobierze.',
-        <>Otwórz {APP} w Chrome, Edge lub Operze na komputerze. Safari i Firefox nie dają stronom internetowym dostępu do folderów.</>,
-        <>Wskaż folder: biegi zaimportują się same, tak jak każdy nowy plik, który do niego dodasz. Jeśli wolisz uruchomić aplikację u siebie, sklonuj {REPO('repozytorium')} i wpisz <code>npm install</code>, a potem <code>npm run dev</code>.</>,
+        <>Otwórz {APP} na komputerze. W Chrome, Edge i Operze aplikacja pracuje na folderze na dysku; Safari i Firefox nie dają stronom dostępu do folderów, więc tam trzyma biegi w przeglądarce.</>,
+        <>Wskaż folder (w Safari lub Firefoksie dodaj pliki FIT): biegi zaimportują się same, tak jak każdy nowy plik, który do niego dodasz. Jeśli wolisz uruchomić aplikację u siebie, sklonuj {REPO('repozytorium')} i wpisz <code>npm install</code>, a potem <code>npm run dev</code>.</>,
       ],
     },
     foot: { source: <>{GH_PL} (MIT)</>, notes: 'informacje o wydaniu' },

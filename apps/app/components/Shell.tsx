@@ -7,6 +7,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { useFolder, useLocale, useNarrowMenu, useStartLocale, useTheme } from '@/lib/client';
 import { msg, t } from '@/lib/i18n';
 import { APP_COMMIT, APP_VERSION, versionLabel } from '@/lib/kernel';
+import { DataPlace } from './DataPlace';
 import { Logo } from './Logo';
 import { Welcome } from './Welcome';
 import { CommandPalette } from './CommandPalette';
@@ -161,6 +162,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
+        <DataPlace name={state.folder.name} demo={!!state.demo} library={!!state.library} />
         <SidebarFacts folder={state.folder} path={path} onFacts={setFacts} />
       </aside>
       <div className="main">

@@ -87,6 +87,25 @@ function copyFailed() {
   copyBroken?.();
 }
 
+/** The folders of the browser's private storage the app made (the demo's, the library's), by their handles. */
+const inBrowser = new WeakSet<FileSystemDirectoryHandle>();
+
+/** Marks a folder as one of the browser's private storage, at its top: it reaches a worker by its name. */
+export function inBrowserStorage(handle: FileSystemDirectoryHandle): FileSystemDirectoryHandle {
+  inBrowser.add(handle);
+  return handle;
+}
+
+/**
+ * A request as it is posted: a folder of the browser's private storage named, not handed over, as Safari cannot
+ * clone its handle into a worker ("DataCloneError: The object can not be cloned"); the worker opens it by its name.
+ * The same in every browser, so the way Safari needs is the one every test takes.
+ */
+function wired<R extends WorkerRequest>(request: R): R {
+  // The handle left out: the worker sets it from the name before it reads anything.
+  return inBrowser.has(request.handle) ? { ...request, handle: null as unknown as FileSystemDirectoryHandle, inBrowser: request.handle.name } : request;
+}
+
 /**
  * Starts a request in a fresh Processing Worker; resolves with its final event. `shown`: the job it is a
  * part of, shown already (the demo's history is made call after call under one job): its caller advances
@@ -121,7 +140,7 @@ function start(request: WorkerRequest, onProgress?: Progress, signal?: AbortSign
       end();
       reject(new Error(e.message));
     };
-    w.postMessage(request);
+    w.postMessage(wired(request));
   });
 }
 
@@ -184,7 +203,7 @@ function ask(request: ReadRequest, onProgress?: Progress, signal?: AbortSignal):
       finish(job);
       reject(new DOMException('abandoned', 'AbortError'));
     }, { once: true });
-    w.postMessage({ ...request, id, copy: copyId });
+    w.postMessage(wired({ ...request, id, copy: copyId }));
   });
 }
 

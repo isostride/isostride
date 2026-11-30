@@ -11,7 +11,12 @@ import { addedRuns, cached, dataStamp, importFolder, recomputeEverything, refres
 export type WorkerJob = 'import' | 'recompute' | 'context' | 'blocks' | 'instances' | 'curve' | 'similar' | 'figures' | 'demo';
 /** id: the request's number, its events carry it (the worker that stays answers several requests). */
 /** copy: the id of the folder's copy in the browser, when the page keeps one (ADR "A copy in the browser on phones"). */
-export type WorkerRequest = { id?: number; copy?: string | null } & (
+/**
+ * inBrowser: the name of the folder in the browser's private storage (the demo's, the library's) whose handle the
+ * page could not hand over: Safari cannot clone such a handle into a worker (DataCloneError), so the worker opens
+ * the folder by its name and `handle` comes empty.
+ */
+export type WorkerRequest = { id?: number; copy?: string | null; inBrowser?: string } & (
   /** ifOutdated: a recompute only while the folder is still an older version's (the app's own rebuild), else an import */
   | { type: Exclude<WorkerJob, 'instances' | 'curve' | 'similar' | 'figures' | 'demo'>; handle: FileSystemDirectoryHandle; ifOutdated?: boolean }
   /** part: the last half year, or the next runs of the history before it; lang: the language of the demo's own texts */
@@ -59,6 +64,8 @@ self.onmessage = async (msg: MessageEvent<WorkerRequest | CancelRequest>) => {
   }
   const e = msg as MessageEvent<WorkerRequest>;
   const id = e.data.id;
+  // A folder of the browser's private storage, named in place of its handle: opened here.
+  if (e.data.inBrowser) e.data.handle = await (await navigator.storage.getDirectory()).getDirectoryHandle(e.data.inBrowser);
   const post = (ev: WorkerEvent) => send({ ...ev, id });
   const reading = e.data.type === 'instances' || e.data.type === 'curve' || e.data.type === 'figures' || e.data.type === 'similar';
   // The worker that stays reads one folder through one BrowserFolder, which keeps the handles and

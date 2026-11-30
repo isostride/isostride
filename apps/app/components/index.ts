@@ -24,3 +24,4 @@ export * from './notify';
 export * from './eager';
 export * from './tabsRow';
 export * from './Expandable';
+export * from './LibraryPicker';

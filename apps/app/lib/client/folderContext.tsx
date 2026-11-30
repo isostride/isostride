@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { BrowserFolder, usesCopy, type DataFolder } from '@/lib/fs';
 import { chooseDemo, demoChosen, demoLeft, demoSupported, forgetDemo } from './demoChoice';
+import { addToLibrary, libraryChosen, libraryFolder, librarySupported } from './library';
 import { onCopyBroken, setCopyId } from './worker';
 import { getValue, setValue } from './handleStore';
 
@@ -10,15 +11,16 @@ import { getValue, setValue } from './handleStore';
 export type FolderState =
   | { status: 'checking' }
   /** insecure: opened over plain http (not localhost), where the browser hides folder access */
-  | { status: 'unsupported'; insecure: boolean; demoFailed?: boolean }
+  /** reason: what the browser said when the demo could not be made, as it said it */
+  | { status: 'unsupported'; insecure: boolean; demoFailed?: boolean; reason?: string }
   /** lost: the folder remembered could not be opened (moved, renamed, its disk away), by its name */
   /** demoFailed: the demo was asked for and could not be made here */
-  | { status: 'not-chosen'; lost?: string; demoFailed?: boolean }
+  | { status: 'not-chosen'; lost?: string; demoFailed?: boolean; reason?: string }
   | { status: 'access-pending'; name: string }
   /** the demo's last months are being made: so many of its runs so far */
   | { status: 'demo-preparing'; done: number; total: number }
-  /** demo: the folder is the demo's, in the browser's private storage */
-  | { status: 'open'; folder: DataFolder; handle: FileSystemDirectoryHandle; demo?: boolean };
+  /** demo: the folder is the demo's, in the browser's private storage; library: the runner's files copied into it (lib/client/library) */
+  | { status: 'open'; folder: DataFolder; handle: FileSystemDirectoryHandle; demo?: boolean; library?: boolean };
 
 interface FolderApi {
   state: FolderState;
@@ -28,6 +30,8 @@ interface FolderApi {
   openDemo(): Promise<void>;
   /** Leaves the demo for the visitor's own folder, the demo's data removed from the browser. */
   leaveDemo(): Promise<void>;
+  /** Copies FIT files into the library in the browser (lib/client/library) and opens the app on it, when not open yet. */
+  addFiles(files: File[]): Promise<{ added: number; skipped: number }>;
   /** the demo's earlier history being made behind the open app: so many of its runs so far; 'short' when the browser has no room for it (the demo is its last months); null when none is being made */
   demoHistory: { done: number; total: number } | 'short' | null;
 }
@@ -95,6 +99,16 @@ async function opened(handle: FileSystemDirectoryHandle, fresh = false): Promise
   return { status: 'open', folder, handle };
 }
 
+/** What a browser said when it refused: its error's name and words, as it said them (shown as they are, not translated). */
+export const failureOf = (e: unknown): string => (e instanceof Error ? `${e.name}: ${e.message}` : String(e));
+
+/** The app opened on the library in the browser: no copy of it is kept, as it is in the browser already. */
+async function openLibrary(): Promise<FolderState> {
+  const handle = await libraryFolder();
+  setCopyId(null);
+  return { status: 'open', folder: new BrowserFolder(handle), handle, library: true };
+}
+
 export function FolderProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<FolderState>({ status: 'checking' });
   const [remembered, setRemembered] = useState<FileSystemDirectoryHandle | null>(null);
@@ -112,10 +126,12 @@ export function FolderProvider({ children }: { children: ReactNode }) {
       const { openDemoFolder } = await import('./demo');
       const handle = await openDemoFolder((done, total) => setState((s) => (s.status === 'demo-preparing' ? { status: 'demo-preparing', done, total } : s)), setDemoHistory);
       setState({ status: 'open', folder: new BrowserFolder(handle), handle, demo: true });
-    } catch {
+    } catch (e) {
       forgetDemo();
+      // What the browser said, kept for the runner to tell (a private window, storage blocked by the settings).
+      const reason = failureOf(e);
       // Back to what this browser can do without the demo: the choice of a folder, or the word that it has none.
-      setState(typeof window.showDirectoryPicker === 'function' ? { status: 'not-chosen', demoFailed: true } : { status: 'unsupported', insecure: !window.isSecureContext, demoFailed: true });
+      setState(typeof window.showDirectoryPicker === 'function' ? { status: 'not-chosen', demoFailed: true, reason } : { status: 'unsupported', insecure: !window.isSecureContext, demoFailed: true, reason });
     }
   }, []);
 
@@ -134,6 +150,8 @@ export function FolderProvider({ children }: { children: ReactNode }) {
       }
       // A demo left before: its folder removed, now that no worker of that page writes it.
       if (demoLeft()) void import('./demo').then((m) => m.removeLeftDemo());
+      // The library in this browser, once started: opened as a folder would be, nothing asked.
+      if (librarySupported() && libraryChosen()) return setState(await openLibrary());
       if (typeof window.showDirectoryPicker !== 'function') return setState({ status: 'unsupported', insecure: !window.isSecureContext });
       const handle = await getValue<FileSystemDirectoryHandle>(HANDLE_KEY).catch(() => undefined);
       if (!handle) return setState({ status: 'not-chosen' });
@@ -161,7 +179,18 @@ export function FolderProvider({ children }: { children: ReactNode }) {
     if (perm === 'granted') setState(await opened(remembered).catch((): FolderState => ({ status: 'not-chosen', lost: remembered.name })));
   }, [remembered]);
 
-  return <Ctx.Provider value={{ state, pick, confirmAccess, openDemo, leaveDemo, demoHistory }}>{children}</Ctx.Provider>;
+  const addFiles = useCallback(async (files: File[]) => {
+    const handle = await libraryFolder();
+    const done = await addToLibrary(handle, files);
+    // The first files open the app on the library; later ones are imported by the screen that added them.
+    if (state.status !== 'open') {
+      forgetDemo();
+      setState(await openLibrary());
+    }
+    return done;
+  }, [state.status]);
+
+  return <Ctx.Provider value={{ state, pick, confirmAccess, openDemo, leaveDemo, addFiles, demoHistory }}>{children}</Ctx.Provider>;
 }
 
 export function useFolder(): FolderApi {

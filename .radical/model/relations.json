@@ -1103,6 +1103,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "1aff7c6b-b7ca-46d5-9557-02e3d0bc420c",
+    "relationType": "constrains",
+    "sourceId": "f6ef7c4c-0820-42e5-a24b-71d2f152c907",
+    "targetId": "ae98bcc0-d501-45fc-b39d-c304e5a7b242"
+  },
+  {
     "id": "1b3a2a10-931f-4570-b116-58411270ea90",
     "relationType": "constrains",
     "sourceId": "cdb3ba69-24a7-48b5-a970-522185fa982b",
@@ -2359,6 +2365,12 @@
     "targetId": "7e211aff-5ee2-4c56-9468-1d54def7f3cd"
   },
   {
+    "id": "3cebd744-994c-4a55-81af-64f2a119709a",
+    "relationType": "verifies",
+    "sourceId": "724ab40e-55d7-4a54-b7cf-c39258e6d971",
+    "targetId": "fe4dbde4-a5e9-4f06-959e-f16de1fe41da"
+  },
+  {
     "id": "3d154307-193b-4ae4-8c13-63fd141b36bc",
     "relationType": "verifies",
     "sourceId": "3e50c847-c0a6-4c80-8354-9e28dafeb247",
@@ -2450,6 +2462,12 @@
     "relationType": "constrains",
     "sourceId": "9643fda7-9e5f-487d-8b69-93dd16db3783",
     "targetId": "d0291cd1-bdf1-4c49-8333-4b658a02f95d"
+  },
+  {
+    "id": "3fd616c9-532c-4f45-bed1-cea342489c6a",
+    "relationType": "traces-to",
+    "sourceId": "043dfb4b-7f2f-463b-8d50-4a35fa4d2c5e",
+    "targetId": "f6ef7c4c-0820-42e5-a24b-71d2f152c907"
   },
   {
     "id": "3fd73398-e035-4d31-b989-1adfbf4753ec",
@@ -4398,6 +4416,12 @@
     "targetId": "909a96f5-edf8-4706-9ed2-f2623dc00f62"
   },
   {
+    "id": "78669229-ba6a-4367-8673-caa069e725e5",
+    "relationType": "satisfies",
+    "sourceId": "244fc1c2-dda7-40cd-ab1e-27a047cccdc1",
+    "targetId": "fe4dbde4-a5e9-4f06-959e-f16de1fe41da"
+  },
+  {
     "id": "787c19d2-66e8-45ae-9c31-c711ec73e983",
     "relationType": "verifies",
     "sourceId": "a6ee7a7e-4d53-485f-b476-13000f2f2227",
@@ -4970,6 +4994,12 @@
     "relationType": "verifies",
     "sourceId": "a7041664-0172-4632-9168-8f1465772fe8",
     "targetId": "e59886da-dd99-4f9a-a722-ee9026468a35"
+  },
+  {
+    "id": "87e62349-8b59-415d-b7db-73651f647d32",
+    "relationType": "derives",
+    "sourceId": "043dfb4b-7f2f-463b-8d50-4a35fa4d2c5e",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "87e657cd-6d07-410d-b8e0-9dcdf1748596",
@@ -7525,6 +7555,12 @@
     "targetId": "21175535-2832-4a69-9b60-984a3f99b920"
   },
   {
+    "id": "ceb4534e-086a-4c8a-ae33-1e8e69bca4ca",
+    "relationType": "derives",
+    "sourceId": "fe4dbde4-a5e9-4f06-959e-f16de1fe41da",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
     "id": "ceb4e8ee-9dad-4925-b4a7-89995d050761",
     "quote": "dopracuj widok biegow ... wyglada kiepsko",
     "relationType": "derives",
@@ -8062,6 +8098,12 @@
     "targetId": "5126b424-ff43-4f89-a418-179569e7e47d"
   },
   {
+    "id": "de60449b-169e-4131-803a-a10116f10e79",
+    "relationType": "verifies",
+    "sourceId": "724ab40e-55d7-4a54-b7cf-c39258e6d971",
+    "targetId": "043dfb4b-7f2f-463b-8d50-4a35fa4d2c5e"
+  },
+  {
     "id": "de80fd02-7c3b-4ba8-80e0-959351675af5",
     "relationType": "implements",
     "sourceId": "5d936220-729f-479c-8731-3e20a5b0bbb8",
@@ -8295,6 +8337,12 @@
     "relationType": "performed-by",
     "sourceId": "29556b7c-4a28-4a7a-a419-3327ae07187c",
     "targetId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9"
+  },
+  {
+    "id": "e4f44e5c-9e04-465d-a459-92cb8b1d852a",
+    "relationType": "satisfies",
+    "sourceId": "d0291cd1-bdf1-4c49-8333-4b658a02f95d",
+    "targetId": "043dfb4b-7f2f-463b-8d50-4a35fa4d2c5e"
   },
   {
     "id": "e519763a-ecec-4cf4-b352-e8271cad6b77",
