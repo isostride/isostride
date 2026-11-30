@@ -63,6 +63,8 @@ if [ -f "$E" ]; then
   sensee --metric e2e.cls.screens.max=/screensClsMax 2>/dev/null || true
   sensee --metric site.cls.max=/siteClsMax --metric site.lcp.max=/siteLcpMaxMs@ms --metric site.a11y.violations=/siteA11ySeriousViolations 2>/dev/null || true
   sensee --label browser=webkit --metric e2e.unsupported_browser.started=/unsupportedStarted_webkit 2>/dev/null || true
+  # The library in the browser (ADR "Library in the browser"): a run added in Safari imported, where it is said.
+  sensee --label browser=webkit --metric e2e.library.runs_imported=/libraryRunsImported_webkit --metric e2e.library.place_said=/libraryPlaceSaid_webkit 2>/dev/null || true
   sensee --metric build.server_routes=/buildServerRoutes --metric build.static_routes_missing=/buildStaticRoutesMissing 2>/dev/null || true
   sensee --label browser=chromium --metric e2e.supported_browser.started=/supportedStartedChromium 2>/dev/null || true
   sensee --metric performance.views.run_files_read=/performanceRunFilesRead 2>/dev/null || true

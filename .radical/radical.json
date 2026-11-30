@@ -1151,6 +1151,9 @@
     ] },
     { "element": "724ab40e-55d7-4a54-b7cf-c39258e6d971", "name": "Safari keeps runs in the browser", "tests": [
       "e2e/unsupported.spec.ts › Library in the browser › Safari keeps runs in the browser"
+    ] },
+    { "element": "54218d0e-72a6-4879-9c70-02e7be91fa5b", "name": "Runs kept in the browser", "tests": [
+      "e2e/unsupported.spec.ts › Library in the browser › Safari keeps runs in the browser"
     ] }
   ]
 }

@@ -44,10 +44,12 @@ test.describe('Library in the browser', () => {
       const runs = page.getByRole('region', { name: 'Your runs', exact: true });
       await expect(runs).toContainText('kept in Safari on this device only');
       await expect(runs).toContainText(/FIT files\s*1\s*Runs imported\s*1/, { timeout: 60_000 });
+      await recordMeasure('libraryRunsImported_webkit', 1);
       await page.getByRole('button', { name: 'Skip setup' }).click();
       // Every screen says where the data are, and leads to the Data tab, which says it again with how to add more.
       const place = page.locator('.sidebar').getByRole('link', { name: /^Your data In Safari on this device only/ });
       await expect(place).toHaveAttribute('title', /^Your data are kept in Safari on this device only, not in a folder/);
+      await recordMeasure('libraryPlaceSaid_webkit', 1);
       await place.click();
       await expect(page.getByText('Where your data are:')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Change folder…' })).toHaveCount(0);
