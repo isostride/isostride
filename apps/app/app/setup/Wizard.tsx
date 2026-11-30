@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { runInWorker, useLocale, useOpenFolder, watchJob, type JobState } from '@/lib/client';
+import { browserName, runInWorker, useFolder, useLocale, useOpenFolder, watchJob, type JobState } from '@/lib/client';
 import { PATHS, listFitFiles, readJson } from '@/lib/fs';
 import { dateText, distanceUnit, fromPace, msg, number, paceUnit, t, tn, toPace } from '@/lib/i18n';
 import { dayOf, newGearId, readGear, writeGear, type Gear, type GearType } from '@/lib/gear';
@@ -12,7 +12,7 @@ import { autoMaxHr, criticalByRun, summariesCurrent, type LoadSummary } from '@/
 import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@/lib/settings';
 import { LoadModelChoice } from '../performance/LoadModelPicker';
 import { ChartsCard, DisplayCard, LanguageCard } from '../settings/DeviceCards';
-import { SetupSteps, useMetrics } from '@/components';
+import { LibraryPicker, SetupSteps, useMetrics } from '@/components';
 import { minSec } from '@/lib/kernel';
 
 const STEPS = [msg('Your runs'), msg('You'), msg('Zones'), msg('Gear'), msg('Load model'), msg('Look & feel'), msg('Done')] as const;
@@ -75,6 +75,9 @@ export function Wizard() {
   const grouped = ZONE_GROUPS.slice(0, -1).flatMap(([, ks]) => ks);
   const groups: [string, string[]][] = [...ZONE_GROUPS.slice(0, -1), [msg('Other'), ALL.filter((k) => !grouped.includes(k))]];
   const { folder, handle } = useOpenFolder();
+  const { state: folderState, addFiles } = useFolder();
+  /** the library in the browser (lib/client/library): where the runs are kept said in place of the folder's name */
+  const library = folderState.status === 'open' && !!folderState.library;
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [have, setHave] = useState<Have | null>(null);
@@ -206,14 +209,17 @@ export function Wizard() {
         {step === 0 && (
           <>
             <h2>{t('Your runs')}</h2>
-            <p className="muted">{t('IsoStride reads the FIT files your watch saves, in the folder')} <b>{folder.name}</b> {t('or its fit/ subfolder. Nothing leaves this computer.')}</p>
+            {library
+              ? <p className="muted">{t('IsoStride reads the FIT files you added, kept in {browser} on this device only, not in a folder. Nothing leaves this device.', { browser: browserName() || t('this browser') })}</p>
+              : <p className="muted">{t('IsoStride reads the FIT files your watch saves, in the folder')} <b>{folder.name}</b> {t('or its fit/ subfolder. Nothing leaves this computer.')}</p>}
             {!have ? <p className="muted small" role="status">{t('Looking at the folder…')}</p> : (
               <dl className="setup-facts">
                 <div><dt>{t('FIT files')}</dt><dd className="tnum">{number(have.fitFiles)}</dd></div>
                 <div><dt>{t('Runs imported')}</dt><dd className="tnum">{number(have.runs.length)}</dd></div>
               </dl>
             )}
-            {have && have.fitFiles === 0 && <p className="small">{t("No FIT file here yet: copy your watch's FIT files into the folder; they are imported by themselves.")}</p>}
+            {have && have.fitFiles === 0 && !library && <p className="small">{t("No FIT file here yet: copy your watch's FIT files into the folder; they are imported by themselves.")}</p>}
+            {library && <LibraryPicker onFiles={async (files) => { if ((await addFiles(files)).added) { await runInWorker('import', handle); await read(); } }} />}
             {have && have.fitFiles > 0 && (
               <div className="setup-actions">
                 <span className="muted small" role="status">

@@ -3,10 +3,11 @@
 import { eager } from './eager';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFolder, useLocale, useNarrowMenu, useStartLocale, useTheme } from '@/lib/client';
 import { msg, t } from '@/lib/i18n';
 import { APP_COMMIT, APP_VERSION, versionLabel } from '@/lib/kernel';
+import { DataPlace } from './DataPlace';
 import { Logo } from './Logo';
 import { Welcome } from './Welcome';
 import { CommandPalette } from './CommandPalette';
@@ -148,10 +149,15 @@ export function Shell({ children }: { children: ReactNode }) {
           <Icon d={ICONS.search} size={15} />
           <span className="label">{t('Search…')}</span><span className="kbd label">⌘K</span>
         </button>
+        {/* Where the data are: on a phone, in the top bar after the search; in the side menu, over Settings (below). */}
+        <DataPlace name={state.folder.name} demo={!!state.demo} library={!!state.library} top />
         <nav className="nav" aria-label={t('Screens')}>
           {NAV.map((n) => (
-            // Named by the screen alone (its facts hidden from the name); the facts describe it.
-            <Link key={n.href} href={n.href} className={`nav-item ${active(n.href) ? 'active' : ''} ${'end' in n ? 'nav-end' : ''}`} title={t(n.label)} aria-describedby={facts[n.href] ? `nav-sub-${n.label}` : undefined} aria-current={active(n.href) ? 'page' : undefined}>
+            <Fragment key={n.href}>
+            {/* Where the data are, right over Settings ("daj to ponad settings"), which stays at the very bottom ("na sam dol przenies settings"). */}
+            {'end' in n && <DataPlace name={state.folder.name} demo={!!state.demo} library={!!state.library} />}
+            {/* Named by the screen alone (its facts hidden from the name); the facts describe it. */}
+            <Link href={n.href} className={`nav-item ${active(n.href) ? 'active' : ''} ${'end' in n ? 'nav-end' : ''}`} title={t(n.label)} aria-describedby={facts[n.href] ? `nav-sub-${n.label}` : undefined} aria-current={active(n.href) ? 'page' : undefined}>
               <Icon d={n.ico} />
               <span className="label nav-text">
                 <span>{t(n.label)}</span>
@@ -159,6 +165,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <small className="nav-sub" id={`nav-sub-${n.label}`} aria-hidden="true">{facts[n.href] ?? '\u00a0'}</small>
               </span>
             </Link>
+            </Fragment>
           ))}
         </nav>
         <SidebarFacts folder={state.folder} path={path} onFacts={setFacts} />

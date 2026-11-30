@@ -1,7 +1,7 @@
 'use client';
 
 import { DEMO_KEY, DEMO_LEFT } from './demoChoice';
-import { demoPart, setCopyId, shownJob } from './worker';
+import { demoPart, inBrowserStorage, setCopyId, shownJob } from './worker';
 
 /**
  * The demo (the runner's request of 26 Nov 2026: "chce na stronie umiesicc opcje demo ... czyli
@@ -67,7 +67,7 @@ async function openNow(onProgress: (done: number, total: number) => void, onHist
   // A demo left a moment ago and chosen again: its folder is not made while it is still being removed.
   await removing;
   watchLeaving();
-  const handle = await (await navigator.storage.getDirectory()).getDirectoryHandle(DEMO_FOLDER, { create: true });
+  const handle = inBrowserStorage(await (await navigator.storage.getDirectory()).getDirectoryHandle(DEMO_FOLDER, { create: true }));
   const lang = demoLanguage();
   // The demo's folder is in the browser already: no copy of it is kept.
   setCopyId(null);

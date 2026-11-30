@@ -1397,3 +1397,15 @@ A: (użytkownik) Tylko CloudFront, bez skryptu
 A: (użytkownik) zrob apply i pr ... .radical changes zostaw (no requirement)
 Q: (użytkownik) aha .. przy okazji dodaj link do youtube ... https://www.youtube.com/@isostride
 A: (użytkownik) chcialem abys to wypchnac
+Q: (użytkownik) czy da sie jakos zrobic aby aplikacja dzialala pod safari?
+A: (model) Yes, without rewriting the app: a "library in the browser" for Safari (and Firefox): the runner picks FIT files or a whole folder (a plain file input or drag and drop, read only), the app copies them into the browser's private storage (OPFS, where the demo already works in Safari) and works there; new runs added the same way. It brings the iPhone and iPad too. Against ADR "Folder via File System Access": the data live in the browser, not in the runner's folder, and Safari may clear them (site data cleared, long disuse), lessened by navigator.storage.persist() and adding the app to the Dock or Home Screen; the FIT files stay on the runner's disk, the app's own files (.isostride/) to be exported and imported. Shall I write it in the model and start with the import screen?
+A: (użytkownik) ok ... tak .... chce abys za kazdym razem informowal gdzie leza dane
+A: (użytkownik) uruchom wersje do testow (no requirement)
+A: (użytkownik) na moim safari: The demo could not be prepared in this browser: its storage is full or not available.
+A: (model) The demo's error was swallowed: the reason the browser gives is now shown under the message, as it gives it.
+A: (użytkownik) The demo could not be prepared in this browser: its storage is full or not available. DataCloneError: The object can not be cloned.
+A: (model) Safari cannot clone a handle of a folder in its private storage into a worker: such a folder (the demo's, the library's) now reaches the worker by its name, and the worker opens it itself, in every browser.
+A: (użytkownik) teraz dziala
+Q: (użytkownik) ok co ze strona ? trzeba ja zaktualizowac?
+A: (model) Yes: the site said the app runs only in Chrome, Edge or Opera and that the data always stay in a folder on the disk. Now, in English and Polish: Chrome, Edge, Opera, Safari or Firefox on a computer; where the data are in each (the folder, or the browser's own storage, cleared with the site's data); the start steps for Safari and Firefox. The iPhone is not named until it is checked there. (no requirement)
+A: (użytkownik) ok daj to ponad settings ... a nie na gore

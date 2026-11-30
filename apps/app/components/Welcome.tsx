@@ -1,6 +1,6 @@
 'use client';
 
-import { demoSupported, useFolder } from '@/lib/client';
+import { demoSupported, librarySupported, useFolder } from '@/lib/client';
 import { number, t } from '@/lib/i18n';
 import { eager } from './eager';
 import { Logo } from './Logo';
@@ -8,6 +8,8 @@ import { SETUP_CONTINUE, SETUP_STEPS, SetupSteps } from './SetupSteps';
 
 /** The demo's parts of the screen (its offer, its making), loaded after it: the screens' scripts stay in their budget. */
 const WelcomeDemo = eager(() => import('./WelcomeDemo').then((m) => m.WelcomeDemo));
+/** The library in the browser, where it cannot open a folder of the disk: loaded only there. */
+const WelcomeLibrary = eager(() => import('./WelcomeLibrary').then((m) => m.WelcomeLibrary));
 
 /**
  * Welcome: the setup's first step (the runner's "przy starcie pierwszym powinien uruchamiac wizarda",
@@ -33,7 +35,8 @@ export function Welcome() {
           {state.status !== 'unsupported' && <p className="note">🔒 {t('Your data never leaves this computer.')}</p>}
         </aside>
         <section className="welcome-step" aria-label={t('Setup')}>
-          {state.status === 'unsupported' && (
+          {state.status === 'unsupported' && !state.insecure && librarySupported() && <WelcomeLibrary />}
+          {state.status === 'unsupported' && (state.insecure || !librarySupported()) && (
             <div className="banner err">
               <span>⚠</span>
               {state.insecure ? (
@@ -47,7 +50,7 @@ export function Welcome() {
               )}
             </div>
           )}
-          {state.status === 'unsupported' && (state.demoFailed ? <div className="banner err"><span>⚠</span><span>{t('The demo could not be prepared in this browser: its storage is full or not available.')}</span></div> : demo)}
+          {state.status === 'unsupported' && (state.demoFailed ? <div className="banner err"><span>⚠</span><span>{t('The demo could not be prepared in this browser: its storage is full or not available.')}{state.reason && <small className="failure-reason">{state.reason}</small>}</span></div> : demo)}
           {state.status === 'demo-preparing' && <WelcomeDemo done={state.done} total={state.total} />}
           {state.status === 'not-chosen' && (
             <>
@@ -55,7 +58,7 @@ export function Welcome() {
                 <span>{t('Setup · step {step} of {steps}', { step: number(1), steps: number(SETUP_STEPS.length) })}</span>
                 <SetupSteps at={0} compact />
               </div>
-              {state.demoFailed && <div className="banner err"><span>⚠</span><span>{t('The demo could not be prepared in this browser: its storage is full or not available.')}</span></div>}
+              {state.demoFailed && <div className="banner err"><span>⚠</span><span>{t('The demo could not be prepared in this browser: its storage is full or not available.')}{state.reason && <small className="failure-reason">{state.reason}</small>}</span></div>}
               {state.lost && <div className="banner err"><span>⚠</span><span>{t('The folder {name} could not be opened: it was moved, renamed or removed, or its disk is not connected. Choose it again, or another.', { name: state.lost })}</span></div>}
               <h2>{t('Choose your data folder')}</h2>
               <p>{t("The folder with your watch's FIT files, or an empty one to put them in. IsoStride reads it here, in your browser, and keeps its own files beside them.")}</p>

@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { notify, useConfirm } from '@/components';
-import { getValue, runInWorker, useFolder, useOpenFolder, watchJob, type JobState } from '@/lib/client';
+import { LibraryPicker, notify, useConfirm } from '@/components';
+import { browserName, getValue, libraryStanding, runInWorker, useFolder, useOpenFolder, watchJob, type JobState } from '@/lib/client';
 import { PATHS, isOutdated, readJson, readManifest, readReason, unseenFitFiles, type Manifest } from '@/lib/fs';
-import { dateText, t, tn } from '@/lib/i18n';
+import { dateText, number, t, tn } from '@/lib/i18n';
 import { ALGORITHM_VERSION, type RunsIndex } from '@/lib/kernel';
 import type { CorosConnection } from '@/lib/coros';
 import { COROS_KEY, CorosCard } from './CorosCard';
@@ -43,12 +43,18 @@ function reasonText(reason: string): string {
  */
 export function DataTab() {
   const { folder, handle } = useOpenFolder();
-  const { pick, state } = useFolder();
+  const { pick, state, addFiles } = useFolder();
   /** the demo's folder (lib/client/demo): kept in the browser, no service fetched into it */
   const demo = state.status === 'open' && !!state.demo;
+  /** the library in the browser (lib/client/library): the runner's files copied into it, no folder to change */
+  const library = state.status === 'open' && !!state.library;
+  const browser = browserName() || t('this browser');
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [facts, setFacts] = useState<{ runs: number; unseen: number; first: string | null; last: string | null } | null>(null);
   const [job, setJob] = useState<JobState | null>(null);
+  /** whether the browser keeps the library from clearing it by itself, and the room it takes */
+  const [standing, setStanding] = useState<{ persisted: boolean; usage: number | null } | null>(null);
+  useEffect(() => { if (library) libraryStanding().then(setStanding, () => undefined); }, [library, manifest]);
 
   const read = useCallback(async () => {
     const [index, m, unseen] = await Promise.all([readJson<RunsIndex>(folder, PATHS.runsIndex), readManifest(folder), unseenFitFiles(folder)]);
@@ -110,13 +116,31 @@ export function DataTab() {
           </span>
           <div className="folder-name">
             <b>{folder.name}</b>
-            <span className="muted small">{demo ? t('The demo: runs of a sample runner, kept in this browser') : t('FIT files in this folder or its fit/ subfolder')}</span>
+            <span className="muted small">{demo ? t('The demo: runs of a sample runner, kept in this browser') : library ? t('Kept in {browser} on this device only, not in a folder you can open', { browser }) : t('FIT files in this folder or its fit/ subfolder')}</span>
           </div>
           {facts && facts.unseen > 0 && <span className="folder-new tnum">{tn(facts.unseen, '{n} new file', '{n} new files')}</span>}
           {/* Another folder, a choice of its own ("change folder daj osobny niebieskim kolorem"). */}
           {/* Greyed in the demo: it has no folder to change; Use your own data, in the bar at the top, leaves it for one. */}
-          <button type="button" className="btn primary folder-change" onClick={() => pick().catch(() => undefined)} disabled={busy || demo} title={demo ? t('The demo has no folder to change: “Use your own data”, at the top, leaves it for a folder of yours.') : undefined}>{t('Change folder…')}</button>
+          {!library && <button type="button" className="btn primary folder-change" onClick={() => pick().catch(() => undefined)} disabled={busy || demo} title={demo ? t('The demo has no folder to change: “Use your own data”, at the top, leaves it for a folder of yours.') : undefined}>{t('Change folder…')}</button>}
         </div>
+        {library && (
+          // Where the data are, said where they are added ("chce abys za kazdym razem informowal gdzie leza dane").
+          <div className="library-place">
+            <div className="banner warn data-place-note">
+              <span aria-hidden="true">ⓘ</span>
+              <span>
+                <b>{t('Where your data are:')}</b> {t('in {browser} on this device only. Clearing the site data of {browser} removes them; the FIT files you added stay where they were, and can be added again.', { browser })}
+                {standing && <> {standing.persisted ? t('{browser} keeps them from being cleared by itself.', { browser }) : t('{browser} may clear them by itself when the device runs short of room, or after weeks without a visit.', { browser })}</>}
+                {standing?.usage != null && <> {t('They take {mb} MB.', { mb: number(Math.round(standing.usage / 1e6)) })}</>}
+              </span>
+            </div>
+            <LibraryPicker onFiles={async (files) => {
+              const { added, skipped } = await addFiles(files);
+              if (skipped) notify({ text: tn(skipped, '{n} file was in this browser already.', '{n} files were in this browser already.') });
+              if (added) await run('import');
+            }} />
+          </div>
+        )}
         <dl className="folder-facts form-figures" aria-label={t('What the folder holds')}>
           <div><dt>{t('Runs')}</dt><dd className="tnum">{facts ? facts.runs : '–'}</dd></div>
           <div><dt>{t('FIT files read')}</dt><dd className="tnum">{files.length}</dd></div>
