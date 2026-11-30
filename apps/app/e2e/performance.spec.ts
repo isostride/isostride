@@ -38,6 +38,10 @@ test.describe('Performance model', () => {
     const about = page.getByRole('region', { name: 'About IsoStride' });
     await expect(about).toContainText(`Version ${shown}`);
     await expect(about.getByRole('link', { name: 'Release notes' })).toHaveAttribute('href', /\/releases\/tag\/v\d+\.\d+(\.\d+)?$/);
+    // Powered by radical.tools, with Radical's mark (requirement "Powered by radical.tools").
+    const radical = about.getByRole('link', { name: 'radical.tools' });
+    await expect(radical).toHaveAttribute('href', 'https://radical.tools');
+    await expect.poll(() => radical.locator('img[src="/radical.svg"]').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
     // Diagnostics of this device: measured here, as text to copy (requirement "Diagnostics of this device").
     await about.getByRole('button', { name: 'Run diagnostics' }).click();
     const report = about.getByRole('textbox', { name: 'Diagnostics' });

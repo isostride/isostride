@@ -91,4 +91,16 @@ test.describe('Site without layout shift', () => {
       await expect(page.locator('footer.foot').getByRole('link', { name: 'YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/@isostride');
     }
   });
+
+  test('Site and app name Radical', async ({ page }) => {
+    // The footer of both languages says Powered by radical.tools with Radical's mark (requirement "Powered by radical.tools").
+    for (const [url, words] of [[SITE, 'Powered by'], [`${SITE}pl`, 'Napędzane przez']]) {
+      await page.goto(url);
+      const foot = page.locator('footer.foot');
+      await expect(foot).toContainText(`${words} radical.tools`);
+      const radical = foot.getByRole('link', { name: 'radical.tools' });
+      await expect(radical).toHaveAttribute('href', 'https://radical.tools');
+      await expect.poll(() => radical.locator('img[src="/radical.svg"]').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    }
+  });
 });

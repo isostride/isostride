@@ -148,3 +148,7 @@ code { white-space: nowrap; font: 0.92em ui-monospace, SFMono-Regular, Menlo, mo
   .models tbody th { width: auto; margin-bottom: 4px; }
   .invite-links { grid-auto-flow: row; }
 }
+
+/* "Powered by radical.tools" in the footer, with Radical's mark. */
+.radical-link { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
+.radical-link img { border-radius: 4px; }

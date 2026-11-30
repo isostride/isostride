@@ -17,6 +17,8 @@ export const versionLabel = (v: string): string => v.replace(/^(\d+\.\d+)\.0$/, 
 
 /** The repository of IsoStride, its commits and the release notes of its versions. */
 export const REPO_URL = 'https://github.com/isostride/isostride';
+/** Radical, the tool IsoStride is modelled and checked with (.radical): named where the app says what it is. */
+export const RADICAL_URL = 'https://radical.tools';
 /**
  * The release notes of a version, on the GitHub release the deploy makes for it ("link do changelog ... a nie
  * powinien byc do release note ?"); a build without a version, all the releases.

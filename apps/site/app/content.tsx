@@ -47,7 +47,7 @@ export interface Content {
     invite: { h3: string; text: string; idea: string; pr: string };
   };
   start: { h2: string; steps: ReactNode[] };
-  foot: { source: ReactNode; notes: string };
+  foot: { source: ReactNode; notes: string; powered: string };
 }
 
 const MODEL_ROWS_EN: [string, string][] = [
@@ -166,7 +166,7 @@ export const CONTENT: Record<Lang, Content> = {
         <>Choose the folder (in Safari or Firefox, add your FIT files): the runs are imported by themselves, and so is every new file you add. To run the app yourself, clone the {REPO('repository')} and run <code>npm install</code>, then <code>npm run dev</code>.</>,
       ],
     },
-    foot: { source: <>{GH} (MIT)</>, notes: 'release notes' },
+    foot: { source: <>{GH} (MIT)</>, notes: 'release notes', powered: 'Powered by' },
   },
 
   pl: {
@@ -282,6 +282,6 @@ export const CONTENT: Record<Lang, Content> = {
         <>Wskaż folder (w Safari lub Firefoksie dodaj pliki FIT): biegi zaimportują się same, tak jak każdy nowy plik, który do niego dodasz. Jeśli wolisz uruchomić aplikację u siebie, sklonuj {REPO('repozytorium')} i wpisz <code>npm install</code>, a potem <code>npm run dev</code>.</>,
       ],
     },
-    foot: { source: <>{GH_PL} (MIT)</>, notes: 'informacje o wydaniu' },
+    foot: { source: <>{GH_PL} (MIT)</>, notes: 'informacje o wydaniu', powered: 'Napędzane przez' },
   },
 };

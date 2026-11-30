@@ -1409,3 +1409,8 @@ A: (użytkownik) teraz dziala
 Q: (użytkownik) ok co ze strona ? trzeba ja zaktualizowac?
 A: (model) Yes: the site said the app runs only in Chrome, Edge or Opera and that the data always stay in a folder on the disk. Now, in English and Polish: Chrome, Edge, Opera, Safari or Firefox on a computer; where the data are in each (the folder, or the browser's own storage, cleared with the site's data); the start steps for Safari and Firefox. The iPhone is not named until it is checked there. (no requirement)
 A: (użytkownik) ok daj to ponad settings ... a nie na gore
+Q: (użytkownik) ok ... chce propomowac radical.tools .... mysle o jakims powered by radical.tools
+A: (model) "Powered by radical.tools", linked to https://radical.tools, in the site's footer (English; Polish "Napędzane przez radical.tools"), in the splash the logo opens and in Settings → About. "Built with" would be truer, as Radical models and checks IsoStride rather than runs in it; kept "Powered by" as asked.
+A: (użytkownik) na glownej stronie i w apliakcji tez chce miec male logo radical
+A: (model) Radical's mark (radical.tools/favicon.svg, 14 px) before "radical.tools" in each of the three places.
+A: (użytkownik) jest ok wypchnij

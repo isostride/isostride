@@ -5464,6 +5464,13 @@
     "targetId": "abf40e24-6f3f-4f08-aadc-ec6a4a6f5368"
   },
   {
+    "id": "93bd7649-248c-42db-a4d3-3787782f7cf6",
+    "quote": "ok ... chce propomowac radical.tools .... mysle o jakims powered by radical.tools",
+    "relationType": "derives",
+    "sourceId": "fef3e7eb-0d2b-40d0-94f0-e3d1b2c32a99",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
     "id": "93c6b2c7-9909-4e3f-b50c-cd47e03cf975",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -5820,6 +5827,12 @@
     "relationType": "emits",
     "sourceId": "f58f1376-76ae-401e-9a0b-97fb2c636e4f",
     "targetId": "b1000ab5-2a4b-4f8a-98d5-7eba138c0bfa"
+  },
+  {
+    "id": "9e264d59-1dd9-4bad-8c83-5f5180202a00",
+    "relationType": "verifies",
+    "sourceId": "f8a02b16-3186-40eb-b32f-280d7e19e209",
+    "targetId": "fef3e7eb-0d2b-40d0-94f0-e3d1b2c32a99"
   },
   {
     "id": "9e2a85c4-41da-493a-884b-9f5b5ec532f5",
