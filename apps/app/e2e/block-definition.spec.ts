@@ -36,7 +36,8 @@ test.describe('Accept or reject recommendation', () => {
     await page.mouse.click(p.x + p.width / 2, p.y + p.height / 2);
     const chart = page.getByRole('img', { name: /^Run metrics · / });
     await chart.waitFor();
-    // The efforts of the segments in this run, as chips under the chart.
+    // The efforts of the segments in this run, in the side's accordion under the laps: opened by its head.
+    await page.getByRole('button', { name: /^Segments/ }).click();
     const listed = page.getByRole('group', { name: 'Efforts of your segments in this run' }).locator('.run-block');
     await expect(listed.first()).toBeVisible({ timeout: 30_000 });
     await page.mouse.move(0, 0);
@@ -47,6 +48,9 @@ test.describe('Accept or reject recommendation', () => {
     await expect(chart.locator('.block-band')).toHaveCount(0);
     // Settings, Charts draws every kept block on the chart.
     await setChart(page, 'blocks on');
+    // Back on the run the side opens on its laps again: the segments opened to count them.
+    await page.getByRole('button', { name: /^Segments/ }).click();
+    await expect(listed.first()).toBeVisible();
     await expect(chart.locator('.block-band')).toHaveCount(await listed.count());
     await page.goBack();
     await expect(chip).toHaveCount(1, { timeout: 30_000 });

@@ -707,7 +707,10 @@ table.stats-grid td, table.stats-grid th { padding-top: 6px; padding-bottom: 6px
 .sel-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin: 0; }
 .sel-figures > div { display: flex; flex-direction: column-reverse; min-width: 0; }
 .sel-figures dt { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sel-figures dd { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+.sel-figures dd { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; overflow-wrap: anywhere; }
+/* A figure's unit smaller than its number, under it when the column is narrow ("napis wychodzi za linie"). */
+.fig-num { white-space: nowrap; }
+.fig-unit { font-size: 12px; font-weight: 550; color: var(--text-2); }
 .zone-bars { display: grid; gap: 5px; }
 .zone-bar-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 11.5px; }
 .zone-bar-name { color: var(--text-2); font-weight: 600; white-space: nowrap; }
@@ -733,15 +736,24 @@ table.stats-grid td { white-space: nowrap; }
 .laps-panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .laps-head { display: flex; align-items: baseline; gap: 6px; padding: 8px 12px 6px; }
 .laps-head h3 { margin: 0; font-size: 12.5px; }
-.laps-head .laps-hint { margin-left: auto; }
-.laps-table th { font-size: 10.5px; }
+/* The laps and the segments as an accordion ("tu daj akordeon"): a closed panel only its head, the open one the height left. */
+.side-toggle { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; align-items: center; }
+/* Only a closed panel's head lit under the pointer: the open one's would run into its table's grey head. */
+.side-toggle[aria-expanded='false']:hover { background: var(--surface-2); }
+.side-toggle[aria-expanded='true'] { cursor: default; }
+.side-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.side-chevron { margin-left: auto; color: var(--muted); font-size: 16px; line-height: 1; transition: transform 0.15s; }
+.side-chevron.open { transform: rotate(90deg); }
+.laps-panel.closed { flex: none; }
+.laps-panel.closed .laps-head { padding-bottom: 8px; }
+
 .laps-table tbody tr { cursor: pointer; transition: background 0.1s; }
 .laps-table tbody tr:hover td { background: var(--surface-2); }
 .laps-table tbody tr.on td { background: var(--accent-soft); }
 .laps-table tbody tr.on td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .laps-table .lap-no { font-weight: 600; color: var(--text-2); width: 36px; }
 .lap-pace { display: flex; align-items: center; gap: 8px; }
-.lap-pace-bar { flex: 1; min-width: 30px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.lap-pace-bar { flex: 1; min-width: 16px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .lap-pace-bar i { display: block; height: 100%; border-radius: 3px; background: var(--series-1); opacity: 0.75; }
 
 /* Runs: the weeks at a glance and the calendar of runs ("moze kalendarz ?", "statystyki na tydzien ?"). */
@@ -1624,7 +1636,10 @@ a.crumbs:hover b { color: var(--text); }
   .pill, .run-board .metric-picker .pill { height: 36px; padding: 0 14px; font-size: 13px; }
   .tabs button, .analysis-tabs button, .page-tabs button { height: 38px; padding: 0 16px; }
   .select, .select.small, .runs-toolbar select, .runs-search, .runs-km, .runs-toolbar .btn.sm { height: 40px; }
-  input[type='text'], input:not([type]), input[type='date'], input[type='number'], .field input, .palette > input, select, .select, .select.small { font-size: 16px; }
+  /* 16 px in the fields a phone zooms into when one under it is touched: the native ones only; a button looking like one (the
+     app's own menus of an axis or a resolution) zooms nothing and keeps the size of the rest ("zobacz co sie dzieje z fontami"). */
+  input[type='text'], input:not([type]), input[type='date'], input[type='number'], .field input, .palette > input, select, select.select, select.select.small { font-size: 16px; }
+  button.select { font-size: 13px; }
   input[type='checkbox'] { width: 20px; height: 20px; }
   .setting input[type='checkbox'], input.switch { width: 38px; height: 22px; }
   .setting input[type='checkbox']::before, input.switch::before { width: 18px; height: 18px; }
@@ -2107,7 +2122,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 }
 /* The efforts of the runner's segments in a run, as chips under its chart (the chart menu of before gone). */
 /* The segments' efforts in the run's right column, under the map and the laps: one a row, its name and where it is. */
-.segments-panel { flex: 0 1 auto; max-height: 30%; }
+.segments-panel.closed { max-height: none; }
 .run-efforts { display: flex; flex-direction: column; padding: 0 0 4px; }
 .run-efforts .run-block { display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 12px; border-top: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
 .run-efforts .run-block .dot { margin-right: 0; flex: none; }
@@ -2147,7 +2162,6 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 }
 @media (max-width: 600px) {
   .run-chart-wrap { flex-direction: column; gap: 6px; }
-  .segmented.chart-kind.vertical { flex-direction: row; margin-top: 0; align-self: flex-start; }
   .run-chart-wrap > .run-chart-main { align-self: stretch; width: 100%; }
   .compare-keys { margin-left: 0; flex-basis: 100%; }
   .compare-pick + .compare-pick { margin-left: 0; }
@@ -2454,13 +2468,24 @@ table.data.reps-table th.num .sort-head { align-items: flex-end; }
 .run-chart-col.full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 4px; overflow: auto; background: var(--surface); padding: max(8px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
 .run-chart-col.full > :not(.run-chart):not(.run-chart-wrap):not(.chart-full-head):not(.chart-full-stats) { display: none; }
 /* The statistics under the full-screen chart: the selection's or the run's figures in one band, a metric's average and range. */
-.chart-full-stats { flex: none; border-top: 1px solid var(--line); padding: 8px 4px 2px; }
+.chart-full-stats { flex: none; margin-top: auto; border-top: 1px solid var(--line); padding: 8px 4px 2px; }
 .chart-full-stats-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; font-size: 13px; }
-.chart-full-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px 14px; margin: 0; }
-.chart-full-figures > div { display: flex; flex-direction: column-reverse; min-width: 0; }
-.chart-full-figures dt { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chart-full-figures dt .key-line { vertical-align: 3px; }
-.chart-full-figures dd { margin: 0; font-size: 14px; font-weight: 650; white-space: nowrap; }
+/* The run's figures on the left, a hairline between each; the chart's metrics on the right, apart from them, each a tile
+   marked in its line's colour, its range under its average ("graficznie rozdzielic metryki, teraz sie to zlewa"). */
+.chart-full-stats-body { display: flex; align-items: stretch; gap: 16px; }
+.chart-full-figures { flex: 1 1 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px 0; margin: 0; min-width: 0; }
+.chart-full-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; min-width: 0; padding: 2px 12px; border-left: 1px solid var(--line); }
+.chart-full-figures dt, .chart-full-lines dt { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart-full-figures dd, .chart-full-lines dd { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.chart-full-lines dd { white-space: nowrap; }
+.chart-full-lines { flex: none; display: flex; gap: 8px; margin: 0; padding-left: 16px; border-left: 1px solid var(--line); }
+.chart-full-lines > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; min-width: 104px; padding: 6px 12px 6px 10px; border-radius: 10px; border-left: 4px solid var(--line); background: var(--surface-2); }
+.chart-full-lines dt { color: var(--text-2); font-weight: 600; }
+.chart-full-range { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
+@media (max-width: 900px) {
+  .chart-full-stats-body { flex-direction: column; gap: 8px; }
+  .chart-full-lines { flex-wrap: wrap; padding: 8px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
 @media (max-height: 519px) { .chart-full-stats { display: none; } }
 .chart-full-head { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .chart-full-head b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -2593,3 +2618,25 @@ html.chart-full-open .dashboard-page { container-type: normal; }
 .display-row .powered-by { margin-top: 4px; }
 .radical-link { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
 .radical-link img { border-radius: 4px; }
+
+/* The laps fit the side column's width, none scrolled sideways (the runner's "tu sie nie miesci na szerokosc"): narrower gaps
+   than a page's table, the pace's bar giving way first; its head a pill inset from the panel's edges, as a card's table is.
+   Here at the end, after table.data's own rules, and as specific as they are, so that these hold. */
+.laps-panel > .run-list { padding: 0 6px 6px; }
+table.data.laps-table thead th { padding: 7px 8px; font-size: 10px; letter-spacing: 0.03em; }
+table.data.laps-table td { padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+table.data.laps-table thead th:first-child, table.data.laps-table td:first-child { padding-left: 10px; }
+table.data.laps-table thead th:last-child, table.data.laps-table td:last-child { padding-right: 10px; }
+
+/* On a phone the run chart's kinds a row over the chart, not a column with room above it (the runner's "zobacz co sie dzieje z
+   przyciskami"): here after the rule of the column, which stood after the phone's own and won over it. */
+@media (max-width: 600px) {
+  .run-chart-wrap > .segmented.chart-kind.vertical { flex-direction: row; margin-top: 0; align-self: flex-start; }
+}
+
+/* Under 1100 px the side is under the chart, of no height of its own: each panel as tall as its contents (the open one's list at
+   most 260 px), not a share of a height there is none of, which left the opened panel with none ("akordeon wcale sie nie rozwija
+   w mobile"). Here after the panels' own rule, which stood after the narrow screen's and won over it. */
+@media (max-width: 1100px) {
+  .run-side > .laps-panel { flex: none; }
+}

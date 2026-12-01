@@ -5,10 +5,14 @@ import { ensureSpan, niceTicks, robustExtent, useWidth } from './chartKit';
 import { t } from '@/lib/i18n';
 import { zoneColor, zoneOf } from '@/lib/settings';
 import { clock } from './chartKit';
-import type { RunLine } from './RunChart';
+import { namesWidth, type RunLine } from './RunChart';
 
-/** The gutter at the left (the band's name), the room at the right, the axis under each band, px. */
-const LEFT = 68;
+/**
+ * The gutter at the left (the band's name: at least 68 px, wider for a longer name, its mark at 10 px and the name clear of it:
+ * "Osc. pion." ran over its mark), the room at the right, the axis under each band, px.
+ */
+const LEFT_LEAST = 68;
+const leftOf = (lines: RunLine[]) => Math.max(LEFT_LEAST, 10 + 8 + 6 + namesWidth(lines) + 8);
 const RIGHT = 14;
 const AXIS = 18;
 const GAP = 12;
@@ -37,6 +41,7 @@ export function RunDistribution({ lines, values, avg, height }: {
   height: number;
 }) {
   const [box, width] = useWidth();
+  const LEFT = leftOf(lines);
   const plotW = Math.max(0, width - LEFT - RIGHT);
   const bandH = lines.length ? (height - (lines.length - 1) * GAP) / lines.length : height;
   const bands = useMemo(() => lines.map((l, k) => {
@@ -61,7 +66,7 @@ export function RunDistribution({ lines, values, avg, height }: {
     const sorted = [...vals].sort((p, q) => p - q);
     const med = sorted[Math.floor(sorted.length / 2)];
     return { line: l, b0, bars, ticks: ticksOf(lo, hi, l.steps, Math.max(3, Math.round(plotW / 90))), x, med, mean: avg[l.key] ?? vals.reduce((p, q) => p + q, 0) / vals.length };
-  }), [lines, values, avg, bandH, plotW]);
+  }), [lines, values, avg, bandH, plotW, LEFT]);
 
   return (
     <div ref={box} className="run-dist">
