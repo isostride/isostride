@@ -111,19 +111,27 @@ export function Body({ tab: asked, view, embedded = false }: { tab: Tab; view: s
   if (embedded) return content;
   // The view is a widget: Pin in its corner puts it on the Dashboard as it is here. Its name is written
   // to the data folder, so it stays the English one (the keys), whatever the language in use.
+  /** the load model named in the line above the view: its checks do not name it again */
+  const loadNoted = tab === 'load' || tab === 'response' || `${tab}/${shown.key}` === 'whatif/load';
   return (
     <>
-      {(['capacity/efforts', 'capacity/predictions', 'whatif/curve'].includes(`${tab}/${shown.key}`)) && (
-        <p className="load-using muted small" role="note" aria-label={t('Curve model in use')}>
-          {t('The curve of your bests and the predicted times come from')} <span className="by-load">{curveName}</span>. <Link href="/settings?tab=models">{t('Change it in Settings →')}</Link>
-        </p>
-      )}
-      {(tab === 'load' || tab === 'response' || `${tab}/${shown.key}` === 'whatif/load') && (
-        <p className="load-using muted small" role="note" aria-label={t('Load model in use')}>
-          {t('The load of a run is counted as')} <span className="by-load">{byLoad.name}</span>{t(': what is marked by it follows that choice; Capacity and Aerobic do not depend on it.')} <Link href="/settings?tab=models">{t('Change it in Settings →')}</Link>
-        </p>
-      )}
-      <WhyBar key={`${tab}/${shown.key}`} models={shown.models} by={by} byLoad={byLoad} />
+      {/* The model in use at the left, the models' checks at the right, on one line (the runner's "w tej samej linii"). */}
+      <div className="view-notes">
+        {(['capacity/efforts', 'capacity/predictions', 'whatif/curve'].includes(`${tab}/${shown.key}`)) && (
+          // Short, as the load's (the runner's "mozesz mi je skrocic"): what it says in full when pointed at.
+          <p className="load-using muted small" role="note" aria-label={t('Curve model in use')} title={t('The curve of your bests and the predicted times come from {model}.', { model: curveName })}>
+            {t('Curve by')} <span className="by-load">{curveName}</span> · <Link href="/settings?tab=models">{t('Change it in Settings →')}</Link>
+          </p>
+        )}
+        {loadNoted && (
+          // Said once here, not again by each check beside it (the runner's "czy one sie nie duplikuja ... mozesz mi je skrocic"):
+          // what follows the choice and what does not, when pointed at.
+          <p className="load-using muted small" role="note" aria-label={t('Load model in use')} title={t('The load of a run is counted as {model}: every model that rests on the load follows that choice; Capacity and Aerobic do not depend on it.', { model: byLoad.name })}>
+            {t('Load by')} <span className="by-load">{byLoad.name}</span> · <Link href="/settings?tab=models">{t('Change it in Settings →')}</Link>
+          </p>
+        )}
+        <WhyBar key={`${tab}/${shown.key}`} models={shown.models} by={by} byLoad={loadNoted ? undefined : byLoad} />
+      </div>
       <Expandable className="pin-host perf-widget" title={`${t(TABS.find((tb) => tb.key === tab)!.name)} · ${t(shown.name)}`}>
         {/* A scenario lives in the link, so it is no widget of the Dashboard. */}
         {tab !== 'whatif' && <PinButton folder={folder} kind="perf" target={`${tab}/${shown.key}`} name={`${TABS.find((tb) => tb.key === tab)!.name} · ${shown.name}`} />}

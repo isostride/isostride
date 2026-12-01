@@ -9,9 +9,9 @@ import { distanceUnit, locale, localeTag, msg, number, paceUnit, t, tn, toDistan
 import { PATHS, readJson, isOutdated, markRunsSeen, readManifest, readNewRuns, type Manifest } from '@/lib/fs';
 import { type RunsIndex, ALGORITHM_VERSION } from '@/lib/kernel';
 import { date, duration, km, pace, time } from '@/lib/format';
-import { readGear, type Gear, readRunTags, saveRunTag, type RunTag, type RunTagsFile } from '@/lib/gear';
+import { readGear, type Gear, readRunTags, saveRunTag, tagKindsOf, type RunTag, type RunTagsFile } from '@/lib/gear';
 import { TagEditor } from './run/TagEditor';
-import { NO_SEARCH, isSearching, isoWeek, matchesSearch, monthsOf, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@/lib/log';
+import { NO_SEARCH, isSearching, isoWeek, matchesSearch, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@/lib/log';
 import type { IndexedRun } from '@/lib/kernel';
 import { LOAD_MODELS, readSettings } from '@/lib/settings';
 
@@ -128,6 +128,12 @@ function RunsPage() {
   const longest = Math.max(1, ...runs.map((r) => r.distance ?? 0));
   const totalKm = toDistance(runs.reduce((a, r) => a + r.distance, 0));
   const weeks = useMemo(() => weeksOf(index?.runs ?? []), [index]);
+  // The kinds of tag the filter offers, with the values the runs carry, the most carried first.
+  const tagKinds = useMemo(() => (tags ? tagKindsOf(tags.dictionary) : []).map((k) => {
+    const count = new Map<string, number>();
+    for (const r of index?.runs ?? []) { const v = runTagValue(r, k.id); if (v) count.set(v, (count.get(v) ?? 0) + 1); }
+    return { id: k.id, name: k.own ?? t(k.name), values: [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([v]) => v) };
+  }), [tags, index]);
 
   return (
     <div className="page wide-page">
@@ -159,7 +165,7 @@ function RunsPage() {
 
       {runs.length > 0 && (
         <RunsToolbar search={search} onSearch={setSearch} found={runs.filter(match).length} total={runs.length}
-          types={[...new Set(runs.map((r) => r.workoutType).filter((type): type is string => !!type))].sort()} months={view === 'calendar' ? monthsOf(weeks).map((m) => m.month) : []} />
+          kinds={tagKinds} months={view === 'calendar' ? monthsOf(weeks).map((m) => m.month) : []} />
       )}
       {loaded && runs.some((r) => fresh.has(r.id)) && (
         <div className="new-runs-bar">
@@ -195,7 +201,7 @@ function RunsPage() {
                     <td className="wide-col"><span className="chip">{hrFrom((r.heartRateSource ?? r.device).replace('COROS ', ''))}</span></td>
                     <td className="wide-col">{r.shoes ? <span className="chip" title={r.shoesOverridden ? t('set for this run') : t('by date')}>{r.shoes}{r.shoesOverridden ? ' ✎' : ''}</span> : <span className="muted">–</span>}</td>
                     <td className="wide-col">
-                      {[r.workoutType, r.techniqueCue].filter(Boolean).map((tag) => <span key={tag} className="chip" style={{ marginRight: 4 }}>{tag}</span>)}
+                      {[...new Set([r.workoutType, r.techniqueCue, ...Object.values(r.tags ?? {})].filter(Boolean))].map((tag) => <span key={tag} className="chip" style={{ marginRight: 4 }}>{tag}</span>)}
                       {r.note && <span className="muted" title={r.note}>✉</span>}
                     </td>
                     <td className="num muted wide-col" title={r.loadEstimated ? t('estimated from the duration: the run lacks what the load model needs') : undefined}>{r.load === null || r.load === undefined ? '–' : `${Math.round(r.load)}${r.loadEstimated ? '*' : ''}`}</td>
@@ -352,7 +358,30 @@ function Calendar({ weeks, match, searching, loadUnit, fresh }: { weeks: LogWeek
  * kalendarza i wyszuiwaniem treningow"): words, a workout type, a distance range, the count found,
  * and on the calendar a month to go to and today.
  */
-function RunsToolbar({ search, onSearch, found, total, types, months }: { search: RunSearch; onSearch: (s: RunSearch) => void; found: number; total: number; types: string[]; months: string[] }) {
+/**
+ * A bound of the distance (the runner's "wpisywanie dystansu nie dziala dobrze"): the text as typed is kept, a dot or a comma
+ * for the decimals ("10.5", "10,5"), so "10." or "10," does not lose its mark nor empty the field; the filter takes the number
+ * once it is one, none while the field is empty. A change from outside (Clear, a link) writes the field anew.
+ */
+function DistanceInput({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: number | null; onChange: (v: number | null) => void }) {
+  const [text, setText] = useState(value === null ? '' : String(value));
+  const parse = (x: string): number | null | undefined => {
+    const v = x.trim().replace(',', '.');
+    if (v === '') return null;
+    return /^\d*\.?\d*$/.test(v) && v !== '.' ? Number(v) : undefined;
+  };
+  useEffect(() => { if (parse(text) !== value) setText(value === null ? '' : String(value)); }, [value]);
+  const bad = parse(text) === undefined;
+  return (
+    <input type="text" inputMode="decimal" aria-label={label} placeholder={placeholder} value={text} aria-invalid={bad || undefined}
+      onChange={(e) => { setText(e.target.value); const v = parse(e.target.value); if (v !== undefined) onChange(v); }} />
+  );
+}
+
+/** A kind of tag as the runs' filter offers it: its id, its name, the values some run carries, the most carried first. */
+interface FilterKind { id: string; name: string; values: string[] }
+
+function RunsToolbar({ search, onSearch, found, total, kinds, months }: { search: RunSearch; onSearch: (s: RunSearch) => void; found: number; total: number; kinds: FilterKind[]; months: string[] }) {
   const set = (patch: Partial<RunSearch>) => onSearch({ ...search, ...patch });
   // The bar stays at the top while the calendar scrolls ("filtr powinien zostac przy przesuwaniu
   // kalendarza"); its height tells the calendar's sticky heads where to stay, under it.
@@ -365,33 +394,61 @@ function RunsToolbar({ search, onSearch, found, total, types, months }: { search
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const km = (v: string) => (v.trim() === '' || !Number.isFinite(Number(v)) ? null : Math.max(0, Number(v)));
   const goTo = (month: string) => document.querySelector(`.cal-month[data-month="${month}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const today = () => document.querySelector('.cal-week.current')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
+    // What narrows the runs at the left, what was found and where the calendar goes at the right (the runner's "popraw ten pasek
+    // filtrowania w runs pod wzgledem UX"): the words with their icon, a tag, the distance named as one group, the tags chosen
+    // as chips; then the count with Clear, and the calendar's month and Today apart, as they move and do not filter.
     <div ref={bar} className="runs-toolbar card" role="search" aria-label={t('Search runs')}>
-      <input className="runs-q" type="search" aria-label={t('Search words')} placeholder={t('Search title, note, type, shoes, date…')} value={search.text} onChange={(e) => set({ text: e.target.value })} />
-      <select aria-label={t('Workout type')} value={search.type ?? ''} onChange={(e) => set({ type: e.target.value || null })}>
-        <option value="">{t('All types')}</option>
-        {types.map((type) => <option key={type} value={type}>{type}</option>)}
-      </select>
-      <span className="runs-km">
-        <input type="number" min={0} step={0.5} aria-label={t('From {unit}', { unit: distanceUnit() })} placeholder={t('from')} value={search.minKm ?? ''} onChange={(e) => set({ minKm: km(e.target.value) })} />
-        <span className="muted">–</span>
-        <input type="number" min={0} step={0.5} aria-label={t('To {unit}', { unit: distanceUnit() })} placeholder={t('to')} value={search.maxKm ?? ''} onChange={(e) => set({ maxKm: km(e.target.value) })} />
-        <span className="muted small">{distanceUnit()}</span>
-      </span>
-      <span className="runs-found tnum" aria-live="polite">{isSearching(search) ? tn(total, '{found} of {n} run', '{found} of {n} runs', { found: number(found) }) : tn(total, '{n} run', '{n} runs')}</span>
-      {isSearching(search) && <button type="button" className="btn sm" onClick={() => onSearch(NO_SEARCH)}>{t('Clear')}</button>}
-      {months.length > 0 && (
-        <span className="runs-nav">
-          <select aria-label={t('Go to month')} value="" onChange={(e) => e.target.value && goTo(e.target.value)}>
-            <option value="">{t('Go to month…')}</option>
-            {months.map((m) => <option key={m} value={m}>{monthName(`${m}-01`)}</option>)}
-          </select>
-          <button type="button" className="btn sm" onClick={today}>{t('Today')}</button>
+      <div className="runs-filters">
+        <label className="runs-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <input className="runs-q" type="search" aria-label={t('Search words')} placeholder={t('Search title, note, tag, shoes, date…')} value={search.text} onChange={(e) => set({ text: e.target.value })} />
+        </label>
+        {/* Any tag, of any kind (the runner's "czy w runs moge filtrowac po tagach?"): picked from one list grouped by kind, each
+            a chip of the filter, all of them asked at once; a second value of a kind takes the first's place (a run has one). */}
+        <select className="runs-tag-select" aria-label={t('Filter by tag')} value="" onChange={(e) => {
+          const v = e.target.value;
+          const i = v.indexOf(':');
+          if (i > 0) set({ tags: [...search.tags.filter(([k]) => k !== v.slice(0, i)), [v.slice(0, i), v.slice(i + 1)]] });
+        }}>
+          <option value="">{t('+ Tag')}</option>
+          {kinds.filter((k) => k.values.length).map((k) => (
+            <optgroup key={k.id} label={k.name}>
+              {k.values.map((v) => <option key={v} value={`${k.id}:${v}`} disabled={search.tags.some(([kk, vv]) => kk === k.id && vv === v)}>{v}</option>)}
+            </optgroup>
+          ))}
+        </select>
+        <span className={`runs-km${search.minKm !== null || search.maxKm !== null ? ' on' : ''}`} role="group" aria-label={t('Distance')}>
+          <span className="runs-km-label">{t('Distance')}</span>
+          <DistanceInput label={t('From {unit}', { unit: distanceUnit() })} placeholder={t('min')} value={search.minKm} onChange={(minKm) => set({ minKm })} />
+          <span className="muted">–</span>
+          <DistanceInput label={t('To {unit}', { unit: distanceUnit() })} placeholder={t('max')} value={search.maxKm} onChange={(maxKm) => set({ maxKm })} />
+          <span className="muted small">{distanceUnit()}</span>
         </span>
-      )}
+        {search.tags.map(([k, v]) => {
+          const name = kinds.find((x) => x.id === k)?.name ?? k;
+          return (
+            <button key={`${k}:${v}`} type="button" className="runs-tag-chip" aria-label={t('Remove the filter {name}: {value}', { name, value: v })} title={t('Remove')} onClick={() => set({ tags: search.tags.filter(([kk, vv]) => kk !== k || vv !== v) })}>
+              <span className="muted">{name}:</span> {v} <span aria-hidden="true">×</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="runs-meta">
+        <span className={`runs-found tnum${isSearching(search) ? ' on' : ''}`} aria-live="polite">{isSearching(search) ? tn(total, '{found} of {n} run', '{found} of {n} runs', { found: number(found) }) : tn(total, '{n} run', '{n} runs')}</span>
+        {isSearching(search) && <button type="button" className="btn sm" onClick={() => onSearch(NO_SEARCH)}>{t('Clear')}</button>}
+        {months.length > 0 && (
+          <span className="runs-nav">
+            <select aria-label={t('Go to month')} value="" onChange={(e) => e.target.value && goTo(e.target.value)}>
+              <option value="">{t('Go to month…')}</option>
+              {months.map((m) => <option key={m} value={m}>{monthName(`${m}-01`)}</option>)}
+            </select>
+            <button type="button" className="btn sm" onClick={today}>{t('Today')}</button>
+          </span>
+        )}
+      </div>
     </div>
   );
 }

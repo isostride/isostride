@@ -13,9 +13,29 @@ export const CONTEXT_FIELDS = {
   heartRateSource: { label: msg('Heart rate sensor'), get: (i: BlockInstance) => i.context.run.heartRateSource },
   device: { label: msg('Watch'), get: (i: BlockInstance) => i.context.run.device },
   workoutType: { label: msg('Workout type'), get: (i: BlockInstance) => i.context.run.workoutType },
-  techniqueCue: { label: msg('Technique cue'), get: (i: BlockInstance) => i.context.run.techniqueCue },
+  techniqueCue: { label: msg('Form focus'), get: (i: BlockInstance) => i.context.run.techniqueCue },
 } as const;
-export type ContextField = keyof typeof CONTEXT_FIELDS;
+type BaseField = keyof typeof CONTEXT_FIELDS;
+/** A field of the context: one of the app's, or one of the runner's own kinds of tag ("tags.<kind id>"). */
+export type ContextField = BaseField | `tags.${string}`;
+
+/** An instance's value of a field of its context. */
+export function fieldValue(field: ContextField, i: BlockInstance): string | null {
+  return field.startsWith('tags.') ? i.context.run.tags?.[field.slice(5)] ?? null : CONTEXT_FIELDS[field as BaseField].get(i);
+}
+
+/** The fields an A/B comparison can split by: the app's, then the runner's kinds of tag some instance has. */
+export function contextFieldsOf(instances: BlockInstance[]): ContextField[] {
+  const kinds = [...new Set(instances.flatMap((i) => Object.keys(i.context.run.tags ?? {})))];
+  // i18n-ignore: a key of a kind of tag, not a text
+  return [...(Object.keys(CONTEXT_FIELDS) as BaseField[]), ...kinds.map((k) => `tags.${k}` as const)];
+}
+
+/** A field's name: the app's (shown with t()), a built-in kind or one of the runner's by the names given (by kind id). */
+export function fieldLabel(field: ContextField, names: Record<string, string> = {}): string {
+  if (field.startsWith('tags.')) return names[field.slice(5)] ?? t('Tag');
+  return names[field] ?? t(CONTEXT_FIELDS[field as BaseField].label);
+}
 
 export { contextValue } from '@/lib/blocks';
 export type ContextFilter = Partial<Record<ContextField, string | null>>;
@@ -57,8 +77,8 @@ export function selectInstances(all: BlockInstance[], definitionId: string, metr
     if (valueOf(i, metric) === null) reasons.push(t('{metric}: not recorded', { metric: metricLabel(metric).toLowerCase() }));
     for (const [field, want] of Object.entries(filter) as [ContextField, string | null | undefined][]) {
       if (want === undefined) continue;
-      const have = CONTEXT_FIELDS[field].get(i);
-      if (have !== want) reasons.push(t('filtered out: {field} is {value}', { field: t(CONTEXT_FIELDS[field].label).toLowerCase(), value: have ?? t('not set') }));
+      const have = fieldValue(field, i);
+      if (have !== want) reasons.push(t('filtered out: {field} is {value}', { field: fieldLabel(field).toLowerCase(), value: have ?? t('not set') }));
     }
     // Nesting: one fragment of a run enters a result once.
     const overlap = included.find((o) => o.runId === i.runId && i.start < o.end && o.start < i.end);

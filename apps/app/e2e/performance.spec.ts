@@ -33,7 +33,7 @@ test.describe('Performance model', () => {
     await expect(page.locator('.sidebar .brand-version')).toHaveText(shown);
     // Settings in tabs, zones first; gear and tags are tabs of it, not a screen of the navigation.
     await nav(page, 'Settings');
-    await expect(page.getByRole('tablist', { name: 'Settings sections' }).getByRole('tab')).toHaveText(['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Look & feel', 'Language & region', 'About']);
+    await expect(page.getByRole('tablist', { name: 'Settings sections' }).getByRole('tab')).toHaveText(['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Screens', 'Look & feel', 'Language & region', 'About']);
     await page.getByRole('tab', { name: 'About' }).click();
     const about = page.getByRole('region', { name: 'About IsoStride' });
     await expect(about).toContainText(`Version ${shown}`);
@@ -54,6 +54,9 @@ test.describe('Performance model', () => {
     // its range cannot be saved; set, it is kept in the data folder with the performance model.
     await page.getByRole('tab', { name: 'Models' }).click();
     const thresholds = page.getByRole('region', { name: 'Thresholds of the checks' });
+    // Folded at first ("thresholds i checks dodaktowo byl trzymal zwiniete"): opened by its line.
+    await expect(thresholds.getByText(/^all \d+ at their defaults$/)).toBeVisible();
+    await thresholds.getByText('Show the thresholds').click();
     const strap = thresholds.getByLabel('A heart rate strap in at least');
     await expect(strap).toHaveAttribute('placeholder', '80');
     // Save shows only when something is changed and not saved ("powinien sie pojawic gdy cos jest zmienione ale nie zapisane").
@@ -105,9 +108,15 @@ test.describe('Performance model', () => {
     await ask.getByRole('button', { name: 'Delete' }).click();
     await expect(tagsCard.getByRole('button', { name: 'Edit race' })).toHaveCount(0);
     // Added with Add.
-    await tagsCard.getByRole('textbox', { name: 'New workout type' }).fill('hills');
-    await tagsCard.getByRole('group', { name: 'Workout type' }).getByRole('button', { name: 'Add' }).click();
+    await tagsCard.getByRole('textbox', { name: 'New value of Workout type' }).fill('hills');
+    await tagsCard.getByRole('group', { name: 'Workout type' }).getByRole('button', { name: 'Add', exact: true }).click();
     await expect.poll(savedTypes).toEqual(['easy', 'long', 'threshold', 'intervals', 'hills']);
+    // A kind of tag of the runner's own ("dodaj mi mozliwosc dokladania nowych typow tagow"): named, then given a value in its row.
+    await tagsCard.getByRole('textbox', { name: 'Name of the new tag type' }).fill('Surface');
+    await tagsCard.getByRole('button', { name: 'Add type' }).click();
+    await tagsCard.getByRole('textbox', { name: 'New value of Surface' }).fill('trail');
+    await tagsCard.getByRole('group', { name: 'Surface' }).getByRole('button', { name: 'Add', exact: true }).click();
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/run-tags.json')).dictionary.kinds.map((k: { name: string; values: string[] }) => [k.name, k.values])).toEqual([['Surface', ['trail']]]);
     // The old address of Gear and tags opens the Gears tab; the old tabs' links the tabs that hold them now.
     await page.goto('/gear');
     await expect(page).toHaveURL(/\/settings\?tab=gears/);
@@ -139,7 +148,7 @@ test.describe('Performance model', () => {
     await gearForm.getByLabel('To (empty: in use)').fill('2026-06-30');
     await gearForm.getByRole('textbox', { name: 'Name' }).fill('Shoes B');
     await gearForm.getByRole('textbox', { name: 'Name' }).press('Enter');
-    await expect(page.locator('.banner')).toContainText('Renamed Shoes A to Shoes B');
+    await expect(page.locator('.toast-region .toast')).toContainText('Renamed Shoes A to Shoes B');
     await expect(gears.getByRole('button', { name: 'Edit Shoes B' })).toBeVisible();
     await expect(gears.locator('.gear-row', { hasText: 'Shoes B' })).toContainText('from 2026-01-01 to 2026-06-30');
     await expect(gears.locator('.gear-row', { hasText: 'Shoes B' }).getByText('in use')).toHaveCount(0);
@@ -147,11 +156,11 @@ test.describe('Performance model', () => {
     await gears.getByRole('button', { name: 'Edit Shoes B' }).click();
     await page.getByRole('dialog', { name: 'Edit Shoes B' }).getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('alertdialog', { name: 'Delete this gear?' }).getByRole('button', { name: 'Delete' }).click();
-    await expect(page.locator('.banner')).toContainText('Deleted Shoes B');
+    await expect(page.locator('.toast-region .toast')).toContainText('Deleted Shoes B');
     await expect(gears.getByRole('button', { name: 'Edit Shoes B' })).toHaveCount(0);
     await page.goto('/settings?tab=charts');
-    await expect(page.getByRole('tab', { name: 'Look & feel' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('region', { name: 'Charts' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Screens' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('region', { name: 'Chart', exact: true })).toBeVisible();
     await page.goto('/settings?tab=zones');
     await expect(page.getByRole('tab', { name: 'Metrics' })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('tab', { name: 'Tags' }).click();
@@ -241,10 +250,10 @@ test.describe('Performance model', () => {
     // On Load, a line names the model in use and leads to Settings.
     await nav(page, 'Performance');
     await tabs.getByRole('tab', { name: 'Load' }).click();
-    await expect(page.getByRole('note', { name: 'Load model in use' })).toContainText('counted as Power TSS');
-    // Under it, the load's trust, marked as following the load model; its "Why?" says what it now rests on: the critical power, and through it the best efforts.
+    await expect(page.getByRole('note', { name: 'Load model in use' })).toContainText('Load by Power TSS');
+    // Beside it, the load's trust, the model not named again ("czy one sie nie duplikuja"); its "Why?" says what it now rests on: the critical power, and through it the best efforts.
     const bar = page.getByRole('group', { name: 'How far to trust this' });
-    await expect(bar.locator('.why-item[data-model="form"] .by-load')).toHaveText('by Power TSS');
+    await expect(bar.locator('.why-item[data-model="form"] .by-load')).toHaveCount(0);
     await bar.getByRole('button', { name: /^Why\? Load of a run · Power TSS/ }).click();
     await expect(panel('Load of a run · Power TSS').getByRole('link', { name: /^Critical power and W′/ })).toBeVisible();
     await page.keyboard.press('Escape');
@@ -260,7 +269,7 @@ test.describe('Performance model', () => {
     // A run: its load and the form that morning.
     await openRun(page);
     await expect(page.locator('.run-load dd')).toHaveText(/^\d+\*? TSS$/);
-    await expect(page.locator('.run-figures')).toContainText(/form that morning[+−-]?\d+/);
+    await expect(page.locator('.sel-figures [data-figure="form"]')).toContainText(/form that morning[+−-]?\d+/);
 
     // From here on the views are drawn from the runs' summaries: no run file is opened.
     await nav(page, 'Performance');
@@ -355,7 +364,7 @@ test.describe('Performance model', () => {
     await expect(curve.locator('.curve-estimate')).toHaveCount(1);
     await expect(curve.locator('.curve-extrapolate')).toHaveCount(1);
     await expect(page.locator('.chart-note[data-model="riegel"]')).toBeVisible();
-    await expect(page.getByRole('note', { name: 'Curve model in use' })).toContainText('come from Riegel and critical speed');
+    await expect(page.getByRole('note', { name: 'Curve model in use' })).toContainText('Curve by Riegel and critical speed');
     await expect(page.locator('.chart-note').filter({ hasText: /^Critical speed [2-9]:\d\d \/km/ })).toBeVisible();
     await page.getByRole('group', { name: 'Curve of' }).getByRole('button', { name: 'Power' }).click();
     await expect(page.getByRole('img', { name: 'Your power curve' })).toBeVisible();
@@ -617,7 +626,7 @@ test.describe('Performance model', () => {
     expect(JSON.parse(await readText(page, '.isostride/user/settings.json')).performance).toMatchObject({ curve: 'whole' });
     // The predicted times follow it, and say so.
     await page.goto('/performance?tab=capacity&view=predictions');
-    await expect(page.getByRole('note', { name: 'Curve model in use' })).toContainText('come from Péronnet–Thibault and omni-domain', { timeout: 60_000 });
+    await expect(page.getByRole('note', { name: 'Curve model in use' })).toContainText('Curve by Péronnet–Thibault and omni-domain', { timeout: 60_000 });
     await expect(page.getByLabel('Predictions now')).toContainText(/10 km(\d+:)?\d+:\d\d/);
     const whole = await tenKm();
     expect(whole).not.toBe(riegel);

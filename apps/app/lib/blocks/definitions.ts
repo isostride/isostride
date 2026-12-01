@@ -130,10 +130,17 @@ export function definitionFromProfile(key: ProfileKey, now = new Date()): BlockD
  * carry): the runs a rule draws from, the workout type of a tag segment and its name of "Workout: …".
  * The others as they are.
  */
-export function renameInDefinitions(definitions: BlockDefinition[], field: 'workoutTypes' | 'techniqueCues' | 'shoes' | 'heartRateSources', from: string, to: string): BlockDefinition[] {
+export function renameInDefinitions(definitions: BlockDefinition[], field: 'workoutTypes' | 'techniqueCues' | 'shoes' | 'heartRateSources' | `tags.${string}`, from: string, to: string): BlockDefinition[] {
   return definitions.map((d) => {
     const p = d.params;
-    if (p.type === 'rule' && p.runs[field].includes(from)) return { ...d, params: { ...p, runs: { ...p.runs, [field]: p.runs[field].map((v) => (v === from ? to : v)) } } };
+    // A value of one of the runner's own kinds of tag ("tags.<kind id>").
+    if (field.startsWith('tags.')) {
+      const kind = field.slice(5);
+      const list = p.type === 'rule' ? p.runs.tags?.[kind] : undefined;
+      return p.type === 'rule' && list?.includes(from) ? { ...d, params: { ...p, runs: { ...p.runs, tags: { ...p.runs.tags, [kind]: list.map((v) => (v === from ? to : v)) } } } } : d;
+    }
+    const f = field as 'workoutTypes' | 'techniqueCues' | 'shoes' | 'heartRateSources';
+    if (p.type === 'rule' && p.runs[f].includes(from)) return { ...d, params: { ...p, runs: { ...p.runs, [f]: p.runs[f].map((v) => (v === from ? to : v)) } } };
     if (p.type === 'tag' && field === 'workoutTypes' && p.workoutType === from) return { ...d, name: d.name === tagName(from) ? tagName(to) : d.name, params: { ...p, workoutType: to } };
     return d;
   });

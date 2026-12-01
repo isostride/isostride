@@ -75,7 +75,7 @@ export const SEGMENTS: Dictionary = {
   Shoes: 'Buty',
   'Title contains': 'Tytuł zawiera',
   'e.g. COROS test': 'np. test COROS',
-  'Technique cue': 'Wskazówka techniki',
+  'Form focus': 'Akcent techniczny',
   // The source of the heart rate (wrist, strap), and the lower end of its range.
   'Heart rate from': 'Tętno z',
   Watch: 'Zegarek',

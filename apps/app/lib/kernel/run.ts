@@ -66,6 +66,8 @@ export interface RunContext {
   title: string | null;
   workoutType: string | null;
   techniqueCue: string | null;
+  /** the run's values of the runner's own kinds of tag, by kind id; left out with none */
+  tags?: Record<string, string>;
   note: string | null;
   /** the load of the days before the run, by the model of Settings: 3 and 7 days */
   load3: number;

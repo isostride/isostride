@@ -11,8 +11,8 @@ import { PATHS, readJson, readRunFile, markRunsSeen } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
 import { asRule, efficiencyOf, rangeStats, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
 import { date, duration, km, pace, time } from '@/lib/format';
-import { LOAD_MODELS, readSettings, zoneOf, zoneTint } from '@/lib/settings';
-import { runMetricsOf, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
+import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
+import { runMetric, runMetricsOf, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
 
 /** Pin to the Dashboard, in the board's corner: loaded after the screen, as the budget wants. */
 const PinButton = eager(() => import('../dashboard/PinButton').then((m) => m.PinButton));
@@ -120,7 +120,7 @@ function RunPage() {
   const [run, setRun] = useState<RunFile | null | undefined>(undefined);
   const [title, setTitle] = useState<string | null>(null);
   /** the run's workout type, technique cue and note, as the index holds them */
-  const [tagged, setTagged] = useState<{ workoutType: string | null; techniqueCue: string | null; note: string | null }>({ workoutType: null, techniqueCue: null, note: null });
+  const [tagged, setTagged] = useState<{ workoutType: string | null; techniqueCue: string | null; tags: string[]; note: string | null }>({ workoutType: null, techniqueCue: null, tags: [], note: null });
   /** the tags and the gear, read when the editor of the run's tags opens */
   const [tagEdit, setTagEdit] = useState<{ file: RunTagsFile; gear: Gear[] } | null>(null);
   /** read again after the run's tags are saved */
@@ -135,6 +135,15 @@ function RunPage() {
   // The D′ balance of the run, in a dialog (requirement "D′ balance of a run").
   const [balanceOpen, setBalanceOpen] = useState(false);
   const [effort, setEffort] = useState<{ load: number; estimated: boolean; unit: string; model: string; form: number } | null>(null);
+  // The figures of the statistics, as set in Settings, Screens (the runner's "kategoria run w ktorej bede mogl configurowac co ma
+  // byc wyswietlane"); read again when they are saved there.
+  const [figureKeys, setFigureKeys] = useState<RunFigure[]>(DEFAULT_RUN_FIGURES);
+  useEffect(() => {
+    const read = () => { readScreens(folder).then((s) => setFigureKeys(s.run)).catch(() => undefined); };
+    read();
+    window.addEventListener(SCREENS_CHANGED, read);
+    return () => window.removeEventListener(SCREENS_CHANGED, read);
+  }, [folder]);
   // The view the page opens with ("chce aby wszystko bylo endkodowane w url"): the link's, then the
   // run's memory, then the last choices made on any run. A run opened afresh, its link naming nothing
   // but the run (from the list, the calendar, the palette), starts clean: no selection, zoom, scale or
@@ -306,7 +315,7 @@ function RunPage() {
       setZones(s.zones);
       const row = idx?.runs.find((r) => r.id === id);
       setTitle(row?.title ?? null);
-      setTagged({ workoutType: row?.workoutType ?? null, techniqueCue: row?.techniqueCue ?? null, note: row?.note ?? null });
+      setTagged({ workoutType: row?.workoutType ?? null, techniqueCue: row?.techniqueCue ?? null, tags: Object.values(row?.tags ?? {}), note: row?.note ?? null });
       const model = LOAD_MODELS.find((m) => m.key === s.performance.load)!;
       setEffort(row && row.load !== null && row.load !== undefined ? { load: row.load, estimated: !!row.loadEstimated, unit: model.unit, model: model.name, form: row.form ?? 0 } : null);
     }).catch(() => setZones({}));
@@ -342,17 +351,11 @@ function RunPage() {
     });
     const laps = run.laps.map((l, i) => ({ from: l.start, to: l.end, label: t('Lap {n} · {km} {unit} · {time}', { n: i + 1, km: km(l.distance), unit: distanceUnit(), time: duration(l.duration) }), short: t('Lap {n} · {km} {unit}', { n: i + 1, km: km(l.distance), unit: distanceUnit() }) }));
     const wseries = seriesOf(run);
-    const hr = (run.samples.values.heartRate ?? []).filter((v): v is number => v !== null);
-    const avgHr = hr.length ? Math.round(hr.reduce((a, b) => a + b, 0) / hr.length) : null;
-    // Elevation gain from the 10 s windows (smoothed by them), climbs of at least 1 m.
-    let gain = 0;
-    const alt = (w.values.altitude ?? []).filter((v): v is number => v !== null);
-    for (let i = 1; i < alt.length; i++) if (alt[i] - alt[i - 1] > 0) gain += alt[i] - alt[i - 1];
     // The run's length: to its last record.
     const last = run.samples.t.length ? run.samples.t[run.samples.t.length - 1] : 0;
     const total = last > 0 ? last : w.start.length ? w.start[w.start.length - 1] + WINDOW_SECONDS : 1;
     const dmap = distanceMap(run.samples.t, run.samples.distance);
-    return { w, x, wx, total, dmap, flagged, laps, series, wseries, avgHr, gain: alt.length ? Math.round(gain) : null };
+    return { w, x, wx, total, dmap, flagged, laps, series, wseries };
     // The laps' names follow the language.
   }, [run, lang]);
 
@@ -428,14 +431,38 @@ function RunPage() {
   const shownStats = stats ? lines.flatMap((l) => { const v = stats.metrics[l.key as WindowKey]; return v ? [{ line: l, v }] : []; }) : [];
   // The key figures of the range ("popraw widget selection ... malo tam informacji").
   const covered = stats ? run.laps.flatMap((l, i) => (Math.min(l.end, stats.to) - Math.max(l.start, stats.from) > 1 ? [i + 1] : [])) : [];
-  const figures: [string, string, string][] = stats ? [
-    ['time', t('time'), duration(stats.seconds)],
-    ['moving', t('moving time'), duration(stats.moving)],
-    ['distance', t('distance'), stats.distance !== null ? `${km(stats.distance)} ${distanceUnit()}` : '–'],
-    ['elevation', t('elevation'), stats.ascent !== null ? `+${number(Math.round(toElevation(stats.ascent)))} / −${elevationText(stats.descent ?? 0)}` : '–'],
-    ['laps', covered.length > 1 ? t('laps') : t('lap'), covered.length === 0 ? '–' : t('{lap} of {n}', { lap: covered.length === 1 ? covered[0] : `${covered[0]}–${covered[covered.length - 1]}`, n: run.laps.length })],
-    ['share', t('of the run'), `${Math.round(((stats.to - stats.from) / total) * 100)} %`],
-  ] : [];
+  // As set in Settings, Screens: of the whole run with nothing selected, of the selection with one (the runner's "chce aby wszystko
+  // bylo na dole... jesli nie ma selection to statystyki sa z biegu jesli jest selection to z selection"); the whole run's distance,
+  // moving time and pace as its watch gives them; a figure of the run only (its load) or of a selection only (its laps), and a
+  // metric the run has none of (power), left out.
+  const statFigure = (k: RunFigure): { label: string; value: string; title?: string } | null => {
+    if (!stats) return null;
+    const only = RUN_FIGURES.find((f) => f.key === k)?.only;
+    if ((only === 'run' && selection) || (only === 'selection' && !selection)) return null;
+    const label = t(RUN_FIGURES.find((f) => f.key === k)!.name);
+    const of = (m: string, s: 'avg' | 'max' = 'avg') => { const v = stats.metrics[m]?.[s]; return v === undefined ? null : runMetric(m, run.metrics).format(v); };
+    const formText = effort ? `${effort.form > 0 ? '+' : ''}${number(effort.form)}` : '';
+    const distance = selection ? stats.distance : run.distance;
+    const moving = selection ? stats.moving : run.duration;
+    switch (k) {
+      case 'distance': return { label, value: distance !== null ? `${km(distance)} ${distanceUnit()}` : '–' };
+      case 'moving': return { label, value: duration(moving) };
+      case 'time': return { label, value: duration(stats.seconds) };
+      case 'pace': return { label, value: distance && moving ? `${pace(distance / moving)} ${paceUnit()}` : '–' };
+      case 'heartRate': return { label, value: of('heartRate') ?? '–' };
+      case 'maxHeartRate': return { label, value: of('heartRate', 'max') ?? '–' };
+      case 'elevation': return { label, value: stats.ascent !== null ? `+${number(Math.round(toElevation(stats.ascent)))} / −${elevationText(stats.descent ?? 0)}` : '–' };
+      case 'hrDrift': return { label, value: stats.decoupling === null ? '–' : `${signOf(stats.decoupling, 1)}${number(Math.abs(stats.decoupling), 1)} %`, title: t("HR drift: the efficiency (speed per heartbeat) of the selection's first half against its second, stops left out (Pa:HR decoupling); above 5 % the heart rate drifted up against the pace") };
+      case 'efficiency': return { label, value: of('efficiency') ?? '–' };
+      case 'cadence': { const v = of('cadence'); return v ? { label, value: v } : null; }
+      case 'power': { const v = of('power'); return v ? { label, value: v } : null; }
+      case 'load': return effort && { label, value: `${Math.round(effort.load)}${effort.estimated ? '*' : ''} ${effort.unit}`, title: effort.estimated ? t('{model}, estimated from the duration: the run lacks what the model needs; form that morning {form}', { model: t(effort.model), form: formText }) : t('{model}; form that morning {form}', { model: t(effort.model), form: formText }) };
+      case 'form': return effort && { label, value: formText };
+      case 'laps': return { label: covered.length > 1 ? t('laps') : t('lap'), value: covered.length === 0 ? '–' : t('{lap} of {n}', { lap: covered.length === 1 ? covered[0] : `${covered[0]}–${covered[covered.length - 1]}`, n: run.laps.length }) };
+      case 'share': return { label, value: `${Math.round(((stats.to - stats.from) / total) * 100)} %` };
+    }
+  };
+  const figures = figureKeys.flatMap((k) => { const f = statFigure(k); return f ? [{ key: k, ...f }] : []; });
   // The time in zones of each metric shown that has zones.
   const zoneBars: { line: RunLine; shares: number[] }[] = stats ? lines.flatMap((l) => {
     if (!l.zones?.length) return [];
@@ -446,29 +473,16 @@ function RunPage() {
   return (
     <div ref={pageRef} className="page run-page">
       <div className="page-head run-head">
-        <div>
+        {/* The back link a line of its own; the name, the actions and the labels on one axis under it (the runner's "wyrownaj w osi napisy"). */}
+        <div className="run-title">
           <div className="eyebrow"><Link href={back.href} onClick={goBack}>← {backName}</Link>{title && <span> · {date(run.startTime)} · {time(run.startTime)}</span>}</div>
           <h1>{title ?? <>{date(run.startTime)} <span className="muted">· {time(run.startTime)}</span></>}</h1>
         </div>
-        <dl className="run-figures">
-          <div><dt>{t('distance')}</dt><dd>{km(run.distance)} {distanceUnit()}</dd></div>
-          <div><dt>{t('moving time')}</dt><dd>{duration(run.duration)}</dd></div>
-          <div><dt>{t('average pace')}</dt><dd>{pace(run.distance / run.duration)} {paceUnit()}</dd></div>
-          <div><dt>{t('average heart rate')}</dt><dd>{view.avgHr ?? '–'}{view.avgHr ? ' bpm' : ''}</dd></div>
-          <div><dt>{t('elevation gain')}</dt><dd>{view.gain !== null ? elevationText(view.gain) : '–'}</dd></div>
-          {effort && <div className="run-load" title={(effort.estimated ? t('{model}, estimated from the duration: the run lacks what the model needs; form that morning {form}', { model: t(effort.model), form: `${effort.form > 0 ? '+' : ''}${number(effort.form)}` }) : t('{model}; form that morning {form}', { model: t(effort.model), form: `${effort.form > 0 ? '+' : ''}${number(effort.form)}` }))}><dt>{t('load')}</dt><dd>{Math.round(effort.load)}{effort.estimated ? '*' : ''} {effort.unit}</dd></div>}
-          {effort && <div><dt>{t('form that morning')}</dt><dd>{effort.form > 0 ? '+' : ''}{number(effort.form)}</dd></div>}
-        </dl>
-        <span className="spacer" />
-        <span className="chip">{run.device}</span>
-        <span className="chip">{tn(run.laps.length, '{n} lap', '{n} laps')}</span>
-        {run.temperature !== null && <span className="chip">{number(run.temperature)} °C</span>}
-        {[tagged.workoutType, tagged.techniqueCue].filter(Boolean).map((tag) => <span key={tag} className="chip run-tag">{tag}</span>)}
-        {tagged.note && <span className="muted small run-note" title={tagged.note}>✉ {tagged.note}</span>}
-        {/* What can be done with the run, a row of its own under what the run is (the runner's "te grupy przyciskow zlewaja
-            sie z iiny mi ... i to nie tylko w wersji mobile": they stood in one row with the watch, the laps and the tags, pills among pills). */}
+        {/* What can be done with the run, beside its name (the runner's "na gorze bedzie wtedy miejsce na przycisk tags & note,
+            compare run itp", 1 Dec 2026, the figures moved to the statistics), apart from the watch, the laps and the tags (the
+            runner's "te grupy przyciskow zlewaja sie z iiny mi": they stood in one row with them, pills among pills). */}
         <div className="run-actions" role="group" aria-label={t('Actions')}>
-          <button type="button" className="btn" onClick={() => void editTags()} title={t("The run's title, workout type, technique cue, shoes and a note")}>
+          <button type="button" className="btn" onClick={() => void editTags()} title={t("The run's title, workout type, form focus, shoes and a note")}>
             <ActionIcon d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z|M7.5 7.5h.01" />{t('Tags and note')}
           </button>
           <Link className="btn" href={`/compare?items=r:${run.id}:0`} title={t('Open this run in Compare, beside your segments and other runs')}>
@@ -479,6 +493,12 @@ function RunPage() {
           </button>
           <WorkoutLink run={run} />
         </div>
+        <span className="spacer" />
+        <span className="chip">{run.device}</span>
+        <span className="chip">{tn(run.laps.length, '{n} lap', '{n} laps')}</span>
+        {run.temperature !== null && <span className="chip">{number(run.temperature)} °C</span>}
+        {[...new Set([tagged.workoutType, tagged.techniqueCue, ...tagged.tags].filter(Boolean))].map((tag) => <span key={tag} className="chip run-tag">{tag}</span>)}
+        {tagged.note && <span className="muted small run-note" title={tagged.note}>✉ {tagged.note}</span>}
       </div>
       {balanceOpen && <BalanceDialog run={run} folder={folder} onClose={() => setBalanceOpen(false)} />}
       {tagEdit && <TagEditor title={title ?? `${date(run.startTime)} ${time(run.startTime)}`} tag={tagEdit.file.tags[id] ?? {}} gear={tagEdit.gear} dictionary={tagEdit.file.dictionary} onSave={(tag) => void saveTags(tag)} onCancel={() => setTagEdit(null)} />}
@@ -529,26 +549,18 @@ function RunPage() {
                 <CollapseButton onClick={closeFull} />
               </div>
             )}
-            <RunChart x={x} total={total} lines={lines} focus={focus} onFocus={setFocus} domain={domain} onDomain={setDomain} laps={laps}
-              blocks={blocks.filter((b) => showBlocks || b.id === pointed).map((b) => ({ from: b.start, to: b.end, ok: b.status === 'accepted', name: b.name }))}
-              cursor={cursor} onCursor={setCursor} selection={null} onSelect={select} head={head} height={full ? fullHeight : chartHeight} minLane={full ? 36 : undefined} layout={layout} axis={xAxis} dmap={dmap}
-              marks={Object.fromEntries(shownStats.map(({ line, v }) => [line.key, v]))} hot={hot} />
-            {/* The efforts of the runner's segments in this run, under the chart: pointed at, lit on it; clicked, selected. */}
-            {blocks.length > 0 && (
-              <div className="run-efforts" role="group" aria-label={t('Efforts of your segments in this run')}>
-                <span className="muted small">{t('Your segments here')}</span>
-                {blocks.map((b) => (
-                  <button key={b.id} type="button" className={`run-block${b.status === 'accepted' ? '' : ' rejected'}`} title={b.reasons.length ? t('Not counted: {reasons}', { reasons: b.reasons.map(reasonText).join(' · ') }) : t('Select it on the chart')}
-                    onMouseEnter={() => setPointed(b.id)} onMouseLeave={() => setPointed(null)} onFocus={() => setPointed(b.id)} onBlur={() => setPointed(null)} onClick={() => select({ from: b.start, to: b.end })}>
-                    <span className="dot" style={{ background: b.status === 'accepted' ? 'var(--ok)' : 'var(--muted)' }} />
-                    <b>{b.name}</b><span className="muted"> · min {Math.floor(b.start / 60)}–{Math.ceil(b.end / 60)} · {pace(b.metrics.speed)} {paceUnit()}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            {/* A segment pointed at in the list beside: its key over the chart, not a line under it that pushed the screen down
+                (the runner's "wyswietla sie informacja na wykresie ktore przesuwa ekran w dol, powinien byc overlay"). */}
+            <div className="run-chart-wrap">
+              <RunChart x={x} total={total} lines={lines} focus={focus} onFocus={setFocus} domain={domain} onDomain={setDomain} laps={laps}
+                blocks={blocks.filter((b) => showBlocks || b.id === pointed).map((b) => ({ from: b.start, to: b.end, ok: b.status === 'accepted', name: b.name }))}
+                cursor={cursor} onCursor={setCursor} selection={null} onSelect={select} head={head} height={full ? fullHeight : chartHeight} minLane={full ? 36 : undefined} layout={layout} axis={xAxis} dmap={dmap}
+                marks={Object.fromEntries(shownStats.map(({ line, v }) => [line.key, v]))} hot={hot} nameRow={blocks.length > 0} />
+              {pointed && !showBlocks && <div className="legend chart-overlay-note" aria-hidden="true"><span><i style={{ background: 'var(--band)', borderTop: '2px solid var(--series-1)' }} />{t('effort of a segment (top line: accepted)')}</span></div>}
+            </div>
             <div className="legend chart-foot">
               <span><i style={{ background: 'var(--surface-2)' }} />{t('alternate laps')}</span>
-              {(showBlocks || pointed) && <span><i style={{ background: 'var(--band)', borderTop: '2px solid var(--series-1)' }} />{t('effort of a segment (top line: accepted)')}</span>}
+              {showBlocks && <span><i style={{ background: 'var(--band)', borderTop: '2px solid var(--series-1)' }} />{t('effort of a segment (top line: accepted)')}</span>}
               <span>{touch ? t('each line on its own scale · drag sideways to select · two fingers to zoom and move · what is shown is the selection') : t('each line on its own scale · drag to select · scroll to zoom at the pointer · what is shown is the selection')}</span>
             </div>
           </div>
@@ -578,6 +590,22 @@ function RunPage() {
                 </table>
               </div>
             </div>
+            {/* The efforts of the runner's segments in this run, under the map and the laps (the runner's "w prawej kolumnie: mapa,
+                laps oraz segments"): pointed at, lit on the chart; clicked, selected. */}
+            {blocks.length > 0 && (
+              <div className="laps-panel segments-panel">
+                <div className="laps-head"><h3>{t('Segments')}</h3><span className="muted tnum">{blocks.length}</span><span className="muted small laps-hint">{t('click one to show it')}</span></div>
+                <div className="run-list run-efforts" role="group" aria-label={t('Efforts of your segments in this run')}>
+                  {blocks.map((b) => (
+                    <button key={b.id} type="button" className={`run-block${b.status === 'accepted' ? '' : ' rejected'}`} title={b.reasons.length ? t('Not counted: {reasons}', { reasons: b.reasons.map(reasonText).join(' · ') }) : t('Select it on the chart')}
+                      onMouseEnter={() => setPointed(b.id)} onMouseLeave={() => setPointed(null)} onFocus={() => setPointed(b.id)} onBlur={() => setPointed(null)} onClick={() => select({ from: b.start, to: b.end })}>
+                      <span className="dot" style={{ background: b.status === 'accepted' ? 'var(--ok)' : 'var(--muted)' }} />
+                      <b>{b.name}</b><span className="muted tnum">min {Math.floor(b.start / 60)}–{Math.ceil(b.end / 60)} · {pace(b.metrics.speed)} {paceUnit()}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -586,11 +614,6 @@ function RunPage() {
           <div className="range-head">
             <h3>{t(stats.what)}</h3>
             <span className="muted tnum range-span">{clock(stats.from)}–{clock(stats.to)}</span>
-            {selection && stats.decoupling !== null && (
-              <span className="chip tnum decoupling" title={t("Decoupling of pace from heart rate: the efficiency (speed per heartbeat) of the selection's first half against its second; above 5 % the heart rate drifted up against the pace")}>
-                {t('Pa:HR {value} %', { value: `${signOf(stats.decoupling, 1)}${number(Math.abs(stats.decoupling), 1)}` })}
-              </span>
-            )}
             <span className="spacer" />
             {selection && (
               <Link className="btn sm primary" title={t('Compare this part with the efforts like it in your other runs: the same route, or the same distance, terrain and pace')} href={`/compare?similar=${encodeURIComponent(`${id}~${selection.from}~${selection.to}`)}`}>
@@ -602,7 +625,7 @@ function RunPage() {
           <div className="range-body">
           <div className="range-side">
             <dl className="sel-figures">
-              {figures.map(([k, label, value]) => <div key={k} data-figure={k}><dt>{label}</dt><dd className="tnum">{value}</dd></div>)}
+              {figures.map((f) => <div key={f.key} data-figure={f.key} className={f.key === 'load' ? 'run-load' : undefined} title={f.title}><dt>{f.label}</dt><dd className="tnum">{f.value}</dd></div>)}
             </dl>
           </div>
           {shownStats.length ? (

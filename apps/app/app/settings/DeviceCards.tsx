@@ -22,40 +22,53 @@ function Choice<T extends string | boolean>({ name, hint, label, value, options,
 
 /**
  * How the run's chart draws (the runner's request of 21 Nov 2026: "ustawienia z charts przenies do
- * settings - charts"): its lines, their smoothing, its x axis, the kept blocks drawn on it. Kept in
+ * settings - charts"; in Settings, Screens, Run since 1 Dec 2026: "zobacz czy cos jeszcze tutaj przeniesc
+ * szcegolnie z look& feel"): its lines, their smoothing, its x axis, the kept blocks drawn on it. Kept in
  * this browser; every chart follows a change at once.
  */
-export function ChartsCard({ compare = true }: { /** the switches of Compare's Over time charts too (Settings; not the setup wizard) */ compare?: boolean } = {}) {
+export function RunChartCard() {
   const [chart, setChart] = useChartSettings();
   const set = <K extends keyof ChartSettings>(k: K) => (v: ChartSettings[K]) => setChart({ [k]: v } as Partial<ChartSettings>);
   return (
-    <section className="card display-card" aria-label={t('Charts')}>
-      <div className="settings-head"><div><h2>{t('Charts')}</h2><p className="muted small">{t('How the chart of a run draws. Kept in this browser; a run’s chart follows a change at once.')}</p></div></div>
+    <section className="card display-card" aria-label={t('Chart')}>
+      <div className="settings-head"><div><h2>{t('Chart')}</h2><p className="muted small">{t('How the chart of a run draws. Kept in this browser; a run’s chart follows a change at once.')}</p></div></div>
       <Choice name={t('Lines')} hint={t('Each metric in its own band, top to bottom, or all over the whole height on one another.')} label={t('Lines')} value={chart.layout} options={[['bands', t('Bands')], ['overlay', t('Overlaid')]]} onChange={set('layout')} />
       <Choice name={t('Line')} hint={t('Smooth: a rolling mean whose width follows the zoom. Raw: the 10 s windows as they are.')} label={t('Smoothing')} value={chart.smooth} options={[[true, t('Smooth')], [false, t('Raw')]]} onChange={set('smooth')} />
       <Choice name={t('X axis')} hint={t('By time, the distance under each tick; by distance, the time under each (a run without distance stays by time).')} label={t('X axis')} value={chart.axis} options={[['time', t('Time')], ['distance', t('Distance')]]} onChange={set('axis')} />
       <div className="display-row">
         <label htmlFor="chart-blocks">
           <div className="display-name">{t('Segments on the chart')}</div>
-          <div className="muted small">{t('Draw the efforts of every segment in the run; off, only the one pointed at in the chart menu.')}</div>
+          <div className="muted small">{t('Draw the efforts of every segment in the run; off, only the one pointed at in the list of segments.')}</div>
         </label>
         <input id="chart-blocks" type="checkbox" className="switch" checked={chart.blocks} onChange={(e) => setChart({ blocks: e.target.checked })} />
       </div>
-      {/* The Over time charts of Compare ("lacz punkty, linia trenigu ma byc w settingach"); in Settings, not in the setup wizard. */}
-      {compare && <><div className="display-row">
+    </section>
+  );
+}
+
+/**
+ * The Over time charts of Compare ("lacz punkty, linia trenigu ma byc w settingach"), in Settings, Screens,
+ * Compare: each segment's efforts joined, its trend line. Kept in this browser.
+ */
+export function OverTimeCard() {
+  const [chart, setChart] = useChartSettings();
+  return (
+    <section className="card display-card" aria-label={t('Over time charts')}>
+      <div className="settings-head"><div><h2>{t('Over time charts')}</h2><p className="muted small">{t('How the Over time charts of Compare draw. Kept in this browser.')}</p></div></div>
+      <div className="display-row">
         <label htmlFor="chart-join">
           <div className="display-name">{t('Join points')}</div>
-          <div className="muted small">{t('On the Over time charts of Compare: each segment’s efforts joined in date order.')}</div>
+          <div className="muted small">{t('Each segment’s efforts joined in date order.')}</div>
         </label>
         <input id="chart-join" type="checkbox" className="switch" checked={chart.join} onChange={(e) => setChart({ join: e.target.checked })} />
       </div>
       <div className="display-row">
         <label htmlFor="chart-trend">
           <div className="display-name">{t('Trend line')}</div>
-          <div className="muted small">{t('On the Over time charts of Compare: the fitted trend of each segment, its band the noise between its efforts.')}</div>
+          <div className="muted small">{t('The fitted trend of each segment, its band the noise between its efforts.')}</div>
         </label>
         <input id="chart-trend" type="checkbox" className="switch" checked={chart.trend} onChange={(e) => setChart({ trend: e.target.checked })} />
-      </div></>}
+      </div>
     </section>
   );
 }

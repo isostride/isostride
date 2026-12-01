@@ -22,6 +22,8 @@ export function ModelsCard() {
   const { folder } = useOpenFolder();
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<string | null>(null);
+  /** the thresholds unfolded by the runner: they stay so through a save */
+  const [unfolded, setUnfolded] = useState(false);
   /** what is saved, to tell a change not saved yet: only then is there a Save */
   const [saved, setSaved] = useState<string | null>(null);
   /** the texts as saved, to go back to with Cancel */
@@ -73,6 +75,13 @@ export function ModelsCard() {
       </div>
       {status && <p className="muted small models-status" role="status">{status}</p>}
       {bad.length > 0 && <p className="small models-bad" role="alert">{t('Out of range: {fields}.', { fields: bad.map((b) => `${t(b.f.label)} (${b.f.min}–${b.f.max})`).join('; ') })}</p>}
+      {/* Folded at first (the runner's "thresholds i checks dodaktowo byl trzymal zwiniete"): how many are the runner's own on its
+          line; open while one is wrong or not saved. */}
+      <details className="form-fold checks-fold" open={unfolded || bad.length > 0} onToggle={(e) => setUnfolded(e.currentTarget.open)}>
+        <summary>
+          <span className="fold-title">{t('Show the thresholds')}</span>
+          <span className="fold-note muted small">{Object.keys(base).length ? t('{n} of {all} set by you', { n: Object.keys(base).length, all: THRESHOLD_FIELDS.length }) : t('all {n} at their defaults', { n: THRESHOLD_FIELDS.length })}</span>
+        </summary>
       {groups.map((g) => (
         <div key={g} className="form-section" role="group" aria-label={t(g)}>
           <h3>{t(g)}</h3>
@@ -90,6 +99,7 @@ export function ModelsCard() {
           </div>
         </div>
       ))}
+      </details>
     </section>
   );
 }

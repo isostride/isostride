@@ -187,7 +187,7 @@ test.describe('Layout that fits a phone', () => {
 
     // Settings: its tabs.
     await nav(page, 'Settings');
-    for (const tab of ['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Look & feel', 'Language & region', 'About']) {
+    for (const tab of ['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Screens', 'Look & feel', 'Language & region', 'About']) {
       await page.getByRole('tab', { name: tab, exact: true }).click();
       await page.getByRole('region', { name: tab }).waitFor();
       await check(`Settings · ${tab}`, tab !== 'Tags');

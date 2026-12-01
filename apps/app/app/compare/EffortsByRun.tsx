@@ -12,9 +12,19 @@ import { distanceUnit, number, paceUnit, t, toPace } from '@/lib/i18n';
 const signed = (v: number, f: (x: number) => string) => { const a = f(Math.abs(v)); return `${/^[0.,]+$/.test(a) ? '±' : v > 0 ? '+' : '−'}${a}`; };
 
 /** A figure of the efforts as the table shows it: its values in a run, its mean there, how it is written and which way is better. */
+/** The least widths of the columns, px: the run's date, the count of efforts, a figure ("1→3 +0.146" under its mean). */
+const RUN_MIN = 150;
+const EFFORTS_MIN = 64;
+const FIGURE_MIN = 88;
+
 interface Figure {
   key: string;
+  /** its short name in the head, its unit under it, its full name when pointed at ("tabelka chyba jest zbyt szeroka") */
   label: string;
+  unit?: string;
+  name?: string;
+  /** a change of it as a share of its value means something (not of HR drift, itself a share) */
+  relative?: boolean;
   of: (x: RunEfforts) => (number | null)[];
   mean?: (x: RunEfforts) => number | null;
   fmt: (v: number) => string;
@@ -56,13 +66,13 @@ export function EffortsByRun({ efforts, columns, titleOf, isReference, totals = 
   /** a change of pace, kept in s/km, in seconds per the unit shown */
   const paceSeconds = (d: number) => seconds(toPace(d));
   const figures: Figure[] = [
-    { key: 'pace', label: t('Pace (min{unit})', { unit: paceUnit() }), of: (x) => x.pace, mean: (x) => x.meanPace, fmt: pace.tick, diff: paceSeconds, direction: 'lower', least: LEAST_CHANGE * pace.minSpan, drift: true },
-    { key: 'time', label: t('Time'), of: (x) => x.durations, ...(totals ? { mean: (x: RunEfforts) => x.durations.reduce((a, b) => a + b, 0) } : {}), fmt: duration, diff: seconds, direction: 'neutral', least: 0 },
-    { key: 'distance', label: t('Distance ({unit})', { unit: distanceUnit() }), of: (x) => x.distances, ...(totals ? { mean: (x: RunEfforts) => x.distances.reduce((a, b) => a + b, 0) } : {}), fmt: km, diff: (d) => `${signed(d, (v) => number(Math.round(v)))} m`, direction: 'neutral', least: 0 },
+    { key: 'pace', label: pace.short, unit: `min${paceUnit()}`, name: t('Pace (min{unit})', { unit: paceUnit() }), relative: true, of: (x) => x.pace, mean: (x) => x.meanPace, fmt: pace.tick, diff: paceSeconds, direction: 'lower', least: LEAST_CHANGE * pace.minSpan, drift: true },
+    { key: 'time', label: t('Time'), relative: true, of: (x) => x.durations, ...(totals ? { mean: (x: RunEfforts) => x.durations.reduce((a, b) => a + b, 0) } : {}), fmt: duration, diff: seconds, direction: 'neutral', least: 0 },
+    { key: 'distance', label: t('Distance'), unit: distanceUnit(), name: t('Distance ({unit})', { unit: distanceUnit() }), relative: true, of: (x) => x.distances, ...(totals ? { mean: (x: RunEfforts) => x.distances.reduce((a, b) => a + b, 0) } : {}), fmt: km, diff: (d) => `${signed(d, (v) => number(Math.round(v)))} m`, direction: 'neutral', least: 0 },
     ...held.map((m): Figure => {
       const v = view(m);
       // The unit in the head, not again in each change ("nachodzi na siebie").
-      return { key: m, label: v.name, of: (x) => x.metrics[m], fmt: v.tick, diff: v.invert ? seconds : (d) => signed(d, v.tick), direction: v.direction, least: LEAST_CHANGE * v.minSpan, drift: true };
+      return { key: m, label: v.short, unit: v.unit, name: v.name, relative: v.unit !== '%', of: (x) => x.metrics[m], fmt: v.tick, diff: v.invert ? seconds : (d) => signed(d, v.tick), direction: v.direction, least: LEAST_CHANGE * v.minSpan, drift: true };
     }),
   ];
   const cell = (v: number | null | undefined, f: (x: number) => string) => (v === null || v === undefined ? '–' : f(v));
@@ -81,7 +91,7 @@ export function EffortsByRun({ efforts, columns, titleOf, isReference, totals = 
     const b = meanOfRun(f, to);
     if (a === null || b === null) return <td key={f.key} className="num tnum">–</td>;
     const clear = f.direction !== 'neutral' && clearDifference(b - a, f.least, [betweenRuns(f)]);
-    return <td key={f.key} className={`num tnum${verdict(b - a, f.direction, clear)}`}>{f.diff(b - a)}{a !== 0 && <div className="reps-sub">{signed((b / a - 1) * 100, (v) => number(v, 1))}%</div>}</td>;
+    return <td key={f.key} className={`num tnum${verdict(b - a, f.direction, clear)}`}>{f.diff(b - a)}{a !== 0 && f.relative && <div className="reps-sub">{signed((b / a - 1) * 100, (v) => number(v, 1))}%</div>}</td>;
   };
   const shown = figures.filter((f) => columns.includes(f.key));
   const first = runs[0];
@@ -104,13 +114,17 @@ export function EffortsByRun({ efforts, columns, titleOf, isReference, totals = 
     return sortBy.asc ? c : -c;
   });
   const sortOn = (key: string) => setSortBy((s) => (s.key === key ? { key, asc: !s.asc } : { key, asc: key !== 'run' && key !== 'efforts' && shown.find((y) => y.key === key)?.direction === 'lower' }));
-  // The widths of the columns ("popracuj nad szerokoscia kolumn", "kolumna bieg za szeroka"): the run a sixth, the efforts narrow, the figures sharing the rest alike.
-  const widthOf = (key: string) => (key === 'run' ? '16%' : key === 'efforts' ? '7%' : `${77 / Math.max(1, shown.length)}%`);
-  const head = (key: string, label: string, num = true) => {
+  // The widths of the columns ("popracuj nad szerokoscia kolumn", "kolumna bieg za szeroka", "tabelka chyba jest zbyt szeroka"):
+  // the run and the efforts as wide as they need, the figures sharing the rest alike, none under RUN_MIN and FIGURE_MIN px.
+  const widthOf = (key: string) => (key === 'run' ? RUN_MIN : key === 'efforts' ? EFFORTS_MIN : undefined);
+  const head = (key: string, label: string, num = true, unit?: string, name?: string) => {
     const on = sortBy.key === key;
     return (
       <th key={key} className={`${num ? 'num' : 'reps-label'} sortable`} style={{ width: widthOf(key) }} aria-sort={on ? (sortBy.asc ? 'ascending' : 'descending') : 'none'}>
-        <button type="button" className="sort-head" onClick={() => sortOn(key)} title={t('Sort by {column}', { column: label })}>{label}<span className="sort-arrow" aria-hidden="true">{on ? (sortBy.asc ? '▲' : '▼') : ''}</span></button>
+        <button type="button" className="sort-head" onClick={() => sortOn(key)} title={t('Sort by {column}', { column: name ?? label })}>
+          <span className="sort-name">{label}<span className="sort-arrow" aria-hidden="true">{on ? (sortBy.asc ? '▲' : '▼') : ''}</span></span>
+          {unit && <span className="sort-unit">{unit}</span>}
+        </button>
       </th>
     );
   };
@@ -119,12 +133,12 @@ export function EffortsByRun({ efforts, columns, titleOf, isReference, totals = 
   return (
     // Its own scroll, as tall as the window at most: on a long list the head stays on top, the first column on the left ("header zawsze bedzie widoczny?").
     <div className="reps-scroll">
-      <table className="data reps-table" aria-label={t('Efforts by run')} style={{ minWidth: 170 + 70 + shown.length * 130 }}>
+      <table className="data reps-table" aria-label={t('Efforts by run')} style={{ minWidth: RUN_MIN + EFFORTS_MIN + shown.length * FIGURE_MIN }}>
         <thead>
           <tr>
             {head('run', t('Run'), false)}
             {head('efforts', t('Efforts'))}
-            {shown.map((f) => head(f.key, f.label))}
+            {shown.map((f) => head(f.key, f.label, true, f.unit, f.name))}
           </tr>
         </thead>
         <tbody>

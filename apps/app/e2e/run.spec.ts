@@ -141,9 +141,10 @@ test.describe('Run chart', () => {
     await expect(page.locator('.sel-figures [data-figure="time"] dd')).toHaveText((await lapRows.nth(1).locator('td').nth(2).textContent())!);
     // The selection widget filled (scenario "Selection widget filled"): the key figures of the lap and
     // the time in zones of heart rate (default zones), its shares adding up to 100 %.
-    // The left panel holds the range's own figures; a metric's average and zones are in its row.
-    for (const f of ['time', 'moving', 'distance', 'elevation', 'laps', 'share']) await expect(page.locator(`.sel-figures [data-figure="${f}"] dd`)).not.toHaveText('');
-    await expect(page.locator('.sel-figures [data-figure="pace"], .sel-figures [data-figure="heartRate"]')).toHaveCount(0);
+    // The left panel holds the figures set in Settings, Screens (all of the run's, the head's moved there: "chce aby wszystko bylo
+    // na dole"); a selection's laps and share, not the run's load.
+    for (const f of ['distance', 'moving', 'time', 'pace', 'heartRate', 'elevation', 'hrDrift', 'laps', 'share']) await expect(page.locator(`.sel-figures [data-figure="${f}"] dd`)).not.toHaveText('');
+    await expect(page.locator('.sel-figures [data-figure="load"], .sel-figures [data-figure="form"]')).toHaveCount(0);
     await expect(page.locator('.sel-figures [data-figure="laps"] dd')).toHaveText(`2 of ${lapCount}`);
     await expect(page.locator('.sel-figures [data-figure="share"] dd')).toHaveText(/^\d+ %$/);
     const hrZones = page.getByRole('table', { name: 'Statistics' }).getByRole('row', { name: /^Heart rate/ }).locator('.zone-bar');
@@ -232,7 +233,7 @@ test.describe('Run chart', () => {
     const cbox = (await chart.boundingBox())!;
     for (const t of await chart.locator('.mark-max text, .mark-min text').all()) expect((await t.boundingBox())!.y).toBeGreaterThanOrEqual(cbox.y);
     await expect(stats.getByRole('row', { name: /^Heart rate/ }).locator('.trend-cell')).toHaveText(/^[+−]\d+ bpm$/);
-    await expect(page.locator('.range-stats .decoupling')).toHaveText(/^Pa:HR [+−]\d+\.\d %$/);
+    await expect(page.locator('.sel-figures [data-figure="hrDrift"] dd')).toHaveText(/^[+−]\d+\.\d %$/);
     await page.mouse.move(0, 0);
     // The statistics' head holds no button, only Compare similar, which leads to Compare (Clear selection is at the top right of the chart).
     await expect(page.locator('.range-stats').getByRole('button')).toHaveCount(0);

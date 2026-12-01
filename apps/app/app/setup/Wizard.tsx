@@ -11,7 +11,7 @@ import type { RunsIndex } from '@/lib/kernel';
 import { autoMaxHr, criticalByRun, summariesCurrent, type LoadSummary } from '@/lib/load';
 import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@/lib/settings';
 import { LoadModelChoice } from '../performance/LoadModelPicker';
-import { ChartsCard, DisplayCard, LanguageCard } from '../settings/DeviceCards';
+import { DisplayCard, LanguageCard, RunChartCard } from '../settings/DeviceCards';
 import { LibraryPicker, SetupSteps, useMetrics } from '@/components';
 import { minSec } from '@/lib/kernel';
 
@@ -333,7 +333,7 @@ export function Wizard() {
             <div className="setup-device">
               <LanguageCard />
               <DisplayCard />
-              <ChartsCard compare={false} />
+              <RunChartCard />
             </div>
           </>
         )}

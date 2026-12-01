@@ -102,7 +102,7 @@ export function computeTrend(all: BlockInstance[], definitionId: string, metric:
 export function profiles(instances: BlockInstance[], metric: BlockMetric): { instance: BlockInstance; values: (number | null)[] }[] {
   return instances.map((i) => ({
     instance: i,
-    values: i.profile[metric].map((v) => (v === null ? null : metric === 'speed' || metric === 'effortPace' ? (v > 0 ? 1000 / v : null) : v)),
+    values: (i.profile[metric] ?? []).map((v) => (v === null ? null : metric === 'speed' || metric === 'effortPace' ? (v > 0 ? 1000 / v : null) : v)),
   }));
 }
 

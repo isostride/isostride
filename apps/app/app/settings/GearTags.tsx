@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useOpenFolder, runInWorker } from '@/lib/client';
-import { newGearId, readGear, renameTag, writeGear, type Gear, type GearType, readRunTags, writeRunTags, type RunTagsFile, type TagKind } from '@/lib/gear';
+import { BUILT_IN_KINDS, addKind, newKindId, suggestionsIn, newGearId, readGear, removeKind, renameKind, renameKindValue, tagKindsOf, withKindValues, writeGear, type Gear, type GearType, readRunTags, writeRunTags, type RunTagsFile, type TagKindInfo } from '@/lib/gear';
 import { readDefinitions, renameInDefinitions, writeDefinitions } from '@/lib/blocks';
 import { PATHS, readJson } from '@/lib/fs';
-import { EditButton, EditDialog, useConfirm } from '@/components';
-import { msg, number, t, tn } from '@/lib/i18n';
+import { EditButton, EditDialog, notify, useConfirm } from '@/components';
+import { locale, msg, number, t, tn } from '@/lib/i18n';
 import type { RunsIndex } from '@/lib/kernel';
 
 /** The kinds of gear, as keys shown with t(). */
@@ -26,7 +26,8 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   const [tags, setTags] = useState<RunTagsFile | null>(null);
   const [index, setIndex] = useState<RunsIndex | null | undefined>(undefined);
   const [draft, setDraft] = useState<Omit<Gear, 'id'>>({ name: '', type: 'shoes', from: '', to: null });
-  const [saved, setSaved] = useState<string | null>(null);
+  // What was done, in the app's notice at the bottom right (the runner's "powinienes uzyc generycznej notyfikacji ktora juz jest .. prawy dolny rog"), not a banner over the page.
+  const setSaved = (text: string) => notify({ text });
   /** the piece of gear being edited, with its fields as typed */
   const [editing, setEditing] = useState<Gear | null>(null);
   const [confirmDialog, confirm] = useConfirm();
@@ -71,12 +72,21 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
       await runInWorker('context', handle);
     });
   };
-  const addTag = (kind: TagKind, v: string) => saveTags((f) => ({ ...f, dictionary: { ...f.dictionary, [kind]: [...new Set([...f.dictionary[kind], v])] } }));
+  const addTag = (kind: string, v: string) => saveTags((f) => withKindValues(f, kind, (vs) => [...new Set([...vs, v])]));
 
   const counts = useMemo(() => {
     const c = new Map<string, number>();
     for (const r of index?.runs ?? []) {
-      for (const k of [r.shoesId, r.hrSensorId, r.workoutType, r.techniqueCue]) if (k) c.set(k, (c.get(k) ?? 0) + 1);
+      for (const k of [r.shoesId, r.hrSensorId]) if (k) c.set(k, (c.get(k) ?? 0) + 1);
+    }
+    return c;
+  }, [index]);
+  /** The runs carrying each value of each kind of tag, by "<kind id>:<value>". */
+  const tagCounts = useMemo(() => {
+    const c = new Map<string, number>();
+    for (const r of index?.runs ?? []) {
+      const values: [string, string | null | undefined][] = [['workoutType', r.workoutType], ['techniqueCue', r.techniqueCue], ...Object.entries(r.tags ?? {})];
+      for (const [k, v] of values) if (v) c.set(`${k}:${v}`, (c.get(`${k}:${v}`) ?? 0) + 1);
     }
     return c;
   }, [index]);
@@ -94,7 +104,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     setDraft({ name: '', type: draft.type, from: '', to: null });
   };
   /** The rules of the segments that name what is renamed follow it. */
-  const renameInRules = async (field: 'workoutTypes' | 'techniqueCues' | 'shoes' | 'heartRateSources', from: string, to: string) => {
+  const renameInRules = async (field: 'workoutTypes' | 'techniqueCues' | 'shoes' | 'heartRateSources' | `tags.${string}`, from: string, to: string) => {
     const defs = await readDefinitions(folder);
     const next = renameInDefinitions(defs, field, from, to);
     if (next.some((d, i) => d !== defs[i])) await writeDefinitions(folder, next);
@@ -109,11 +119,14 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     if (name !== g.name) await renameInRules(g.type === 'shoes' ? 'shoes' : 'heartRateSources', g.name, name);
     await saveGear(gear.map((x) => (x.id === g.id ? { ...editing, name } : x)), name !== g.name ? t('Renamed {from} to {to}', { from: g.name, to: name }) : t('Updated {name}', { name: g.name }));
   };
-  const renameTagTo = async (kind: TagKind, from: string, to: string) => {
+  /** A kind's field in the rules: a built-in one's list, one of the runner's under tags. */
+  // i18n-ignore: a key of a kind of tag, not a text
+  const ruleField = (kind: string) => BUILT_IN_KINDS.find((k) => k.id === kind)?.list ?? (`tags.${kind}` as const);
+  const renameTagTo = async (kind: string, from: string, to: string) => {
     if (!tags) return;
-    if (renameTag(tags, kind, from, to) === tags) return;
-    await renameInRules(kind, from, to.trim());
-    await saveTags((f) => renameTag(f, kind, from, to));
+    if (renameKindValue(tags, kind, from, to) === tags) return;
+    await renameInRules(ruleField(kind), from, to.trim());
+    await saveTags((f) => renameKindValue(f, kind, from, to));
     setSaved(t('Renamed {from} to {to}', { from, to: to.trim() }));
   };
   const remove = async (g: Gear) => {
@@ -122,20 +135,74 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     setEditing(null);
     await saveGear(gear.filter((x) => x.id !== g.id), t('Deleted {name}', { name: g.name }));
   };
-  const removeTag = async (kind: TagKind, v: string) => {
+  const removeTag = async (k: TagKindInfo, v: string) => {
     if (!tags) return;
-    const n = counts.get(v) ?? 0;
-    const goes = kind === 'workoutTypes' ? t('“{name}” goes from the workout types to choose from.', { name: v }) : t('“{name}” goes from the technique cues to choose from.', { name: v });
+    const kind = k.id;
+    const n = tagCounts.get(`${kind}:${v}`) ?? 0;
+    const goes = kind === 'workoutType' && !k.own ? t('“{name}” goes from the workout types to choose from.', { name: v }) : t('“{name}” goes from the values of {kind} to choose from.', { name: v, kind: kindName(k) });
     const kept = n ? tn(n, 'The {n} run tagged with it keep it until you change them.', 'The {n} runs tagged with it keep it until you change them.') : t('No run is tagged with it.');
     if (!(await confirm({ title: t('Delete this tag?'), message: `${goes} ${kept}`, confirm: t('Delete'), danger: true }))) return;
-    await saveTags((f) => ({ ...f, dictionary: { ...f.dictionary, [kind]: f.dictionary[kind].filter((x) => x !== v) } }));
+    await saveTags((f) => withKindValues(f, kind, (vs) => vs.filter((x) => x !== v)));
     setSaved(t('Deleted {name}', { name: v }));
+  };
+
+  // The kinds of tag (the runner's "dodaj mi mozliwosc dokladania nowych typow tagow ... teraz mam 2 hardcoded", 1 Dec 2026):
+  // the built-in two renamed ("Zostają, można zmienić nazwę"), the runner's own added, renamed and deleted.
+  const kindName = (k: TagKindInfo) => k.own ?? t(k.name);
+  const [newKind, setNewKind] = useState('');
+  /** the kind whose name is being edited, and the name as typed */
+  const [kindEdit, setKindEdit] = useState<{ kind: TagKindInfo; name: string } | null>(null);
+  const kindTaken = (name: string, except?: string) => !!tags && tagKindsOf(tags.dictionary).some((k) => k.id !== except && kindName(k).toLowerCase() === name.trim().toLowerCase());
+  const addKindNamed = async () => {
+    const name = newKind.trim();
+    if (!name || kindTaken(name)) return;
+    setNewKind('');
+    // One id for the screen's copy and the file's: the change is made to both (the value added next goes to the same kind).
+    const id = newKindId(tags!.dictionary);
+    await saveTags((f) => addKind(f, name, [], id));
+    setSaved(t('Added {name}', { name }));
+  };
+  /** A suggested kind added with its values, in the language in use. */
+  const addSuggestedKind = async (k: { name: string; values: string[] }) => {
+    const name = k.name;
+    if (kindTaken(name)) return;
+    const id = newKindId(tags!.dictionary);
+    await saveTags((f) => addKind(f, name, k.values, id));
+    setSaved(t('Added {name}', { name }));
+  };
+  const saveKind = async () => {
+    if (!kindEdit) return;
+    const { kind, name } = kindEdit;
+    setKindEdit(null);
+    if (kindTaken(name, kind.id) || (!kind.builtIn && !name.trim()) || name.trim() === kindName(kind)) return;
+    await saveTags((f) => renameKind(f, kind.id, name));
+    setSaved(name.trim() ? t('Renamed {from} to {to}', { from: kindName(kind), to: name.trim() }) : t('{name} has the app’s name again', { name: t(kind.name) }));
+  };
+  const deleteKind = async (k: TagKindInfo) => {
+    if (!tags || k.builtIn) return;
+    const runs = (index?.runs ?? []).filter((r) => r.tags?.[k.id]).length;
+    const defs = await readDefinitions(folder);
+    const using = defs.filter((d) => d.params.type === 'rule' && (d.params.runs.tags?.[k.id]?.length ?? 0) > 0);
+    const message = [
+      t('“{name}” and its values go from your tags.', { name: kindName(k) }),
+      runs ? tn(runs, 'The {n} run tagged with it loses it.', 'The {n} runs tagged with it lose it.') : t('No run is tagged with it.'),
+      using.length ? tn(using.length, 'The {n} segment that filters its runs by it no longer does.', 'The {n} segments that filter their runs by it no longer do.') : '',
+    ].filter(Boolean).join(' ');
+    setKindEdit(null);
+    if (!(await confirm({ title: t('Delete this tag type?'), message, confirm: t('Delete'), danger: true }))) return;
+    if (using.length) await writeDefinitions(folder, defs.map((d) => {
+      if (d.params.type !== 'rule' || !d.params.runs.tags?.[k.id]) return d;
+      const rest = { ...d.params.runs.tags };
+      delete rest[k.id];
+      return { ...d, params: { ...d.params, runs: { ...d.params.runs, tags: rest } } };
+    }));
+    await saveTags((f) => removeKind(f, k.id));
+    setSaved(t('Deleted {name}', { name: kindName(k) }));
   };
 
   return (
     <>
       {confirmDialog}
-      {saved && <div className="banner">✓ {saved}</div>}
 
       {/* Drawn once the runs are read: the time line of the gear spans their dates, not a guess first (layout shift 0). */}
       {part === 'gear' && index !== undefined && <div className="card gear-card" role="region" aria-label={t('Gears')}>
@@ -190,13 +257,47 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
       })()}
 
       {part === 'tags' && tags && (
-        <div className="card gear-card" role="region" aria-label={t('Tags')}>
-          <h3 className="gear-title">{t('Tags')}</h3>
-          <TagList label={t('Workout type')} newLabel={t('New workout type')} values={tags.dictionary.workoutTypes} counts={counts}
-            onAdd={(v) => addTag('workoutTypes', v)} onRename={(from, to) => renameTagTo('workoutTypes', from, to)} onDelete={(v) => void removeTag('workoutTypes', v)} />
-          <TagList label={t('Technique cue')} newLabel={t('New technique cue')} values={tags.dictionary.techniqueCues} counts={counts}
-            onAdd={(v) => addTag('techniqueCues', v)} onRename={(from, to) => renameTagTo('techniqueCues', from, to)} onDelete={(v) => void removeTag('techniqueCues', v)} />
-        </div>
+        // Every kind of tag a card of its own across the page's width (the runner's "popracuj nad ekranem settings->tags"): its
+        // name, whether it is the app's or the runner's, its values with their runs, a value added at its foot; a new kind last.
+        <section className="tags-page" role="region" aria-label={t('Tags')}>
+          <p className="muted small tags-intro">{t('Each kind of tag gives a run one value of it. Filter segments by them, split A/B by them, find runs by them.')}</p>
+          <div className="tag-kinds">
+            {tagKindsOf(tags.dictionary).map((k) => (
+              <TagList key={k.id} label={kindName(k)} builtIn={k.builtIn} newLabel={t('New value of {kind}', { kind: kindName(k) })} values={k.values} counts={new Map(k.values.map((v) => [v, tagCounts.get(`${k.id}:${v}`) ?? 0]))}
+                suggestions={k.builtIn ? suggestionsIn(locale())[k.id as 'workoutType' | 'techniqueCue'].filter((v) => !k.values.some((x) => x.toLowerCase() === v.toLowerCase())) : []}
+                runs={(index?.runs ?? []).filter((r) => (k.id === 'workoutType' ? r.workoutType : k.id === 'techniqueCue' ? r.techniqueCue : r.tags?.[k.id])).length}
+                onEditKind={() => setKindEdit({ kind: k, name: k.own ?? '' })}
+                onAdd={(v) => addTag(k.id, v)} onRename={(from, to) => renameTagTo(k.id, from, to)} onDelete={(v) => void removeTag(k, v)} />
+            ))}
+            {/* A kind of the runner's own: named here, its values added in its card as the built-in ones'. */}
+            <form className="card tag-kind-card tag-kind-new" aria-label={t('Add a tag type')} onSubmit={(e) => { e.preventDefault(); void addKindNamed(); }}>
+              <h3>{t('New tag type')}</h3>
+              <p className="muted small">{t('A kind of your own, e.g. surface, weather or company: its values added in its card.')}</p>
+              <div className="tag-value-new">
+                <input className="input" aria-label={t('Name of the new tag type')} placeholder={t('e.g. Surface')} value={newKind} aria-invalid={kindTaken(newKind)} onChange={(e) => setNewKind(e.target.value)} />
+                <button type="submit" className="btn primary sm" disabled={!newKind.trim() || kindTaken(newKind)}>{t('Add type')}</button>
+              </div>
+              {kindTaken(newKind) && <span className="small zone-err">{t('There is a tag type “{name}” already.', { name: newKind.trim() })}</span>}
+              {/* Kinds most runners keep, added with their values by a click; gone once added. */}
+              {suggestionsIn(locale()).kinds.some((k) => !kindTaken(k.name)) && (
+                <div className="tag-suggestions" role="group" aria-label={t('Suggested tag types')}>
+                  <span className="muted small">{t('Suggestions')}</span>
+                  {suggestionsIn(locale()).kinds.filter((k) => !kindTaken(k.name)).map((k) => (
+                    <button key={k.name} type="button" className="tag-suggestion" aria-label={t('Add {name}', { name: k.name })} title={k.values.join(', ')} onClick={() => void addSuggestedKind(k)}>+ {k.name}</button>
+                  ))}
+                </div>
+              )}
+            </form>
+          </div>
+          {kindEdit && (
+            <EditDialog kind="tag" kindLabel={t('Tag type')} title={kindName(kindEdit.kind)} onSave={() => void saveKind()} onCancel={() => setKindEdit(null)}
+              onDelete={kindEdit.kind.builtIn ? undefined : () => void deleteKind(kindEdit.kind)} canSave={!kindTaken(kindEdit.name, kindEdit.kind.id) && (kindEdit.kind.builtIn || !!kindEdit.name.trim())}>
+              <label className="edit-field">{t('Name')}<input className="input" value={kindEdit.name} placeholder={kindEdit.kind.builtIn ? t(kindEdit.kind.name) : undefined} aria-invalid={kindTaken(kindEdit.name, kindEdit.kind.id)} onChange={(e) => setKindEdit({ ...kindEdit, name: e.target.value })} /></label>
+              {kindTaken(kindEdit.name, kindEdit.kind.id) ? <span className="edit-hint zone-err">{t('There is a tag type “{name}” already.', { name: kindEdit.name.trim() })}</span>
+                : <span className="edit-hint">{kindEdit.kind.builtIn ? t('A tag type of the app: it can be renamed, not deleted. Empty: its own name.') : t('Its values on the runs and in the segments’ rules stay as they are.')}</span>}
+            </EditDialog>
+          )}
+        </section>
       )}
     </>
   );
@@ -207,7 +308,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
  * Enter, left with Cancel or Esc, the tag deleted with Delete after asking (deleting is in the editor,
  * as for every list: "w samym edit jest usuwanie"); a name added with Add or Enter.
  */
-function TagList({ label, newLabel, values, counts, onAdd, onRename, onDelete }: { label: string; newLabel: string; values: string[]; counts: Map<string, number>; onAdd: (v: string) => void; onRename: (from: string, to: string) => void; onDelete: (v: string) => void }) {
+function TagList({ label, builtIn, newLabel, values, counts, runs, suggestions = [], onAdd, onRename, onDelete, onEditKind }: { label: string; builtIn: boolean; newLabel: string; values: string[]; counts: Map<string, number>; /** the runs tagged with any of its values */ runs: number; /** values offered to add with a click */ suggestions?: string[]; onAdd: (v: string) => void; onRename: (from: string, to: string) => void; onDelete: (v: string) => void; /** the kind's own name edited */ onEditKind?: () => void }) {
   const [text, setText] = useState('');
   /** the tag being renamed, and its new name as typed */
   const [editing, setEditing] = useState<{ from: string; to: string } | null>(null);
@@ -216,8 +317,14 @@ function TagList({ label, newLabel, values, counts, onAdd, onRename, onDelete }:
   const adding = text.trim() && !values.includes(text.trim());
   const add = () => { if (adding) { onAdd(text.trim()); setText(''); } };
   return (
-    <div className="tag-row" role="group" aria-label={label}>
-      <span className="tag-label muted">{label}</span>
+    <section className="card tag-kind-card" role="group" aria-label={label}>
+      <header className="tag-kind-head">
+        <h3>{label}</h3>
+        <span className={`figure-badge${builtIn ? '' : ' compared'}`}>{builtIn ? t('built-in') : t('yours')}</span>
+        <span className="spacer" />
+        <span className="muted small tnum">{tn(values.length, '{n} value', '{n} values')} · {tn(runs, '{n} run', '{n} runs')}</span>
+        {onEditKind && <EditButton small name={label} onClick={onEditKind} />}
+      </header>
       {editing && (
         <EditDialog kind="tag" kindLabel={label} title={editing.from} onSave={save} onCancel={() => setEditing(null)} onDelete={() => { const v = editing.from; setEditing(null); onDelete(v); }} canSave={!!editing.to.trim() && !taken(editing.to)}>
           <label className="edit-field">{t('Name')}<input className="input" value={editing.to} aria-invalid={taken(editing.to)} onChange={(e) => setEditing({ ...editing, to: e.target.value })} /></label>
@@ -225,16 +332,28 @@ function TagList({ label, newLabel, values, counts, onAdd, onRename, onDelete }:
             : <span className="edit-hint">{t('Runs tagged with it, and segments whose rules name it, take the new name.')}</span>}
         </EditDialog>
       )}
-      {values.map((v) => (
-        <span key={v} className="chip">
-          {v} · {number(counts.get(v) ?? 0)}{' '}
-          <EditButton small name={v} onClick={() => setEditing({ from: v, to: v })} />
-        </span>
-      ))}
-      <form className="tag-new" aria-label={t('Add to {list}', { list: label })} onSubmit={(e) => { e.preventDefault(); add(); }}>
-        <input aria-label={newLabel} placeholder={t('New tag')} value={text} onChange={(e) => setText(e.target.value)} className="tag-add" />
+      {values.length ? (
+        <ul className="tag-values">
+          {values.map((v) => (
+            <li key={v} className="tag-chip">
+              <span className="tag-chip-name">{v}</span>
+              <span className="tag-chip-count tnum" title={tn(counts.get(v) ?? 0, '{n} run', '{n} runs')}>{number(counts.get(v) ?? 0)}</span>
+              <EditButton small name={v} onClick={() => setEditing({ from: v, to: v })} />
+            </li>
+          ))}
+        </ul>
+      ) : <p className="muted small tag-values-empty">{t('No values yet: add the first below.')}</p>}
+      {/* What a built-in kind usually holds and this one does not yet: added with a click. */}
+      {suggestions.length > 0 && (
+        <div className="tag-suggestions" role="group" aria-label={t('Suggestions for {kind}', { kind: label })}>
+          <span className="muted small">{t('Suggestions')}</span>
+          {suggestions.map((v) => <button key={v} type="button" className="tag-suggestion" aria-label={t('Add {name}', { name: v })} onClick={() => onAdd(v)}>+ {v}</button>)}
+        </div>
+      )}
+      <form className="tag-value-new" aria-label={t('Add to {list}', { list: label })} onSubmit={(e) => { e.preventDefault(); add(); }}>
+        <input className="input" aria-label={newLabel} placeholder={t('New tag')} value={text} onChange={(e) => setText(e.target.value)} />
         <button type="submit" className="btn sm" disabled={!adding}>{t('Add')}</button>
       </form>
-    </div>
+    </section>
   );
 }

@@ -52,7 +52,8 @@ function fingerprint(text: string): string {
 }
 
 /** A run as detection reads it: its id and the fields a rule's filter or a suggestion looks at. */
-const runKey = (r: IndexedRun) => fingerprint(JSON.stringify([r.id, r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps]));
+// The runner's own kinds of tag only when a run has one: the keys of runs without stay as they were.
+const runKey = (r: IndexedRun) => fingerprint(JSON.stringify([r.id, r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps, ...(r.tags ? [r.tags] : [])]));
 /**
  * A run as one block reads it: its id (its figures do not change) and the fields the block's filter
  * looks at, only those (a suggestion filters by none but a workout type: new shoes leave its counts).
@@ -64,6 +65,7 @@ function runKeyFor(def: BlockDefinition, r: IndexedRun): string {
     f.title.trim() ? r.title ?? null : 0,
     f.workoutTypes.length ? r.workoutType ?? null : 0,
     f.techniqueCues.length ? r.techniqueCue ?? null : 0,
+    ...Object.entries(f.tags ?? {}).filter(([, list]) => list.length).map(([kind]) => r.tags?.[kind] ?? null),
     f.shoes.length ? r.shoes ?? null : 0,
     f.heartRateSources.length ? r.heartRateSource ?? null : 0,
     f.devices.length ? r.device : 0,
@@ -91,7 +93,7 @@ function withContext(i: BlockInstance, row: IndexedRun | undefined): BlockInstan
     ...i,
     context: {
       ...i.context,
-      run: { ...run, shoes: row.shoes ?? null, heartRateSource: row.heartRateSource ?? `wrist (${run.device})`, workoutType: row.workoutType ?? null, techniqueCue: row.techniqueCue ?? null },
+      run: { ...run, shoes: row.shoes ?? null, heartRateSource: row.heartRateSource ?? `wrist (${run.device})`, workoutType: row.workoutType ?? null, techniqueCue: row.techniqueCue ?? null, ...(row.tags ? { tags: row.tags } : { tags: undefined }) },
       day: { ...day, load3: row.load3 ?? 0, load7: row.load7 ?? 0, form: row.form ?? 0 },
     },
   };
@@ -285,8 +287,8 @@ export async function instancesOf(folder: DataFolder, defs: BlockDefinition[], o
 }
 
 /** The context fields of a run that detection reads: a rule's run filter, a tag block, the suggestions. */
-export type DetectionField = 'title' | 'workoutType' | 'techniqueCue' | 'shoes' | 'heartRateSource';
-export const DETECTION_FIELDS: DetectionField[] = ['title', 'workoutType', 'techniqueCue', 'shoes', 'heartRateSource'];
+export type DetectionField = 'title' | 'workoutType' | 'techniqueCue' | 'shoes' | 'heartRateSource' | 'tags';
+export const DETECTION_FIELDS: DetectionField[] = ['title', 'workoutType', 'techniqueCue', 'shoes', 'heartRateSource', 'tags'];
 
 /** The detection fields whose value changed in some run between two versions of the index. */
 export function changedFields(before: IndexedRun[], after: IndexedRun[]): Set<DetectionField> {
@@ -294,7 +296,8 @@ export function changedFields(before: IndexedRun[], after: IndexedRun[]): Set<De
   const out = new Set<DetectionField>();
   for (const r of after) {
     const o = old.get(r.id);
-    for (const f of DETECTION_FIELDS) if (!o || (o[f] ?? null) !== (r[f] ?? null)) out.add(f);
+    const value = (x: IndexedRun, f: DetectionField) => (f === 'tags' ? JSON.stringify(x.tags ?? null) : x[f] ?? null);
+    for (const f of DETECTION_FIELDS) if (!o || value(o, f) !== value(r, f)) out.add(f);
   }
   if (before.some((r) => !after.some((a) => a.id === r.id))) DETECTION_FIELDS.forEach((f) => out.add(f));
   return out;
@@ -310,6 +313,7 @@ export function needsDetection(defs: BlockDefinition[], changed: Set<DetectionFi
     if (d.status !== 'active' || d.params.type !== 'rule') return false;
     const f = d.params.runs;
     return (changed.has('title') && f.title.trim() !== '') || (changed.has('techniqueCue') && f.techniqueCues.length > 0)
+      || (changed.has('tags') && Object.values(f.tags ?? {}).some((list) => list.length > 0))
       || (changed.has('shoes') && f.shoes.length > 0) || (changed.has('heartRateSource') && f.heartRateSources.length > 0);
   });
 }

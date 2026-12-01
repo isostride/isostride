@@ -1158,6 +1158,21 @@
     { "element": "f8a02b16-3186-40eb-b32f-280d7e19e209", "name": "Site and app name Radical", "tests": [
       "e2e/site.spec.ts › Site without layout shift › Site and app name Radical",
       "e2e/performance.spec.ts › Performance model › Load model set and form drawn"
+    ] },
+    { "element": "f32f017c-977c-4343-9575-4a03f7a8f211", "name": "Run figures kept", "tests": [
+      "tests/unit/run-figures.test.ts › Run figures and HR drift › Figures kept: known ones, once each, in the order given; none saved, the default"
+    ] },
+    { "element": "4189f157-a7a4-4feb-a581-8ff3857d4361", "name": "HR drift compared", "tests": [
+      "tests/unit/run-figures.test.ts › Run figures and HR drift › A figure that is a metric of a segment is one the Compare screen compares"
+    ] },
+    { "element": "f10a2591-7090-43e4-ad4f-d140c9f38b16", "name": "Tag kind added and used", "tests": [
+      "tests/unit/tag-kinds.test.ts"
+    ] },
+    { "element": "d299c03e-93ba-4fb6-91f9-3cef71171b58", "name": "Runs filtered by tags", "tests": [
+      "tests/unit/search.test.ts › Search runs › Runs matched by a search"
+    ] },
+    { "element": "cee3fc55-f9b9-426a-ab94-99eeac09fe0a", "name": "Screens tab before Look & feel", "tests": [
+      "tests/unit/links.test.ts › Settings in tabs › Links lead to a tab there is"
     ] }
   ]
 }

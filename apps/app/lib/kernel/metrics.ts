@@ -44,12 +44,21 @@ export const KNOWN_METRICS: Record<string, MetricInfo> = Object.fromEntries([
   known('respirationRate', 'Respiration rate', 'Respiration', 'brpm', 'neutral', 0, 4),
   known('temperature', 'Temperature', 'Temperature', '°C', 'neutral', 0, 2),
   known('efficiency', 'Efficiency', 'Efficiency', 'm/beat', 'higher', 3, 0.1, { origin: 'derived' }),
+  // The drift of the heart rate against the pace over a stretch, % (Pa:HR decoupling; lib/blocks decouplingOf).
+  known('hrDrift', 'HR drift', 'HR drift', '%', 'lower', 1, 4, { origin: 'derived' }),
   known('effortPace', 'Effort pace', 'Effort pace', 'min/km', 'lower', 0, 20, { origin: 'developer', display: 'pace' }),
   known('legSpringStiffness', 'Leg spring stiffness', 'Leg stiffness', 'kN/m', 'higher', 1, 1, { origin: 'developer' }),
 ].map((m) => [m.key, m]));
 
 /** Metrics that describe the ground or the day rather than the running: no block or zone of their own. */
 export const CONTEXT_METRICS: readonly string[] = ['altitude', 'temperature'];
+
+/**
+ * Metrics of a whole stretch, not of a moment (the runner's "brakujaca metryka to hr drift", 1 Dec 2026):
+ * a segment's, a lap's or a run's one value, compared on the Compare screen; no series on the chart, no zones, no
+ * condition of a rule.
+ */
+export const STRETCH_METRICS: readonly string[] = ['hrDrift'];
 
 /** "verticalRatio" → "Vertical ratio"; a developer field's own name is kept as it is. */
 export function nameOfField(field: string): string {

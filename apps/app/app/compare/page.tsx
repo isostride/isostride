@@ -305,7 +305,7 @@ function AnalysisPage() {
     const names = new Map(blocks.map((i) => [defId(i), label(i)]));
     const mine = all.filter((i) => names.has(i.definitionId));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([instancesCsv(mine, names)], { type: 'text/csv' }));
+    a.href = URL.createObjectURL(new Blob([instancesCsv(mine, names, Object.fromEntries((options.kinds ?? []).map((k) => [k.id, k.name])))], { type: 'text/csv' }));
     a.download = 'analysis-instances.csv';
     a.click();
     URL.revokeObjectURL(a.href);

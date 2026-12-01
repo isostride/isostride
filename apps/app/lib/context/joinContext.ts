@@ -22,6 +22,7 @@ export function contextFor(row: RunIndexRow, gear: Gear[], tags: RunTagsFile, da
     title: tag.title ?? null,
     workoutType: tag.workoutType ?? null,
     techniqueCue: tag.techniqueCue ?? null,
+    ...(tag.extra && Object.keys(tag.extra).length ? { tags: { ...tag.extra } } : {}),
     note: tag.note ?? null,
     load3: ds?.load3 ?? 0,
     load7: ds?.load7 ?? 0,

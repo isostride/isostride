@@ -210,10 +210,12 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 /* The scrollbar's room kept when a page is short too: a page that grows as its data come does not narrow (layout shift 0). */
-html { -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; scrollbar-gutter: stable; }
+/* The gutter is painted in the page's own colour (the runner's "widzisz pionowy pasek po prawej?": with the scrollbars always
+   shown, the room kept was a strip of another colour beside the wash of the top right). */
+html { -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; scrollbar-gutter: stable; background-color: var(--bg); }
 body {
   /* a faint two-colour wash at the top of the page, fixed behind the content */
-  background: radial-gradient(1100px 520px at 8% -10%, var(--wash-1), transparent 62%), radial-gradient(900px 460px at 100% -6%, var(--wash-2), transparent 58%), var(--bg);
+  background: radial-gradient(1100px 520px at 8% -10%, var(--wash-1), transparent 62%), radial-gradient(900px 460px at calc(100% - 540px) -6%, var(--wash-2), transparent 58%), var(--bg);
   background-attachment: fixed;
   color: var(--text);
   font: 14px/1.5 var(--font);
@@ -568,12 +570,12 @@ table.data.changes th { position: static; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .page.run-page { max-width: none; padding: 18px 24px 20px; }
 .run-head { margin-bottom: 12px; gap: 10px 14px; flex-wrap: wrap; }
+/* The back link above, the name, the actions and the labels centred on one line under it (the runner's "wyrownaj w osi
+   napisy": the buttons and the labels stood centred on the back link and the name together, above the name's axis). */
+.run-title { display: contents; }
+.run-head > .run-title > .eyebrow { flex: 1 1 100%; margin-bottom: -8px; }
 /* The run's tags and note in its head, edited there as on the Runs list ("dolozenie tagu, notatki ... tylko z widoku listy runs"). */
 .run-note { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.run-figures { display: flex; gap: 22px; margin: 0 0 0 18px; padding-left: 18px; border-left: 1px solid var(--line); }
-.run-figures > div { display: flex; flex-direction: column-reverse; }
-.run-figures dt { color: var(--muted); font-size: 11.5px; }
-.run-figures dd { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .run-board { padding: 10px 16px 12px; }
 .run-board .metrics-bar { position: static; margin-bottom: 4px; }
 .run-board .metric-picker .pill { height: 26px; padding: 0 10px; font-size: 12px; }
@@ -601,7 +603,6 @@ table.stats-grid td, table.stats-grid th { padding-top: 6px; padding-bottom: 6px
   .run-top { grid-template-columns: 1fr; }
   .laps-panel, .run-list { flex: none; }
   .run-list { max-height: 260px; }
-  .run-figures { margin-left: 0; padding-left: 0; border-left: 0; flex-wrap: wrap; }
 }
 
 /* Settings: zones */
@@ -758,13 +759,32 @@ table.stats-grid td { white-space: nowrap; }
 .page.wide-page { max-width: none; }
 
 /* Runs: the search and browsing bar ("przesukiwaniem kalendarza i wyszuiwaniem treningow"). */
-.runs-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 12px; position: sticky; top: var(--topbar); z-index: 4; border-top-left-radius: 0; border-top-right-radius: 0; box-shadow: var(--shadow); background: var(--glass-card); backdrop-filter: blur(16px) saturate(1.5); }
-.runs-toolbar .runs-q { flex: 1 1 260px; min-width: 200px; padding: 7px 10px; }
-.runs-toolbar select { height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
-.runs-km { display: inline-flex; align-items: center; gap: 6px; }
-.runs-km input { width: 70px; padding: 6px 8px; }
+.runs-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 12px; position: sticky; top: var(--topbar); z-index: 4; border-top-left-radius: 0; border-top-right-radius: 0; box-shadow: var(--shadow); background: var(--glass-card); backdrop-filter: blur(16px) saturate(1.5); }
+.runs-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 520px; min-width: 0; }
+.runs-meta { display: flex; align-items: center; gap: 8px; padding-left: 16px; border-left: 1px solid var(--line); }
+/* One height for every control of the bar. */
+.runs-toolbar select, .runs-toolbar .btn.sm, .runs-search, .runs-km { height: 34px; box-sizing: border-box; }
+.runs-toolbar select { padding: 0 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; }
+.runs-toolbar .btn.sm { padding: 0 12px; }
+.runs-search { display: inline-flex; align-items: center; gap: 8px; flex: 0 1 380px; min-width: 200px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); cursor: text; }
+.runs-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.runs-search .runs-q { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; outline: none; color: var(--text); font: inherit; }
+.runs-tag-select { min-width: 92px; }
+.runs-km { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.runs-km.on { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.runs-km-label { font-size: 12.5px; color: var(--muted); }
+/* Each bound a small field of its own inside the group, so it is plain where to type (the runner's "poprostu nie wiadomo gdzie wpisac"). */
+.runs-km input { width: 58px; height: 24px; box-sizing: border-box; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); outline: none; color: var(--text); font: inherit; font-size: 13px; text-align: center; cursor: text; }
+.runs-km input:hover { border-color: var(--line-strong); }
+.runs-km input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 2px var(--accent-soft); }
+.runs-km input::placeholder { color: var(--muted); opacity: 0.8; }
+.runs-km input[aria-invalid='true'] { color: var(--err); }
 .runs-found { color: var(--text-2); font-size: 12.5px; white-space: nowrap; }
-.runs-nav { display: inline-flex; gap: 6px; margin-left: auto; }
+.runs-found.on { color: var(--text); font-weight: 600; }
+.runs-nav { display: inline-flex; gap: 6px; padding-left: 8px; margin-left: 4px; border-left: 1px solid var(--line); }
+/* A tag the runs are filtered by: a chip, × takes it off. */
+.runs-tag-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: 12.5px; white-space: nowrap; }
+.runs-tag-chip:hover, .runs-tag-chip:focus-visible { border-color: var(--accent); }
 .cal-month { scroll-margin-top: calc(var(--topbar) + var(--runs-bar, 0px) + var(--cal-head, 33px)); }
 .cal-week { scroll-margin-top: calc(var(--topbar) + var(--runs-bar, 0px) + var(--cal-head, 33px) + 43px); }
 .cal-found { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -857,7 +877,15 @@ table.stats-grid td { white-space: nowrap; }
 .why-btn:hover { text-decoration: underline; }
 .why-btn.on { background: var(--surface-2); color: var(--text); }
 .why-wrap { margin-bottom: 12px; }
-.why-bar { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+/* Above a view of Performance: the model in use at the left, the checks of its models at the right, on one line while they fit. */
+.view-notes { display: flex; align-items: center; gap: 6px 24px; margin-bottom: 12px; }
+/* Both on one line, each breaking in its own part of it (the runner's "musisz miec mozliwosc lamania pierwszej i 2go tekstu"):
+   the note two fifths, the checks three, right-aligned, on as many lines as they need. */
+.view-notes > .load-using { flex: 2 1 0; min-width: 0; margin: 0; }
+.view-notes > .why-wrap { flex: 3 1 0; min-width: 0; margin: 0; }
+.view-notes .why-bar { row-gap: 4px; }
+/* The models' checks at the right, over the card's corner (the runner's "testy: wyrownaj do prawej"); on a phone, a row scrolled from the left. */
+.why-bar { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; justify-content: flex-end; }
 .why-item { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
 .why-name { font-weight: 550; }
 .why-card { margin-top: 10px; padding: 14px 18px 16px; }
@@ -887,7 +915,8 @@ table.stats-grid td { white-space: nowrap; }
 .form-figures .unit { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .efforts-table .trust { font-weight: 500; }
 .effort-split { display: grid; gap: 4px; }
-.curve-head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.curve-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.curve-head .chart-title { margin: 0; }
 .curve-head .chart-title { flex: 1; min-width: 240px; }
 .effort-split small { display: inline-block; min-width: 40px; }
 /* The table of best efforts fits its card: values on one line; narrower, the heart rate's column goes, then the effort's (a dot by the run). */
@@ -924,7 +953,7 @@ table.stats-grid td { white-space: nowrap; }
 .btn.primary { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-ink) 18%, transparent), 0 6px 16px -8px color-mix(in srgb, var(--ink) 55%, transparent); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 /* Figures: large, tight numbers over a quiet label. */
-.form-figures dd, .stat .v, .glance-now b, .run-figures dd { font-feature-settings: 'tnum', 'cv11', 'ss01'; }
+.form-figures dd, .stat .v, .glance-now b { font-feature-settings: 'tnum', 'cv11', 'ss01'; }
 .form-figures dd { font-size: clamp(20px, 0.6vw + 16px, 26px); font-weight: 680; letter-spacing: -0.03em; }
 .glance-now b { font-size: clamp(28px, 1.4vw + 20px, 40px); font-weight: 700; letter-spacing: -0.04em; }
 .eyebrow { font-size: 11.5px; letter-spacing: 0.01em; }
@@ -1219,6 +1248,33 @@ table.data.changes td { padding-top: 14px; padding-bottom: 14px; }
 .display-row label { cursor: pointer; }
 .display-name { font-weight: 620; margin-bottom: 2px; }
 .display-row .muted.small { max-width: 560px; }
+/* Settings, Screens: its pages' switch at the left, the cards under it across the page's width. */
+.screens-tab { display: grid; gap: 14px; }
+.screens-switch { justify-self: start; }
+/* Settings, Screens: the figures shown (numbered, in their order) beside those available; a figure a compact row, its
+   tools at its end; what a figure is in small badges, comparable in the accent. */
+.screens-card { padding: 0; }
+.figure-columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.figure-column { padding: 12px 14px 14px; min-width: 0; }
+.figure-column.available { border-left: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+.figure-column h3 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px; padding: 0 4px; font-size: 11.5px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.figure-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.figure-row { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 4px 6px 4px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.figure-column.available .figure-row { border-style: dashed; background: none; padding-left: 4px; }
+.figure-no { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 6px; background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 650; }
+.figure-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.figure-column.available .figure-name { font-weight: 500; }
+.figure-badge { flex: none; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.figure-badge.compared { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.figure-tools { margin-left: auto; display: inline-flex; gap: 2px; flex: none; }
+.icon-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.icon-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.icon-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); color: var(--text); }
+.icon-btn:disabled { opacity: 0.3; cursor: default; }
+.icon-btn.remove:hover:not(:disabled) { color: var(--err); }
+.icon-btn.add { color: var(--accent); background: var(--accent-soft); width: 26px; height: 26px; flex: none; }
+.icon-btn.add:hover { background: var(--accent); color: var(--surface); }
+.figure-empty { margin: 4px 4px 8px; }
 
 /* The command palette (⌘K): a search on top, the results in coloured groups (each item an icon on a tile of its group's
    colour, a second line of what it is, a figure on the right), the item in view tinted, the keys at the foot. */
@@ -1436,6 +1492,9 @@ a.crumbs:hover b { color: var(--text); }
   .tooltip, .cursor-card { max-width: calc(100vw - 48px); white-space: normal; }
 
   /* A row of choices scrolls in one line instead of wrapping into a block (positioned, so that it also holds the labels hidden for screen readers). */
+  .why-bar { justify-content: flex-start; }
+  .view-notes { flex-wrap: wrap; }
+  .view-notes > .load-using, .view-notes > .why-wrap { flex: 1 1 100%; }
   .metric-picker, .why-bar, .items-bar { position: relative; flex: 1 1 100%; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
   .metric-picker > *, .why-bar > *, .items-bar > * { flex: none; }
   .metric-picker::-webkit-scrollbar, .why-bar::-webkit-scrollbar, .items-bar::-webkit-scrollbar, .runs-toolbar::-webkit-scrollbar { display: none; }
@@ -1461,8 +1520,11 @@ a.crumbs:hover b { color: var(--text); }
   .form-figures > div { min-width: 0; padding: 10px 12px; }
   .runs-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px 10px; border-radius: 16px; }
   .runs-toolbar > * { flex: none; }
-  .runs-toolbar .runs-q { flex: 0 0 190px; min-width: 0; }
-  .runs-nav { margin-left: 0; }
+  /* On a phone the bar is one row scrolled sideways: its two groups laid flat into it. */
+  .runs-filters, .runs-meta { display: contents; }
+  .runs-filters > *, .runs-meta > * { flex: none; }
+  .runs-search { flex: 0 0 190px; min-width: 0; }
+  .runs-nav { margin-left: 0; padding-left: 0; border-left: 0; }
   .calendar { --cal-head: 27px; }
   .cal-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .cal-head span:first-child, .cal-head span:last-child { display: none; }
@@ -1481,9 +1543,6 @@ a.crumbs:hover b { color: var(--text); }
 
   /* Run: its figures three to a line, the chart, the map and the laps one under another. */
   .run-head { gap: 8px; }
-  .run-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; width: 100%; margin: 0; padding: 0; border-left: 0; }
-  .run-figures dd { font-size: 16px; }
-  .run-figures dt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* The run's chart takes the whole width of the phone: its card runs from edge to edge, the chart's own margins slim. */
   .run-board { margin-left: -14px; margin-right: -14px; padding: 10px 4px 12px; border-radius: 0; border-left: 0; border-right: 0; }
   .run-board .metrics-bar, .run-board .chart-foot, .run-board .run-side, .run-board .chart-tools { padding-left: 10px; padding-right: 10px; }
@@ -1520,7 +1579,7 @@ a.crumbs:hover b { color: var(--text); }
   .segmented button { height: 34px; padding: 0 14px; font-size: 13px; }
   .pill, .run-board .metric-picker .pill { height: 36px; padding: 0 14px; font-size: 13px; }
   .tabs button, .analysis-tabs button, .page-tabs button { height: 38px; padding: 0 16px; }
-  .select, .select.small, .runs-toolbar select { height: 40px; }
+  .select, .select.small, .runs-toolbar select, .runs-search, .runs-km, .runs-toolbar .btn.sm { height: 40px; }
   input[type='text'], input:not([type]), input[type='date'], input[type='number'], .field input, .palette > input, select, .select, .select.small { font-size: 16px; }
   input[type='checkbox'] { width: 20px; height: 20px; }
   .setting input[type='checkbox'], input.switch { width: 38px; height: 22px; }
@@ -1538,29 +1597,45 @@ a.crumbs:hover b { color: var(--text); }
 
 /* Settings: the gear register and the tag dictionary. */
 .gear-card { padding: 16px 18px; }
+/* Settings, Tags: a card a kind across the page's width; its head (name, the app's or the runner's, its values and runs, edit),
+   its values as chips with their runs, a value added at its foot; the new kind's card dashed, last. */
+.tags-page { display: grid; gap: 12px; }
+.tags-intro { margin: 0; }
+.tag-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: stretch; }
+.tag-kind-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; min-width: 0; }
+.tag-kind-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tag-kind-head h3 { margin: 0; font-size: 15px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag-kind-head .spacer { flex: 1; }
+.tag-values { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 3px 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; }
+.tag-chip-name { font-weight: 550; }
+.tag-chip-count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 11px; text-align: center; line-height: 18px; }
+.tag-values-empty { margin: 0; }
+.tag-suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tag-suggestion { padding: 2px 9px; border: 1px dashed var(--line-strong); border-radius: 999px; background: none; color: var(--muted); font-size: 12px; }
+.tag-suggestion:hover, .tag-suggestion:focus-visible { border-style: solid; border-color: var(--accent); color: var(--accent); }
+.tag-value-new { display: flex; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+.tag-value-new .input { flex: 1 1 auto; min-width: 0; }
+.tag-kind-new { border-style: dashed; background: none; box-shadow: none; }
+.tag-kind-new h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.tag-kind-new p { margin: -6px 0 0; }
 .gear-title { margin: 0 0 12px; font-size: 14px; }
 /* A piece of gear's name: text that wraps ("nazwa sie nie miesci"). */
 .gear-name-row { display: flex; align-items: flex-start; gap: 6px; font-weight: 550; }
 .gear-name-text { min-width: 0; overflow-wrap: anywhere; }
-/* Adding a tag: its name and Add (ADR "One way to add, edit and delete"). */
-.tag-new { display: inline-flex; gap: 6px; align-items: center; }
 .gear-row { display: grid; grid-template-columns: minmax(190px, 260px) minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 10px; }
 .gear-span { margin-bottom: 6px; font-size: 11px; }
 .gear-span > div { display: flex; justify-content: space-between; }
 .gear-dates { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 6px; font-size: 12px; }
 .gear-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
 .gear-add > input { flex: 1 1 180px; min-width: 0; }
-.tag-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-.tag-label { width: 120px; }
 /* The tag's rename and remove: 24 px targets at least (WCAG 2.2 target size). */
 .tag-remove { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; border: 0; border-radius: 6px; background: none; padding: 0 2px; color: var(--muted); }
 .tag-remove:hover { background: var(--surface-2); color: var(--text); }
-.tag-add { width: 120px; padding: 4px 8px; }
 @media (max-width: 820px) {
   .gear-card { padding: 14px; }
   .gear-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .gear-span > span { display: none; }
-  .tag-label { width: 100%; }
 }
 
 /* ---------- similar stretches (requirement "Similar stretches of a selection") ---------- */
@@ -1882,6 +1957,21 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
    unit in one aligned column on the right. */
 /* Cards stacked in one tab (Models; Display and About). */
 .models-tab { display: grid; gap: 14px; }
+/* A section folded at first (Thresholds; the thresholds of the checks): its name and what it holds on one line, a chevron
+   turning as it opens. */
+.form-fold > summary { display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; padding: 2px 0; }
+.form-fold > summary::-webkit-details-marker { display: none; }
+.form-fold > summary::after { content: ''; width: 7px; height: 7px; margin-left: auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform 0.15s var(--ease); }
+.form-fold[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.form-fold > summary:hover::after { border-color: var(--text); }
+.form-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.form-section.form-fold > summary h3 { margin: 0; font-size: 11px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.form-section.form-fold[open] > summary { margin-bottom: 10px; }
+.form-section.form-fold:not([open]) { padding-bottom: 14px; }
+.checks-fold > summary { padding: 14px 22px; }
+.checks-fold > summary .fold-title { font-size: 13.5px; font-weight: 600; }
+.checks-fold[open] > summary { border-bottom: 1px solid var(--line); }
+.checks-fold > .form-section:last-child { border-bottom: 0; }
 .form-card { padding: 0; }
 .form-card-head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding: 18px 22px 14px; border-bottom: 1px solid var(--line); }
 .form-card-head h2 { margin: 0 0 4px; font-size: 17px; }
@@ -1958,10 +2048,18 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
   .setup-zone-input { width: 100% !important; flex: 1 1 100%; }
 }
 /* The efforts of the runner's segments in a run, as chips under its chart (the chart menu of before gone). */
-.run-efforts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 0 2px; }
-.run-efforts .run-block { display: inline-flex; align-items: center; gap: 0; width: auto; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 12px; white-space: nowrap; }
-.run-efforts .run-block:hover, .run-efforts .run-block:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+/* The segments' efforts in the run's right column, under the map and the laps: one a row, its name and where it is. */
+.segments-panel { flex: 0 1 auto; max-height: 30%; }
+.run-efforts { display: flex; flex-direction: column; padding: 0 0 4px; }
+.run-efforts .run-block { display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 12px; border-top: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+.run-efforts .run-block .dot { margin-right: 0; flex: none; }
+.run-efforts .run-block b { overflow: hidden; text-overflow: ellipsis; }
+.run-efforts .run-block .muted { margin-left: auto; }
+.run-efforts .run-block:hover, .run-efforts .run-block:focus-visible { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
 .run-efforts .run-block.rejected { opacity: 0.75; }
+/* The key of a segment pointed at, over the chart's top left: nothing under the chart moves. */
+.run-chart-wrap { position: relative; }
+.chart-overlay-note { position: absolute; top: 4px; left: 8px; margin: 0; padding: 3px 8px; font-size: 11.5px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line); border-radius: 7px; pointer-events: none; }
 /* The Welcome screen ("popraw panel"): the brand on the left, the setup's first step on the right; stacked on a phone. */
 .welcome .card.welcome-card { width: min(920px, 100%); padding: 0; text-align: left; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); overflow: hidden; }
 .welcome-brand { padding: 40px 36px; display: flex; flex-direction: column; gap: 10px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), color-mix(in srgb, var(--accent) 3%, var(--surface))); border-right: 1px solid var(--line); }
@@ -2151,7 +2249,10 @@ html[data-lang-pending] body { visibility: hidden; animation: lang-reveal 0s 1.5
 .reps-table td.num { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Long heads on two lines rather than cut. */
 table.data.reps-table thead th { white-space: normal; vertical-align: bottom; line-height: 1.25; }
-table.data.reps-table th.sortable .sort-head { display: inline; text-align: inherit; white-space: normal; }
+table.data.reps-table th.sortable .sort-head { display: inline-flex; flex-direction: column; align-items: inherit; gap: 1px; text-align: inherit; white-space: normal; }
+table.data.reps-table th.num .sort-head { align-items: flex-end; }
+.reps-table .sort-name { display: inline-flex; align-items: baseline; gap: 3px; }
+.reps-table .sort-unit { font-size: 10px; font-weight: 500; text-transform: none; letter-spacing: 0; opacity: 0.8; }
 .reps-table .reps-sub { font-size: 11px; }
 .reps-table .reps-sub { font-weight: 400; }
 /* The efforts' table scrolls in itself, the window's height at most: the head sticks on top, the first column on the left, the corner over both. */
@@ -2198,7 +2299,7 @@ table.data.reps-table th.sortable .sort-head { display: inline; text-align: inhe
 .chart-tools .clear-selection { flex: none; }
 .chart-expand { flex: none; margin-left: auto; gap: 6px; background: var(--surface); box-shadow: var(--shadow); }
 .run-chart-col.full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 4px; overflow: auto; background: var(--surface); padding: max(8px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
-.run-chart-col.full > :not(.run-chart):not(.chart-full-head) { display: none; }
+.run-chart-col.full > :not(.run-chart):not(.run-chart-wrap):not(.chart-full-head) { display: none; }
 .chart-full-head { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .chart-full-head b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .chart-full-head .spacer { flex: 1; }
@@ -2310,6 +2411,9 @@ html.chart-full-open .dashboard-page { container-type: normal; }
 .data-place-text b { font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .collapsed .data-place { justify-content: center; padding: 7px 0; }
 @media (max-width: 820px) {
+  /* Settings, Screens: the figures available under those shown. */
+  .figure-columns { grid-template-columns: minmax(0, 1fr); }
+  .figure-column.available { border-left: 0; border-top: 1px solid var(--line); }
   /* In the top bar, after the search: the place alone, in a chip. */
   .data-place-menu { display: none; }
   .data-place-top, .collapsed .data-place-top { display: flex; }

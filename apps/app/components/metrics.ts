@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useOpenFolder } from '@/lib/client';
 import { PATHS, readJson } from '@/lib/fs';
-import { CONTEXT_METRICS, KNOWN_METRICS, directionOf, metricInfo, type Direction, type MetricInfo, type MetricsFile } from '@/lib/kernel';
+import { CONTEXT_METRICS, KNOWN_METRICS, STRETCH_METRICS, directionOf, metricInfo, type Direction, type MetricInfo, type MetricsFile } from '@/lib/kernel';
 import { distanceUnit, elevationUnit, fromElevation, fromPace, number, paceUnit, t, toElevation, toPace, units } from '@/lib/i18n';
 import { readSettings } from '@/lib/settings';
 import { useDataVersion } from './dataVersion';
@@ -58,17 +58,22 @@ export function metricView(key: string, catalog?: readonly MetricInfo[] | null, 
 }
 
 /** The known metrics compared on blocks, in the order of the pickers; a folder's others follow by name. */
-const BLOCK_ORDER = ['speed', 'heartRate', 'cadence', 'groundContactTime', 'verticalOscillation', 'stepLength', 'power', 'efficiency', 'legSpringStiffness', 'effortPace'];
+const BLOCK_ORDER = ['speed', 'heartRate', 'cadence', 'groundContactTime', 'verticalOscillation', 'stepLength', 'power', 'efficiency', 'hrDrift', 'legSpringStiffness', 'effortPace'];
 
 /** The metrics of blocks the catalog holds (all but the ground's and the day's), the known ones first. */
 export function blockKeysOf(catalog: readonly MetricInfo[]): string[] {
   const keys = catalog.map((m) => m.key).filter((k) => !CONTEXT_METRICS.includes(k));
+  // HR drift wherever efficiency is (pace and heart rate): a value of the stretch, not a field of the file.
+  if (keys.includes('efficiency') && !keys.includes('hrDrift')) keys.push('hrDrift');
   const known = BLOCK_ORDER.filter((k) => keys.includes(k));
   return [...known, ...keys.filter((k) => !known.includes(k)).sort((a, b) => metricInfo(a, catalog).name.localeCompare(metricInfo(b, catalog).name))];
 }
 
 /** The known metrics' views, for a folder that holds no catalog yet (its data from before schema 2); made when asked, in the units in use. */
 export const knownMetricViews = (): MetricView[] => BLOCK_ORDER.map((k) => metricView(k));
+
+/** A metric of a moment, with a series: one a rule's condition, a zone or a chart can take (not HR drift). */
+export const ofMoment = (key: string): boolean => !STRETCH_METRICS.includes(key);
 
 /** Raised when the runner saves the metrics' directions in Settings: the screens read them again. */
 export const METRICS_CHANGED = 'isostride:metrics';

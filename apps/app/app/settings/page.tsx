@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { runInWorker, useLocale, useOpenFolder } from '@/lib/client';
 import { distanceUnit, msg, number, t, toPace } from '@/lib/i18n';
-import { AboutCard, ChartsCard, DisplayCard, LanguageCard } from './DeviceCards';
+import { AboutCard, DisplayCard, LanguageCard } from './DeviceCards';
 import { METRICS_CHANGED, useMetrics, eager, useTabInView } from '@/components';
 import { metricInfo, minSec } from '@/lib/kernel';
 
@@ -15,6 +15,8 @@ const DataTab = eager(() => import('./DataTab').then((m) => m.DataTab));
 const GearTags = eager(() => import('./GearTags').then((m) => m.GearTags), () => <div className="card muted small" style={{ padding: 18 }}>{t('Loading…')}</div>);
 /** The thresholds of the models' checks: loaded with their tab. */
 const ModelsCard = eager(() => import('./ModelsCard').then((m) => m.ModelsCard));
+/** What the screens show (the figures of a run's head): loaded with their tab. */
+const ScreensCard = eager(() => import('./ScreensCard').then((m) => m.ScreensCard), () => <div className="card muted small" style={{ padding: 18 }}>{t('Loading…')}</div>);
 import { DEFAULT_ZONES, zoneMetricsOf, formatBoundaries, parseBoundaries, readSettings, writeSettings, zoneRanges, zoneTint, zonesFromMaxHr, type ZoneMetric } from '@/lib/settings';
 
 /** The values of the models (heart rates, thresholds, time constants): loaded with the Models tab. */
@@ -49,12 +51,12 @@ function ZoneChips({ m, boundaries }: { m: ZoneMetric; boundaries: number[] }) {
  * "about to osobny tab"): the zones inside Metrics, as zones are of a metric; the charts inside
  * Display ("metrics (w srodku zones) ... gears ... tags ... displays (w srodku charts) i models").
  */
-type Tab = 'data' | 'metrics' | 'gears' | 'tags' | 'display' | 'language' | 'models' | 'about';
-const TABS: [Tab, string][] = [['data', 'Data'], ['models', 'Models'], ['metrics', 'Metrics'], ['gears', 'Gears'], ['tags', 'Tags'], ['display', 'Look & feel'], ['language', 'Language & region'], ['about', 'About']];
+type Tab = 'data' | 'metrics' | 'screens' | 'gears' | 'tags' | 'display' | 'language' | 'models' | 'about';
+const TABS: [Tab, string][] = [['data', 'Data'], ['models', 'Models'], ['metrics', 'Metrics'], ['gears', 'Gears'], ['tags', 'Tags'], ['screens', 'Screens'], ['display', 'Look & feel'], ['language', 'Language & region'], ['about', 'About']];
 /** A tab's name in the language in use (TABS keeps the English as plain text: the test of the links reads it there). */
-const tabName = (tab: Tab): string => ({ data: t('Data'), models: t('Models'), metrics: t('Metrics'), gears: t('Gears'), tags: t('Tags'), display: t('Look & feel'), language: t('Language & region'), about: t('About') })[tab];
+const tabName = (tab: Tab): string => ({ data: t('Data'), models: t('Models'), metrics: t('Metrics'), screens: t('Screens'), gears: t('Gears'), tags: t('Tags'), display: t('Look & feel'), language: t('Language & region'), about: t('About') })[tab];
 /** The tabs of links made before (tab=zones, gear, charts): the tab that holds them now. */
-const MOVED: Record<string, Tab> = { zones: 'metrics', gear: 'gears', charts: 'display' };
+const MOVED: Record<string, Tab> = { zones: 'metrics', gear: 'gears', charts: 'screens' };
 /** The tab of /settings with no tab named: the first. */
 const FIRST: Tab = TABS[0][0];
 
@@ -76,6 +78,8 @@ function SettingsPage() {
   const onPerformanceDrawn = useCallback(() => setPerformanceDrawn(true), []);
   const setTab = (next: Tab) => {
     const q = new URLSearchParams(params.toString());
+    // A tab's page (Screens' view=) belongs to it alone.
+    q.delete('view');
     if (next === FIRST) q.delete('tab'); else q.set('tab', next);
     router.replace(`/settings${q.toString() ? `?${q.toString()}` : ''}`);
   };
@@ -97,11 +101,12 @@ function SettingsPage() {
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'data' && <DataTab />}
         {tab === 'metrics' && <MetricsCard />}
+        {tab === 'screens' && <ScreensCard />}
         {tab === 'gears' && <GearTags part="gear" />}
         {tab === 'tags' && <GearTags part="tags" />}
         {/* The thresholds' card below the load model's once that is drawn, so it is not pushed down (layout shift 0). */}
         {tab === 'models' && <section className="models-tab" aria-label={t('Models')}><PerformanceCard onReady={onPerformanceDrawn} />{performanceDrawn && <ModelsCard />}</section>}
-        {tab === 'display' && <div className="models-tab"><DisplayCard /><ChartsCard /></div>}
+        {tab === 'display' && <DisplayCard />}
         {tab === 'language' && <LanguageCard />}
         {tab === 'about' && <AboutCard />}
       </div>

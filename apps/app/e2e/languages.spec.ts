@@ -98,7 +98,7 @@ test.describe('App in English and Polish', () => {
     await expect(page.locator('.sidebar .nav a[href="/"]')).toContainText('Runs');
     await page.getByRole('radio', { name: 'Polski' }).click();
     await expect(page.locator('.sidebar .nav a[href="/"]')).toContainText('Biegi');
-    for (const tab of ['data', 'models', 'metrics', 'gears', 'tags', 'display', 'language', 'about']) {
+    for (const tab of ['data', 'models', 'metrics', 'gears', 'tags', 'screens', 'display', 'language', 'about']) {
       await page.goto(`/settings?tab=${tab}`);
       await check(`Settings · ${tab}`);
     }
@@ -109,8 +109,8 @@ test.describe('App in English and Polish', () => {
     await check('Runs');
     await expect(page.locator('.calendar')).toContainText(/(listopad|październik) 2026/i);
     await page.locator('.run-tile:not(.dim)').first().click();
-    await page.locator('.run-figures').waitFor();
-    await expect(page.locator('.run-figures dd').first()).toHaveText(/^\d+,\d{2} km$/);
+    await page.locator('.sel-figures').waitFor();
+    await expect(page.locator('.sel-figures [data-figure="distance"] dd')).toHaveText(/^\d+,\d{2} km$/);
     await check('Run');
     for (const [href, screen] of [['/segments', 'Segments'], ['/compare', 'Compare'], ['/performance', 'Performance'], ['/settings', 'Data']] as const) {
       await page.goto(href);

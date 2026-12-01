@@ -68,7 +68,7 @@ function Context({ i }: { i: BlockInstance }) {
   const groups: [string, [string, string][]][] = [
     [msg('Effort'), [[msg('pace'), fmtPace(c.block.pace)], [msg('duration'), `${number(Math.round(c.block.duration / 60 * 10) / 10)} min`], [msg('grade'), pct(c.block.grade)], [msg('steadiness CV'), number(c.block.cv)], [msg('stopped'), c.block.stopped ? t('{s} s (left out)', { s: number(c.block.stopped) }) : '–'], [msg('heading'), c.block.heading === null ? '–' : `${number(c.block.heading)}°`]]],
     [msg('Before'), [[msg('minute of run'), number(c.before.minuteOfRun)], [distanceUnit() === 'mi' ? msg('mi of run') : msg('km of run'), number(+toDistance(c.before.kmOfRun * 1000).toFixed(2))], [msg('effort 2 min before'), pct(c.before.effortBefore)], [msg('lap'), c.before.lap === null || c.before.lap === undefined ? '–' : number(c.before.lap)]]],
-    [msg('Run'), [[msg('watch'), c.run.device], [msg('shoes'), c.run.shoes ?? '–'], [msg('heart rate'), hrFrom(c.run.heartRateSource)], [msg('workout'), c.run.workoutType ?? '–'], [msg('cue'), c.run.techniqueCue ?? '–']]],
+    [msg('Run'), [[msg('watch'), c.run.device], [msg('shoes'), c.run.shoes ?? '–'], [msg('heart rate'), hrFrom(c.run.heartRateSource)], [msg('workout'), c.run.workoutType ?? '–'], [msg('form focus'), c.run.techniqueCue ?? '–'], ...(c.run.tags && Object.keys(c.run.tags).length ? [[msg('tags'), Object.values(c.run.tags).join(' · ')] as [string, string]] : [])]],
     [msg('Day'), [[msg('load 3 d'), number(c.day.load3)], [msg('load 7 d'), number(c.day.load7)], [msg('form'), c.day.form === undefined ? '–' : `${c.day.form > 0 ? '+' : ''}${number(c.day.form)}`], [msg('temperature'), c.day.temperature === null ? '–' : `${number(c.day.temperature)} °C`]]],
   ];
   return (

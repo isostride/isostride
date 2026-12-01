@@ -185,13 +185,13 @@ export async function importAll(page: Page): Promise<void> {
 }
 
 /**
- * On a run: sets its chart in Settings, Charts (each choice a radio by its name, or 'blocks on' /
+ * On a run: sets its chart in Settings, Screens, Run, Chart (each choice a radio by its name, or 'blocks on' /
  * 'blocks off' for the switch), then returns to the run as it was left.
  */
 export async function setChart(page: Page, ...choices: string[]): Promise<void> {
   await page.locator('.sidebar').getByRole('link', { name: /Settings$/ }).click();
-  await page.getByRole('tab', { name: 'Look & feel', exact: true }).click();
-  const card = page.getByRole('region', { name: 'Charts' });
+  await page.getByRole('tab', { name: 'Screens', exact: true }).click();
+  const card = page.getByRole('region', { name: 'Chart', exact: true });
   for (const c of choices) {
     if (c === 'blocks on' || c === 'blocks off') await card.getByRole('checkbox', { name: /Segments on the chart/ }).setChecked(c === 'blocks on');
     else await card.getByRole('radio', { name: c, exact: true }).click();

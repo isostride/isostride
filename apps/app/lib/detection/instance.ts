@@ -1,6 +1,6 @@
 import { MAX_SAMPLE_COVER, metricSeries, pauseGap, recordedSmart, sampleHold, type IndexedRun, type RunFile, type Series } from '@/lib/kernel';
 
-import { MIN_SECONDS, REASONS, SAVED_WORDS, blockMetricsOf, efficiencyOf, STANDING_WINDOW, type BlockDefinition, type BlockInstance, type BlockMetric, type Tolerances } from '@/lib/blocks';
+import { MIN_SECONDS, REASONS, SAVED_WORDS, blockMetricsOf, decouplingOf, efficiencyOf, STANDING_WINDOW, type BlockDefinition, type BlockInstance, type BlockMetric, type Tolerances } from '@/lib/blocks';
 
 const STOPPED_SPEED = 0.5;
 /** seconds around a stop left out of the metrics: slowing down and speeding up again */
@@ -134,6 +134,12 @@ export function buildInstance(def: BlockDefinition, run: RunFile, row: IndexedRu
   const eff = efficiencyOf(effSpeed, metrics.heartRate ?? null);
   metrics.efficiency = eff === null ? null : round(eff, 4);
   profile.efficiency = (profile.speed ?? []).map((sp, k) => { const e = efficiencyOf(sp, profile.heartRate?.[k] ?? null); return e === null ? null : round(e, 4); });
+  // HR drift (the runner's "brakujaca metryka to hr drift"): the heart rate's drift against the pace over the
+  // block, % (Pa:HR decoupling), from its heart rate start as its heart rate; one value, no profile.
+  if (run.windows.values.speed && run.windows.values.heartRate) {
+    const drift = decouplingOf(run, tol.hrSkip !== null ? start + tol.hrSkip : start, end);
+    metrics.hrDrift = drift === null ? null : round(drift, 2);
+  }
   if (tol.paceMin !== null && tol.paceMax !== null && (pace < tol.paceMin || pace > tol.paceMax))
     reasons.push(say(REASONS.pace, { pace: fmtPace(pace), from: fmtPace(tol.paceMin), to: fmtPace(tol.paceMax) }));
   if (grade > tol.gradeMax) reasons.push(say(REASONS.grade, { grade: pct(grade), limit: pct(tol.gradeMax) }));
@@ -162,7 +168,7 @@ export function buildInstance(def: BlockDefinition, run: RunFile, row: IndexedRu
     context: {
       block: { pace: Math.round(pace), grade: round(grade, 3), duration: Math.round(duration), heading: extra.heading ?? null, cv: round(cv, 3), stopped, start: begins },
       before: { minuteOfRun: Math.floor(start / 60), kmOfRun: round(dist0 / 1000, 2), effortBefore: effortBefore === null ? null : round(effortBefore, 3), lap: lapNumber > 0 ? lapNumber : null },
-      run: { device: run.device, shoes: row.shoes ?? null, heartRateSource: row.heartRateSource ?? `wrist (${run.device})`, workoutType: row.workoutType ?? null, techniqueCue: row.techniqueCue ?? null },
+      run: { device: run.device, shoes: row.shoes ?? null, heartRateSource: row.heartRateSource ?? `wrist (${run.device})`, workoutType: row.workoutType ?? null, ...(row.tags ? { tags: row.tags } : {}), techniqueCue: row.techniqueCue ?? null },
       day: { load3: row.load3 ?? 0, load7: row.load7 ?? 0, form: row.form ?? 0, temperature: run.temperature },
     },
     status: reasons.length ? 'rejected' : 'accepted',
