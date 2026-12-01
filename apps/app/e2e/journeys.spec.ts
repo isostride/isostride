@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addFromPicker, fitFiles, importAll, nav, openData, openWithFolder, recordMeasure } from './support';
+import { addFromPicker, chooseMetrics, compareView, fitFiles, importAll, nav, openData, openWithFolder, recordMeasure } from './support';
 
 
 const bg = (page: import('@playwright/test').Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -26,7 +26,7 @@ test.describe('Journeys', () => {
   test('Import, recompute, block definition, trend, export and A/B without the network', async ({ page }) => {
     const origins = new Set<string>();
     page.on('request', (r) => origins.add(new URL(r.url()).origin));
-    // Runs on both watches, so the A/B screen can split by watch.
+    // Runs on both watches, so a segment's efforts can be split by watch.
     await openWithFolder(page, await fitFiles(30, '2026-05-01'));
     await importAll(page);
 
@@ -85,18 +85,18 @@ test.describe('Journeys', () => {
     await addFromPicker(page, /^1\.6 km/);
     await expect(page.locator('.item-chip')).toHaveCount(1, { timeout: 30_000 });
 
-    // Analysis: the block over time, its verdict in words.
-    await page.getByRole('button', { name: 'Pace', exact: true }).click();
-    await expect(page.getByRole('img', { name: 'Over time' })).toBeVisible();
-    await expect(page.getByRole('img', { name: /^Over time · / }).first()).toBeVisible({ timeout: 30_000 });
+    // Analysis: the block over time, its pace chosen at the Y axis.
+    await chooseMetrics(page, ['Pace']);
+    await expect(page.getByRole('img', { name: 'Over time · Pace (min/km)' })).toBeVisible({ timeout: 30_000 });
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export CSV' }).click();
     expect((await download).suggestedFilename()).toMatch(/-instances\.csv$/);
 
-    // A/B, a tab of Analysis: split by watch, a difference with its interval.
-    await page.getByRole('tab', { name: 'A/B' }).click();
-    await expect(page.getByRole('img', { name: 'Difference and interval' })).toBeVisible();
-    await expect(page.getByText(/95% interval/).first()).toBeVisible();
+    // A/B: the efforts split by watch, a series each in Distribution.
+    await compareView(page, 'Distribution');
+    await page.getByRole('combobox', { name: 'Series', exact: true }).selectOption({ label: 'Watch' });
+    await expect(page.getByRole('group', { name: 'Series shown' }).locator('.series-key')).toHaveCount(2, { timeout: 30_000 });
+    await expect.poll(async () => new Set(await page.locator('.dist-bar').evaluateAll((bs) => bs.map((b) => b.getAttribute('data-group')))).size).toBe(2);
 
     const external = [...origins].filter((o) => o !== 'http://localhost:4173');
     await recordMeasure('externalRequests', external.length);

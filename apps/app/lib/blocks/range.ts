@@ -49,18 +49,90 @@ const WINDOW = 10;
 /** The least stretch with a trend, s. */
 const TREND_MIN = 60;
 
-/** The windows with movement whose centre lies in [from, to): their centres and the metric's values. */
-function windowValues(run: RunFile, m: RangeMetric, from: number, to: number): { t: number[]; v: number[] } {
+/** A metric's value in a 10 s window as the chart shows it: pace in s/km, efficiency per window. */
+function windowValue(run: RunFile, m: RangeMetric, i: number): number | null {
+  const w = run.windows;
+  if (m === 'efficiency') return efficiencyOf((w.values.speed?.[i] ?? null), (w.values.heartRate?.[i] ?? null));
+  if (isPace(m)) return secondsPerKm(w.values[m]?.[i] ?? null);
+  return w.values[m]?.[i] ?? null;
+}
+
+/**
+ * The ranges of values a selection keeps, by metric, in the units the chart shows (pace in s/km): a bound left out or null
+ * is none (the runner's "na kazdym wykresie chce miec mozlisoc przesuwania linii poziomowej, gora i dol, tak aby przyciac
+ * selection ... nie w osi x tylko y", 1 Dec 2026, answered "Filtr wartości", "Wszystkie naraz (i)").
+ */
+export interface ValueRange { min: number | null; max: number | null }
+/**
+ * Each metric's values kept: one range or several (zones picked one by one, the runner's "klikniecie powodu zaznaczenie, kolejne
+ * usuniecie zaznaczenia ... dzieki temu moge zaznaczyc kilka"), in order, apart from one another.
+ */
+export type ValueRanges = Record<string, ValueRange[]>;
+
+/** Whether some range sets a bound at all. */
+export const hasRanges = (r: ValueRanges | null | undefined): r is ValueRanges => !!r && Object.values(r).some((list) => list.some((x) => x.min !== null || x.max !== null));
+
+/** Whether a value lies in one of the ranges. */
+export const inRanges = (v: number, list: ValueRange[]): boolean => list.some((r) => (r.min === null || v >= r.min) && (r.max === null || v <= r.max));
+
+const lo = (r: ValueRange) => r.min ?? -Infinity;
+const hi = (r: ValueRange) => r.max ?? Infinity;
+const back = (a: number, b: number): ValueRange => ({ min: a === -Infinity ? null : a, max: b === Infinity ? null : b });
+
+/** The ranges with one more: in order, those that touch or overlap joined into one. */
+export function addRange(list: ValueRange[], r: ValueRange): ValueRange[] {
+  const all = [...list, r].map((x) => [lo(x), hi(x)] as [number, number]).sort((a, b) => a[0] - b[0]);
+  const out: [number, number][] = [];
+  for (const [a, b] of all) { const last = out[out.length - 1]; if (last && a <= last[1]) last[1] = Math.max(last[1], b); else out.push([a, b]); }
+  return out.map(([a, b]) => back(a, b));
+}
+
+/** The ranges with a range taken out of them (a range left of no width dropped). */
+export function removeRange(list: ValueRange[], r: ValueRange): ValueRange[] {
+  const [a, b] = [lo(r), hi(r)];
+  return list.flatMap((x) => {
+    const [c, d] = [lo(x), hi(x)];
+    if (d <= a || c >= b) return [x];
+    return [...(c < a ? [back(c, a)] : []), ...(d > b ? [back(b, d)] : [])];
+  });
+}
+
+/** Whether a range lies whole within the ranges. */
+export const coversRange = (list: ValueRange[], r: ValueRange): boolean => list.some((x) => lo(x) <= lo(r) && hi(x) >= hi(r));
+
+/**
+ * The 10 s windows a selection by values keeps: those with movement whose every metric ranged lies within its range (all of
+ * them at once); a window without a value of a metric ranged is left out. Null with no range set: every window counts.
+ */
+export function windowsInRanges(run: RunFile, ranges: ValueRanges | null | undefined): boolean[] | null {
+  if (!hasRanges(ranges)) return null;
+  const set = Object.entries(ranges).filter(([, list]) => list.length > 0);
+  return run.windows.start.map((_, i) => !run.windows.flags.stopped[i] && set.every(([m, list]) => {
+    const v = windowValue(run, m, i);
+    return v !== null && inRanges(v, list);
+  }));
+}
+
+/** The stretches the windows kept make, [from, to) s, the windows next to one another joined. */
+export function keptStretches(run: RunFile, keep: boolean[]): { from: number; to: number }[] {
+  const out: { from: number; to: number }[] = [];
+  run.windows.start.forEach((s, i) => {
+    if (!keep[i]) return;
+    const last = out[out.length - 1];
+    if (last && Math.abs(last.to - s) < 0.5) last.to = s + WINDOW; else out.push({ from: s, to: s + WINDOW });
+  });
+  return out;
+}
+
+/** The windows with movement whose centre lies in [from, to), those kept only when given: their centres and the metric's values. */
+function windowValues(run: RunFile, m: RangeMetric, from: number, to: number, keep: boolean[] | null = null): { t: number[]; v: number[] } {
   const w = run.windows;
   const t: number[] = [];
   const v: number[] = [];
   for (let i = 0; i < w.start.length; i++) {
     const c = w.start[i] + WINDOW / 2;
-    if (c < from || c >= to || w.flags.stopped[i]) continue;
-    let x: number | null;
-    if (m === 'efficiency') x = efficiencyOf((w.values.speed?.[i] ?? null), (w.values.heartRate?.[i] ?? null));
-    else if (isPace(m)) x = secondsPerKm(w.values[m]?.[i] ?? null);
-    else x = w.values[m]?.[i] ?? null;
+    if (c < from || c >= to || w.flags.stopped[i] || (keep && !keep[i])) continue;
+    const x = windowValue(run, m, i);
     if (x !== null) { t.push(c); v.push(x); }
   }
   return { t, v };
@@ -82,7 +154,7 @@ export function trendPer10Min(t: number[], v: number[]): number | null {
  * Pa:HR decoupling over [from, to), % ("linie tredu ?"): the mean speed per mean heart rate of the
  * windows with movement of the first half against the second; null with fewer than 3 windows in a half.
  */
-export function decouplingOf(run: RunFile, from: number, to: number): number | null {
+export function decouplingOf(run: RunFile, from: number, to: number, keep: boolean[] | null = null): number | null {
   const w = run.windows;
   const mid = (from + to) / 2;
   const halves = [{ s: 0, h: 0, n: 0 }, { s: 0, h: 0, n: 0 }];
@@ -90,7 +162,7 @@ export function decouplingOf(run: RunFile, from: number, to: number): number | n
     const c = w.start[i] + WINDOW / 2;
     const sp = (w.values.speed?.[i] ?? null);
     const hr = (w.values.heartRate?.[i] ?? null);
-    if (c < from || c >= to || w.flags.stopped[i] || sp === null || sp <= 0 || hr === null || hr <= 0) continue;
+    if (c < from || c >= to || w.flags.stopped[i] || (keep && !keep[i]) || sp === null || sp <= 0 || hr === null || hr <= 0) continue;
     const half = halves[c < mid ? 0 : 1];
     half.s += sp; half.h += hr; half.n++;
   }
@@ -115,10 +187,10 @@ function distanceAt(run: RunFile, at: number): number | null {
  * pace in s/km, its min the fastest window, its avg from the mean speed (the stretch's distance
  * over its moving time), not the mean of the paces.
  */
-export function rangeStats(run: RunFile, from: number, to: number): RangeStats {
+export function rangeStats(run: RunFile, from: number, to: number, keep: boolean[] | null = null): RangeStats {
   const metrics: Partial<Record<RangeMetric, RangeStat>> = {};
   for (const m of rangeMetricsOf(run)) {
-    const { t, v } = windowValues(run, m, from, to);
+    const { t, v } = windowValues(run, m, from, to, keep);
     if (!v.length) continue;
     let lo = 0;
     let hi = 0;
@@ -133,7 +205,7 @@ export function rangeStats(run: RunFile, from: number, to: number): RangeStats {
       for (let i = 0; i < w.start.length; i++) {
         const c = w.start[i] + 5;
         const v = w.values[m]?.[i] ?? null;
-        if (c >= from && c < to && !w.flags.stopped[i] && v !== null && v > 0) { sum += v; n++; }
+        if (c >= from && c < to && !w.flags.stopped[i] && (!keep || keep[i]) && v !== null && v > 0) { sum += v; n++; }
       }
       avg = n ? 1000 / (sum / n) : null;
     } else avg = v.reduce((x, y) => x + y, 0) / v.length;
@@ -146,19 +218,29 @@ export function rangeStats(run: RunFile, from: number, to: number): RangeStats {
   let ascent = 0;
   let descent = 0;
   let last: number | null = null;
+  /** with windows kept: their distance (speed × 10 s) and whether the window before was kept, for the climbs */
+  let kept = 0;
+  let prevKept = false;
+  let anyAlt = false;
   for (let i = 0; i < w.start.length; i++) {
     const c = w.start[i] + WINDOW / 2;
     if (c < from || c >= to) continue;
+    if (keep && !keep[i]) { prevKept = false; continue; }
     if (!w.flags.stopped[i]) moving += WINDOW;
+    if (keep) kept += (w.values.speed?.[i] ?? 0) * WINDOW;
     const alt = (w.values.altitude?.[i] ?? null);
-    if (alt === null) continue;
-    if (last !== null) { if (alt > last) ascent += alt - last; else descent += last - alt; }
+    if (alt === null) { prevKept = false; continue; }
+    anyAlt = true;
+    // By values, a climb only between windows next to one another, both kept.
+    if (last !== null && (!keep || prevKept)) { if (alt > last) ascent += alt - last; else descent += last - alt; }
     last = alt;
+    prevKept = true;
   }
   return {
-    from, to, seconds: to - from, moving, distance: a !== null && b !== null ? b - a : null,
-    ascent: last === null ? null : ascent, descent: last === null ? null : descent,
-    metrics, decoupling: decouplingOf(run, from, to),
+    // By values, the time is that of the windows kept, all of them moving.
+    from, to, seconds: keep ? moving : to - from, moving, distance: keep ? kept : a !== null && b !== null ? b - a : null,
+    ascent: anyAlt ? ascent : null, descent: anyAlt ? descent : null,
+    metrics, decoupling: decouplingOf(run, from, to, keep),
   };
 }
 
@@ -167,8 +249,8 @@ export function rangeStats(run: RunFile, from: number, to: number): RangeStats {
  * windows with movement ("popraw widget selection ... malo tam informacji"); `zoneOf` places a value
  * (pace in s/km) in its zone, 0 for Z1. Null when the metric has no value there.
  */
-export function zoneShares(run: RunFile, metric: RangeMetric, n: number, zoneOf: (v: number) => number, from: number, to: number): number[] | null {
-  const { v } = windowValues(run, metric, from, to);
+export function zoneShares(run: RunFile, metric: RangeMetric, n: number, zoneOf: (v: number) => number, from: number, to: number, keep: boolean[] | null = null): number[] | null {
+  const { v } = windowValues(run, metric, from, to, keep);
   if (!v.length) return null;
   const counts = new Array(n).fill(0);
   for (const x of v) counts[Math.min(n - 1, Math.max(0, zoneOf(x)))]++;

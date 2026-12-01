@@ -24,9 +24,12 @@ test.describe('Every metric offered everywhere', () => {
     await clearAnalysis(page);
     await addFromPicker(page, /^All runs/);
     await expect(page.locator('.item-chip')).toHaveCount(1, { timeout: 30_000 });
-    const metrics = page.getByRole('group', { name: 'Metrics' });
-    await expect(metrics.getByRole('button', { name: 'Form Power' })).toBeVisible();
-    await expect(metrics.getByRole('button', { name: /Respiration/ })).toHaveCount(0);
+    // Among the metrics of Over time's Y axis, in its menu.
+    await page.locator('.axis-pick.y .axis-menu-button').first().click();
+    const metrics = page.locator('.axis-menu-list');
+    await expect(metrics.getByRole('checkbox', { name: /^Form Power/ })).toBeVisible();
+    await expect(metrics.getByRole('checkbox', { name: /Respiration/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
     // The segments of the rule computed: the export holds them.
     await expect(page.locator('.chart-loading')).toHaveCount(0, { timeout: 30_000 });
     await expect(page.getByRole('img', { name: /^Over time · / }).first()).toBeVisible({ timeout: 30_000 });

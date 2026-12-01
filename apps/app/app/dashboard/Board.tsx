@@ -436,6 +436,8 @@ function FormTile({ runs, fitnessDays, fatigueDays }: { runs: IndexedRun[]; fitn
   const days = useMemo(() => formSeries(runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), { fitnessDays, fatigueDays }, localDay(new Date())), [runs, fitnessDays, fatigueDays]);
   const [box, width] = useWidth(360);
   const [hover, setHover] = useState<number | null>(null);
+  // Every hook before the early return: a tile whose loads come in later renders the same hooks (React error 310).
+  const H = useExpandedHeight(150);
   const now = days[days.length - 1];
   if (!now) return <p className="muted small">{t("No load yet: the form needs the runs' loads.")}</p>;
   const recent = days.slice(-42);
@@ -444,7 +446,6 @@ function FormTile({ runs, fitnessDays, fatigueDays }: { runs: IndexedRun[]; fitn
   // Zero always on the scale, and room enough that a flat form is not drawn as a mountain.
   const lo = Math.min(-2, ...forms);
   const hi = Math.max(2, ...forms);
-  const H = useExpandedHeight(150);
   const M = { l: 30, r: 40, t: 10, b: 22 };
   const plot = width - M.l - M.r;
   const x = (i: number) => M.l + (i / (recent.length - 1 || 1)) * plot;

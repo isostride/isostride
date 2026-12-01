@@ -3,16 +3,16 @@
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunMark, type RunView, backTarget, previousPage, runStartOf, eager } from '@/components';
+import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunMark, type RunView, backTarget, previousPage, runStartOf, eager } from '@/components';
 import { readChartSettings, runInWorker, useChartSettings, useLocale, useOpenFolder } from '@/lib/client';
 import { distanceUnit, elevationText, elevationUnit, msg, number, paceUnit, signOf, t, tn, toElevation } from '@/lib/i18n';
 import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@/lib/gear';
 import { PATHS, readJson, readRunFile, markRunsSeen } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
-import { asRule, efficiencyOf, rangeStats, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
+import { asRule, efficiencyOf, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
 import { date, duration, km, pace, time } from '@/lib/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
-import { runMetric, runMetricsOf, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
+import { runMetric, runMetricsOf, secondsInRanges, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
 
 /** Pin to the Dashboard, in the board's corner: loaded after the screen, as the budget wants. */
 const PinButton = eager(() => import('../dashboard/PinButton').then((m) => m.PinButton));
@@ -175,6 +175,25 @@ function RunPage() {
    * segment opened from Analysis) opens as it.
    */
   const [zoom, setZoom] = useState<Domain | null>(start.range);
+  /**
+   * The selection by values (the runner's "na kazdym wykresie chce miec mozlisoc przesuwania linii poziomowej, gora i dol, tak
+   * aby przyciac selection ... nie w osi x tylko y - taki nowy typ selection ... tylko w run"): each metric's range kept, set by
+   * the two lines of its band; every range at once ("Wszystkie naraz (i)"), within the range shown; in the link.
+   */
+  // Only the ranges of metrics the chart shows: one of a metric not drawn (a link of before) is not taken.
+  /**
+   * How the chart shows the run (the runner's "dodaj mozliwosc zmiany wykresu ... 1. distribution ... 2. zaleznosc metryki od
+   * metryki"): over time or distance, each metric's distribution, or one against another; in the link.
+   */
+  const [chartKind, setChartKind] = useState<NonNullable<RunView['chart']>>(start.chart ?? { kind: 'time' });
+  const [values, setValues] = useState<ValueRanges>(() => Object.fromEntries(Object.entries(start.values ?? {}).filter(([k]) => (start.slots as (string | null)[]).includes(k))));
+  /** A metric's ranges set (none, or none with a bound: taken off). */
+  const setRange = (key: string, list: ValueRange[]) => setValues((v) => {
+    const next = { ...v };
+    const kept = list.filter((r) => r.min !== null || r.max !== null);
+    if (!kept.length) delete next[key]; else next[key] = kept;
+    return next;
+  });
   const selection = zoom ? { from: zoom[0], to: zoom[1] } : null;
   /** the range shown was set by moving the map by hand: the map is not fitted back to it */
   const [mapLed, setMapLed] = useState(start.map !== null);
@@ -215,7 +234,10 @@ function RunPage() {
   useEffect(() => {
     if (!full) return;
     // The plot takes what the screen leaves under the bar; a low screen (a phone on its side) drops the legend and the strip of the whole run (the stylesheet).
-    const fit = () => setFullHeight(Math.max(140, innerHeight - (innerHeight < FULL_LOW ? 128 : 236)));
+    // The statistics under it take their room too, as tall as they are drawn (none on a phone on its side, which keeps the plot alone).
+    const statsHeight = () => chartCol.current?.querySelector<HTMLElement>('.chart-full-stats')?.offsetHeight ?? 0;
+    const fit = () => setFullHeight(Math.max(140, innerHeight - (innerHeight < FULL_LOW ? 128 : 236 + statsHeight())));
+    const strip = new ResizeObserver(fit);
     const left = () => { if (!document.fullscreenElement) setFull(false); };
     // Escape closes it; Tab stays inside it (the page behind is covered, or not shown at all in full screen).
     const esc = (e: KeyboardEvent) => {
@@ -230,11 +252,14 @@ function RunPage() {
       else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
     };
     fit();
+    // The statistics drawn after the screen opened (a frame later), and taller or shorter as the selection changes.
+    requestAnimationFrame(() => { const el = chartCol.current?.querySelector('.chart-full-stats'); if (el) strip.observe(el); fit(); });
     addEventListener('resize', fit);
     document.addEventListener('fullscreenchange', left);
     document.addEventListener('keydown', esc);
     document.documentElement.classList.add('chart-full-open');
     return () => {
+      strip.disconnect();
       removeEventListener('resize', fit);
       document.removeEventListener('fullscreenchange', left);
       document.removeEventListener('keydown', esc);
@@ -286,7 +311,7 @@ function RunPage() {
     return () => { document.removeEventListener('click', click, true); window.removeEventListener(SCREEN_LEAVE, leave); };
   }, []);
   useEffect(() => {
-    const view: RunView = { range: zoom, slots, focus, layout, axis, smooth, blocks: showBlocks, map: mapLed ? mapCam : null };
+    const view: RunView = { range: zoom, slots, focus, layout, axis, smooth, blocks: showBlocks, map: mapLed ? mapCam : null, values, chart: chartKind };
     const query = viewToParams(id, view).toString();
     unsaved.current = query;
     const timer = setTimeout(() => {
@@ -300,7 +325,7 @@ function RunPage() {
       } catch { /* not kept */ }
     }, 250);
     return () => clearTimeout(timer);
-  }, [id, zoom, slots, focus, layout, axis, smooth, showBlocks, mapLed, mapCam]);
+  }, [id, zoom, slots, focus, layout, axis, smooth, showBlocks, mapLed, mapCam, values, chartKind]);
   useEffect(() => () => {
     if (!unsaved.current) return;
     try {
@@ -363,10 +388,39 @@ function RunPage() {
   const stats = useMemo(() => {
     if (!run || !view) return null;
     const [from, to] = zoom ?? [0, view.total];
+    // By values: the 10 s windows and the seconds every range keeps.
+    const keep = windowsInRanges(run, values);
+    const secs = secondsInRanges(view.series, view.x.length, values);
     // The lowest and highest values second by second, as the chart draws them.
-    const r = rangeStats(run, from, to);
-    return { ...r, metrics: withSecondExtremes(r.metrics, view.x, view.series, from, to), what: zoom ? msg('Selection') : msg('Whole run') };
-  }, [run, view, zoom]);
+    const r = rangeStats(run, from, to, keep);
+    return { ...r, keep, secs, metrics: withSecondExtremes(r.metrics, view.x, view.series, from, to, secs), what: zoom || keep ? msg('Selection') : msg('Whole run') };
+  }, [run, view, zoom, values]);
+  /** Each metric's values second by second over the selection only ("Tylko zaznaczenie"), for its distribution. */
+  const distValues = useMemo(() => {
+    if (!view || !stats || chartKind.kind !== 'dist') return {};
+    return Object.fromEntries(Object.entries(view.series).map(([k, ys]) => [k, ys.flatMap((v, i) => (v !== null && view.x[i] >= stats.from && view.x[i] < stats.to && (!stats.secs || stats.secs[i]) ? [v] : []))]));
+  }, [view, stats, chartKind.kind]);
+  /** The two metrics of the relation, their 10 s windows over the selection only, both with a value. */
+  // The two metrics shown first on the chart (the runner's "przy wybranych 2 metrykach wykres x-y automatycznie je wybiera"): the
+  // first on y, the second on x, or the other way when swapped ("daj tylko mozliwosc swap"); none with fewer than two.
+  const relAxes = useMemo((): { x: string | null; y: string | null } => {
+    const has2 = (k: string) => !!view?.wseries[k]?.some((v) => v !== null);
+    const [a, b] = slots.filter((k): k is string => k !== null && has2(k));
+    if (!a || !b) return { x: null, y: null };
+    return chartKind.x === a && chartKind.y === b ? { x: a, y: b } : { x: b, y: a };
+  }, [view, chartKind, slots]);
+  const relPoints = useMemo(() => {
+    if (!view || !stats || chartKind.kind !== 'rel') return [];
+    if (!relAxes.x || !relAxes.y) return [];
+    const xs = view.wseries[relAxes.x] ?? [];
+    const ys = view.wseries[relAxes.y] ?? [];
+    return view.wx.flatMap((c, i) => {
+      const [a, b] = [xs[i], ys[i]];
+      return a !== null && a !== undefined && b !== null && b !== undefined && c >= stats.from && c < stats.to && (!stats.keep || stats.keep[i]) ? [{ x: a, y: b }] : [];
+    });
+  }, [view, stats, chartKind.kind, relAxes]);
+  /** the stretches the ranges of values keep, lit on the chart */
+  const kept = useMemo(() => (run && stats?.keep ? keptStretches(run, stats.keep) : []), [run, stats]);
 
 
   // The run's metrics and the chart's lines, computed again only when what they show changes: not on
@@ -390,7 +444,9 @@ function RunPage() {
   const xAxis = axis === 'distance' && dmap.max > 0 ? 'distance' : 'time';
   // A stretch chosen anyhow becomes the range shown, exactly: the selection is the range.
   const select = (b: { from: number; to: number }) => setDomain(clampDomain([b.from, b.to], total));
-  const clear = () => { setZoom(null); setMapLed(false); };
+  // Clear selection takes off the stretch and every range of values (the runner's "dodaj opcje usuwania zaznaczenia ... ikona zaznaczenia tez powinna sie pojawic").
+  const clear = () => { setZoom(null); setMapLed(false); setValues({}); };
+  const anySelection = zoom !== null || !!stats?.keep;
   const has = (k: WindowKey) => !!series[k]?.some((v) => v !== null);
   const METRICS = metricsOfRun;
   const domain: Domain = zoom ?? [0, total];
@@ -405,12 +461,19 @@ function RunPage() {
   };
   // A slot is free when empty or holding a metric this run has no data of.
   const free = slots.findIndex((k) => k === null || !has(k));
+  /** the metrics drawn (in a slot, with data in the run) */
+  const drawnCount = slots.filter((s) => s !== null && has(s)).length;
   const toggle = (k: WindowKey) => {
     const i = slots.indexOf(k);
     if (i < 0 && free < 0) return;
+    // One metric stays on the chart at least (the runner's "chce aby na wykresie byla zawsze przynajmniej jedna").
+    if (i >= 0 && has(k) && drawnCount <= 1) return;
     const next = slots.map((s, j) => (j === i ? null : j === free && i < 0 ? k : s));
     setSlots(next);
     if (i >= 0 && focus === k) setFocus(null);
+    // A metric taken off the chart takes its range of values with it (the runner's "odznaczenie metryki powinno czyscic selekcje
+    // na tej metryce"): no range filters what is not drawn.
+    if (i >= 0) setRange(k, []);
   };
   // Smooth: each line the rolling mean of its seconds over 1/30 of the range shown (span); Raw: every second.
   const colourOf = (k: WindowKey) => lines.find((l) => l.key === k)?.color;
@@ -438,12 +501,14 @@ function RunPage() {
   const statFigure = (k: RunFigure): { label: string; value: string; title?: string } | null => {
     if (!stats) return null;
     const only = RUN_FIGURES.find((f) => f.key === k)?.only;
-    if ((only === 'run' && selection) || (only === 'selection' && !selection)) return null;
+    // A part of the run: a stretch selected, or the moments the ranges of values keep.
+    const part = !!selection || !!stats.keep;
+    if ((only === 'run' && part) || (only === 'selection' && !part) || (k === 'laps' && !selection)) return null;
     const label = t(RUN_FIGURES.find((f) => f.key === k)!.name);
     const of = (m: string, s: 'avg' | 'max' = 'avg') => { const v = stats.metrics[m]?.[s]; return v === undefined ? null : runMetric(m, run.metrics).format(v); };
     const formText = effort ? `${effort.form > 0 ? '+' : ''}${number(effort.form)}` : '';
-    const distance = selection ? stats.distance : run.distance;
-    const moving = selection ? stats.moving : run.duration;
+    const distance = part ? stats.distance : run.distance;
+    const moving = part ? stats.moving : run.duration;
     switch (k) {
       case 'distance': return { label, value: distance !== null ? `${km(distance)} ${distanceUnit()}` : '–' };
       case 'moving': return { label, value: duration(moving) };
@@ -459,14 +524,14 @@ function RunPage() {
       case 'load': return effort && { label, value: `${Math.round(effort.load)}${effort.estimated ? '*' : ''} ${effort.unit}`, title: effort.estimated ? t('{model}, estimated from the duration: the run lacks what the model needs; form that morning {form}', { model: t(effort.model), form: formText }) : t('{model}; form that morning {form}', { model: t(effort.model), form: formText }) };
       case 'form': return effort && { label, value: formText };
       case 'laps': return { label: covered.length > 1 ? t('laps') : t('lap'), value: covered.length === 0 ? '–' : t('{lap} of {n}', { lap: covered.length === 1 ? covered[0] : `${covered[0]}–${covered[covered.length - 1]}`, n: run.laps.length }) };
-      case 'share': return { label, value: `${Math.round(((stats.to - stats.from) / total) * 100)} %` };
+      case 'share': return { label, value: `${Math.round(((stats.keep ? stats.seconds : stats.to - stats.from) / total) * 100)} %` };
     }
   };
   const figures = figureKeys.flatMap((k) => { const f = statFigure(k); return f ? [{ key: k, ...f }] : []; });
   // The time in zones of each metric shown that has zones.
   const zoneBars: { line: RunLine; shares: number[] }[] = stats ? lines.flatMap((l) => {
     if (!l.zones?.length) return [];
-    const shares = zoneShares(run, l.key as WindowKey, l.zones.length + 1, (v) => zoneOf(l.key, l.zones!, v), stats.from, stats.to);
+    const shares = zoneShares(run, l.key as WindowKey, l.zones.length + 1, (v) => zoneOf(l.key, l.zones!, v), stats.from, stats.to, stats.keep);
     return shares ? [{ line: l, shares }] : [];
   }) : [];
 
@@ -505,7 +570,7 @@ function RunPage() {
       <div className="card run-board pin-host">
         {/* Clear selection at the card's top right, on the line of the metrics, beside Pin ("i przesun do prawego gornego rogu
             na wysokosci metryk"): there while a stretch is selected, its room kept, so nothing moves as it comes and goes. */}
-        {selection && (
+        {anySelection && (
           <button type="button" className="btn sm chart-icon clear-selection clear-corner" aria-label={t('Clear selection')} title={t('Clear the selection and show the whole run')} onClick={clear}>
             <ClearSelectionIcon />
           </button>
@@ -515,8 +580,9 @@ function RunPage() {
           <div className="metric-picker" role="group" aria-label={t('Metrics shown')}>
             {METRICS.filter((m) => has(m.key)).map((m) => {
               const on = slots.includes(m.key);
+              const last = on && drawnCount <= 1;
               return (
-                <button key={m.key} className={`pill ${on ? 'on' : ''}`} aria-pressed={on} disabled={!on && free < 0} title={!on && free < 0 ? t('Up to {n} metrics at once: turn one off first', { n: SLOT_COUNT }) : undefined} onClick={() => toggle(m.key)}>
+                <button key={m.key} className={`pill ${on ? 'on' : ''}`} aria-pressed={on} disabled={(!on && free < 0) || last} title={!on && free < 0 ? t('Up to {n} metrics at once: turn one off first', { n: SLOT_COUNT }) : last ? t('One metric stays on the chart at least: turn another on first') : undefined} onClick={() => toggle(m.key)}>
                   {on && <i className="key-line" style={{ background: colourOf(m.key) }} />}{m.title}
                 </button>
               );
@@ -545,19 +611,49 @@ function RunPage() {
                 <b>{title ?? `${date(run.startTime)} ${time(run.startTime)}`}</b>
                 <span className="muted small">{zoomed ? `${clock(domain[0])}–${clock(domain[1])}` : t('Whole run')}</span>
                 <span className="spacer" />
-                {zoomed && <button type="button" className="btn sm chart-icon clear-selection" aria-label={t('Whole run')} title={t('Clear the selection and show the whole run')} onClick={clear}><ClearSelectionIcon /></button>}
+                {anySelection && <button type="button" className="btn sm chart-icon clear-selection" aria-label={t('Whole run')} title={t('Clear the selection and show the whole run')} onClick={clear}><ClearSelectionIcon /></button>}
                 <CollapseButton onClick={closeFull} />
               </div>
             )}
             {/* A segment pointed at in the list beside: its key over the chart, not a line under it that pushed the screen down
                 (the runner's "wyswietla sie informacja na wykresie ktore przesuwa ekran w dol, powinien byc overlay"). */}
             <div className="run-chart-wrap">
-              <RunChart x={x} total={total} lines={lines} focus={focus} onFocus={setFocus} domain={domain} onDomain={setDomain} laps={laps}
-                blocks={blocks.filter((b) => showBlocks || b.id === pointed).map((b) => ({ from: b.start, to: b.end, ok: b.status === 'accepted', name: b.name }))}
-                cursor={cursor} onCursor={setCursor} selection={null} onSelect={select} head={head} height={full ? fullHeight : chartHeight} minLane={full ? 36 : undefined} layout={layout} axis={xAxis} dmap={dmap}
-                marks={Object.fromEntries(shownStats.map(({ line, v }) => [line.key, v]))} hot={hot} nameRow={blocks.length > 0} />
-              {pointed && !showBlocks && <div className="legend chart-overlay-note" aria-hidden="true"><span><i style={{ background: 'var(--band)', borderTop: '2px solid var(--series-1)' }} />{t('effort of a segment (top line: accepted)')}</span></div>}
+              {/* The chart's kind as icons one under another at the chart's left (the runner's "jako ikony ... na lewo od wykresow", "ok
+                  wertykalnie"): over the run, each metric's distribution, one metric against another; on the whole screen too. */}
+              <ChartKindSwitch kind={chartKind.kind} onKind={(k) => setChartKind((c) => (k === 'rel' ? { kind: 'rel', x: relAxes.x ?? undefined, y: relAxes.y ?? undefined } : { ...c, kind: k }))} />
+              <div className="run-chart-main">
+                {chartKind.kind === 'dist' && <RunDistribution lines={lines} values={distValues} avg={Object.fromEntries(shownStats.map(({ line, v }) => [line.key, v.avg]))} height={full ? fullHeight : chartHeight} />}
+                {chartKind.kind === 'rel' && (
+                  <RunRelation metrics={metricsOfRun.filter((m) => has(m.key))} xKey={relAxes.x} yKey={relAxes.y} groups={[{ key: 'run', label: t('Run'), color: 'var(--series-1)', points: relPoints }]} countText={(n) => tn(n, '{n} window of 10 s', '{n} windows of 10 s')} about={t('each bin its mean ± SD')} height={(full ? fullHeight : chartHeight) - 34}
+                    onSwap={() => setChartKind({ kind: 'rel', x: relAxes.y ?? undefined, y: relAxes.x ?? undefined })} />
+                )}
+                {chartKind.kind === 'time' && <RunChart x={x} total={total} lines={lines} focus={focus} onFocus={setFocus} domain={domain} onDomain={setDomain} laps={laps}
+                  blocks={blocks.filter((b) => showBlocks || b.id === pointed).map((b) => ({ from: b.start, to: b.end, ok: b.status === 'accepted', name: b.name }))}
+                  cursor={cursor} onCursor={setCursor} selection={null} onSelect={select} head={head} height={full ? fullHeight : chartHeight} minLane={full ? 36 : undefined} layout={layout} axis={xAxis} dmap={dmap}
+                  marks={Object.fromEntries(shownStats.map(({ line, v }) => [line.key, v]))} hot={hot} nameRow={blocks.length > 0} ranges={values} onRange={setRange} kept={kept} />}
+                {pointed && !showBlocks && <div className="legend chart-overlay-note" aria-hidden="true"><span><i style={{ background: 'var(--band)', borderTop: '2px solid var(--series-1)' }} />{t('effort of a segment (top line: accepted)')}</span></div>}
+              </div>
             </div>
+            {/* On the whole screen the statistics under the chart (the runner's "w trybie pelnoekranowym wykresu runa .. nie ma
+                statystyk... dodaj je na dole"): the figures set in Settings, then each metric drawn, its average and its range. */}
+            {full && stats && (
+              <div className="chart-full-stats" role="region" aria-label={t('Statistics')}>
+                <div className="chart-full-stats-head">
+                  <b>{t(stats.what)}</b>
+                  <span className="muted tnum">{clock(stats.from)}–{clock(stats.to)}</span>
+                  {stats.keep && <span className="muted small tnum">{t('{time} in range', { time: duration(stats.seconds) })}</span>}
+                </div>
+                <dl className="chart-full-figures">
+                  {figures.map((f) => <div key={f.key} data-figure={f.key}><dt>{f.label}</dt><dd className="tnum">{f.value}</dd></div>)}
+                  {shownStats.map(({ line, v }) => (
+                    <div key={line.key} data-metric={line.key}>
+                      <dt><i className="key-line" style={{ background: line.color }} /> {line.title}</dt>
+                      <dd className="tnum">{line.format(v.avg)} <span className="muted small">{line.tick(v.min)}–{line.tick(v.max)}</span></dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
             <div className="legend chart-foot">
               <span><i style={{ background: 'var(--surface-2)' }} />{t('alternate laps')}</span>
               {showBlocks && <span><i style={{ background: 'var(--band)', borderTop: '2px solid var(--series-1)' }} />{t('effort of a segment (top line: accepted)')}</span>}
@@ -565,7 +661,7 @@ function RunPage() {
             </div>
           </div>
           <div className="run-side">
-            <RouteMap lat={run.samples.lat} lon={run.samples.lon} t={run.samples.t} cursor={cursor} selection={null} onSelect={select} view={zoom ? { from: zoom[0], to: zoom[1] } : null} follow={!mapLed} onView={fromMap} onFit={() => setMapLed(false)} camera={start.map} onCamera={setMapCam} onExpand={() => setBigMap(true)} />
+            <RouteMap lat={run.samples.lat} lon={run.samples.lon} t={run.samples.t} cursor={cursor} selection={null} kept={kept} onSelect={select} view={zoom ? { from: zoom[0], to: zoom[1] } : null} follow={!mapLed} onView={fromMap} onFit={() => setMapLed(false)} camera={start.map} onCamera={setMapCam} onExpand={() => setBigMap(true)} />
             <div className="laps-panel">
               <div className="laps-head"><h3>{t('Laps')}</h3><span className="muted tnum">{run.laps.length}</span><span className="muted small laps-hint">{t('click one to show it')}</span></div>
               <div className="run-list" role="region" aria-label={t('Laps of the run')} tabIndex={0}>
@@ -613,14 +709,36 @@ function RunPage() {
         <div className="card range-stats">
           <div className="range-head">
             <h3>{t(stats.what)}</h3>
-            <span className="muted tnum range-span">{clock(stats.from)}–{clock(stats.to)}</span>
+            {/* The stretch selected a chip as the ranges of values are, × taking it off (the runner's "tak samo pokazuj selection
+                czasowe ... jako tabletka z mozliwosc anulowania"); the whole run's time as it is. */}
+            {selection ? (
+              <button type="button" className="runs-tag-chip time-range" aria-label={t('Remove the selected stretch {range}', { range: `${clock(stats.from)}–${clock(stats.to)}` })} title={t('Remove')} onClick={() => { setZoom(null); setMapLed(false); }}>
+                <span className="tnum range-span">{clock(stats.from)}–{clock(stats.to)}</span> <span aria-hidden="true">×</span>
+              </button>
+            ) : <span className="muted tnum range-span">{clock(stats.from)}–{clock(stats.to)}</span>}
+            {/* The ranges of values the selection keeps, each a chip taken off by ×. */}
+            {Object.entries(values).map(([k, list]) => {
+              const m = metricsOfRun.find((x) => x.key === k) ?? runMetric(k, run.metrics);
+              // As the numbers read, a pace's too (≥ 7:56 /km: that slow or slower); several ranges apart by commas.
+              const text = list.map((r) => {
+                const lo = r.min === null ? null : m.tick(r.min);
+                const hi = r.max === null ? null : m.tick(r.max);
+                return lo && hi ? `${lo}–${hi}` : lo ? `≥ ${lo}` : `≤ ${hi}`;
+              }).join(', ');
+              return (
+                <button key={k} type="button" className="runs-tag-chip value-range" aria-label={t('Remove the range of {metric}', { metric: m.title })} title={t('Remove')} onClick={() => setRange(k, [])}>
+                  <span className="muted">{m.short}:</span> {text} {m.unit} <span aria-hidden="true">×</span>
+                </button>
+              );
+            })}
+            {stats.keep && <span className="muted small tnum">{t('{time} in range', { time: duration(stats.seconds) })}</span>}
             <span className="spacer" />
             {selection && (
               <Link className="btn sm primary" title={t('Compare this part with the efforts like it in your other runs: the same route, or the same distance, terrain and pace')} href={`/compare?similar=${encodeURIComponent(`${id}~${selection.from}~${selection.to}`)}`}>
                 {t('Compare similar')}
               </Link>
             )}
-            {!selection && <span className="muted small">{t('Select a part of the run on the chart, the map or a lap to see its statistics.')}</span>}
+            {!selection && !stats.keep && <span className="muted small">{t('Select a part of the run on the chart, the map or a lap, or drag the top or bottom line of a band to keep its values, to see its statistics.')}</span>}
           </div>
           <div className="range-body">
           <div className="range-side">

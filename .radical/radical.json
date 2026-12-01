@@ -320,9 +320,6 @@
     { "element": "ee1fabf2-790e-4692-b839-eb7bbda5b35e", "name": "Analysis without run files", "tests": [
       "e2e/trend.spec.ts › Denormalized index files › Analysis without run files"
     ] },
-    { "element": "a4c0dbc9-0686-4c8e-a892-ef9d83e23c96", "name": "Open instances of A/B", "tests": [
-      "e2e/ab-comparison.spec.ts › Result transparency › Open instances of A/B"
-    ] },
     { "element": "6f3356ad-6424-489d-bc61-804df1409cfa", "name": "Static export builds", "tests": [
       "e2e/export.spec.ts › Static export build › Static export builds"
     ] },
@@ -661,8 +658,8 @@
       "e2e/performance.spec.ts › Performance model › Load model set and form drawn",
       "tests/unit/links.test.ts › Settings in tabs › Links lead to a tab there is"
     ] },
-    { "element": "d04af837-ef55-4c28-bc68-7ae01bbbd478", "name": "A/B opened from a block", "tests": [
-      "e2e/ab-comparison.spec.ts › Result transparency › Open instances of A/B"
+    { "element": "d04af837-ef55-4c28-bc68-7ae01bbbd478", "name": "Two pairs of shoes as two series", "tests": [
+      "e2e/ab-comparison.spec.ts › A/B comparison › Split by a field as series"
     ] },
     { "element": "a2716f1a-e943-4247-bfb5-234e234c4ad7", "name": "Performance screen opened", "tests": [
       "e2e/performance.spec.ts › Performance model › Load model set and form drawn"
@@ -897,11 +894,8 @@
       "tests/integration/copy.test.ts › Phone reads from a copy › The copy filled in the background with what it lacks, newest runs first",
       "tests/integration/copy.test.ts › Phone reads from a copy › A file left empty in the copy read from the folder and mended"
     ] },
-    { "element": "93ce685a-e1b3-4be5-9797-463055592ec2", "name": "Previous 2 × 3 min compared rep by rep", "tests": [
-      "e2e/reps.spec.ts › Efforts by run › Previous workout compared rep by rep"
-    ] },
-    { "element": "57aab67e-c55c-476d-9cac-50cc36dc08aa", "name": "Reps' changes computed", "tests": [
-      "tests/unit/reps.test.ts › Workouts compared rep by rep › How the figures change: a run’s mean, and the trend per week"
+    { "element": "93ce685a-e1b3-4be5-9797-463055592ec2", "name": "Previous 2 × 3 min opened in Compare", "tests": [
+      "e2e/compare-views.spec.ts › Previous workout of a layout › Previous workout opened in Compare"
     ] },
     { "element": "457c8016-90e8-4e54-b595-90b2639a7b21", "name": "Back to what was shown before", "tests": [
       "e2e/run.spec.ts › Back to the previous screen › Back to what was shown before the run",
@@ -917,14 +911,6 @@
     ] },
     { "element": "ec716e4f-f43e-48f1-a4dd-685308c44f52", "name": "Segment made step by step", "tests": [
       "e2e/block-definition.spec.ts › Every block on one screen › Block built from a rule with a live count"
-    ] },
-    { "element": "1bc34159-180e-454b-839c-a600d58988c1", "name": "A segment's efforts rep by rep", "tests": [
-      "e2e/reps.spec.ts › Efforts by run › A segment’s efforts in every run, rep by rep",
-      "tests/unit/reps.test.ts › Workouts compared rep by rep › A segment’s efforts grouped by run"
-    ] },
-    { "element": "868dcd0f-3b38-48f6-b9f0-08ef0f8391f4", "name": "Runs added whole, lap by lap", "tests": [
-      "e2e/reps.spec.ts › Efforts by run › Runs added whole, lap by lap",
-      "tests/unit/reps.test.ts › Workouts compared rep by rep › A run added whole: its laps its efforts, or the whole run"
     ] },
     { "element": "b8dbbd3f-7059-4138-ad35-ed1a58d0ec9b", "name": "Curve with an effort that did not happen", "tests": [
       "tests/unit/whatif.test.ts › What if › Curve with an effort that did not happen",
@@ -1043,9 +1029,6 @@
     ] },
     { "element": "0d840438-e0be-42d5-ae0b-a97ea6ac43de", "name": "Pipeline keeps the runner's data", "tests": [
       "tests/integration/ci-pipeline.test.ts › CI/CD pipeline › Nothing of the runner's leaves the pipeline"
-    ] },
-    { "element": "957fcd60-9f3c-4840-a0ea-f743b18dd13b", "name": "Efforts coloured past the noise", "tests": [
-      "tests/unit/reps.test.ts › Workouts compared rep by rep › A change coloured only when it is told from the noise"
     ] },
     { "element": "f070a8e6-70e3-4ca2-953f-62a1754abe1b", "name": "Corrected interval holds its cost", "tests": [
       "tests/unit/compare-review.test.ts › Comparisons reviewed › The interval of a corrected comparison holds what the correction costs"
@@ -1173,6 +1156,30 @@
     ] },
     { "element": "cee3fc55-f9b9-426a-ab94-99eeac09fe0a", "name": "Screens tab before Look & feel", "tests": [
       "tests/unit/links.test.ts › Settings in tabs › Links lead to a tab there is"
+    ] },
+    { "element": "9bc71f98-ce3e-45bb-86d7-75c1b5732407", "name": "Ranges of values kept", "tests": [
+      "e2e/run.spec.ts › Run chart › Selection by values",
+      "tests/unit/value-selection.test.ts › Selection by values › Statistics of the moments every range keeps",
+      "tests/unit/value-selection.test.ts › Selection by values › Zones picked one by one",
+      "tests/unit/value-selection.test.ts › Selection by values › Ranges kept in the link"
+    ] },
+    { "element": "f430545b-cec9-487d-9065-9edc0b841029", "name": "A run's distribution and relation", "tests": [
+      "e2e/run.spec.ts › Run chart › Distribution and relation of the metrics"
+    ] },
+    { "element": "5a607140-e7f0-4729-b236-025d4ece4030", "name": "Efforts gathered into series", "tests": [
+      "tests/unit/series.test.ts › Series and aggregation › Efforts gathered by effort, run, week or month",
+      "tests/unit/series.test.ts › Series and aggregation › A field makes up to 6 series, the rest together",
+      "tests/unit/series.test.ts › Series and aggregation › A series' trend over time, with its noise"
+    ] },
+    { "element": "c5aab98f-fbf2-4d7d-aef4-26cfe48439fd", "name": "A bin of a beat and a watt", "tests": [
+      "tests/unit/series.test.ts › Series and aggregation › A distribution's bins of the metric's own width",
+      "tests/unit/series.test.ts › widths of a bin in Settings › keeps positive numbers, and the default with nothing set"
+    ] },
+    { "element": "abd66724-90cb-45e5-a372-11c916926fea", "name": "A bin, a cell and a trend said", "tests": [
+      "e2e/compare-views.spec.ts › Values under the pointer › A bin, a cell and a trend line say their values"
+    ] },
+    { "element": "037de745-04bd-4b60-9d11-f93c1a24b544", "name": "Same pace switched off", "tests": [
+      "e2e/compare-views.spec.ts › Same pace beside the resolution › Same pace switched off and explained"
     ] }
   ]
 }

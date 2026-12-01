@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type M
 import { clock, ensureSpan, niceTicks, robustExtent, tickDecimals, useWidth } from './chartKit';
 import { t } from '@/lib/i18n';
 import { zoneColor, zoneOf, zoneRanges } from '@/lib/settings';
+import { addRange, coversRange, removeRange, type ValueRange as Range } from '@/lib/blocks';
 import { LANE, smoothPaths, thinPoints } from './charts';
 import { MIN_SPAN, clampDomain, kmLabel, kmTicks, panDomain, spanTicks, stepTicks, wheelFactor, zoomDomain, type DistanceMap, type Domain } from './chartZoom';
 
@@ -67,6 +68,16 @@ interface RunChartProps {
   /** the first line of the tooltip at a time: the clock, the distance, the lap */
   head: (t: number) => string;
   height?: number;
+  /**
+   * The selection by values (the runner's "na kazdym wykresie chce miec mozlisoc przesuwania linii poziomowej, gora i dol, tak
+   * aby przyciac selection ... nie w osi x tylko y"): each metric's range kept, in its line's units; two lines on its band, its
+   * top and its bottom, dragged up and down; dragged back to the band's edge, a bound is none.
+   */
+  ranges?: Record<string, Range[]>;
+  /** a metric's ranges set anew (a zone picked or dropped, its lines dragged) */
+  onRange?: (key: string, ranges: Range[]) => void;
+  /** the stretches every range keeps, lit on the plot */
+  kept?: Band[];
   /** keep the row of the segments' names at the top though none is drawn, so pointing at one moves nothing (the runner's "wybor segmentu powoduje przesuniecie wykresu w dol") */
   nameRow?: boolean;
   /** bands: each line in its own band of the chart, the bands overlapping a little; overlay: every line over the whole height */
@@ -104,6 +115,9 @@ const LABEL_GAP = 11;
 const BAND_GAP = 8;
 /** The width of the rail of zone colours at the right edge of a band, px, and the corners of a lane. */
 const ZONE_RAIL = 4;
+/** The rails that pick a zone, outside the plot, px wide; and how far the gutter's values stand from the plot, clear of the left rail. */
+const RAIL_OUT = 6;
+const GUTTER_TEXT = 11;
 /** The least height of a band, px. */
 const MIN_LANE = 62;
 /**
@@ -135,7 +149,7 @@ function valueAt(x: number[], y: (number | null)[], at: number): number | null {
  * pointer, move by a sideways scroll, the keyboard or the overview strip of the whole run under it;
  * by finger, a drag sideways selects, two fingers zoom and move, a tap shows the values.
  */
-export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, laps = [], blocks = [], cursor, onCursor, selection, onSelect, head, height: asked = 260, layout = 'bands', axis = 'time', dmap, onMoveSelection, marks = {}, hot = null, minLane = MIN_LANE, nameRow = false }: RunChartProps) {
+export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, laps = [], blocks = [], cursor, onCursor, selection, onSelect, head, height: asked = 260, layout = 'bands', axis = 'time', dmap, onMoveSelection, marks = {}, hot = null, minLane = MIN_LANE, nameRow = false, ranges = {}, onRange, kept = [] }: RunChartProps) {
   const [box, width] = useWidth();
   const { narrow, laneL, laneR, plotL: PLOT_L } = geometry(width);
   // In bands on a phone every metric keeps a lane tall enough to read its line: the chart grows past the height asked (the
@@ -146,7 +160,17 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   const clip = useId();
   const lanes = useId();
   const wash = useId();
+  const keptClip = useId();
   const [drag, setDrag] = useState<number | null>(null);
+  /** a line of a range being dragged: its metric, which edge of the band it is, and its value as it moves */
+  const [yDrag, setYDrag] = useState<{ key: string; edge: 'top' | 'bottom'; value: number | null } | null>(null);
+  /** the pointer on a line of a range or on a zone's rail: no values of the point shown under it */
+  const [onHandle, setOnHandle] = useState(false);
+  /**
+   * The values at the pointer shown, but not while a range is set ("jak zaznaczam zakres ... to juz wyswietla mi sie popup z
+   * parametrami w danym punkcie"): dragging a range's line, selecting a stretch, or pointing at a line or a zone.
+   */
+  const showValues = !yDrag && drag === null && !onHandle;
   // Room over the plot for the names of the blocks drawn.
   const top = nameRow || blocks.some((b) => b.name) ? 20 : 6;
   // Two x axes under the plot: the chosen one, and the other at the same places.
@@ -210,7 +234,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
       if (y2 >= b0 + bandH - BAND_PAD - 0.5) y2 = ownBottom;
       y1 = Math.max(y1, ownTop);
       y2 = Math.min(y2, ownBottom);
-      return y2 > y1 ? [{ z, n: ranges.length, y: y1, h: y2 - y1 }] : [];
+      return y2 > y1 ? [{ z, n: ranges.length, y: y1, h: y2 - y1, lo: r.lo ?? null, hi: r.hi ?? null }] : [];
     });
     return { line: l, lo, hi, py, b0, bandH, range, ticks, stripes, path: p.line, area: p.area };
     // px follows the width and the range, which are among the dependencies.
@@ -283,6 +307,17 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   const at = (e: MouseEvent<SVGSVGElement>) => {
     const r = svg.current!.getBoundingClientRect();
     return Math.min(d1, Math.max(d0, inv(f0 + ((e.clientX - r.left - PLOT_L) / (r.width - PLOT_L - laneR)) * fspan)));
+  };
+  /**
+   * Whether the pointer is over the plot itself, not its margins (the values' gutter at the left, the zones at the right): coming
+   * to the chart from aside showed the first or the last point and its values at once (the runner's "przy ruchu myszki z poza
+   * wykresu ... od razu pokazuje sie ostatni punkt i dymek").
+   */
+  const overPlot = (e: MouseEvent<SVGSVGElement>) => {
+    const r = svg.current!.getBoundingClientRect();
+    const xIn = e.clientX - r.left;
+    const yIn = e.clientY - r.top;
+    return xIn >= PLOT_L && xIn <= r.width - laneR && yIn >= top && yIn <= top + height;
   };
   const up = (e: MouseEvent<SVGSVGElement>) => {
     if (drag === null) return;
@@ -382,6 +417,10 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   const inView = (b: Band) => b.to > d0 && b.from < d1;
   const cx = cursor !== null && cursor >= d0 && cursor <= d1 ? px(cursor) : null;
   const order = [...drawn.filter((d) => d !== scale), ...(scale ? [scale] : [])];
+  // A selection by values set (the runner's "troche lepiej zaznaczaj to co jest wybrane ... linia ... i bloki pionowe"): every
+  // line faint, drawn again in full over the stretches kept, and a bar under the plot; no vertical bands ("usun znaczniki w postaci pionowych pasow").
+  const byValues = Object.values(ranges).some((list) => list.length > 0);
+  const keptIn = kept.filter(inView).map(band);
 
   return (
     <div ref={wrap} className="run-chart" role="group" aria-label={t('Run chart: the wheel or + and − zoom, arrows move, 0 shows the whole run')} tabIndex={0} onKeyDown={key}>
@@ -403,7 +442,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
           </div>
         )}
         <svg ref={svg} width={width} height={H} role="img" aria-label={t('Run metrics · {metrics}', { metrics: lines.map((l) => l.title).join(', ') || t('none shown') })}
-          onMouseMove={(e) => { if (!byFinger(e)) onCursor(at(e)); }} onMouseLeave={(e) => { if (byFinger(e)) return; onCursor(null); setDrag(null); }}
+          onMouseMove={(e) => { if (byFinger(e)) return; onCursor(drag !== null || overPlot(e) ? at(e) : null); }} onMouseLeave={(e) => { if (byFinger(e)) return; onCursor(null); setDrag(null); }}
           onMouseDown={(e) => setDrag(at(e))} onMouseUp={up} onDoubleClick={(e) => { const t = at(e); const lap = laps.find((l) => t >= l.from && t < l.to); if (lap) onSelect({ from: lap.from, to: lap.to }); }}
           onPointerDown={fingerDown} onPointerMove={fingerMove} onPointerUp={fingerUp} onPointerCancel={fingerUp}
           style={{ cursor: 'crosshair', userSelect: 'none', display: 'block', touchAction: 'pan-y' }}>
@@ -433,7 +472,8 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
             {(banded ? drawn : scale ? [scale] : []).map((d) => d.stripes.map((st) => (
               <g key={`z${d.line.key}${st.z}`} className="zone-stripe" data-metric={d.line.key} data-zone={st.z + 1}>
                 <rect x={PLOT_L} y={st.y} width={Math.max(0, plotW)} height={st.h} fill={zoneColor(st.z, st.n)} fillOpacity={0.07} />
-                <rect x={width - laneR - ZONE_RAIL} y={st.y + 1} width={ZONE_RAIL} height={Math.max(0, st.h - 2)} fill={zoneColor(st.z, st.n)} fillOpacity={0.9} />
+                {/* The zones' rail inside the plot where they cannot be picked; else the rails to pick them stand outside it. */}
+                {!onRange && <rect x={width - laneR - ZONE_RAIL} y={st.y + 1} width={ZONE_RAIL} height={Math.max(0, st.h - 2)} fill={zoneColor(st.z, st.n)} fillOpacity={0.9} />}
               </g>
             )))}
           </g>
@@ -442,20 +482,35 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
           {gutter.map((g) => g.name ? (
             <g key={g.id} className="band-name">
               <rect x={laneL} y={g.y - 4} width={8} height={2.5} rx={1.25} fill={g.color} />
-              <text x={PLOT_L - 6} y={g.y} fontSize="10" fontWeight="600" textAnchor="end" fill="var(--text-2)">{g.text}</text>
+              <text x={PLOT_L - GUTTER_TEXT} y={g.y} fontSize="10" fontWeight="600" textAnchor="end" fill="var(--text-2)">{g.text}</text>
             </g>
           ) : (
-            <text key={g.id} x={PLOT_L - 6} y={g.y} fontSize="10" textAnchor="end" fill="var(--muted)" className="tnum run-scale">{g.text}</text>
+            <text key={g.id} x={PLOT_L - GUTTER_TEXT} y={g.y} fontSize="10" textAnchor="end" fill="var(--muted)" className="tnum run-scale">{g.text}</text>
           ))}
           {blocks.filter((b) => b.name && inView(b)).map((b, i) => <text key={`n${i}`} x={Math.min(px(b.to), width - laneR) - 4} y={13} fontSize="10" textAnchor="end" fill="var(--text)">{b.name}</text>)}
           {sel && inView(sel) && <rect {...band(sel)} y={top} height={height} fill="var(--accent)" opacity="0.16" className="run-selection" clipPath={`url(#${lanes})`} />}
+          {byValues && (
+            <defs>
+              <clipPath id={keptClip}>{keptIn.map((k, i) => <rect key={i} x={k.x} width={k.width} y={0} height={top + height} />)}</clipPath>
+            </defs>
+          )}
           <g clipPath={`url(#${clip})`}>
-            {scale && <path d={scale.area} fill={`url(#${wash})`} />}
+            {scale && <path d={scale.area} fill={`url(#${wash})`} opacity={byValues ? 0.15 : 1} />}
             {order.map((d) => (
               <path key={d.line.key} d={d.path} className="run-line" data-metric={d.line.key} fill="none" stroke={d.line.color}
-                strokeWidth={d === scale ? 2.25 : 1.75} opacity={d === scale || !scale ? 1 : 0.8} strokeLinejoin="round" strokeLinecap="round" />
+                strokeWidth={d === scale ? 2.25 : 1.75} opacity={byValues ? 0.12 : d === scale || !scale ? 1 : 0.8} strokeLinejoin="round" strokeLinecap="round" />
             ))}
           </g>
+          {/* The lines again over the stretches kept, in full and a little bolder. */}
+          {byValues && (
+            <g clipPath={`url(#${keptClip})`} className="run-lines-kept">
+              {order.map((d) => (
+                <path key={`kept${d.line.key}`} d={d.path} fill="none" stroke={d.line.color} strokeWidth={d === scale ? 2.75 : 2.25} strokeLinejoin="round" strokeLinecap="round" />
+              ))}
+            </g>
+          )}
+          {/* Under the plot, a bar of the accent where the stretches kept lie. */}
+          {keptIn.map((k, i) => <rect key={`kb${i}`} className="run-kept-bar" x={k.x} width={Math.max(2, k.width)} y={top + height - 3} height={3} fill="var(--accent)" />)}
           {(() => {
             // The min, max and average of the metric whose scale shows, or of the one pointed at in the table.
             const d = drawn.find((x) => x.line.key === (hot?.key ?? scale?.line.key));
@@ -492,10 +547,11 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
               </g>
             );
           })()}
-          {cx !== null && <line x1={cx} x2={cx} y1={top} y2={top + height} stroke="var(--axis)" strokeWidth="1" />}
-          {cx !== null && order.map((d) => {
+          {/* The cursor follows the pointer and takes none of it (a range's line under it is still grabbed). */}
+          {cx !== null && <line x1={cx} x2={cx} y1={top} y2={top + height} stroke="var(--axis)" strokeWidth="1" pointerEvents="none" />}
+          {cx !== null && showValues && order.map((d) => {
             const v = valueAt(x, d.line.y, cursor!);
-            return v === null ? null : <circle key={d.line.key} cx={cx} cy={d.py(v)} r="4" fill={d.line.color} stroke="var(--surface)" strokeWidth="2" />;
+            return v === null ? null : <circle key={d.line.key} cx={cx} cy={d.py(v)} r="4" fill={d.line.color} stroke="var(--surface)" strokeWidth="2" pointerEvents="none" />;
           })}
           {/* A narrow chart names its bands inside the plot, at the top left of each, over the lines. */}
           {narrow && banded && drawn.map((d) => (
@@ -504,6 +560,112 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
               <text x={PLOT_L + 17} y={d.b0 + BAND_PAD + 8} fontSize="10" fontWeight="650" textAnchor="start" fill="var(--text)" stroke="var(--surface)" strokeWidth="3" paintOrder="stroke">{d.line.short}</text>
             </g>
           ))}
+          {/* A zone clicked at the left, by its boundaries' values (the runner's "gdy klikne na zakres ktory jest pokazany po lewej
+              stronie wykresu to automatycznie tworzy sie selekcja"): its range selected by values; clicked again, taken off. */}
+          {onRange && (banded ? drawn : scale ? [scale] : []).flatMap((d) => d.stripes.map((st) => {
+            // Each zone picked or dropped by a click, several of them at once ("klikniecie powodu zaznaczenie, kolejne usuniecie
+            // zaznaczenia ... dzieki temu moge zaznaczyc kilka"); zones next to one another make one range.
+            const list = ranges[d.line.key] ?? [];
+            const zone = { min: st.lo, max: st.hi };
+            const on = coversRange(list, zone);
+            const text = st.lo === null ? `< ${d.line.tick(st.hi!)}` : st.hi === null ? `≥ ${d.line.tick(st.lo)}` : `${d.line.tick(st.lo)}–${d.line.tick(st.hi)}`;
+            const name = t('Select {metric} in Z{zone} ({range})', { metric: d.line.title, zone: st.z + 1, range: text });
+            const pick = (e: MouseEvent) => { e.stopPropagation(); onRange(d.line.key, on ? removeRange(list, zone) : addRange(list, zone)); };
+            const stop = { onPointerDown: (e: PointerEvent) => e.stopPropagation(), onMouseDown: (e: MouseEvent) => e.stopPropagation(), onMouseUp: (e: MouseEvent) => e.stopPropagation(), onMouseEnter: () => setOnHandle(true), onMouseLeave: () => setOnHandle(false) };
+            return (
+              // Seen where to click ("nie widze gdzie mam klikac"): a rail of the zones' colours at the band's left edge, wider when
+              // pointed at, the gutter beside it taking the click too; the rail at the right edge picks the same zone.
+              <g key={`zs${d.line.key}${st.z}`} className={`zone-pick ${on ? 'on' : ''}`} data-metric={d.line.key} data-zone={st.z + 1} style={{ cursor: 'pointer' }} {...stop} onClick={pick}
+                role="button" aria-pressed={on} aria-label={name}>
+                <title>{name}</title>
+                {/* Outside the plot, at its left in the gutter (the runner's "zaznaczenie strefy wchodzi na wykres... chce aby bylo poza wykresem"). */}
+                <rect className="zone-pick-area" x={laneL} y={st.y} width={Math.max(0, PLOT_L - laneL)} height={st.h} fill="transparent" />
+                <rect className={`zone-pick-rail left${on ? ' on' : ''}`} x={PLOT_L - RAIL_OUT - 2} y={st.y + 1} width={RAIL_OUT} height={Math.max(0, st.h - 2)} rx={2} fill={zoneColor(st.z, st.n)} />
+                {/* The same at the right edge, over the zones' own rail (the runner's "po prawej strony tak samo zaznazenia strefy"). */}
+                <rect className="zone-pick-area" x={width - laneR} y={st.y} width={laneR} height={st.h} fill="transparent" />
+                <rect className={`zone-pick-rail right${on ? ' on' : ''}`} x={width - laneR + 2} y={st.y + 1} width={Math.max(2, Math.min(RAIL_OUT, laneR - 4))} height={Math.max(0, st.h - 2)} rx={2} fill={zoneColor(st.z, st.n)} />
+              </g>
+            );
+          }))}
+          {onRange && (banded ? drawn : scale ? [scale] : []).map((d) => {
+            // The band's own part and the value at a height of it (the scale's inverse), the two lines of the range on it.
+            const yTop = d.b0 + BAND_PAD;
+            const yBottom = d.b0 + d.bandH - BAND_PAD;
+            const valueAtY = (y: number) => { const f = (Math.min(yBottom, Math.max(yTop, y)) - yTop) / (yBottom - yTop || 1); return d.line.invert ? d.lo + f * (d.hi - d.lo) : d.hi - f * (d.hi - d.lo); };
+            // The lines bound the whole of the ranges kept: from the lowest to the highest; dragged, they make one range of them.
+            const list = ranges[d.line.key] ?? [];
+            const outer = { min: list.length ? list[0].min : null, max: list.length ? list[list.length - 1].max : null };
+            const r = { ...outer };
+            // The top line bounds the higher values, or the lower ones of an inverted scale (a pace: faster on top).
+            const topKey: 'min' | 'max' = d.line.invert ? 'min' : 'max';
+            const bottomKey: 'min' | 'max' = d.line.invert ? 'max' : 'min';
+            if (yDrag?.key === d.line.key) r[yDrag.edge === 'top' ? topKey : bottomKey] = yDrag.value;
+            const yOf = (v: number | null, edge: 'top' | 'bottom') => (v === null ? (edge === 'top' ? yTop : yBottom) : Math.min(yBottom, Math.max(yTop, d.py(v))));
+            const ys = { top: yOf(r[topKey], 'top'), bottom: yOf(r[bottomKey], 'bottom') };
+            const set = r.min !== null || r.max !== null;
+            const grab = (edge: 'top' | 'bottom') => (e: PointerEvent<SVGRectElement>) => {
+              e.stopPropagation();
+              e.preventDefault();
+              (e.target as Element).setPointerCapture(e.pointerId);
+              setDrag(null);
+              setYDrag({ key: d.line.key, edge, value: r[edge === 'top' ? topKey : bottomKey] });
+            };
+            const move = (edge: 'top' | 'bottom') => (e: PointerEvent<SVGRectElement>) => {
+              if (yDrag?.key !== d.line.key || yDrag.edge !== edge) return;
+              e.stopPropagation();
+              const y = e.clientY - svg.current!.getBoundingClientRect().top;
+              // Back at the band's edge: no bound there.
+              const atEdge = edge === 'top' ? y <= yTop + 3 : y >= yBottom - 3;
+              let v = atEdge ? null : valueAtY(y);
+              // Not past the other line.
+              const other = r[edge === 'top' ? bottomKey : topKey];
+              if (v !== null && other !== null) v = edge === 'top' ? (d.line.invert ? Math.min(v, other) : Math.max(v, other)) : (d.line.invert ? Math.max(v, other) : Math.min(v, other));
+              setYDrag({ key: d.line.key, edge, value: v });
+            };
+            const drop = (edge: 'top' | 'bottom') => (e: PointerEvent<SVGRectElement>) => {
+              if (yDrag?.key !== d.line.key || yDrag.edge !== edge) return;
+              e.stopPropagation();
+              const next = { ...outer, [edge === 'top' ? topKey : bottomKey]: yDrag.value };
+              setYDrag(null);
+              onRange(d.line.key, next.min === null && next.max === null ? [] : [next]);
+            };
+            const handle = (edge: 'top' | 'bottom') => {
+              const y = ys[edge];
+              const v = r[edge === 'top' ? topKey : bottomKey];
+              const on = v !== null;
+              const name = edge === 'top' ? t('Top of the range of {metric}', { metric: d.line.title }) : t('Bottom of the range of {metric}', { metric: d.line.title });
+              return (
+                <g key={edge} className={`y-handle ${on ? 'on' : ''} ${yDrag?.key === d.line.key && yDrag.edge === edge ? 'dragging' : ''}`} data-metric={d.line.key} data-edge={edge}>
+                  {on && <line x1={PLOT_L} x2={width - laneR} y1={y} y2={y} stroke={d.line.color} strokeWidth="1.5" strokeDasharray="5 3" />}
+                  {/* The grip at the band's right end, its value beside it once set. */}
+                  <rect className="y-grip" x={width - laneR - 30} y={y - 3} width={26} height={6} rx={3} fill={on ? d.line.color : 'var(--muted)'} />
+                  {/* The same grip at the left end, past the zones' rail (the runner's "ma byc tez po lewej, tak samo jak po prawej"). */}
+                  <rect className="y-grip left" x={PLOT_L + 4} y={y - 3} width={26} height={6} rx={3} fill={on ? d.line.color : 'var(--muted)'} />
+                  {on && <text x={width - laneR - 36} y={edge === 'top' ? y + 11 : y - 4} fontSize="10" textAnchor="end" fill="var(--text)" stroke="var(--surface)" strokeWidth="3" paintOrder="stroke" className="tnum">{d.line.tick(v!)}</text>}
+                  <rect className="y-hit" x={PLOT_L} y={y - 5} width={Math.max(0, plotW)} height={10} fill="transparent" style={{ cursor: 'ns-resize', touchAction: 'none' }}
+                    role="slider" aria-label={name} aria-valuetext={on ? d.line.format(v!) : t('no bound')}
+                    onPointerDown={grab(edge)} onPointerMove={move(edge)} onPointerUp={drop(edge)} onPointerCancel={drop(edge)} onMouseDown={(e) => e.stopPropagation()} onMouseUp={(e) => e.stopPropagation()}
+                    onMouseEnter={() => setOnHandle(true)} onMouseLeave={() => setOnHandle(false)} />
+                </g>
+              );
+            };
+            return (
+              <g key={`y${d.line.key}`} className="y-range">
+                {/* What the range leaves out, above and under it, washed out. */}
+                {set && ys.top > yTop && <rect x={PLOT_L} y={d.b0} width={Math.max(0, plotW)} height={ys.top - d.b0} fill="var(--surface)" opacity="0.7" pointerEvents="none" />}
+                {set && ys.bottom < yBottom && <rect x={PLOT_L} y={ys.bottom} width={Math.max(0, plotW)} height={d.b0 + d.bandH - ys.bottom} fill="var(--surface)" opacity="0.7" pointerEvents="none" />}
+                {/* Between two ranges kept (zones apart), what lies between them washed out too. */}
+                {!yDrag && list.slice(1).map((next, i) => {
+                  const prev = list[i];
+                  if (prev.max === null || next.min === null) return null;
+                  const [ya, yb] = [d.py(prev.max), d.py(next.min)].sort((a, b) => a - b);
+                  return yb - ya > 0.5 ? <rect key={`gap${i}`} x={PLOT_L} y={ya} width={Math.max(0, plotW)} height={yb - ya} fill="var(--surface)" opacity="0.7" pointerEvents="none" /> : null;
+                })}
+                {handle('top')}
+                {handle('bottom')}
+              </g>
+            );
+          })}
           <line x1={PLOT_L} x2={width - laneR} y1={top + height} y2={top + height} stroke="var(--axis)" strokeWidth="1" />
           {(byDist
             ? kmTicks(f0, f0 + fspan).map((m) => ({ x: PLOT_L + ((m - f0) / fspan) * plotW, main: kmLabel(m), sub: clock(inv(m)) }))
@@ -518,7 +680,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
             );
           })}
         </svg>
-        {cx !== null && (
+        {cx !== null && showValues && (
           <div className="cursor-card" style={{ left: cx > width - 220 ? cx - 12 : cx + 12, transform: cx > width - 220 ? 'translateX(-100%)' : undefined }}>
             <div className="cursor-time">{head(cursor!)}</div>
             {lines.map((l) => { const v = valueAt(x, l.y, cursor!); return <div key={l.key} className="cursor-row"><span><i className="key-line" style={{ background: l.color }} /> {l.title}</span><b>{v === null ? '–' : l.format(v)}{v !== null && l.zones?.length ? <span className="cursor-zone"> Z{zoneOf(l.key, l.zones, v) + 1}</span> : null}</b></div>; })}

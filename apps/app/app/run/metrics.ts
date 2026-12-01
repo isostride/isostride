@@ -150,11 +150,19 @@ export function secondsOf(run: RunFile): { x: number[]; series: Record<WindowKey
   };
 }
 
+/** The seconds a selection by values keeps: every metric ranged within its range there (none set: null). */
+export function secondsInRanges(series: Record<string, (number | null)[]>, n: number, ranges: Record<string, { min: number | null; max: number | null }[]>): boolean[] | null {
+  const set = Object.entries(ranges).filter(([, list]) => list.length > 0);
+  if (!set.length) return null;
+  const within = (v: number, list: { min: number | null; max: number | null }[]) => list.some((r) => (r.min === null || v >= r.min) && (r.max === null || v <= r.max));
+  return Array.from({ length: n }, (_, i) => set.every(([k, list]) => { const v = series[k]?.[i] ?? null; return v !== null && within(v, list); }));
+}
+
 /**
  * The statistics of a range with their lowest and highest values taken second by second (the
  * runner's "min/max of a selection from seconds"), where the chart has the metric; the mean as given.
  */
-export function withSecondExtremes<S extends { min: number; max: number; minAt: number; maxAt: number }>(metrics: Partial<Record<string, S>>, x: number[], series: Record<string, (number | null)[]>, from: number, to: number): Partial<Record<string, S>> {
+export function withSecondExtremes<S extends { min: number; max: number; minAt: number; maxAt: number }>(metrics: Partial<Record<string, S>>, x: number[], series: Record<string, (number | null)[]>, from: number, to: number, keep: boolean[] | null = null): Partial<Record<string, S>> {
   const out: Partial<Record<string, S>> = { ...metrics };
   for (const [key, stat] of Object.entries(metrics)) {
     const y = series[key];
@@ -163,7 +171,7 @@ export function withSecondExtremes<S extends { min: number; max: number; minAt: 
     let hi = -1;
     for (let i = 0; i < x.length; i++) {
       const v = y[i];
-      if (v === null || x[i] < from || x[i] >= to) continue;
+      if (v === null || x[i] < from || x[i] >= to || (keep && !keep[i])) continue;
       if (lo < 0 || v < y[lo]!) lo = i;
       if (hi < 0 || v > y[hi]!) hi = i;
     }

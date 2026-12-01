@@ -72,6 +72,8 @@ export function OverTimeChart({ groups, format, tick, invert, markers, minSpan =
   const [box, width] = useWidth();
   const router = useRouter();
   const [hover, setHover] = useState<{ x: number; y: number; g: OverTimeGroup; p: OverTimeGroup['points'][number] } | null>(null);
+  // A trend line pointed at (the runner's "na linii trendu chce miec informacje"), away from any point: where, and its fit.
+  const [trend, setTrend] = useState<{ x: number; y: number; g: OverTimeGroup; f: OverTimeGroup['fits'][number] } | null>(null);
   // Taller on the whole screen (components/Expandable).
   const H = useExpandedHeight(height);
   // Only drawable points: a value that is not a number has no place on the axis.
@@ -114,18 +116,38 @@ export function OverTimeChart({ groups, format, tick, invert, markers, minSpan =
     let bd = 24 ** 2;
     for (const g of groups) for (const p of g.points) { const d = (x(p.t) - mx) ** 2 + (y(p.v) - my) ** 2; if (d < bd) { bd = d; best = { x: x(p.t), y: y(p.v), g, p }; } }
     setHover(best);
+    // No point near: the trend line nearest the pointer, within a few pixels of it.
+    let line: typeof trend = null;
+    if (!best && fit) {
+      let ld = 7;
+      for (const g of groups) for (const f of g.fits) {
+        const [xa, xb] = [x(f.t0), x(f.t1)];
+        if (mx < Math.min(xa, xb) || mx > Math.max(xa, xb) || xa === xb) continue;
+        const at = y(f.v0 + ((mx - xa) / (xb - xa)) * (f.v1 - f.v0));
+        if (Math.abs(at - my) < ld) { ld = Math.abs(at - my); line = { x: mx, y: at, g, f }; }
+      }
+    }
+    setTrend(line);
   };
   return (
     <div ref={box} style={{ position: 'relative' }}>
-      <svg width={width} height={H} role="img" aria-label={title === undefined ? t('Over time') : t('Over time · {title}', { title })} onMouseMove={move} onMouseLeave={() => setHover(null)} onClick={() => { if (!hover) return; if (hover.p.instance && onPick) onPick(hover.p.instance); else if (hover.p.href) router.push(hover.p.href); }} style={{ display: 'block', cursor: hover && ((hover.p.instance && onPick) || hover.p.href) ? 'pointer' : 'default' }}>
+      <svg width={width} height={H} role="img" aria-label={title === undefined ? t('Over time') : t('Over time · {title}', { title })} onMouseMove={move} onMouseLeave={() => { setHover(null); setTrend(null); }} onClick={() => { if (!hover) return; if (hover.p.instance && onPick) onPick(hover.p.instance); else if (hover.p.href) router.push(hover.p.href); }} style={{ display: 'block', cursor: hover && ((hover.p.instance && onPick) || hover.p.href) ? 'pointer' : 'default' }}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={M.l} x2={width - M.r} y1={y(v)} y2={y(v)} stroke="var(--grid)" />
+            <line x1={M.l - 4} x2={M.l} y1={y(v)} y2={y(v)} stroke="var(--axis)" />
             <text x={M.l - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="var(--muted)" className="tnum">{tick(v, tickDecimals(ticks))}</text>
           </g>
         ))}
         <line x1={M.l} x2={width - M.r} y1={H - M.b} y2={H - M.b} stroke="var(--axis)" />
-        {monthTicks(t0, t1, width - M.l - M.r).map((m) => <text key={m} x={x(m)} y={H - 8} fontSize="11" fill="var(--muted)" textAnchor="middle">{monthLabel(m)}</text>)}
+        {/* The axes marked ("brakuje znacznikow osi"): the value axis's line, a tick a month. */}
+        <line x1={M.l} x2={M.l} y1={lane} y2={H - M.b} stroke="var(--axis)" />
+        {monthTicks(t0, t1, width - M.l - M.r).map((m) => (
+          <g key={m}>
+            <line x1={x(m)} x2={x(m)} y1={H - M.b} y2={H - M.b + 4} stroke="var(--axis)" />
+            <text x={x(m)} y={H - 8} fontSize="11" fill="var(--muted)" textAnchor="middle">{monthLabel(m)}</text>
+          </g>
+        ))}
         {placed.map((m) => (
           <g key={m.date + m.label} className="gear-change">
             <line x1={m.mx} x2={m.mx} y1={6 + m.row * 14} y2={H - M.b} stroke="var(--axis)" />
@@ -139,7 +161,7 @@ export function OverTimeChart({ groups, format, tick, invert, markers, minSpan =
         {fit && groups.map((g) => g.fits.map((f, k) => (
           <g key={`${g.key}${k}`}>
             <polygon className="noise-band" points={`${x(f.t0)},${y(f.v0 + f.noise)} ${x(f.t1)},${y(f.v1 + f.noise)} ${x(f.t1)},${y(f.v1 - f.noise)} ${x(f.t0)},${y(f.v0 - f.noise)}`} fill={g.color} opacity="0.1" />
-            <line className="trend-line" x1={x(f.t0)} y1={y(f.v0)} x2={x(f.t1)} y2={y(f.v1)} stroke={g.color} strokeWidth="2.5" strokeLinecap="round" />
+            <line className="trend-line" x1={x(f.t0)} y1={y(f.v0)} x2={x(f.t1)} y2={y(f.v1)} stroke={g.color} strokeWidth={trend?.f === f ? 4 : 2.5} strokeLinecap="round" />
           </g>
         )))}
         {groups.map((g) => g.points.map((p, k) => {
@@ -148,7 +170,30 @@ export function OverTimeChart({ groups, format, tick, invert, markers, minSpan =
         }))}
         {hover && <line x1={hover.x} x2={hover.x} y1={lane} y2={H - M.b} stroke="var(--axis)" />}
         {hover && <circle cx={hover.x} cy={hover.y} r={9} fill="none" stroke="var(--text)" strokeWidth="1.5" />}
+        {trend && <circle cx={trend.x} cy={trend.y} r={5} fill="var(--surface)" stroke={trend.g.color} strokeWidth="2.5" />}
       </svg>
+      {trend && !hover && (() => {
+        const { f, g } = trend;
+        const at = f.v0 + ((trend.x - x(f.t0)) / (x(f.t1) - x(f.t0))) * (f.v1 - f.v0);
+        const d = f.v1 - f.v0;
+        const months = (f.t1 - f.t0) / (30.44 * 86_400_000);
+        const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${format(Math.abs(v))}`;
+        const day = (tm: number) => dateText(tm, { day: 'numeric', month: 'short', year: 'numeric' });
+        return (
+          <div className="tooltip trend-tip" style={{ left: trend.x > width - 280 ? trend.x - 268 : trend.x + 16, top: Math.max(4, trend.y - 20) }}>
+            <div className="tip-value"><ItemKey shape={g.shape} color={g.color} /> {t('Trend')} · {g.label}</div>
+            <div>{t('On the line')}: <b className="tnum">{format(at)}</b> <span className="muted">{day(t0 + ((trend.x - M.l) / (width - M.l - M.r)) * (t1 - t0))}</span></div>
+            <div className="muted">{day(f.t0)}: <b className="tnum">{format(f.v0)}</b> → {day(f.t1)}: <b className="tnum">{format(f.v1)}</b></div>
+            <div>{t('Change')}: <b className="tnum">{signed(d)}</b>{months >= 1 ? (
+              // A month's change too small to show in the metric's unit: a year's.
+              format(Math.abs(d / months)) === format(0) && months >= 12
+                ? <span className="muted"> · <span className="tnum">{signed((d / months) * 12)}</span> {t('a year')}</span>
+                : <span className="muted"> · <span className="tnum">{signed(d / months)}</span> {t('a month')}</span>
+            ) : null}</div>
+            <div className="muted">{t('Noise about the line')}: <span className="tnum">± {format(f.noise)}</span></div>
+          </div>
+        );
+      })()}
       {hover && (
         <div className="tooltip" style={{ left: hover.x > width - 260 ? hover.x - 248 : hover.x + 16, top: Math.max(4, hover.y - 20) }}>
           <div className="tip-value"><ItemKey shape={hover.g.shape} color={hover.g.color} /> {format(hover.p.v)}</div>

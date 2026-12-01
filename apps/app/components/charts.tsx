@@ -90,6 +90,8 @@ interface RouteMapProps {
   t: number[];
   cursor: number | null;
   selection?: Band | null;
+  /** the stretches a selection by values keeps (the Run screen's ranges of values), lit on the route */
+  kept?: Band[];
   /** click two points on the route to select the stretch between them */
   onSelect?: (b: Band) => void;
   /** the range of time the chart shows, s: the stretch of the route run in it is drawn strong, and the map fits it when following */
@@ -129,7 +131,7 @@ const pathOf = (cam: Camera, pts: RoutePoint[], size = MAP_SIZE) => pts.map((p, 
  * halo under the line, the start as a ring, the end as a dot, the cursor as a marker. The wheel
  * zooms around the pointer and a drag pans; the range of time in view goes to the chart.
  */
-export function RouteMap({ lat, lon, t: times, cursor, selection = null, onSelect, view = null, follow = true, onView, onFit, camera = null, onCamera, size = MAP_SIZE, colorAt = null, hint, controls = false, onExpand, valueAt = null }: RouteMapProps) {
+export function RouteMap({ lat, lon, t: times, cursor, selection = null, kept = [], onSelect, view = null, follow = true, onView, onFit, camera = null, onCamera, size = MAP_SIZE, colorAt = null, hint, controls = false, onExpand, valueAt = null }: RouteMapProps) {
   /** the point of the route under the pointer, with its value: [x, y] in the map, and where the tooltip goes in the frame */
   const [probe, setProbe] = useState<{ x: number; y: number; t: number; left: number; top: number } | null>(null);
   const MAP = size;
@@ -228,6 +230,8 @@ export function RouteMap({ lat, lon, t: times, cursor, selection = null, onSelec
   const end = proj(endPt[0], endPt[1]);
   const sel = selection ? pts.filter((p) => p[2] >= selection.from && p[2] < selection.to) : [];
   const selD = pathOf(cam, sel, MAP);
+  // Each stretch kept by values a path of its own, so the route between them is not joined.
+  const keptD = kept.map((k) => pathOf(cam, pts.filter((p) => p[2] >= k.from && p[2] < k.to), MAP)).filter(Boolean);
   /** The time of the route point nearest a click, as the start or the end of a stretch. */
   const pick = (mx: number, my: number) => {
     if (!onSelect) return;
@@ -312,6 +316,7 @@ export function RouteMap({ lat, lon, t: times, cursor, selection = null, onSelec
             {dView && <path d={dView} className="route-range" fill="none" stroke={route} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" opacity={selection ? 0.6 : 1} />}
           </>
         )}
+        {keptD.map((k, i) => <path key={`k${i}`} d={k} className="route-kept" fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity="0.75" />)}
         {selD && <path d={selD} fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" />}
         {firstPt && <circle cx={proj(firstPt[0], firstPt[1])[0]} cy={proj(firstPt[0], firstPt[1])[1]} r="6" fill="var(--accent)" />}
         <circle className="route-end" cx={end[0]} cy={end[1]} r="4" fill="var(--text)" stroke="var(--surface)" strokeWidth="2" />

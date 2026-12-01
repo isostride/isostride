@@ -70,21 +70,20 @@ test('site shots', async ({ page }) => {
   await clearAnalysis(page);
   await addFromPicker(page, KM_REPS);
   await page.locator('.item-chip').first().waitFor({ timeout: 60_000 });
-  const metrics = page.getByRole('group', { name: 'Metrics' });
-  for (const m of ['Pace', 'Ground contact']) {
-    const b = metrics.getByRole('button', { name: m, exact: true });
-    if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click();
-  }
-  for (const b of await metrics.getByRole('button', { pressed: true }).all()) {
-    const t = (await b.textContent()) ?? '';
-    if (!['Pace', 'Ground contact'].includes(t.trim())) await b.click();
-  }
+  // The views take their choices from the link: Over time's metrics (m), the Distribution's metric (dx) and its series (series).
+  const setView = async (set: Record<string, string | null>) => {
+    const u = new URL(page.url());
+    for (const [k, v] of Object.entries(set)) { if (v === null) u.searchParams.delete(k); else u.searchParams.set(k, v); }
+    await page.goto(u.pathname + u.search);
+  };
+  await setView({ m: 'speed,groundContactTime', v: null, series: null });
   await page.getByRole('img', { name: /^Over time · Ground contact/ }).waitFor({ timeout: 120_000 });
   await shot(page, 'trend');
 
-  await page.getByRole('tab', { name: 'A/B' }).click();
-  await page.getByRole('img', { name: 'Difference and interval' }).waitFor({ timeout: 60_000 }).catch(() => console.log('ab: no difference chart'));
-  console.log('ab:', ((await page.locator('.analysis-panel').innerText()) ?? '').replace(/\s+/g, ' ').slice(0, 500));
+  // The same repetitions in two pairs of shoes: the Distribution of ground contact time, a series a pair.
+  await setView({ v: 'dist', dx: 'groundContactTime', dy: null, series: 'shoes' });
+  await page.locator('.dist-bar').first().waitFor({ timeout: 60_000 });
+  console.log('ab:', ((await page.locator('.compare-keys').innerText().catch(() => '')) ?? '').replace(/\s+/g, ' ').slice(0, 300));
   await shot(page, 'ab');
 
   for (const [tab, view] of [['load', 'form'], ['capacity', 'critical']]) {

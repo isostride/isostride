@@ -1160,7 +1160,7 @@ A: (model) Done: the logo opens a splash (the mark, the name, "An open platform 
 A: (użytkownik) w compare ... chcialbym moc pokazac takie statystyki: [pasted:] Porównuję z poprzednim 3×10 min z 13 października, czyli sprzed 6 tygodni. Od tamtej pory nie było innego treningu w tym formacie. | 13 paź | 24 lis | Zmiana || Tempo seria 1 / 2 / 3 | 4:10 / 4:06 / 4:06 | 4:00 / 3:54 / 3:54 | około −11 s/km || Średnie tempo w seriach | ~4:07 | ~3:56 | −4.5% || Dystans w 30 min pracy | 7.28 km | 7.62 km | +340 m || Moc w seriach | 237–238 W | 246–248 W | +3.5% || Kadencja | 170 / 173 / 175 | 172 / 177 / 179 | +2–4 || Długość kroku | 1.41 / 1.41 / 1.39 m | 1.46 / 1.45 / 1.43 m | +4–5 cm || Kontakt z podłożem | 218 / 211 / 211 ms | 215 / 208 / 208 ms | −3 ms || Vertical ratio | 6.8 / 6.6 / 6.6% | 6.5 / 6.1 / 6.0% | lepiej || Przerwy (trucht 2′) | 7:08–8:28/km | 6:13–6:58/km | aktywniejsze
 A: (użytkownik) to porwnanie 2 biegow 3x10min ... 3 tygodnie temu i zisiaj (no requirement)
 Q: (model) Gdzie w Analysis (compare) ma się pokazać porównanie dwóch treningów seria po serii (tabela jak w Twoim przykładzie)? [Nowa zakładka (Recommended): nowa zakładka Analysis, np. „Seria po serii”: działa, gdy w elementach są dwa biegi o tym samym układzie okrążeń (3 × 10 min). | W zakładce A/B | Na ekranie biegu]
-A: (użytkownik) Nowa zakładka (Recommended)
+A: (użytkownik) Nowa zakładka (Recommended) (superseded)
 Q: (model) Jak wybierać parę biegów? [Auto + ręcznie (Recommended): do biegu aplikacja sama znajduje poprzedni bieg w tym samym formacie (link z ekranu biegu otwiera Analysis z tą parą); można też ręcznie dodać dowolne dwa biegi. | Tylko ręcznie]
 A: (użytkownik) Auto + ręcznie (Recommended)
 A: (użytkownik) [a screenshot of the Run screen's back link "← Runs"] przegladnij wszystkie  .. back ... w tym momencie do tego sa strzalki ... moze sz zostawic ale to pwoinien byc return to tego co bylo wczensiej
@@ -1208,25 +1208,25 @@ A: (użytkownik) Piąty krok „Nazwa i zapis”
 A: (użytkownik) stworzylem segmenty 10 minutowe ... seria po serii porownanie nie dziala
 A: (użytkownik) ok chce powornwanie seria po serii a nie bieg z seria vs bieg z seriami
 Q: (model) Jak ma wyglądać porównanie seria po serii? [Każda seria osobno: kolumna na każdą serię (wysiłek segmentu) z wybranych biegów, obok siebie; wiersze to metryki | Dwie dowolne serie | Serie w jednym biegu]
-A: (użytkownik) Każda seria osobno
+A: (użytkownik) Każda seria osobno (superseded)
 A: (użytkownik) w seria po serii .. wybor 2 dat nie ma sensu
 A: (użytkownik) w seria po serii chce statystyki ... jak zmieniaja sie metryki
 Q: (model) Jakie statystyki zmian metryk w „Seria po serii”? (możesz wybrać kilka) [Średnia biegu + zmiana: pod seriami każdego biegu jego średnia; na końcu kolumna „Zmiana”: ostatni bieg vs pierwszy | Zmiana w biegu (1. → ostatnia): dla każdego biegu o ile ostatnia seria różni się od pierwszej | Trend w czasie: jak metryka zmienia się na tydzień (linia trendu po średnich biegów)]
 A: (użytkownik) Średnia biegu + zmiana, Zmiana w biegu (1. → ostatnia), Trend w czasie
 A: (użytkownik) a co jak bedzie 50 serii ... jak to pokazesz?
 Q: (model) Jak pokazać „Seria po serii”, gdy serii jest dużo (np. 50)? [Wiersz na bieg, rozwijany (Recommended): wiersz = bieg (najnowszy na górze): średnie metryk i zmiana 1→N; klik w bieg rozwija jego serie jako podwiersze; na górze podsumowanie: zmiana pierwszy→ostatni bieg i trend na tydzień; kolumny to metryki | Wykres + tabela biegów]
-A: (użytkownik) Wiersz na bieg, rozwijany (Recommended)
+A: (użytkownik) Wiersz na bieg, rozwijany (Recommended) (superseded)
 A: (użytkownik) jeszcze nie skonczyles ... najpierw ja ci powiem ze jest dobrze i pozniej bedzie modyfikowal model
-A: (użytkownik) z tego co widze tab wysilek robi prawie to samo
+A: (użytkownik) z tego co widze tab wysilek robi prawie to samo (superseded)
 Q: (model) Co zrobić z nakładającymi się zakładkami „Wysiłki” i „Seria po serii”? [Połącz w „Wysiłki” (Recommended): jedna zakładka: tabela wiersz-na-bieg (rozwijane serie, wszystkie metryki, zmiana i trend) + nakładka przebiegów i ranking jak teraz; „Seria po serii” znika; link z ekranu biegu otwiera Wysiłki z segmentem „Serie 3 × 10 min” | Zostaw obie, rozdziel role | Usuń „Wysiłki”]
-A: (użytkownik) Połącz w „Wysiłki” (Recommended)
+A: (użytkownik) Połącz w „Wysiłki” (Recommended) (superseded)
 A: (użytkownik) chce tak jak bylo mozliwoc wyboru metryk
-A: (użytkownik) jak wybiore pojawia sie diagram i mam tam znowu wybor metryk
+A: (użytkownik) jak wybiore pojawia sie diagram i mam tam znowu wybor metryk (superseded)
 A: (użytkownik) chce toogle ... tabela/wykres
-A: (użytkownik) tryb wykres i tak wyswietla tabele tylko ponizej
+A: (użytkownik) tryb wykres i tak wyswietla tabele tylko ponizej (superseded)
 A: (użytkownik) jaki jest sens zaznaczenia (checkbox) w widoku tabeli?
 Q: (model) Jak wybierać wysiłki do narysowania na wykresie? [Pigułki nad wykresem (Recommended): w widoku Wykres lista biegów z ich seriami jako pigułki, najwyżej 4; tabela bez checkboxów | Wybór biegów: w widoku Wykres wybierasz biegi (np. dziś i poprzedni), a wykres rysuje średni przebieg serii każdego biegu — jedna linia na bieg]
-A: (użytkownik) Wybór biegów
+A: (użytkownik) Wybór biegów (superseded)
 A: (użytkownik) ok ... w wielu miejscach mam skorygowana i surowa ...
 A: (użytkownik) co to oznacza
 A: (model) Corrected: each effort's value moved to the segment's mean pace by a regression of the metric on pace across its efforts (pace itself not corrected; under 3 efforts the same). The toggle is on Trends and A/B, each on its own. Proposed: one checkbox "Even out to the same pace" with a hint, one for all of Analysis, kept in the link.
@@ -1259,15 +1259,15 @@ A: (użytkownik) Zostaw
 A: (użytkownik) ok ... gotowe ... wykonaj testy e2e upewnij sie ze na widoku mobile wszystko bedzie ok i stworz pr
 A: (użytkownik) [screenshot of the Efforts toolbar: Tabela | Wykres beside Po biegach | Ranking] jeszcze jedno te 2 menu sa kolo siebie ... przy czym 2-i to filtr albo sortowanie
 A: (użytkownik) usun tytul: Wysiłki... bo jest juz u goty
-A: (użytkownik) i przycisk tabela/wykres daj na peirwszy miejsciu - czyli po lewej
+A: (użytkownik) i przycisk tabela/wykres daj na peirwszy miejsciu - czyli po lewej (superseded)
 A: (użytkownik) albo srotuj daj ponizej ... sortuj daj ponizej wyboru - tabela/wykres
-A: (użytkownik) a moze sortowanie na headerze kolumn ?
+A: (użytkownik) a moze sortowanie na headerze kolumn ? (superseded)
 Q: (model) Sortowanie w nagłówkach kolumn — co z rankingiem pojedynczych wysiłków? [Jedna tabela, bez rankingu (Recommended): zostaje tabela „Po biegach” z sortowaniem po kliknięciu w nagłówek; płaski ranking i „top N” znikają; link „Podobne” i oznaczenie „Twoje zaznaczenie” przechodzą do wierszy wysiłków | Dwie tabele, obie sortowane nagłówkiem]
-A: (użytkownik) Jedna tabela, bez rankingu (Recommended)
+A: (użytkownik) Jedna tabela, bez rankingu (Recommended) (superseded)
 A: (użytkownik) usun przycisk podobne
 A: (użytkownik) [screenshot of Efforts by run: the head band and the change row] TROCHE RAMKI NAJEZDZAJA NA SIEBIE
 A: (użytkownik) troche popracuj nad szerokocia kolumn
-A: (użytkownik) kolumna bieg za szeroka
+A: (użytkownik) kolumna bieg za szeroka (superseded)
 A: (użytkownik) co sie bedzie dzialo przy dlugiej liscie ? heaedr zawsze bedzie widoczny ? a przy skrolowaniu w prawo ... 1 kolumna zawsze bedzie widoczna?
 A: (model) The first column stays when scrolled right; the head did not stay on a long list (the table's box scrolled only sideways). The table now scrolls within the window's height: the head stays on top, the first column on the left.
 A: (użytkownik) [screenshot: many metric columns, the change and 1→3 texts running into each other] nachodzi na siebie

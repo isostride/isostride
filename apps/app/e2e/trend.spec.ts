@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { GEAR_AUTUMN, addFromPicker, fitFiles, nav, openPicker, readText, setUpWithBlock } from './support';
+import { GEAR_AUTUMN, addFromPicker, chooseMetrics, compareView, fitFiles, nav, openPicker, readText, setUpWithBlock } from './support';
 
 const opened = (page: Page) => page.evaluate(() => (window as any).__opened as string[]);
 const RUN_FILE = /^\d{8}-\d{6}\.json$/;
@@ -16,17 +16,20 @@ test.describe('Denormalized index files', () => {
     }
     expect(new Set(instances.map((i: any) => i.context.run.shoes))).toEqual(new Set(['Shoes May', 'Shoes June']));
 
-    // Analysis of a block and an A/B comparison split by shoes read the index files, no run file.
+    // Analysis of a block and its efforts split by shoes (the A/B comparison, series in Distribution) read the index files, no run file.
     await nav(page, 'Runs');
     await page.getByRole('heading', { level: 1, name: 'Runs' }).waitFor();
     await page.evaluate(() => { (window as any).__opened.length = 0; });
     await nav(page, 'Compare');
     await addFromPicker(page, /^1\.6 km northeast/);
-    await page.getByRole('button', { name: 'Pace', exact: true }).click();
-    await expect(page.getByRole('img', { name: 'Over time' })).toBeVisible();
-    await page.getByRole('tab', { name: 'A/B' }).click();
-    await expect(page.getByRole('img', { name: 'Timeline of the two groups' })).toContainText('Shoes May');
-    await expect(page.getByRole('img', { name: 'Difference and interval' })).toBeVisible();
+    await chooseMetrics(page, ['Pace']);
+    await expect(page.getByRole('img', { name: 'Over time · Pace (min/km)' })).toBeVisible();
+    await compareView(page, 'Distribution');
+    await page.getByRole('combobox', { name: 'Series', exact: true }).selectOption({ label: 'Shoes' });
+    const keys = page.getByRole('group', { name: 'Series shown' }).locator('.series-key');
+    await expect(keys).toHaveCount(2, { timeout: 30_000 });
+    await expect(keys.filter({ hasText: 'Shoes May' })).toHaveCount(1);
+    await expect(page.locator('.dist-bar').first()).toBeVisible();
     // The index files, read now or given back from what the folder kept (ADR "One reading worker, files
     // kept": a file read before is not asked for again); never a run file.
     const names = await opened(page);
@@ -39,8 +42,8 @@ test.describe('Show trend', () => {
     await setUpWithBlock(page, { files: fitFiles(200, '2026-08-03'), gear: GEAR_AUTUMN, block: /^1\.0 km northeast/ });
     await nav(page, 'Compare');
     await addFromPicker(page, /^1\.0 km northeast/);
-    await page.getByRole('button', { name: 'Pace', exact: true }).click();
-    const chart = page.getByRole('img', { name: 'Over time' });
+    await chooseMetrics(page, ['Pace']);
+    const chart = page.getByRole('img', { name: 'Over time · Pace (min/km)' });
     await expect(chart).toBeVisible();
     // The noise threshold as a band around each series' fitted line.
     await expect(chart.locator('.noise-band').first()).toBeAttached();
@@ -61,12 +64,8 @@ test.describe('Analysis workspace', () => {
     const chips = page.locator('.item-chip');
     await expect(chips).toHaveCount(1);
 
-    // Several metrics: one Over time chart each, the table of changes, the line switches.
-    const metrics = page.getByRole('group', { name: 'Metrics' });
-    for (const m of ['Pace', 'Heart rate']) {
-      const b = metrics.getByRole('button', { name: m, exact: true });
-      if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click();
-    }
+    // Several metrics, chosen at the Y axis: one Over time chart each, no table of changes, the line switches.
+    await chooseMetrics(page, ['Pace', 'Heart rate']);
     // One Over time chart per metric, on the same dates, each with joined points and a trend line.
     const pace = page.getByRole('img', { name: 'Over time · Pace (min/km)' });
     const hr = page.getByRole('img', { name: 'Over time · Heart rate (bpm)' });

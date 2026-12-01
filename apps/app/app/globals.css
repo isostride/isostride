@@ -62,6 +62,9 @@
   --series-2: #eb6834;
   --series-3: #1baf7a;
   --series-4: #eda100;
+  /* Two more for Compare's series by a field (up to 6): a violet and a teal apart from the four. */
+  --series-5: #8b5cf6;
+  --series-6: #0e9fb0;
   /* chart chrome: hairline grid and axis, recessive; the wash of a block band */
   --grid: #eceef2;
   --axis: #cfd3da;
@@ -141,6 +144,8 @@
     --series-2: #d95926;
     --series-3: #199e70;
     --series-4: #c98500;
+    --series-5: #a78bfa;
+    --series-6: #22b3c4;
     --grid: #33373e;
     --axis: #4b515a;
     --axis-strong: #6f7782;
@@ -190,6 +195,8 @@
   --series-2: #d95926;
   --series-3: #199e70;
   --series-4: #c98500;
+  --series-5: #a78bfa;
+  --series-6: #22b3c4;
   --grid: #33373e;
   --axis: #4b515a;
   --axis-strong: #6f7782;
@@ -396,7 +403,11 @@ table.data tr.row:hover .btn { border-color: var(--line-strong); background: var
 .overview { margin-top: 2px; }
 .chart-foot { margin: 8px 0 0; gap: 6px 12px; font-size: 11.5px; }
 .zoom-tools { display: flex; gap: 4px; align-items: center; }
-.metric-picker .pill .key-line { margin-right: 6px; vertical-align: 3px; }
+/* A metric's colour a line under its name, inside the pill (the runner's "pasek metryk sie przesuwa przy zaznaczeniu ... ma byc
+   nieruchomy linia ponizej ... ale tez nie przesuwac wykresu w dol"): turned on, no pill grows wider or taller. */
+.metric-picker .pill { position: relative; overflow: hidden; }
+/* The whole bottom of the pill, its round ends following the pill's ("moze wypelniac .... caly dol tabletki?"). */
+.metric-picker .pill .key-line { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 4px; border-radius: 0; margin: 0; }
 .metric-picker .pill:disabled { opacity: 0.45; cursor: not-allowed; }
 .range-stats { padding: 12px 0 0; }
 .range-head { display: flex; align-items: center; gap: 8px; padding: 0 14px 10px; flex-wrap: wrap; }
@@ -548,6 +559,8 @@ svg text { font-family: var(--mono); }
 details.result > summary { cursor: pointer; font-size: 13px; color: var(--text-2); font-weight: 500; }
 details.result[open] > summary { margin-bottom: 10px; }
 .items-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+/* Compare's items in its head, at the left of Save analysis ("przenies wyzej na lewo od save analysis"), wrapping to the right. */
+.page-head .items-bar.head-items { margin: 0 6px 0 0; justify-content: flex-end; min-width: 0; }
 .item-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 500; box-shadow: var(--shadow); }
 .item-remove { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; }
 .item-remove:hover { background: var(--surface-2); color: var(--text); }
@@ -641,6 +654,20 @@ table.stats-grid td, table.stats-grid th { padding-top: 6px; padding-bottom: 6px
 /* The run chart's marks take no pointer events: the svg itself is the target of every press, so a
    press and its release (a click, a double click) never land on different marks; lap labels are links. */
 .run-plot svg * { pointer-events: none; }
+/* The lines of a selection by values are grabbed, the rest of the plot passes the pointer to the chart. */
+.run-plot svg .y-hit, .run-plot svg .zone-pick .zone-pick-area, .run-plot svg .zone-pick .zone-pick-rail { pointer-events: all; }
+/* A zone at the left of its band, picked as the range of its values: its rail in the zone's colour, wider and with the gutter
+   tinted when pointed at. */
+.run-plot svg .zone-pick-rail { opacity: 0.75; }
+/* Pointed at, a zone's rails grow outward, away from the plot (the runner's "niech te kolory sie rozciagaja jak najade myszka
+   ... ale tylko na zewnatrz nie na wykres"): the left one to the left, the right one to the right. */
+.run-plot svg .zone-pick-rail { transform-box: fill-box; transition: transform 0.12s, opacity 0.12s; }
+.run-plot svg .zone-pick-rail.left { transform-origin: right center; }
+.run-plot svg .zone-pick-rail.right { transform-origin: left center; }
+.run-plot svg .zone-pick:hover .zone-pick-rail { opacity: 1; transform: scaleX(1.6); }
+/* A zone picked: its rails in full and kept wide ("moze niech zostana rozszerzone?"), no outline. */
+.run-plot svg .zone-pick-rail.on { opacity: 1; transform: scaleX(1.6); }
+.run-plot svg .zone-pick:hover .zone-pick-area { fill: var(--text); fill-opacity: 0.05; }
 
 /* The chart menu of the Run screen, sliding in from the right without dimming the chart. */
 .chart-menu-btn { gap: 6px; }
@@ -1257,6 +1284,20 @@ table.data.changes td { padding-top: 14px; padding-bottom: 14px; }
 /* Settings, Screens: the figures shown (numbered, in their order) beside those available; a figure a compact row, its
    tools at its end; what a figure is in small badges, comparable in the accent. */
 .screens-card { padding: 0; }
+/* Compare's widths of a bin: the metrics in columns across the card's width, each its name, field and unit. */
+.bins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0 28px; padding: 6px 18px 14px; border-top: 1px solid var(--line); }
+.bin-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.bin-name { font-size: 13px; cursor: pointer; min-width: 0; }
+.bin-input { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.bin-input input { width: 120px; text-align: right; }
+.bin-input .muted { width: 44px; }
+/* The heatmap's scales: each its gradient and name, the runner's own with its two colour fields. */
+.heat-scales { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px 18px; border-top: 1px solid var(--line); }
+.heat-scale { display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+.heat-scale.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.heat-scale.own { cursor: default; }
+.heat-swatch { display: block; width: 64px; height: 14px; border-radius: 4px; }
+.heat-scale input[type='color'] { width: 28px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
 .figure-columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .figure-column { padding: 12px 14px 14px; min-width: 0; }
 .figure-column.available { border-left: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
@@ -2062,6 +2103,101 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .run-efforts .run-block.rejected { opacity: 0.75; }
 /* The key of a segment pointed at, over the chart's top left: nothing under the chart moves. */
 .run-chart-wrap { position: relative; }
+/* Compare's views: the split in two above them, each distribution band's name and verdict on one line. */
+.compare-split { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px; padding-right: 84px; }
+/* Its two choices: a quiet label beside each list, the lists of one width. */
+.compare-pick { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.compare-pick + .compare-pick { margin-left: 10px; }
+/* The series at the card's right (the runner's "przycisk series ... wyrownaj do prawej strony widgeta"), their keys after them. */
+.compare-pick.compare-series { margin-left: auto; min-height: 30px; }
+.compare-split .select.small { min-width: 150px; height: 30px; }
+/* The series' keys as chips, beside the choice of the series: each shown or hidden by a click. */
+.compare-keys { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 4px; }
+.series-key { appearance: none; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px 0 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; transition: opacity 0.12s, border-color 0.12s; }
+.series-key .key-dot { width: 9px; height: 9px; }
+.series-key .muted { font-weight: 400; }
+.series-key:hover { border-color: var(--line-strong); }
+.series-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.series-key.off { opacity: 0.45; text-decoration: line-through; }
+/* On a phone the kinds a row of icons over the chart, the chart the whole width. */
+/* On a phone the axes' choices wrap and their buttons shrink to the width (no page wider than the phone). */
+@media (max-width: 600px) {
+  .axis-pick-row.x .axis-pick.x:not(.left) { margin-left: 0; }
+  .axis-menu, .axis-menu-button { max-width: 100%; min-width: 0; }
+  .axis-menu-button { flex: 1 1 auto; }
+  .axis-menu-list { max-width: calc(100vw - 32px); }
+  .axis-menu.x.right .axis-menu-list { right: auto; left: 0; }
+  .pace-even-pick { margin-left: 0; }
+  .pace-even-about { width: min(380px, calc(100vw - 40px)); }
+  .page-head .saved-analyses { min-width: 0; }
+}
+@media (max-width: 600px) {
+  .run-chart-wrap { flex-direction: column; gap: 6px; }
+  .segmented.chart-kind.vertical { flex-direction: row; margin-top: 0; align-self: flex-start; }
+  .run-chart-wrap > .run-chart-main { align-self: stretch; width: 100%; }
+  .compare-keys { margin-left: 0; flex-basis: 100%; }
+  .compare-pick + .compare-pick { margin-left: 0; }
+  .compare-pick.compare-series { margin-left: 0; padding-left: 0; border-left: 0; }
+}
+.dist-band { margin-bottom: 14px; }
+.dist-band-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 4px 16px; font-size: 13px; }
+.dist-verdict { font-size: 12px; color: var(--text-2); }
+.dist-verdict.is-change { color: var(--accent); font-weight: 600; }
+.relation-keys { display: inline-flex; gap: 10px; font-size: 12px; }
+/* The chart's kinds as icons in a column at the chart's left, the chart beside them ("na lewo od wykresow", "wertykalnie"). */
+.run-chart-wrap { display: flex; align-items: flex-start; gap: 8px; }
+.run-chart-main { position: relative; flex: 1 1 auto; min-width: 0; }
+.segmented.chart-kind.vertical { flex: none; align-self: flex-start; margin-top: 34px; flex-direction: column; flex-wrap: nowrap; border-radius: 12px; }
+/* The view shown in the page's main colour, as its primary buttons (the runner's "aktualnie zaznaczony ma miec main color strony"). */
+.segmented.chart-kind button.on, .segmented.chart-kind button.on:hover { background: var(--grad); color: var(--on-accent); box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--accent) 70%, transparent); }
+/* Compare's kinds of view as the screen's tabs (as Performance's), each its icon and name; as wide as they need, not the page's
+   width ("nie az takie dlugie"). */
+.tabs.page-tabs.chart-kind-tabs { width: fit-content; }
+.tabs.page-tabs.chart-kind-tabs button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; }
+.segmented.chart-kind.vertical button { flex: none; display: grid; place-items: center; width: 34px; height: 30px; padding: 0; border-radius: 9px; }
+/* The chart's kind at the left of its tools; the relation's two axes and what its points are above it. */
+/* Compare's choices at the axes (the runner's "przycisk przy osi x i y z wyborami"): y over the plot at its left, x under it at its right. */
+.axis-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.axis-pick-name { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.axis-pick-row { display: flex; align-items: center; min-height: 32px; }
+.axis-pick-row.y { margin-bottom: 4px; }
+.axis-pick-row.x { margin-top: 4px; flex-wrap: wrap; gap: 6px 0; }
+/* Save analysis as wide as its longest word, loaded or not: the chips at its left never move. */
+.page-head .saved-analyses { min-width: 150px; display: flex; justify-content: flex-end; }
+/* The axes' choices as menus of the app's own (the browser's list opened cut at the window's foot): under the y axis's button,
+   over the x axis's, at its right. */
+.axis-menu { position: relative; }
+.axis-menu-button { display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; max-width: 520px; cursor: pointer; }
+.axis-menu-names { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.axis-menu-list { position: absolute; z-index: 30; display: grid; min-width: 240px; max-height: min(420px, 60vh); overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+.axis-menu.y .axis-menu-list { top: calc(100% + 6px); left: 0; }
+.axis-menu.x .axis-menu-list { bottom: calc(100% + 6px); right: 0; }
+.axis-menu.x.left .axis-menu-list { right: auto; left: 0; }
+/* The x axis's choice at the right of its row, the resolution at its left. */
+.axis-pick-row.x .axis-pick.x:not(.left) { margin-left: auto; }
+.axis-menu-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px 6px 8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 400; color: var(--text); text-align: left; white-space: nowrap; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.axis-menu-row:hover { background: var(--surface-2); }
+.axis-menu-row.on { font-weight: 600; }
+.axis-menu-tick { flex: none; color: var(--accent); }
+/* Evening out to the same pace, beside the resolution: its switch, its ⓘ and what it means over them; on, a mark at the y axis. */
+.pace-even-pick { position: relative; display: inline-flex; align-items: center; gap: 4px; margin-left: 18px; }
+.pace-even-pick .axis-pick { cursor: pointer; }
+.info-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.info-btn:hover, .info-btn[aria-expanded='true'] { color: var(--accent); background: var(--accent-soft); }
+.pace-even-about { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 30; width: 380px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: 12px; line-height: 1.5; color: var(--text); }
+.evened-mark { margin-left: 10px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: 11px; font-weight: 600; cursor: help; }
+.group-heatmap .heat-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; min-height: 20px; }
+.heat-panels { display: grid; }
+/* A chart's plot holds its tooltip: placed over it at the pointer. */
+.heat-plot, .dist-plot, .relation-plot { position: relative; }
+.heat-legend { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 22px; margin-bottom: 6px; }
+.heat-legend-bar { display: block; width: 140px; height: 10px; border-radius: 3px; }
+.relation-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 30px; margin-bottom: 4px; }
+.relation-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+/* The lines of a selection by values: their grips faint until the chart is pointed at, a bound set in its line's colour. */
+.y-handle .y-grip { opacity: 0.22; transition: opacity 0.15s; }
+.run-chart:hover .y-handle .y-grip, .y-handle:focus-within .y-grip { opacity: 0.6; }
+.y-handle.on .y-grip, .y-handle.dragging .y-grip { opacity: 1; }
 .chart-overlay-note { position: absolute; top: 4px; left: 8px; margin: 0; padding: 3px 8px; font-size: 11.5px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line); border-radius: 7px; pointer-events: none; }
 /* The Welcome screen ("popraw panel"): the brand on the left, the setup's first step on the right; stacked on a phone. */
 .welcome .card.welcome-card { width: min(920px, 100%); padding: 0; text-align: left; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); overflow: hidden; }
@@ -2302,7 +2438,16 @@ table.data.reps-table th.num .sort-head { align-items: flex-end; }
 .chart-tools .clear-selection { flex: none; }
 .chart-expand { flex: none; margin-left: auto; gap: 6px; background: var(--surface); box-shadow: var(--shadow); }
 .run-chart-col.full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 4px; overflow: auto; background: var(--surface); padding: max(8px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
-.run-chart-col.full > :not(.run-chart):not(.run-chart-wrap):not(.chart-full-head) { display: none; }
+.run-chart-col.full > :not(.run-chart):not(.run-chart-wrap):not(.chart-full-head):not(.chart-full-stats) { display: none; }
+/* The statistics under the full-screen chart: the selection's or the run's figures in one band, a metric's average and range. */
+.chart-full-stats { flex: none; border-top: 1px solid var(--line); padding: 8px 4px 2px; }
+.chart-full-stats-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; font-size: 13px; }
+.chart-full-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px 14px; margin: 0; }
+.chart-full-figures > div { display: flex; flex-direction: column-reverse; min-width: 0; }
+.chart-full-figures dt { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart-full-figures dt .key-line { vertical-align: 3px; }
+.chart-full-figures dd { margin: 0; font-size: 14px; font-weight: 650; white-space: nowrap; }
+@media (max-height: 519px) { .chart-full-stats { display: none; } }
 .chart-full-head { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .chart-full-head b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .chart-full-head .spacer { flex: 1; }
