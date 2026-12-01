@@ -68,6 +68,13 @@
     "targetId": "f3de29b6-3564-4a94-96f5-ea8dd99f97ec"
   },
   {
+    "id": "024ad3ba-ac73-4966-88a3-a0407d47d28d",
+    "quote": "dodaj opisy do analiz .... sczegolnie jest to istotne w zapisanych analizach\"",
+    "relationType": "derives",
+    "sourceId": "fe3fefd2-c524-4a8a-abc2-90a4bcff0240",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "027f742c-752f-4085-afd6-29b467cd0980",
     "relationType": "satisfies",
     "sourceId": "989ddea4-2268-46b9-a61d-ef102ca319a6",
@@ -822,6 +829,12 @@
     "targetId": "d61eb6c6-1894-4c74-a00d-1d90d91e302d"
   },
   {
+    "id": "14c38016-dc39-4d5e-a050-7fe9b3e79953",
+    "relationType": "derives",
+    "sourceId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23",
+    "targetId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900"
+  },
+  {
     "id": "14e68d3a-2027-4d26-b766-10528eae981a",
     "relationType": "illustrates",
     "sourceId": "8b8003c2-e262-4787-95d6-4576f080cdf3",
@@ -919,6 +932,12 @@
     "relationType": "illustrates",
     "sourceId": "22c09ac4-050d-4fe3-b0e2-eedd9b8a51a3",
     "targetId": "e99d27f4-aa92-4a29-b259-8c7709b007d1"
+  },
+  {
+    "id": "1766d12e-f6c8-43be-b1f3-30feb5b6708b",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "3ce12db5-a861-4caf-b97c-232224e19a5e"
   },
   {
     "id": "176a4cbc-c799-464b-ac20-b7b9ecc58dc9",
@@ -1081,6 +1100,12 @@
     "relationType": "verifies",
     "sourceId": "47c8550d-853b-4d53-a1a5-1a91570805b4",
     "targetId": "24eaa0d4-dbf7-4b7c-8229-ad197ea5829e"
+  },
+  {
+    "id": "1a989d2a-ab33-462b-8279-f16cb85acd42",
+    "relationType": "derives",
+    "sourceId": "3ce12db5-a861-4caf-b97c-232224e19a5e",
+    "targetId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900"
   },
   {
     "id": "1aaa9356-e880-4b1d-b348-072d2a5335c3",
@@ -1264,6 +1289,12 @@
     "relationType": "satisfies",
     "sourceId": "b493eda5-2af5-4894-8ad8-5ddd03cd76ff",
     "targetId": "e994cb73-b961-4a9d-8334-de1cd8a785e4"
+  },
+  {
+    "id": "207a18ac-cedc-439c-bc63-989c70087bb7",
+    "relationType": "verifies",
+    "sourceId": "40e0ccaf-0c4c-416c-becc-bdcf3770e408",
+    "targetId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23"
   },
   {
     "id": "208f40bb-423a-4158-acb7-2869b98b8c9c",
@@ -3729,6 +3760,12 @@
     "relationType": "verifies",
     "sourceId": "aa326b0c-6268-4a06-919c-2df55b327a96",
     "targetId": "5745b107-b2ee-4266-9c18-4e5286ed032c"
+  },
+  {
+    "id": "6497a738-717f-43d8-a29e-3e10761f31c8",
+    "relationType": "verifies",
+    "sourceId": "688ccf08-3543-413f-81c1-1f781bcf2798",
+    "targetId": "3ce12db5-a861-4caf-b97c-232224e19a5e"
   },
   {
     "id": "64b2aa67-80a5-40c6-a2bc-881a606be886",
@@ -7029,6 +7066,13 @@
     "targetId": "35cf3a74-f6aa-4e4e-9d29-09e491acb525"
   },
   {
+    "id": "bdbccff9-32c0-4ff1-b94e-ecc81e012f7a",
+    "quote": "w saved comparisison daj mozliwosc wyszarzania widokow ktore nie maja sensu\ndla danej analizy\"",
+    "relationType": "derives",
+    "sourceId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "bdd450f3-a426-42b3-8972-32ded0c31182",
     "relationType": "performed-by",
     "sourceId": "c9e00599-d733-4811-9cd0-1a9ef00aeced",
@@ -7712,6 +7756,12 @@
     "targetId": "86504ad7-c432-442d-95f2-3eb82a72fe2a"
   },
   {
+    "id": "d1fa69c9-7fc5-42ab-b543-ab7d05603514",
+    "relationType": "derives",
+    "sourceId": "fe3fefd2-c524-4a8a-abc2-90a4bcff0240",
+    "targetId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900"
+  },
+  {
     "id": "d202062f-bb1a-4165-9bd8-23420a39eb94",
     "relationType": "satisfies",
     "sourceId": "c68701bb-cda9-41a6-a434-1fb4199752aa",
@@ -7774,6 +7824,13 @@
     "targetId": "09caeaad-7d11-4eda-8b47-0c314d79dd27"
   },
   {
+    "id": "d3718238-090f-4998-b4f0-8ab79393785c",
+    "quote": "ok stworz mi kilka domyslnych ... ale do dodaania .. tak jak zrobiles z tagami ... np. porownaj buty ....\"",
+    "relationType": "derives",
+    "sourceId": "3ce12db5-a861-4caf-b97c-232224e19a5e",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "d37b1a7c-23e3-4de1-9dfa-67411d48275c",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -7822,6 +7879,12 @@
     "relationType": "verifies",
     "sourceId": "8d46ce69-d3a5-4813-80eb-a356f27100be",
     "targetId": "e59886da-dd99-4f9a-a722-ee9026468a35"
+  },
+  {
+    "id": "d4329fae-86ff-49ea-b61a-a4fd5fab3fee",
+    "relationType": "verifies",
+    "sourceId": "be4389ab-c331-4a93-9602-b701e7787fb1",
+    "targetId": "fe3fefd2-c524-4a8a-abc2-90a4bcff0240"
   },
   {
     "id": "d4795330-10a4-4e7a-8752-23a2c483e46d",
@@ -8147,6 +8210,12 @@
     "relationType": "traces-to",
     "sourceId": "22d6df09-ddc7-4b2a-b735-e4b8aab92b10",
     "targetId": "5126b424-ff43-4f89-a418-179569e7e47d"
+  },
+  {
+    "id": "ddea91c9-b064-4e00-98e5-b9e36665ddc2",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "fe3fefd2-c524-4a8a-abc2-90a4bcff0240"
   },
   {
     "id": "de60449b-169e-4131-803a-a10116f10e79",
@@ -9429,6 +9498,12 @@
     "relationType": "satisfies",
     "sourceId": "0e952c97-92a0-4037-846e-9154619a2261",
     "targetId": "09bf8331-d3de-41d6-bf2f-709f1b770e1f"
+  },
+  {
+    "id": "ff5cdf9b-4adf-47ef-9332-b1c06ad0481c",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23"
   },
   {
     "id": "ff980325-0ba3-4c50-bad5-bfc4c77646b3",

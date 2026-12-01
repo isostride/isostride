@@ -1180,6 +1180,15 @@
     ] },
     { "element": "037de745-04bd-4b60-9d11-f93c1a24b544", "name": "Same pace switched off", "tests": [
       "e2e/compare-views.spec.ts › Same pace beside the resolution › Same pace switched off and explained"
+    ] },
+    { "element": "688ccf08-3543-413f-81c1-1f781bcf2798", "name": "Shoes suggested on two pairs", "tests": [
+      "tests/unit/suggested.test.ts › Analyses suggested › Each suggestion on the segment it suits, gone once saved"
+    ] },
+    { "element": "40e0ccaf-0c4c-416c-becc-bdcf3770e408", "name": "Views kept with an analysis", "tests": [
+      "tests/unit/suggested.test.ts › Views of an analysis › Views kept in the link, the one shown among them"
+    ] },
+    { "element": "be4389ab-c331-4a93-9602-b701e7787fb1", "name": "A description kept with an analysis", "tests": [
+      "tests/unit/suggested.test.ts › Description of an analysis › A description kept, kept again when saved in place, gone when emptied"
     ] }
   ]
 }

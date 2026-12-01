@@ -1658,6 +1658,20 @@ a.crumbs:hover b { color: var(--text); }
 .tag-suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .tag-suggestion { padding: 2px 9px; border: 1px dashed var(--line-strong); border-radius: 999px; background: none; color: var(--muted); font-size: 12px; }
 .tag-suggestion:hover, .tag-suggestion:focus-visible { border-style: solid; border-color: var(--accent); color: var(--accent); }
+/* The views of an analysis in its dialogs; Compare's tabs of no sense for it greyed out. */
+.views-pick { display: grid; gap: 6px; margin: 12px 0 4px; padding: 0; border: 0; }
+.views-pick legend { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.views-pick-row { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.tabs.page-tabs.chart-kind-tabs button:disabled { opacity: 0.38; cursor: not-allowed; }
+/* An analysis's description: under its name in the list, beside the views when it is open, in its dialogs. */
+.saved-desc { margin-top: 2px; max-width: 720px; white-space: pre-line; }
+.view-row { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
+.view-row .tabs.page-tabs { margin-bottom: 16px; }
+.analysis-about { flex: 1 1 280px; margin: 0 0 16px; max-width: 760px; white-space: pre-line; line-height: 1.45; }
+.analysis-desc-input { width: 100%; min-height: 64px; resize: vertical; font: inherit; }
+/* The analyses suggested under the saved ones, as the suggested tags. */
+.saved-suggestions { padding: 12px 16px 14px; }
+.saved-list > .saved-suggestions:not(:first-child) { border-top: 1px solid var(--line); }
 .tag-value-new { display: flex; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
 .tag-value-new .input { flex: 1 1 auto; min-width: 0; }
 .tag-kind-new { border-style: dashed; background: none; box-shadow: none; }

@@ -23,13 +23,13 @@ function ChartKindIcon({ kind }: { kind: ChartKind }) {
  * wertykalnie", near its top: "ma byc np. u gory ale nie przy samej krawedzi"), each named when pointed at; on the Run screen
  * and on Compare ("w compare chce uzyc tego samego co zrobilem dla runa"). `timeName` names the first (Over the dates on Compare).
  */
-export function ChartKindSwitch({ kind, onKind, timeName, vertical = true }: { kind: ChartKind; onKind: (k: ChartKind) => void; timeName?: string; /** a column at the charts' left (the Run screen), or the screen's tabs over them (Compare: "daj horyzontalnie nad wykresami", "chodzi mi o to": as Performance's) */ vertical?: boolean }) {
+export function ChartKindSwitch({ kind, onKind, timeName, vertical = true, off = [] }: { kind: ChartKind; onKind: (k: ChartKind) => void; timeName?: string; /** the kinds greyed out, of no sense for what is shown (a saved analysis's) */ off?: ChartKind[]; /** a column at the charts' left (the Run screen), or the screen's tabs over them (Compare: "daj horyzontalnie nad wykresami", "chodzi mi o to": as Performance's) */ vertical?: boolean }) {
   const name = (k: ChartKind, n: string) => (k === 'time' && timeName ? timeName : t(n));
   if (!vertical) {
     return (
       <div className="tabs page-tabs chart-kind-tabs" role="tablist" aria-label={t('Chart')}>
         {KINDS.map(([k, n]) => (
-          <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => onKind(k)}>
+          <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} disabled={off.includes(k)} title={off.includes(k) ? t('Not a view of this analysis') : undefined} onClick={() => onKind(k)}>
             <ChartKindIcon kind={k} />
             <span>{name(k, n)}</span>
           </button>

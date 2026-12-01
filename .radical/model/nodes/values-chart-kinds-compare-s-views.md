@@ -57,3 +57,10 @@ Compare rebuilt:
 - "i teraz te 3 przyciski ktore sa do wyboru wizualzacji daj horyzntowalnie nad wykresami", "takim samym stylem jak w pozosytalych miejscahc", "chodzi mi o to" (Performance's tabs), "nie az takie dlugie"
 - "poproacuj teraz na ux wszystkich wykresow ... jakos tak pusto to wyglada", "brakuje znacznikow osi ... wartosci po najechaniu myszka ... heatmapa powinna byc 2 kolorowa... ustawiana w settingsach", "na linii trendu chce miec informacje"
 - "jak bedzie ok to wypusc ... i uaktualknij strone i sscreenshoty uczywiscie"
+
+Saved analyses:
+- "czy parametry osi itp ... sa zapisywane w saved compare ?" (answered: yes, the whole link but the open analysis's id; the series hidden by their keys and the settings of Settings not)
+- "ok stworz mi kilka domyslnych ... ale do dodaania .. tak jak zrobiles z tagami ... np. porownaj buty ...."
+- "w saved comparisison daj mozliwosc wyszarzania widokow ktore nie maja sensu
+dla danej analizy"
+- "dodaj opisy do analiz .... sczegolnie jest to istotne w zapisanych analizach"

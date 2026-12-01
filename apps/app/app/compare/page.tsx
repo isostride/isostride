@@ -6,7 +6,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { ChartKindSwitch, EditButton, Expandable, ItemKey, ReadError, useDataVersion, useMetrics, SLOT_COLORS, SLOT_SHAPES, type ChartKind, type Marker, type OverTimeGroup, eager } from '@/components';
 import { RECOMMENDATIONS_PATH, RULE_TOLERANCES, asRule, definitionFromProfile, definitionFromRoute, decodeRule, definitionFromRule, encodeRule, fromRecommendation, readDefinitions, ruleName, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric, type Recommendation, type Rule, ruleOf } from '@/lib/blocks';
 import { instancesInWorker, runInWorker, similarInWorker, useChartSettings, useOpenFolder } from '@/lib/client';
-import { MAX_ITEMS, addItem, computeTrend, firstUsableMetric, formatItems, instancesCsv, parseItems, runMean, type Aggregate, type AnalysisItem, type SeriesEffort } from '@/lib/compare';
+import { MAX_ITEMS, SAVED_PARAM, addItem, viewsOf, type SavedAnalysesFile, computeTrend, firstUsableMetric, formatItems, instancesCsv, parseItems, runMean, type Aggregate, type AnalysisItem, type SeriesEffort } from '@/lib/compare';
 import type { SeriesBy, ViewAxes } from './CompareViews';
 import { PATHS, isOutdated, readJson, readManifest, readRunFile } from '@/lib/fs';
 import { msg, t } from '@/lib/i18n';
@@ -238,8 +238,19 @@ function AnalysisPage() {
   }, [similar]);
   // The kind of view: the link's, or a tab's of before (A/B: the distribution, split).
   const vParam = params.get('v');
-  const kind: ChartKind = vParam === 'dist' || vParam === 'rel' ? vParam : tabParam === 'ab' ? 'dist' : 'time';
+  const asked: ChartKind = vParam === 'dist' || vParam === 'rel' ? vParam : tabParam === 'ab' ? 'dist' : 'time';
+  // The views of the analysis (views=): the others greyed out; one of them shown whatever the link asks.
+  const views = viewsOf(params.toString());
+  // The description of the saved analysis open (a=), read again as the link changes (saved again, another opened).
+  const openedId = params.get(SAVED_PARAM);
+  const [openedAbout, setOpenedAbout] = useState<string | null>(null);
+  useEffect(() => {
+    if (!openedId) { setOpenedAbout(null); return; }
+    readJson<SavedAnalysesFile>(folder, PATHS.analyses).then((f) => setOpenedAbout(f?.analyses.find((a) => a.id === openedId)?.description ?? null)).catch(() => setOpenedAbout(null));
+  }, [folder, openedId, params]);
+  const kind: ChartKind = views.includes(asked) ? asked : views[0];
   const setKind = (k: ChartKind) => {
+    if (!views.includes(k)) return;
     const q = new URLSearchParams(params.toString());
     q.delete('tab');
     if (k === 'time') q.delete('v'); else q.set('v', k);
@@ -480,7 +491,11 @@ function AnalysisPage() {
         )}
         {/* The kinds of view as the screen's tabs over the card, as Performance's (the runner's "te 3 przyciski ... daj horyzontalnie
             nad wykresami", "chodzi mi o to"). */}
-        <ChartKindSwitch vertical={false} kind={kind} onKind={setKind} timeName={t('Over time')} />
+        <div className="view-row">
+          <ChartKindSwitch vertical={false} kind={kind} onKind={setKind} timeName={t('Over time')} off={(['time', 'dist', 'rel'] as ChartKind[]).filter((k) => !views.includes(k))} />
+          {/* The open analysis's description, beside its views ("dodaj opisy do analiz"). */}
+          {openedAbout && <p className="analysis-about muted small">{openedAbout}</p>}
+        </div>
         <div className="analysis-panel">
           {finding && <div className="card empty" role="status">{finding}</div>}
           {/* One card, its views at its left (the runner's "zamiast trends, efforts a/b ... przelaczniki roznych wizualizacji"). */}
