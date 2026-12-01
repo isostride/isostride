@@ -94,15 +94,26 @@ const same = (v: number) => v;
 
 /** The width under which the chart is narrow (a phone): a slim gutter, the bands' names inside the plot. */
 const NARROW = 560;
+/** A band's name's width a letter at 10 px bold, px, a little over its letters, so that a wider font still fits. */
+const NAME_LETTER = 6.4;
+/** The width of the longest of the lines' names at 10 px bold, px (the gutter of the run's charts made to hold it). */
+export function namesWidth(lines: RunLine[]): number {
+  return lines.length ? Math.ceil(Math.max(...lines.map((l) => l.short.length)) * NAME_LETTER) : 0;
+}
+/** The room of a band's name in the gutter, px: its longest name's (none when the bands' names are not in the gutter). */
+function nameRoom(lines: RunLine[], layout: string): number {
+  return layout === 'bands' && lines.length > 1 ? namesWidth(lines) : 0;
+}
 /**
  * The room left and right of the plot, px: a lane, then the gutter for the names and values of the
- * scales (58 px). On a narrow chart the gutter holds only the values (34 px) and the lanes shrink,
- * so the plot takes nearly the whole width.
+ * scales (58 px, or wider for a longer name: "Osc. pion." ran over its mark, cut at the screen's edge). On a narrow chart the
+ * gutter holds only the values (34 px) and the lanes shrink, so the plot takes nearly the whole width.
  */
-function geometry(width: number) {
+function geometry(width: number, names = 0) {
   const narrow = width < NARROW;
   const laneL = narrow ? 2 : LANE.l;
-  return { narrow, laneL, laneR: narrow ? 4 : LANE.r, plotL: laneL + (narrow ? 34 : 58) };
+  // The name's mark (8 px), a gap, the name, the gap to the plot.
+  return { narrow, laneL, laneR: narrow ? 4 : LANE.r, plotL: laneL + (narrow ? 34 : Math.max(58, 8 + 5 + names + GUTTER_TEXT)) };
 }
 /** The least distance between two labels of the gutter, px. */
 const LABEL_GAP = 11;
@@ -170,7 +181,8 @@ export function fitNames(names: { name: string; x: number }[], left: number, gap
  */
 export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, laps = [], blocks = [], cursor, onCursor, selection, onSelect, head, height: asked = 260, layout = 'bands', axis = 'time', dmap, onMoveSelection, marks = {}, hot = null, minLane = MIN_LANE, nameRow = false, ranges = {}, onRange, kept = [] }: RunChartProps) {
   const [box, width] = useWidth();
-  const { narrow, laneL, laneR, plotL: PLOT_L } = geometry(width);
+  const names = nameRoom(lines, layout);
+  const { narrow, laneL, laneR, plotL: PLOT_L } = geometry(width, names);
   // In bands on a phone every metric keeps a lane tall enough to read its line: the chart grows past the height asked (the
   // page scrolls there anyway). On a wide screen the height asked stands: the Run screen fits its window without scrolling.
   const height = layout === 'bands' && lines.length > 1 && narrow ? Math.max(asked, lines.length * minLane + (lines.length - 1) * BAND_GAP) : asked;
@@ -283,19 +295,19 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   }, [drawn, banded, scale]);
 
   // The live values the wheel handler reads.
-  const live = useRef({ domain, total, onDomain, fwd, inv });
-  live.current = { domain, total, onDomain, fwd, inv };
+  const live = useRef({ domain, total, onDomain, fwd, inv, names });
+  live.current = { domain, total, onDomain, fwd, inv, names };
   useEffect(() => {
     const el = wrap.current;
     const plot = svg.current;
     if (!el || !plot) return;
     // The wheel over the whole chart: the strip of laps, the plot, the legend and the overview.
     const wheel = (e: WheelEvent) => {
-      const { domain: d, total: T, onDomain: set, fwd: to, inv: back } = live.current;
+      const { domain: d, total: T, onDomain: set, fwd: to, inv: back, names: room } = live.current;
       const overview = (e.target as Element).closest?.('.overview');
       const r = (overview ?? plot).getBoundingClientRect();
       // The margins of the chart's width now (they change with it).
-      const g = geometry(r.width);
+      const g = geometry(r.width, room);
       const w = r.width - g.plotL - g.laneR;
       const frac = Math.min(1, Math.max(0, (e.clientX - r.left - g.plotL) / w));
       const a = to(d[0]);
@@ -724,7 +736,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
           </button>
         ))}
       </div>
-      <Overview x={x} total={total} line={focused} laps={laps} domain={domain} onDomain={onDomain} selection={selection} onSelect={onSelect} onMoveSelection={onMoveSelection} width={width} fwd={fwd} inv={inv} />
+      <Overview x={x} total={total} line={focused} laps={laps} domain={domain} onDomain={onDomain} selection={selection} onSelect={onSelect} onMoveSelection={onMoveSelection} width={width} names={names} fwd={fwd} inv={inv} />
     </div>
   );
 }
@@ -733,11 +745,11 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
  * The whole run in a thin strip under the chart, the range shown as a window: drag the window to
  * move along the run, drag elsewhere to zoom to that range, click to centre the window there.
  */
-function Overview({ x, total, line, laps, domain, onDomain, selection, onSelect, onMoveSelection, width, fwd, inv }: { x: number[]; total: number; line?: RunLine; laps: Band[]; domain: Domain; onDomain: (d: Domain) => void; selection: Band | null; onSelect: (b: Band) => void; onMoveSelection?: (b: Band) => void; width: number; fwd: (t: number) => number; inv: (v: number) => number }) {
+function Overview({ x, total, line, laps, domain, onDomain, selection, onSelect, onMoveSelection, width, names, fwd, inv }: { x: number[]; total: number; line?: RunLine; laps: Band[]; domain: Domain; onDomain: (d: Domain) => void; selection: Band | null; onSelect: (b: Band) => void; onMoveSelection?: (b: Band) => void; width: number; names: number; fwd: (t: number) => number; inv: (v: number) => number }) {
   const ref = useRef<SVGSVGElement>(null);
   const [brush, setBrush] = useState<Band | null>(null);
   const h = 34;
-  const { laneR, plotL: PLOT_L } = geometry(width);
+  const { laneR, plotL: PLOT_L } = geometry(width, names);
   const plotW = width - PLOT_L - laneR;
   const end = fwd(total) || 1;
   const px = (t: number) => PLOT_L + (fwd(t) / end) * plotW;

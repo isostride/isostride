@@ -32,7 +32,9 @@ const DEFAULT_SLOTS: (WindowKey | null)[] = ['speed', 'heartRate', 'cadence', 'g
 const KEYS = { has: (k: string) => /^[A-Za-z][\w.]*$/.test(k) };
 /** The least and the most height of the chart's plot, px. */
 const MIN_CHART = 180;
-const MAX_CHART = 560;
+// High enough for a large screen to be filled to its bottom (the runner's "ta szara pod": at 560 px a tall window kept a grey
+// strip under the statistics).
+const MAX_CHART = 1600;
 /** A screen lower than this, px, is a phone on its side: the full-screen chart keeps the plot and its laps only. */
 const FULL_LOW = 520;
 
@@ -211,6 +213,8 @@ function RunPage() {
   /** the map made large, its route coloured by a metric ("moge powiekszyc widok mapy") */
   const [bigMap, setBigMap] = useState(false);
   const [pointed, setPointed] = useState<string | null>(null);
+  /** The side's panels as an accordion (the runner's "tu daj akordeon"): one open at a time, the laps first. */
+  const [sidePanel, setSidePanel] = useState<'laps' | 'segments'>('laps');
   // The chart takes the height the rest of the screen leaves it, so the screen needs no scrolling:
   // the room left under the page (or missing) is given to (or taken from) the chart.
   const [chartHeight, setChartHeight] = useState(240);
@@ -222,6 +226,14 @@ function RunPage() {
   const chartCol = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [fullHeight, setFullHeight] = useState(240);
+  /**
+   * The whole height under the bar the distribution and the relation take on the whole screen (the runner's screenshot of the
+   * distribution short of the screen's bottom): they have no strips of laps and of the whole run under them, as the chart over
+   * the run has, so they are given all the room left above the statistics.
+   */
+  const [fullRoom, setFullRoom] = useState(400);
+  const kindNow = useRef(chartKind.kind);
+  kindNow.current = chartKind.kind;
   const openFull = () => {
     setFull(true);
     const lock = () => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> } | undefined)?.lock?.('landscape').catch(() => undefined);
@@ -236,7 +248,17 @@ function RunPage() {
     // The plot takes what the screen leaves under the bar; a low screen (a phone on its side) drops the legend and the strip of the whole run (the stylesheet).
     // The statistics under it take their room too, as tall as they are drawn (none on a phone on its side, which keeps the plot alone).
     const statsHeight = () => chartCol.current?.querySelector<HTMLElement>('.chart-full-stats')?.offsetHeight ?? 0;
-    const fit = () => setFullHeight(Math.max(140, innerHeight - (innerHeight < FULL_LOW ? 128 : 236 + statsHeight())));
+    const fit = () => {
+      const wrap = chartCol.current?.querySelector<HTMLElement>('.run-chart-wrap');
+      const box = wrap?.getBoundingClientRect();
+      const room = Math.max(140, Math.floor(innerHeight - (box?.top ?? 60) - statsHeight() - 18));
+      setFullRoom(room);
+      // The chart over the run to the same bottom as the other kinds, so the statistics under it stand where theirs do (the
+      // runner's "pasek na dole przesuwa sie do gory w stosunku do pozostalych"): its plot grown by what its strips leave short.
+      if (innerHeight < FULL_LOW) setFullHeight(Math.max(140, innerHeight - 128));
+      else if (box && kindNow.current === 'time') setFullHeight((h) => Math.max(140, h + room - Math.round(box.height)));
+      else setFullHeight(Math.max(140, innerHeight - 236 - statsHeight()));
+    };
     const strip = new ResizeObserver(fit);
     const left = () => { if (!document.fullscreenElement) setFull(false); };
     // Escape closes it; Tab stays inside it (the page behind is covered, or not shown at all in full screen).
@@ -253,7 +275,12 @@ function RunPage() {
     };
     fit();
     // The statistics drawn after the screen opened (a frame later), and taller or shorter as the selection changes.
-    requestAnimationFrame(() => { const el = chartCol.current?.querySelector('.chart-full-stats'); if (el) strip.observe(el); fit(); });
+    // The chart's own box too: another kind shown, or its strips drawn, measured again.
+    requestAnimationFrame(() => {
+      const el = chartCol.current?.querySelector('.chart-full-stats'); if (el) strip.observe(el);
+      const wrap = chartCol.current?.querySelector('.run-chart-wrap'); if (wrap) strip.observe(wrap);
+      fit();
+    });
     addEventListener('resize', fit);
     document.addEventListener('fullscreenchange', left);
     document.addEventListener('keydown', esc);
@@ -622,9 +649,9 @@ function RunPage() {
                   wertykalnie"): over the run, each metric's distribution, one metric against another; on the whole screen too. */}
               <ChartKindSwitch kind={chartKind.kind} onKind={(k) => setChartKind((c) => (k === 'rel' ? { kind: 'rel', x: relAxes.x ?? undefined, y: relAxes.y ?? undefined } : { ...c, kind: k }))} />
               <div className="run-chart-main">
-                {chartKind.kind === 'dist' && <RunDistribution lines={lines} values={distValues} avg={Object.fromEntries(shownStats.map(({ line, v }) => [line.key, v.avg]))} height={full ? fullHeight : chartHeight} />}
+                {chartKind.kind === 'dist' && <RunDistribution lines={lines} values={distValues} avg={Object.fromEntries(shownStats.map(({ line, v }) => [line.key, v.avg]))} height={full ? fullRoom : chartHeight} />}
                 {chartKind.kind === 'rel' && (
-                  <RunRelation metrics={metricsOfRun.filter((m) => has(m.key))} xKey={relAxes.x} yKey={relAxes.y} groups={[{ key: 'run', label: t('Run'), color: 'var(--series-1)', points: relPoints }]} countText={(n) => tn(n, '{n} window of 10 s', '{n} windows of 10 s')} about={t('each bin its mean ± SD')} height={(full ? fullHeight : chartHeight) - 34}
+                  <RunRelation metrics={metricsOfRun.filter((m) => has(m.key))} xKey={relAxes.x} yKey={relAxes.y} groups={[{ key: 'run', label: t('Run'), color: 'var(--series-1)', points: relPoints }]} countText={(n) => tn(n, '{n} window of 10 s', '{n} windows of 10 s')} about={t('each bin its mean ± SD')} height={(full ? fullRoom : chartHeight) - 34}
                     onSwap={() => setChartKind({ kind: 'rel', x: relAxes.y ?? undefined, y: relAxes.x ?? undefined })} />
                 )}
                 {chartKind.kind === 'time' && <RunChart x={x} total={total} lines={lines} focus={focus} onFocus={setFocus} domain={domain} onDomain={setDomain} laps={laps}
@@ -643,15 +670,23 @@ function RunPage() {
                   <span className="muted tnum">{clock(stats.from)}–{clock(stats.to)}</span>
                   {stats.keep && <span className="muted small tnum">{t('{time} in range', { time: duration(stats.seconds) })}</span>}
                 </div>
-                <dl className="chart-full-figures">
-                  {figures.map((f) => <div key={f.key} data-figure={f.key}><dt>{f.label}</dt><dd className="tnum">{f.value}</dd></div>)}
-                  {shownStats.map(({ line, v }) => (
-                    <div key={line.key} data-metric={line.key}>
-                      <dt><i className="key-line" style={{ background: line.color }} /> {line.title}</dt>
-                      <dd className="tnum">{line.format(v.avg)} <span className="muted small">{line.tick(v.min)}–{line.tick(v.max)}</span></dd>
-                    </div>
-                  ))}
-                </dl>
+                {/* The run's figures apart from the chart's metrics (the runner's "postaraj sie jakos graficznie rozdzielic metryki,
+                    teraz sie to zlewa"): the figures each in a cell of its own, the metrics each a tile in its line's colour. */}
+                <div className="chart-full-stats-body">
+                  <dl className="chart-full-figures">
+                    {figures.map((f) => <div key={f.key} data-figure={f.key}><dt>{f.label}</dt><dd className="tnum"><FigureValue value={f.value} /></dd></div>)}
+                  </dl>
+                  {shownStats.length > 0 && (
+                    <dl className="chart-full-lines">
+                      {shownStats.map(({ line, v }) => (
+                        <div key={line.key} data-metric={line.key} style={{ borderLeftColor: line.color }}>
+                          <dt>{line.title}</dt>
+                          <dd className="tnum">{line.format(v.avg)}<span className="chart-full-range">{line.tick(v.min)}–{line.tick(v.max)}</span></dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </div>
               </div>
             )}
             <div className="legend chart-foot">
@@ -662,9 +697,13 @@ function RunPage() {
           </div>
           <div className="run-side">
             <RouteMap lat={run.samples.lat} lon={run.samples.lon} t={run.samples.t} cursor={cursor} selection={null} kept={kept} onSelect={select} view={zoom ? { from: zoom[0], to: zoom[1] } : null} follow={!mapLed} onView={fromMap} onFit={() => setMapLed(false)} camera={start.map} onCamera={setMapCam} onExpand={() => setBigMap(true)} />
-            <div className="laps-panel">
-              <div className="laps-head"><h3>{t('Laps')}</h3><span className="muted tnum">{run.laps.length}</span><span className="muted small laps-hint">{t('click one to show it')}</span></div>
-              <div className="run-list" role="region" aria-label={t('Laps of the run')} tabIndex={0}>
+            {(() => {
+              const lapsOpen = !blocks.length || sidePanel === 'laps';
+              return (
+            <div className={`laps-panel${lapsOpen ? '' : ' closed'}`}>
+              <SideHead title={t('Laps')} count={run.laps.length} open={lapsOpen} toggles={blocks.length > 0} controls="run-laps" onOpen={() => setSidePanel('laps')} />
+              {lapsOpen && (
+              <div className="run-list" id="run-laps" role="region" aria-label={t('Laps of the run')} tabIndex={0}>
                 <table className="data laps-table" aria-label={t('Laps')}>
                   <thead><tr><th>{t('Lap')}</th><th className="num">{distanceUnit()}</th><th className="num">{t('Time')}</th><th>{t('Pace')}</th></tr></thead>
                   <tbody>
@@ -685,13 +724,17 @@ function RunPage() {
                   </tbody>
                 </table>
               </div>
+              )}
             </div>
+              );
+            })()}
             {/* The efforts of the runner's segments in this run, under the map and the laps (the runner's "w prawej kolumnie: mapa,
                 laps oraz segments"): pointed at, lit on the chart; clicked, selected. */}
             {blocks.length > 0 && (
-              <div className="laps-panel segments-panel">
-                <div className="laps-head"><h3>{t('Segments')}</h3><span className="muted tnum">{blocks.length}</span><span className="muted small laps-hint">{t('click one to show it')}</span></div>
-                <div className="run-list run-efforts" role="group" aria-label={t('Efforts of your segments in this run')}>
+              <div className={`laps-panel segments-panel${sidePanel === 'segments' ? '' : ' closed'}`}>
+                <SideHead title={t('Segments')} count={blocks.length} open={sidePanel === 'segments'} toggles controls="run-segments" onOpen={() => setSidePanel('segments')} />
+                {sidePanel === 'segments' && (
+                <div className="run-list run-efforts" id="run-segments" role="group" aria-label={t('Efforts of your segments in this run')}>
                   {blocks.map((b) => (
                     <button key={b.id} type="button" className={`run-block${b.status === 'accepted' ? '' : ' rejected'}`} title={b.reasons.length ? t('Not counted: {reasons}', { reasons: b.reasons.map(reasonText).join(' · ') }) : t('Select it on the chart')}
                       onMouseEnter={() => setPointed(b.id)} onMouseLeave={() => setPointed(null)} onFocus={() => setPointed(b.id)} onBlur={() => setPointed(null)} onClick={() => select({ from: b.start, to: b.end })}>
@@ -700,6 +743,7 @@ function RunPage() {
                     </button>
                   ))}
                 </div>
+                )}
               </div>
             )}
           </div>
@@ -743,7 +787,7 @@ function RunPage() {
           <div className="range-body">
           <div className="range-side">
             <dl className="sel-figures">
-              {figures.map((f) => <div key={f.key} data-figure={f.key} className={f.key === 'load' ? 'run-load' : undefined} title={f.title}><dt>{f.label}</dt><dd className="tnum">{f.value}</dd></div>)}
+              {figures.map((f) => <div key={f.key} data-figure={f.key} className={f.key === 'load' ? 'run-load' : undefined} title={f.title}><dt>{f.label}</dt><dd className="tnum"><FigureValue value={f.value} /></dd></div>)}
             </dl>
           </div>
           {shownStats.length ? (
@@ -800,4 +844,30 @@ function RunPage() {
       )}
     </div>
   );
+}
+
+/**
+ * A figure's value with its unit smaller, after its number, free to go under it where the column is narrow (the runner's
+ * "napis wychodzi za linie": "1,405 m/uderzenie" ran over the line beside the figures). The unit is what follows the last space.
+ */
+function FigureValue({ value }: { value: string }) {
+  const at = value.lastIndexOf(' ');
+  const unit = at > 0 ? value.slice(at + 1) : '';
+  if (!unit || !/[^\d.,:+\-−–]/.test(unit)) return <>{value}</>;
+  return <><span className="fig-num">{value.slice(0, at)}</span> <span className="fig-unit">{unit}</span></>;
+}
+
+/**
+ * The head of a panel of the run's side: its name and count (no hint to click one: the open panel says enough, "kliknij zeby je
+ * pokazac jest bez sensu, juz jest rozwiniety"); with another panel beside it, a button that opens it and closes the other.
+ */
+function SideHead({ title, count, open, toggles, controls, onOpen }: { title: string; count: number; open: boolean; toggles: boolean; controls: string; onOpen: () => void }) {
+  const inner = (
+    <>
+      <h3>{title}</h3><span className="muted tnum">{count}</span>
+      {toggles && <span className={`side-chevron${open ? ' open' : ''}`} aria-hidden="true">›</span>}
+    </>
+  );
+  if (!toggles) return <div className="laps-head">{inner}</div>;
+  return <button type="button" className="laps-head side-toggle" aria-expanded={open} aria-controls={open ? controls : undefined} onClick={onOpen}>{inner}</button>;
 }
