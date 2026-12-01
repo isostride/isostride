@@ -511,6 +511,9 @@ svg text { font-family: var(--mono); }
 .tabs button.on { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), var(--shadow); }
 .analysis-tabs, .page-tabs { margin: 4px 0 16px; }
 .analysis-tabs button, .page-tabs button { height: 34px; padding: 0 16px; font-size: 13.5px; }
+/* A screen's tabs (Settings, Performance) across the page's whole width, each as wide as its name allows (the runner's "mowie o menu ustawienia": the row stood as wide as its names). */
+.tabs.page-tabs { width: 100%; }
+.tabs.page-tabs button { flex: 1 1 auto; }
 .tabs-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 16px; }
 .tabs-row .tabs { margin: 0; }
 .palette.wide { width: min(760px, 94vw); }
