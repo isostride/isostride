@@ -1,7 +1,7 @@
 import { mean, sd, t975, welch } from '@/lib/stats';
 import { t } from '@/lib/i18n';
 import type { BlockInstance, BlockMetric } from '@/lib/blocks';
-import { CONTEXT_FIELDS, correctForPace, selectInstances, sourceOf, type ContextField, type ContextFilter, type Rejected } from './select';
+import { correctForPace, fieldValue, selectInstances, sourceOf, type ContextField, type ContextFilter, type Rejected } from './select';
 import { cell } from './csv';
 import { hash, type Verdict } from './trend';
 
@@ -52,7 +52,7 @@ export type GroupOf = (i: BlockInstance) => 'A' | 'B' | null;
 /** Groups by one context field: A is one value, B another (spec F12: two sets that differ in one context field). */
 export function byField(field: ContextField, a: string, b: string): GroupOf {
   return (i) => {
-    const v = CONTEXT_FIELDS[field].get(i);
+    const v = fieldValue(field, i);
     return v === a ? 'A' : v === b ? 'B' : null;
   };
 }
@@ -153,9 +153,9 @@ export function interleaved(a: string[], b: string[]): boolean {
 
 /** The mean per-minute profile of a group (spec: overlaid per-minute profiles on the A/B screen). */
 export function meanProfile(points: AbPoint[], metric: BlockMetric): (number | null)[] {
-  const n = Math.max(0, ...points.map((p) => p.instance.profile[metric].length));
+  const n = Math.max(0, ...points.map((p) => (p.instance.profile[metric] ?? []).length));
   return Array.from({ length: n }, (_, k) => {
-    const vs = points.map((p) => p.instance.profile[metric][k]).filter((v): v is number => v !== null && v !== undefined);
+    const vs = points.map((p) => p.instance.profile[metric]?.[k]).filter((v): v is number => v !== null && v !== undefined);
     if (!vs.length) return null;
     const m = mean(vs);
     return metric === 'speed' || metric === 'effortPace' ? 1000 / m : m;

@@ -34,6 +34,8 @@ export function PerformanceCard({ onSaved, onReady }: { onSaved?: () => void; on
   const { folder, handle } = useOpenFolder();
   const [p, setP] = useState<PerformanceSettings>(DEFAULT_PERFORMANCE);
   const [texts, setTexts] = useState({ restHr: '', maxHr: '', thresholdPace: '', thresholdPower: '', fitnessDays: '', fatigueDays: '' });
+  /** the thresholds unfolded by the runner: they stay so through a save */
+  const [unfolded, setUnfolded] = useState(false);
   const [auto, setAuto] = useState<{ maxHr: number | null; pace: number | null; power: number | null }>({ maxHr: null, pace: null, power: null });
   /** the runs and their summaries: how much of what each load model needs they have */
   const [have, setHave] = useState<{ runs: RunsIndex['runs']; sums: Record<string, LoadSummary>; cs: number | null; defaultZones: boolean }>({ runs: [], sums: {}, cs: null, defaultZones: true });
@@ -149,13 +151,21 @@ export function PerformanceCard({ onSaved, onReady }: { onSaved?: () => void; on
           </div>
         </div>
       </div>
-      <div className="form-section">
-        <h3>{t('Thresholds')}</h3>
+      {/* Folded at first, what it holds said on its line (the runner's "thresholds i checks dodaktowo byl trzymal zwiniete"):
+          most runners leave them to the runs; open while one is wrong. */}
+      <details className="form-section form-fold" open={unfolded || bad.includes('thresholdPace') || bad.includes('thresholdPower')} onToggle={(e) => setUnfolded(e.currentTarget.open)}>
+        <summary>
+          <h3>{t('Thresholds')}</h3>
+          <span className="fold-note muted small">{t('Threshold pace {pace} · critical power {power}', {
+            pace: texts.thresholdPace.trim() ? `${texts.thresholdPace.trim()} min${paceUnit()}` : t('from your runs'),
+            power: texts.thresholdPower.trim() ? `${texts.thresholdPower.trim()} W` : t('from your runs'),
+          })}</span>
+        </summary>
         <div className="form-rows">
           {field('thresholdPace', t('Threshold pace'), `min${paceUnit()}`, `rTSS${inUse('rtss')} · ${t('empty: your critical speed of the 90 days up to each run')}`, auto.pace ? t('auto: {value}', { value: mmss(auto.pace) }) : t('auto'))}
           {field('thresholdPower', t('Critical power'), 'W', `${t('Power TSS')}${inUse('powerTss')} · ${t('empty: your critical power of the 90 days up to each run')}`, auto.power ? t('auto: {value}', { value: Math.round(auto.power) }) : t('auto'))}
         </div>
-      </div>
+      </details>
       <div className="form-section">
         <h3>{t('Fitness and fatigue')}</h3>
         <div className="form-rows">

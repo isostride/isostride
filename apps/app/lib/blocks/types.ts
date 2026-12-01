@@ -21,6 +21,8 @@ export interface RunFilter {
   title: string;
   workoutTypes: string[];
   techniqueCues: string[];
+  /** the values of the runner's own kinds of tag the runs must have, by kind id (an empty list: not checked) */
+  tags?: Record<string, string[]>;
   shoes: string[];
   heartRateSources: string[];
   devices: string[];
@@ -229,7 +231,7 @@ export interface InstanceContext {
   /** stopped: seconds standing inside the block (slow samples and auto-pause), left out of its metrics */
   block: { pace: number; grade: number; duration: number; heading: number | null; cv: number; stopped: number; start: 'standing' | 'flying' };
   before: { minuteOfRun: number; kmOfRun: number; effortBefore: number | null; lap: number | null };
-  run: { device: string; shoes: string | null; heartRateSource: string; workoutType: string | null; techniqueCue: string | null };
+  run: { device: string; shoes: string | null; heartRateSource: string; workoutType: string | null; techniqueCue: string | null; /** the runner's own kinds of tag, by kind id */ tags?: Record<string, string> };
   /** load3/load7: the load of the 3 and 7 days before, by the model of Settings; form: fitness − fatigue that morning */
   day: { load3: number; load7: number; form?: number; temperature: number | null };
 }

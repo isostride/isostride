@@ -1,4 +1,4 @@
-import { efficiencyOf, type BlockInstance, type BlockMetric } from '@/lib/blocks';
+import { decouplingOf, efficiencyOf, type BlockInstance, type BlockMetric } from '@/lib/blocks';
 import { metricSeries, type RunFile } from '@/lib/kernel';
 import { computeTrend } from './trend';
 
@@ -13,6 +13,8 @@ const STOPPED_SPEED = 0.5;
 /** A run's average of one metric over its moving samples (pace from the mean moving speed); within [from, to) s when given (a lap). */
 export function runMean(run: RunFile, metric: BlockMetric, span: { from: number; to: number } = { from: -Infinity, to: Infinity }): number | null {
   const within = (t: number) => t >= span.from && t < span.to;
+  // HR drift: the heart rate's drift against the pace over the stretch, as a segment's (lib/blocks decouplingOf).
+  if (metric === 'hrDrift') return decouplingOf(run, Math.max(0, span.from), Math.min(span.to, run.samples.t[run.samples.t.length - 1] + 1 || run.duration));
   // Efficiency: the run's mean moving speed per mean heart rate, over the samples that have both.
   if (metric === 'efficiency') {
     const s = run.samples;

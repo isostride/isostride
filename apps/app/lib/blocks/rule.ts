@@ -42,6 +42,7 @@ export function matchesRunFilter(f: RunFilter, row: IndexedRun): boolean {
     (f.dateTo === null || day <= f.dateTo) &&
     inList(row.workoutType, f.workoutTypes) &&
     inList(row.techniqueCue, f.techniqueCues) &&
+    Object.entries(f.tags ?? {}).every(([kind, list]) => inList(row.tags?.[kind], list)) &&
     inList(row.shoes, f.shoes) &&
     inList(row.heartRateSource, f.heartRateSources) &&
     inList(row.device, f.devices) &&
@@ -187,7 +188,7 @@ export function ruleName(r: Rule, w: Words = SAVED_WORDS): string {
     c.start === 'standing' ? w.t('standing start') : c.start === 'flying' ? w.t('flying start') : null,
     f.title.trim() ? w.t('“{title}”', { title: f.title.trim() }) : null,
     // The runner's tags, gear and devices: data, as they are.
-    ...f.workoutTypes, ...f.techniqueCues, ...f.shoes, ...f.heartRateSources, ...f.devices,
+    ...f.workoutTypes, ...f.techniqueCues, ...Object.values(f.tags ?? {}).flat(), ...f.shoes, ...f.heartRateSources, ...f.devices,
     f.dateFrom && f.dateTo ? `${w.day(f.dateFrom)} – ${w.day(f.dateTo)}` : f.dateFrom ? w.t('since {date}', { date: w.day(f.dateFrom) }) : f.dateTo ? w.t('to {value}', { value: w.day(f.dateTo) }) : null,
     f.lapsMin !== null || f.lapsMax !== null ? w.t('{range} laps', { range: range(w, f.lapsMin, f.lapsMax, (v) => w.num(v), '') ?? '' }) : null,
     f.layout ? (f.layout.match === 'similar' ? w.t('runs with {reps}', { reps: repsName(f.layout.laps, w) }) : w.t('runs of {layout}', { layout: patternName(f.layout.laps, w) })) : null,

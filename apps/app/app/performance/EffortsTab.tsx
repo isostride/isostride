@@ -120,13 +120,14 @@ function Curve({ now, runs, metric, onMetric, focus, model }: { now: Performance
   return (
     <div className="card chart">
       <div className="curve-head">
-        <h3 className="chart-title">{power ? t('Your power curve') : t('Your pace curve')} <span className="muted">· {t('the bests of each length in the last {days} days, and the curve fitted to them', { days: MARKER_DAYS })}</span></h3>
+        {/* Pace or power at the left, before the title (the runner's "toggle power/pace .... po lewej stronie daj"), as the views' switch of Performance. */}
         {onMetric && (
           <div className="segmented" role="group" aria-label={t('Curve of')}>
             <button type="button" className={!power ? 'on' : ''} aria-pressed={!power} onClick={() => onMetric('speed')}>{t('Pace')}</button>
             <button type="button" className={power ? 'on' : ''} aria-pressed={power} onClick={() => onMetric('power')}>{t('Power')}</button>
           </div>
         )}
+        <h3 className="chart-title">{power ? t('Your power curve') : t('Your pace curve')} <span className="muted">· {t('the bests of each length in the last {days} days, and the curve fitted to them', { days: MARKER_DAYS })}</span></h3>
       </div>
       {points.length ? (
         <CurveChart label={power ? t('Your power curve') : t('Your pace curve')} higherIsBetter={power} lines={[{ key: 'you', label: t('Bests of the last {days} days', { days: MARKER_DAYS }), color: 'var(--series-1)', shape: 'circle', points, estimate: drawn.estimate, extrapolate: drawn.extrapolate, estimateAt: drawn.at }]}

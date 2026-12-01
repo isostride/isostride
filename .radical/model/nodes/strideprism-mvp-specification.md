@@ -1414,3 +1414,51 @@ A: (model) "Powered by radical.tools", linked to https://radical.tools, in the s
 A: (użytkownik) na glownej stronie i w apliakcji tez chce miec male logo radical
 A: (model) Radical's mark (radical.tools/favicon.svg, 14 px) before "radical.tools" in each of the three places.
 A: (użytkownik) jest ok wypchnij
+Q: (użytkownik) chce popracowac nad statystykami wyswietlanymi w biegu, te statystyki tez powinny byc gotowe do porownania w modelu analizy zobacz na : 1. w settings chce zakladke screens .... i w niej kategoria run w ktorej bede mogl configurowac co ma byc wyswietlane .... 2. brakujaca metryka to hr drift .....
+A: (model) Settings → Screens → Run: the figures of the run's head on or off and in their order, kept in the data folder (user/screens.json); HR drift added: Pa:HR decoupling, the efficiency of the first half against the second, stops left out, %, lower is better; a metric of every segment, so the Compare screen compares it (Trends, Efforts, A/B); the figures that are metrics of a segment marked so.
+A: (użytkownik) uruchom wersje testowa na porcie 3000
+A: (użytkownik) chce miec takze mozlowsc konfigurowania co jest wystwlenane w selections:
+A: (użytkownik) ok ... teraz podobne lub te same dane pojawiaja sie na gorze i na dole ... chce aby wszystko bylo na dole... jesli nie ma selection to statystyki sa z biegu jesli jest selection to z selection ... na gorze bedzie wtedy miejsce na przycisk tags & note , compare run itp
+A: (użytkownik) wyrownaj w osi napisy:
+A: (użytkownik) bo kliknieciu na segmemnt, wyswietla sie informacja na wykresie ktore przesuwa ekran w dol, powinien byc overlay dodaktowo przenies ten panel pod mape, w prawej kolumnie: mapa, laps oraz segments
+A: (użytkownik) dalej wybor segmemntu powoduje przesuniecie wyresu w dol
+Q: (użytkownik) settings -> screens->RUn zobacz czy cos jeszcze tutaj przeniesc szcegolnie z look& feel?
+A: (model) The run chart's settings (lines, smoothing, x axis, segments on the chart) to Screens → Run; join points and trend line, of the Over time charts, to Screens → Compare; theme, map background and narrow menu stay in Look & feel, as they are the whole app's.
+A: (użytkownik) ok podziel teraz screens na podstrony
+A: (użytkownik) popracuj nad aspetkrem wizualny settings->screens
+Q: (użytkownik) ok ... czy masz screen analysis ? tak nazwales sekcje
+A: (model) No: the screen is Compare; the page and the marks renamed to Compare ("comparable").
+A: (użytkownik) przeniesc tab screens przed look&feel
+A: (użytkownik) tabelka chyba jest zbyt szeroka
+Q: (użytkownik) tez pierwsza kolumna jest szeroka to prawda?
+A: (model) Yes, a sixth of the table; now 150 px, the figures' columns at least 88 px, short names with the unit under them. (no requirement)
+A: (użytkownik) tootle power/pace .... po lewej stronie daj (no requirement)
+A: (użytkownik) testy : wyrownaj do prawej (no requirement)
+A: (użytkownik) w tej samej linii: (no requirement)
+A: (użytkownik) tutaj musisz miec mozliwosc lamania pierwszej i 2go tekstu (no requirement)
+A: (użytkownik) ok te teksty: nie nie dupluja sie ... mozesz mi je skrocic i pokazac te dane (no requirement)
+A: (użytkownik) settings->models nie wyglada dobrze ... thresholds i checks dodaktowo byl trzymal zwiniete
+A: (użytkownik) pamietaj ze powinna byc rozciagnieta na szerkosc strony
+A: (użytkownik) prawa sctrona ekraniu ... widzic poionowy pasek po prawej? (no requirement)
+Q: (użytkownik) ok dodaj mi mozliwosc dokladania nowych typow tagow ... teraz mam 2 hardcoded
+Q: (model) Dla nowego typu tagu (np. 'Nawierzchnia', 'Pogoda'): ile wartości może mieć jeden bieg?
+A: (użytkownik) Jedna wartość (Recommended)
+Q: (model) Gdzie nowe typy tagów mają działać?
+A: (użytkownik) Wszędzie jak wbudowane (Recommended)
+Q: (model) Co z dwoma obecnymi typami (Workout type, Technique cue)?
+A: (użytkownik) Zostają, można zmienić nazwę (Recommended)
+A: (użytkownik) popracuj nad ekranem settings->tags
+A: (użytkownik) POWINIENES UZYC generycznej notyfikacji ktora juz jest .. prawy dolny rog?
+A: (użytkownik) lepiej ... dodaj itemy do technique cure
+Q: (użytkownik) czy wogole technique cue to poprawna domenowa nazwa?
+A: (model) Understood but not the best: runners say "form cue"; as what a run was focused on, "Form focus" is clearer; in Polish "akcent techniczny". Shall the app's name change?
+A: (użytkownik) tak zmien
+Q: (użytkownik) dodaj domyslne weather .... lub conditions ... co sugerujesz?
+A: (model) Two kinds apart, Weather and Surface: a run has one value of a kind, so rain and trail could not both be set in one "Conditions"; the watch records the temperature itself. Offered to add with a click, values and all, in the language in use.
+Q: (użytkownik) ok czy w runs moge filtrowac po tagach?
+A: (model) Partly: the workout type, and words over every tag's value. Proposed: one "Tag…" list grouped by kind, each tag chosen a chip of the filter, all asked at once, kept in the link.
+A: (użytkownik) ok
+A: (użytkownik) ok popraw ten pasek filtrowania w runs pod wzgledem UX
+A: (użytkownik) wpisywanie dystansu nie dziala dobrze
+A: (użytkownik) poprostu nie wiadomo gdzie wspiac:
+A: (użytkownik) jest ok zrob pusha .... pamietaj o poprawei screesnhotow na stronie

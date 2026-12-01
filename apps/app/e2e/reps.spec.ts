@@ -25,7 +25,7 @@ test.describe('Efforts by run', () => {
       if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click();
     }
     const table = page.getByRole('table', { name: 'Efforts by run' });
-    await expect(table.getByRole('columnheader')).toHaveText([/^Run/, /^Efforts/, /^Pace \(min\/km\)/, /^Time/, /^Distance \(km\)/, /^Heart rate/, /^Cadence/], { timeout: 30_000 });
+    await expect(table.getByRole('columnheader')).toHaveText([/^Run/, /^Efforts/, /^Pace.*min\/km$/, /^Time/, /^Distance.*km$/, /^Heart rate.*bpm$/, /^Cadence/], { timeout: 30_000 });
     const rows = table.locator('tbody tr');
     await expect(rows.nth(0).getByRole('cell').nth(0)).toHaveText('ChangeMar 2, 2026 → Mar 29, 2026');
     await expect(rows.nth(0).getByRole('cell').nth(2)).toHaveText(/^−\d+ s−\d+\.\d%$/);

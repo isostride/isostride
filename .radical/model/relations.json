@@ -2421,6 +2421,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "3dde972f-39c4-4062-b565-f88bf51a94fa",
+    "quote": "w settings chce zakladke screens .... i w niej kategoria run w ktorej bede mogl configurowac co ma byc wyswietlane",
+    "relationType": "derives",
+    "sourceId": "08dca63c-e46f-40a1-bcd7-2a1716ad5ea8",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
     "id": "3e4029d4-53ca-4f8b-9ce9-0f9a6d98e337",
     "relationType": "constrains",
     "sourceId": "d80d0ec6-3ee4-4a8d-b084-2724d2b1e34b",
@@ -2613,6 +2620,13 @@
     "targetId": "8287b0c4-4d91-4f2b-bf03-7b776f056f32"
   },
   {
+    "id": "43e589d7-9f9e-4fbc-82bb-1d02e4fdd207",
+    "quote": "dodaj mi mozliwosc dokladania nowych typow tagow ... teraz mam 2 hardcoded",
+    "relationType": "derives",
+    "sourceId": "af4fb3d6-09ec-4153-a464-01320389286b",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
     "id": "43ee4be3-e5f9-4bf0-9bd2-a25002d60c91",
     "label": "Import folder, Recompute everything",
     "relationType": "interacts",
@@ -2660,6 +2674,12 @@
     "relationType": "derives",
     "sourceId": "fd4d31ab-6d98-4756-914f-954876020b2c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "44e1214f-2893-4978-a232-8aab5f20048a",
+    "relationType": "verifies",
+    "sourceId": "cee3fc55-f9b9-426a-ab94-99eeac09fe0a",
+    "targetId": "38f218d7-a0b3-496d-b42b-6af0a9f6b204"
   },
   {
     "id": "44e74f52-3f46-4cd5-ab9b-dc7875a45c26",
@@ -2743,6 +2763,12 @@
     "relationType": "verifies",
     "sourceId": "3ada0e31-9a55-47b5-bb5c-e160ba2e68ed",
     "targetId": "f6e6082a-1b7a-49e5-8f92-3bca3c726419"
+  },
+  {
+    "id": "46c3f3b0-cd45-4454-8121-13c2764aed74",
+    "relationType": "verifies",
+    "sourceId": "f32f017c-977c-4343-9575-4a03f7a8f211",
+    "targetId": "08dca63c-e46f-40a1-bcd7-2a1716ad5ea8"
   },
   {
     "id": "46c7b005-449d-4262-85a4-f68ea2a73c62",
@@ -3905,6 +3931,12 @@
     "relationType": "verifies",
     "sourceId": "12c280f2-b83b-49fd-a069-3637f956a990",
     "targetId": "f266c9f7-6a1e-4cb1-85d6-66de049e38e4"
+  },
+  {
+    "id": "6ac2fe62-d87f-4394-9dff-775880d1d6e1",
+    "relationType": "verifies",
+    "sourceId": "f10a2591-7090-43e4-ad4f-d140c9f38b16",
+    "targetId": "af4fb3d6-09ec-4153-a464-01320389286b"
   },
   {
     "id": "6aebc581-ac71-4dae-a003-86d8facc5117",
@@ -5606,6 +5638,12 @@
     "targetId": "b5600968-c043-44c7-80a2-a5aa2be5d6f2"
   },
   {
+    "id": "9860516b-6c65-4079-882b-5587fd072834",
+    "relationType": "verifies",
+    "sourceId": "4189f157-a7a4-4feb-a581-8ff3857d4361",
+    "targetId": "fc096078-5721-4cd6-8985-9ecb06d18b9d"
+  },
+  {
     "id": "988dc125-5812-48c8-a5cc-9ec03821307e",
     "quote": "F15. Export of instances and results to CSV.\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
     "relationType": "derives",
@@ -5971,6 +6009,13 @@
     "quote": "tak samo jak w mapie",
     "relationType": "derives",
     "sourceId": "24eaa0d4-dbf7-4b7c-8229-ad197ea5829e",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "a35274e3-a47a-4e43-8398-f10b811f0176",
+    "quote": "brakujaca metryka to hr drift",
+    "relationType": "derives",
+    "sourceId": "fc096078-5721-4cd6-8985-9ecb06d18b9d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
@@ -8446,6 +8491,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "e749d8b3-b650-41c1-af80-784c47fd3d54",
+    "quote": "ok podziel teraz screens na podstrony",
+    "relationType": "derives",
+    "sourceId": "38f218d7-a0b3-496d-b42b-6af0a9f6b204",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
     "id": "e764b013-a564-4e24-95c6-49e683ebbe7c",
     "on": "do",
     "relationType": "emits",
@@ -9083,6 +9135,12 @@
     "relationType": "satisfies",
     "sourceId": "ca29b4d4-2e21-4bd0-8a7d-dedef3dab8b4",
     "targetId": "e6a5afbb-9945-4524-9a7e-6aa34d59ea8e"
+  },
+  {
+    "id": "f8059640-02ff-48a9-a6b4-b9c54dd41848",
+    "relationType": "verifies",
+    "sourceId": "d299c03e-93ba-4fb6-91f9-3cef71171b58",
+    "targetId": "5745b107-b2ee-4266-9c18-4e5286ed032c"
   },
   {
     "id": "f82a3403-9e73-4e19-bc8f-0e3b977b373e",

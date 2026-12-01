@@ -1,6 +1,6 @@
 import { layoutOf, patternKey, patternName, repsKey, type PatternLap } from '@/lib/blocks';
 import { PATHS, readJson, type DataFolder } from '@/lib/fs';
-import { readGear, readRunTags } from '@/lib/gear';
+import { readGear, readRunTags, tagKindsOf } from '@/lib/gear';
 import type { Lap, RunsIndex } from '@/lib/kernel';
 import type { BuilderOptions } from './RuleBuilder';
 
@@ -24,6 +24,9 @@ export async function builderOptions(folder: DataFolder, rows: RunsIndex['runs']
     heartRateSources: uniq(rows.map((r) => r.heartRateSource)),
     devices: uniq(rows.map((r) => r.device)),
     layouts: layoutsOf(Object.values((await readJson<KeptFacts>(folder, PATHS.blocksCache))?.facts ?? {})),
+    // The runner's own kinds of tag, their values those of the dictionary and those runs still carry.
+    kinds: tagKindsOf(tags.dictionary).filter((k) => !k.builtIn).map((k) => ({ id: k.id, name: k.own ?? k.name, values: uniq([...k.values, ...rows.map((r) => r.tags?.[k.id])]) })),
+    kindNames: Object.fromEntries(tagKindsOf(tags.dictionary).filter((k) => k.builtIn && k.own).map((k) => [k.id, k.own!])),
   };
 }
 

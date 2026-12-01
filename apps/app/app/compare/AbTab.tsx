@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Expandable, InstancePanel, Key, ProfileChart, useMetrics, ensureSpan, monthLabel, monthTicks, niceTicks, tickDecimals, useExpandedHeight, useWidth } from '@/components';
 import type { BlockInstance, BlockMetric } from '@/lib/blocks';
-import { unitOf, wordsOf, MIN_AB_INSTANCES, abCsv, byField, computeAb, contextValue, describeAb, firstUsableMetric, hash, meanProfile, type AbResult, instancesCsv, CONTEXT_FIELDS, valueOf, type ContextField } from '@/lib/compare';
+import { unitOf, wordsOf, MIN_AB_INSTANCES, abCsv, byField, computeAb, contextValue, describeAb, firstUsableMetric, hash, meanProfile, type AbResult, instancesCsv, contextFieldsOf, fieldLabel, fieldValue, valueOf, type ContextField } from '@/lib/compare';
 import { dateText, number, t, toPace } from '@/lib/i18n';
+import { useOpenFolder } from '@/lib/client';
+import { readRunTags, tagKindsOf } from '@/lib/gear';
 
 /** Ground contact time first: the A/B screen's usual question is a change of shoes or technique. */
 
@@ -42,6 +44,10 @@ export function AbTab({ items, all, chosen: chosenItem, onChoose, computing, cor
   const [pair, setPair] = useState<[string, string] | null>(null);
   const [panel, setPanel] = useState(false);
   const [focus, setFocus] = useState<BlockInstance | null>(null);
+  // The names of the kinds of tag (the runner's own, and the built-in ones renamed), for the split's choice.
+  const { folder } = useOpenFolder();
+  const [kindNames, setKindNames] = useState<Record<string, string>>({});
+  useEffect(() => { readRunTags(folder).then((f) => setKindNames(Object.fromEntries(tagKindsOf(f.dictionary).filter((k) => k.own).map((k) => [k.id, k.own!])))).catch(() => undefined); }, [folder]);
 
   const item = items.find((i) => i.id === chosenItem) ?? items[0];
   const defId = item?.defId ?? '';
@@ -54,14 +60,14 @@ export function AbTab({ items, all, chosen: chosenItem, onChoose, computing, cor
   /** Values of each field among the accepted instances, most frequent first. */
   const values = useMemo(() => {
     const o = {} as Record<ContextField, string[]>;
-    for (const f of Object.keys(CONTEXT_FIELDS) as ContextField[]) {
+    for (const f of contextFieldsOf(mine)) {
       const count = new Map<string, number>();
-      for (const i of mine) { const v = CONTEXT_FIELDS[f].get(i); if (v) count.set(v, (count.get(v) ?? 0) + 1); }
+      for (const i of mine) { const v = fieldValue(f, i); if (v) count.set(v, (count.get(v) ?? 0) + 1); }
       o[f] = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([v]) => v);
     }
     return o;
   }, [mine]);
-  const fields = (Object.keys(CONTEXT_FIELDS) as ContextField[]).filter((f) => values[f].length >= 2);
+  const fields = (Object.keys(values) as ContextField[]).filter((f) => values[f].length >= 2);
   const activeField = fields.includes(field) ? field : fields[0];
   const [va, vb] = pair && activeField && values[activeField].includes(pair[0]) && values[activeField].includes(pair[1]) ? pair : activeField ? [values[activeField][0], values[activeField][1]] : ['', ''];
 
@@ -104,7 +110,7 @@ export function AbTab({ items, all, chosen: chosenItem, onChoose, computing, cor
           <>
             <span className="muted small">{t('Split by')}</span>
             <select className="select small" aria-label={t('Split by')} value={activeField} onChange={(e) => { setField(e.target.value as ContextField); setPair(null); }}>
-              {fields.map((f) => <option key={f} value={f}>{t(CONTEXT_FIELDS[f].label)}</option>)}
+              {fields.map((f) => <option key={f} value={f}>{fieldLabel(f, kindNames)}</option>)}
             </select>
             <select className="select small" aria-label={t('Group A')} value={va} onChange={(e) => setPair([e.target.value, vb])}>{values[activeField].map((v) => <option key={v} value={v}>{contextValue(v)}</option>)}</select>
             <span className="muted small">vs</span>
@@ -112,7 +118,7 @@ export function AbTab({ items, all, chosen: chosenItem, onChoose, computing, cor
           </>
         )}
         <span className="spacer" />
-        {result && <button className="btn" onClick={() => { download(`${base}-ab.csv`, abCsv(result, item.label)); download(`${base}-ab-instances.csv`, instancesCsv(included)); }}>{t('Export A/B CSV')}</button>}
+        {result && <button className="btn" onClick={() => { download(`${base}-ab.csv`, abCsv(result, item.label)); download(`${base}-ab-instances.csv`, instancesCsv(included, undefined, kindNames)); }}>{t('Export A/B CSV')}</button>}
         {result && <button className="btn" onClick={() => setPanel(true)}>{t('Efforts: {in} in · {out} left out', { in: included.length, out: result.rejected.length })}</button>}
       </div>
 

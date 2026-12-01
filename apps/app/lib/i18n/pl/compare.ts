@@ -119,7 +119,7 @@ export const COMPARE: Dictionary = {
   'Heart rate sensor': 'Czujnik tętna',
   Watch: 'Zegarek',
   'Workout type': 'Rodzaj treningu',
-  'Technique cue': 'Wskazówka techniki',
+  'Form focus': 'Akcent techniczny',
   'wrist ({device})': 'nadgarstek ({device})',
 
   // Efforts.

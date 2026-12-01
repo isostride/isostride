@@ -61,6 +61,8 @@ export const PATHS = {
   /** the tiles of the Dashboard, in their order */
   dashboard: '.isostride/user/dashboard.json',
   settings: '.isostride/user/settings.json',
+  /** what the screens show, as set in Settings, Screens (the figures of a run's head) */
+  screens: '.isostride/user/screens.json',
   /** the activities fetched from COROS, by their labelId, and the day of the last full fetch (requirement "Runs fetched from COROS") */
   coros: '.isostride/user/coros.json',
   /** the runs an import added that the runner has not opened yet (requirement "New runs marked new") */

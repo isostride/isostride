@@ -11,8 +11,6 @@ export const PERFORMANCE: Dictionary = {
   'Reading the runs…': 'Wczytuję biegi…',
   'the load model': 'model obciążenia',
   'Load model in use': 'Używany model obciążenia',
-  'The load of a run is counted as': 'Obciążenie biegu jest liczone jako',
-  ': what is marked by it follows that choice; Capacity and Aerobic do not depend on it.': ': co jest nim oznaczone, idzie za tym wyborem; „Możliwości” i „Tlenowe” od niego nie zależą.',
   'Change it in Settings →': 'Zmień go w Ustawieniach →',
   'No data yet.': 'Jeszcze brak danych.',
 
@@ -228,7 +226,6 @@ export const PERFORMANCE: Dictionary = {
   'Dashed: the critical speed model over 2–20 minutes, where critical speed and D′ come from. Dotted: Riegel’s law past 20 minutes, an extrapolation; the predicted times come from it.': 'Kreskowana: model prędkości krytycznej w zakresie 2–20 minut, z niego pochodzą prędkość krytyczna i D′. Kropkowana: prawo Riegela powyżej 20 minut, ekstrapolacja; z niego pochodzą prognozy czasów.',
   'Dashed: the critical power model over 2–20 minutes. Dotted: Riegel’s law past 20 minutes, an extrapolation.': 'Kreskowana: model mocy krytycznej w zakresie 2–20 minut. Kropkowana: prawo Riegela powyżej 20 minut, ekstrapolacja.',
   'Curve model in use': 'Używany model krzywej',
-  'The curve of your bests and the predicted times come from': 'Krzywa twoich najlepszych wyników i prognozy czasów pochodzą z modelu',
   'The predicted times come from it; critical speed and D′ keep their own model over 2–20 minutes.': 'Z niego pochodzą prognozy czasów; prędkość krytyczna i D′ mają własny model z zakresu 2–20 minut.',
   'Your bests under 2 minutes stand on the chart, but neither model describes that length: no gap to the curve is measured there.': 'Twoje najlepsze wyniki poniżej 2 minut są na wykresie, ale żaden z tych modeli nie opisuje tej długości: różnica do krzywej nie jest tam liczona.',
   'It rests on your strongest bests and lies above the others near it by {error} % on average: no best is faster than it.': 'Opiera się na twoich najmocniejszych wynikach, a nad pozostałymi bliskimi leży średnio o {error} %: żaden najlepszy wynik nie jest od niej szybszy.',
@@ -271,4 +268,8 @@ export const PERFORMANCE: Dictionary = {
   'Resting from today: highest': 'Odpoczynek od dziś: najwyżej',
   '{value} on {day}': '{value} dnia {day}',
   'Banister’s model fitted to your runs, as on the Response tab, run over the loads of these weeks and three weeks of rest after them. It is as good as its prediction of the performances left out of the fit: under 0.3 it says little.': 'Model Banistera dopasowany do twoich biegów, jak w zakładce Odpowiedź, przeliczony przez obciążenia tych tygodni i trzy tygodnie odpoczynku po nich. Jest tak dobry, jak przewiduje wyniki pominięte w dopasowaniu: poniżej 0,3 mówi niewiele.',
+  'The curve of your bests and the predicted times come from {model}.': 'Krzywa twoich najlepszych wyników i prognozy czasów pochodzą z modelu {model}.',
+  'Curve by': 'Krzywa wg',
+  'The load of a run is counted as {model}: every model that rests on the load follows that choice; Capacity and Aerobic do not depend on it.': 'Obciążenie biegu liczone jest jako {model}: każdy model oparty na obciążeniu idzie za tym wyborem; Możliwości i Tlenowe od niego nie zależą.',
+  'Load by': 'Obciążenie wg',
 };

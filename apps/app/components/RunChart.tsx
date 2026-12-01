@@ -67,6 +67,8 @@ interface RunChartProps {
   /** the first line of the tooltip at a time: the clock, the distance, the lap */
   head: (t: number) => string;
   height?: number;
+  /** keep the row of the segments' names at the top though none is drawn, so pointing at one moves nothing (the runner's "wybor segmentu powoduje przesuniecie wykresu w dol") */
+  nameRow?: boolean;
   /** bands: each line in its own band of the chart, the bands overlapping a little; overlay: every line over the whole height */
   layout?: 'bands' | 'overlay';
   /** the x axis spaces the chart by time (the default) or by distance */
@@ -133,7 +135,7 @@ function valueAt(x: number[], y: (number | null)[], at: number): number | null {
  * pointer, move by a sideways scroll, the keyboard or the overview strip of the whole run under it;
  * by finger, a drag sideways selects, two fingers zoom and move, a tap shows the values.
  */
-export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, laps = [], blocks = [], cursor, onCursor, selection, onSelect, head, height: asked = 260, layout = 'bands', axis = 'time', dmap, onMoveSelection, marks = {}, hot = null, minLane = MIN_LANE }: RunChartProps) {
+export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, laps = [], blocks = [], cursor, onCursor, selection, onSelect, head, height: asked = 260, layout = 'bands', axis = 'time', dmap, onMoveSelection, marks = {}, hot = null, minLane = MIN_LANE, nameRow = false }: RunChartProps) {
   const [box, width] = useWidth();
   const { narrow, laneL, laneR, plotL: PLOT_L } = geometry(width);
   // In bands on a phone every metric keeps a lane tall enough to read its line: the chart grows past the height asked (the
@@ -146,7 +148,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   const wash = useId();
   const [drag, setDrag] = useState<number | null>(null);
   // Room over the plot for the names of the blocks drawn.
-  const top = blocks.some((b) => b.name) ? 20 : 6;
+  const top = nameRow || blocks.some((b) => b.name) ? 20 : 6;
   // Two x axes under the plot: the chosen one, and the other at the same places.
   const H = top + height + 36;
   const [d0, d1] = domain;

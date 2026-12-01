@@ -3061,7 +3061,12 @@
       ]
     },
     "positions": {},
-    "viewpoint": "container-dependencies"
+    "viewpoint": "container-dependencies",
+    "viewport": {
+      "x": -1495.6380725858298,
+      "y": 576.3757337872373,
+      "zoom": 0.05
+    }
   },
   {
     "expandedNodeIds": [
@@ -3130,5 +3135,97 @@
     },
     "subject": "c72b5772-c80f-4e76-95de-c7ed8a022f88",
     "viewpoint": "container-components"
+  },
+  {
+    "folder": "UX",
+    "id": "c2b7ca6d-9860-465a-901f-b6ba78d3f62b",
+    "name": "Mockupy",
+    "nodeIds": [],
+    "pipeline": {
+      "levels": [
+        {
+          "ways": [
+            {
+              "types": [
+                "mockup"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "positions": {
+      "22c09ac4-050d-4fe3-b0e2-eedd9b8a51a3": {
+        "height": 190,
+        "width": 220,
+        "x": 1229.189453125,
+        "y": 460
+      },
+      "29452319-21e3-42fa-a4e2-87267d468dc4": {
+        "height": 190,
+        "width": 220,
+        "x": 105,
+        "y": 1639.853515625
+      },
+      "3326b1ec-d31e-42a2-8e92-81f30f7ec6ef": {
+        "height": 190,
+        "width": 220,
+        "x": 62170,
+        "y": 940
+      },
+      "338e617d-2563-4e79-997a-bf7596ac10aa": {
+        "height": 190,
+        "width": 220,
+        "x": 0,
+        "y": 1371.7021484375
+      },
+      "45412314-e70a-445a-bb9e-27340722d02c": {
+        "height": 190,
+        "width": 220,
+        "x": 1229.189453125,
+        "y": 730
+      },
+      "8b8003c2-e262-4787-95d6-4576f080cdf3": {
+        "height": 190,
+        "width": 220,
+        "x": 1394.189453125,
+        "y": 0
+      },
+      "a58faa23-2592-4664-90ca-6b1c0143af21": {
+        "height": 190,
+        "width": 220,
+        "x": 1409.3916015625,
+        "y": 1800
+      },
+      "be79318f-f4cc-475f-8b33-08c6727c3691": {
+        "height": 190,
+        "width": 220,
+        "x": 1694.189453125,
+        "y": 730
+      },
+      "c6d5b5bc-63e5-4e1d-b3e0-9f4b74617881": {
+        "height": 190,
+        "width": 220,
+        "x": 854.189453125,
+        "y": 730
+      },
+      "c8a74635-e779-4b75-81e7-8fcec5b8f1b7": {
+        "height": 190,
+        "width": 220,
+        "x": 102790,
+        "y": 940
+      },
+      "e6e9ebc2-7943-4771-832e-42a2814f4078": {
+        "height": 190,
+        "width": 220,
+        "x": 1034.3916015625,
+        "y": 1800
+      }
+    },
+    "viewport": {
+      "x": -1490.25,
+      "y": 574.25,
+      "zoom": 0.05
+    }
   }
 ]

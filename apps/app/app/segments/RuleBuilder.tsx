@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
-import { useMetrics } from '@/components';
+import { ofMoment, useMetrics } from '@/components';
 import { PERIOD_PRESETS, REFERENCE_SHAPES, patternKey, patternName, repsName, type LayoutFilter, RULE_TOLERANCES, SHOWN_WORDS, STATS, STAT_LABEL, STRETCH_PRESETS, lengthName, presetDates, ruleName, ruleOf, shownName, type BlockDefinition, type BlockInstance, type BlockStart, type Conditions, type PeriodPreset, type Pick, type Rule, type RuleShape, type RunFilter, type Stat, type Tolerances, shapeName } from '@/lib/blocks';
 import { instancesInWorker, useLocale } from '@/lib/client';
 import { date, pace as fmtPace } from '@/lib/format';
@@ -17,6 +17,9 @@ export interface BuilderOptions {
   devices: string[];
   /** the layouts of laps the runs follow (requirement "Segments by lap layout") */
   layouts: FoundLayout[];
+  /** the runner's own kinds of tag, with their values; and the names the runner gave the built-in ones */
+  kinds?: { id: string; name: string; values: string[] }[];
+  kindNames?: Record<string, string>;
 }
 
 const mmss = (sec: number) => minSec(sec);
@@ -179,7 +182,7 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
   const cond = (p: Partial<Conditions>) => setRule((r) => ({ ...r, conditions: { ...r.conditions, ...p } }));
   // Any other metric of the folder's runs, on average within a range (requirement "Every metric offered everywhere").
   const known = useMetrics();
-  const otherMetrics = known.blockKeys.filter((k) => k !== 'speed' && k !== 'heartRate');
+  const otherMetrics = known.blockKeys.filter((k) => k !== 'speed' && k !== 'heartRate' && ofMoment(k));
   const chosenMetric = rule.conditions.metric ? known.view(rule.conditions.metric) : null;
   /** The segment when the laps are not split (step 3): the block's own when it had one, else the whole run. */
   const [segmentShape, setSegmentShape] = useState<RuleShape>(() => (rule.shape.type !== 'lap' && rule.shape.type !== 'pattern' ? rule.shape : { type: 'run' }));
@@ -243,8 +246,10 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
   // Step 4, the further conditions: of the run (its tags, shoes, title, devices) and of the segment (its pace, heart rate, …),
   // shown when set or added, the others offered by "+ Add a condition".
   const runFields: { key: string; label: string; set: boolean; offered: boolean; clear: Partial<RunFilter> }[] = [
-    { key: 'workoutTypes', label: t('Workout type'), set: f.workoutTypes.length > 0, offered: options.workoutTypes.length > 0, clear: { workoutTypes: [] } },
-    { key: 'techniqueCues', label: t('Technique cue'), set: f.techniqueCues.length > 0, offered: options.techniqueCues.length > 0, clear: { techniqueCues: [] } },
+    { key: 'workoutTypes', label: options.kindNames?.workoutType ?? t('Workout type'), set: f.workoutTypes.length > 0, offered: options.workoutTypes.length > 0, clear: { workoutTypes: [] } },
+    { key: 'techniqueCues', label: options.kindNames?.techniqueCue ?? t('Form focus'), set: f.techniqueCues.length > 0, offered: options.techniqueCues.length > 0, clear: { techniqueCues: [] } },
+    // The runner's own kinds of tag ("Wszędzie jak wbudowane"), each a condition of its own.
+    ...(options.kinds ?? []).map((k) => ({ key: `tags.${k.id}`, label: k.name, set: (f.tags?.[k.id]?.length ?? 0) > 0, offered: k.values.length > 0, clear: { tags: { ...f.tags, [k.id]: [] } } })),
     { key: 'shoes', label: t('Shoes'), set: f.shoes.length > 0, offered: options.shoes.length > 0, clear: { shoes: [] } },
     { key: 'title', label: t('Title contains'), set: f.title.trim() !== '', offered: true, clear: { title: '' } },
     { key: 'heartRateSources', label: t('Heart rate from'), set: f.heartRateSources.length > 0, offered: options.heartRateSources.length > 0, clear: { heartRateSources: [] } },
@@ -290,8 +295,10 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
       {!last && <button type="button" className="btn primary" onClick={() => setStep(step + 1)}>{t('Next')}</button>}
     </>
   );
-  const runOptions: Record<string, string[]> = { workoutTypes: options.workoutTypes, techniqueCues: options.techniqueCues, shoes: options.shoes, heartRateSources: options.heartRateSources, devices: options.devices };
-  const runValue = (k: string) => f[k as 'workoutTypes'];
+  // i18n-ignore: a key of a kind of tag, not a text
+  const runOptions: Record<string, string[]> = { workoutTypes: options.workoutTypes, techniqueCues: options.techniqueCues, shoes: options.shoes, heartRateSources: options.heartRateSources, devices: options.devices, ...Object.fromEntries((options.kinds ?? []).map((k) => [`tags.${k.id}`, k.values])) };
+  const runValue = (k: string) => (k.startsWith('tags.') ? f.tags?.[k.slice(5)] ?? [] : f[k as 'workoutTypes']);
+  const setRunValue = (k: string, v: string[]) => (k.startsWith('tags.') ? runs({ tags: { ...f.tags, [k.slice(5)]: v } }) : runs({ [k]: v }));
 
   return (
     <div className="builder wizard">
@@ -415,7 +422,7 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
         {step === 3 && (
           <>
             {runFields.filter((x) => x.key !== 'title' && x.key !== 'laps' && shown(x.key)).map((x) => (
-              <Opt key={x.key} label={x.label} onRemove={() => remove(x.key)}><Picks label={x.label} options={runOptions[x.key]} chosen={runValue(x.key)} onChange={(v) => runs({ [x.key]: v })} /></Opt>
+              <Opt key={x.key} label={x.label} onRemove={() => remove(x.key)}><Picks label={x.label} options={runOptions[x.key]} chosen={runValue(x.key)} onChange={(v) => setRunValue(x.key, v)} /></Opt>
             ))}
             {shown('title') && <Opt label={t('Title contains')} onRemove={() => remove('title')}><label className="field"><span>{t('Title contains')}</span><input aria-label={t('Title contains')} placeholder={t('e.g. COROS test')} value={f.title} onChange={(e) => runs({ title: e.target.value })} style={{ width: 200 }} /></label></Opt>}
             {shown('laps') && <Opt label={t('Laps in the run')} onRemove={() => remove('laps')}><Range label={t('Laps in the run')} names={[t('Laps from'), t('Laps to')]} unit="" from={f.lapsMin} to={f.lapsMax} show={num} parse={(t) => parseNum(t)} onChange={(a, b) => runs({ lapsMin: a, lapsMax: b })} /></Opt>}

@@ -33,6 +33,7 @@ export const COMMON: Dictionary = {
   Respiration: 'Oddech',
   Temperature: 'Temperatura',
   Efficiency: 'Efektywność',
+  'HR drift': 'Dryf tętna',
   'Effort pace': 'Tempo wysiłku',
   'Leg spring stiffness': 'Sztywność nogi',
   'Leg stiffness': 'Sztywność nogi',

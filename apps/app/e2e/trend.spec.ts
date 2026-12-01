@@ -78,10 +78,11 @@ test.describe('Analysis workspace', () => {
     expect(await months(pace)).toEqual(await months(hr));
     // No table of changes under the charts ("ok usun mi to wogole z dolu").
     await expect(page.getByRole('table', { name: 'Changes' })).toHaveCount(0);
-    // Switching off the joined points and the trend line, in Settings, Look & feel ("lacz punkty, linia trenigu ma byc w settingach"), hides them on every chart.
+    // Switching off the joined points and the trend line, in Settings, Screens, Compare ("lacz punkty, linia trenigu ma byc w settingach"), hides them on every chart.
     const charts = async (on: boolean) => {
       await nav(page, 'Settings');
-      await page.getByRole('tab', { name: 'Look & feel' }).click();
+      await page.getByRole('tab', { name: 'Screens' }).click();
+      await page.getByRole('radiogroup', { name: 'Screens' }).getByRole('radio', { name: 'Compare' }).click();
       for (const name of [/^Join points/, /^Trend line/]) await page.getByRole('checkbox', { name }).setChecked(on);
       // Back to Compare as it was left, however many entries Settings added.
       while (!/\/compare\?/.test(page.url())) await page.goBack();

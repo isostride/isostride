@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { clock, ensureSpan, niceTicks, robustExtent, smoothPaths, useExpandScale, useMetrics, useWidth } from '@/components';
+import { clock, ensureSpan, niceTicks, robustExtent, smoothPaths, useExpandScale, ofMoment, useMetrics, useWidth } from '@/components';
 import { figuresInWorker, type EffortFigures } from '@/lib/client';
 import { date, time } from '@/lib/format';
 import type { DataFolder } from '@/lib/fs';
@@ -73,7 +73,7 @@ export function EffortsChart({ efforts, handle, folder, metrics: given }: { effo
   const metrics = given ?? own;
   // The metrics of the chart, as the run chart offers them: those of the folder's segments and the elevation.
   const known = useMetrics();
-  const METRICS = [...known.blockKeys, 'altitude'].map(known.view);
+  const METRICS = [...known.blockKeys.filter(ofMoment), 'altitude'].map(known.view);
   const [axis, setAxis] = useState<'distance' | 'time'>('distance');
   const [smoothed, setSmoothed] = useState(true);
   const [cursor, setCursor] = useState<number | null>(null);
