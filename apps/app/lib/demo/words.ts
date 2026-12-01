@@ -25,7 +25,8 @@ export interface Words {
   notes: Record<number, string>;
   gear: { daily(n: number): string; tempo(n: number): string; race: string; strap: string };
   blocks: { tenMinutes: string; kilometres: string; easy: string; long: string };
-  analyses: { kilometres: string; shoes: string; easy: string };
+  /** the saved analyses: each a name and what it is for (its description) */
+  analyses: Record<'kilometres' | 'shoes' | 'easy' | 'paceHr' | 'long', { name: string; about: string }>;
 }
 
 export const WORDS: Record<DemoLang, Words> = {
@@ -54,7 +55,13 @@ export const WORDS: Record<DemoLang, Words> = {
     },
     gear: { daily: (n) => `Cruise ${n}`, tempo: (n) => `Tempo ${n}`, race: 'Carbon racer', strap: 'Chest strap' },
     blocks: { tenMinutes: '10-minute effort', kilometres: '1 km reps', easy: 'Easy runs', long: 'Long runs' },
-    analyses: { kilometres: '1 km reps over two years', shoes: 'Session shoes compared', easy: 'Easy runs: heart rate and pace' },
+    analyses: {
+      kilometres: { name: '1 km reps over two years', about: 'Pace, heart rate and ground contact of every 1 km rep, each with its trend: faster at the same heart rate as the training took hold.' },
+      shoes: { name: 'Session shoes compared', about: 'Ground contact of the 1 km reps in each pair of session shoes, at the same pace: the faster pairs shorten it.' },
+      easy: { name: 'Easy runs: heart rate and efficiency', about: 'The easy runs month by month, at the same pace: the heart rate falls and the efficiency rises as fitness grows.' },
+      paceHr: { name: 'Easy runs: pace against heart rate', about: 'How fast the easy runs went at each heart rate, every run a point: the line moves up as fitness grows.' },
+      long: { name: 'Long runs: pace and heart rate', about: 'Where the long runs spent their time, pace against heart rate: the darker a cell, the more efforts in it.' },
+    },
   },
   pl: {
     types: { easy: 'spokojny', long: 'długi', tempo: 'tempo', intervals: 'interwały', hills: 'podbiegi', race: 'zawody', test: 'test' },
@@ -81,6 +88,12 @@ export const WORDS: Record<DemoLang, Words> = {
     },
     gear: { daily: (n) => `Cruise ${n}`, tempo: (n) => `Tempo ${n}`, race: 'Startówki z płytką', strap: 'Pas piersiowy' },
     blocks: { tenMinutes: 'Wysiłek 10 minut', kilometres: 'Powtórzenia 1 km', easy: 'Spokojne biegi', long: 'Długie wybiegania' },
-    analyses: { kilometres: 'Powtórzenia 1 km przez dwa lata', shoes: 'Porównanie butów treningowych', easy: 'Spokojne biegi: tętno i tempo' },
+    analyses: {
+      kilometres: { name: 'Powtórzenia 1 km przez dwa lata', about: 'Tempo, tętno i kontakt z podłożem każdego powtórzenia 1 km, każde ze swoim trendem: szybciej przy tym samym tętnie, gdy trening zaczął działać.' },
+      shoes: { name: 'Porównanie butów treningowych', about: 'Kontakt z podłożem na powtórzeniach 1 km w każdej parze butów treningowych, przy tym samym tempie: szybsze pary go skracają.' },
+      easy: { name: 'Spokojne biegi: tętno i efektywność', about: 'Spokojne biegi miesiąc po miesiącu, przy tym samym tempie: tętno spada, a efektywność rośnie wraz z formą.' },
+      paceHr: { name: 'Spokojne biegi: tempo a tętno', about: 'Jak szybko szły spokojne biegi przy każdym tętnie, każdy bieg to punkt: linia idzie w górę wraz z formą.' },
+      long: { name: 'Długie biegi: tempo i tętno', about: 'Gdzie długie biegi spędzały czas, tempo względem tętna: im ciemniejsza komórka, tym więcej w niej wysiłków.' },
+    },
   },
 };

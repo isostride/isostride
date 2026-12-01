@@ -11,7 +11,7 @@ import { WORDS, type DemoLang } from './words';
  */
 
 /** The version of the demo's data: a folder made by another is made again. */
-export const DEMO_VERSION = 2;
+export const DEMO_VERSION = 3;
 /** A demo opened again this many days after it was made is made again, ending today; before that, the days since are added to it. */
 export const DEMO_KEPT_DAYS = 56;
 
@@ -108,11 +108,15 @@ export function demoUserFiles(anchor: number, lang: DemoLang, now: Date): Record
       block('b-demo-easy', w.blocks.easy, { type: 'run' }, { runs: { workoutTypes: [w.types.easy] } }),
       block('b-demo-long', w.blocks.long, { type: 'run' }, { runs: { workoutTypes: [w.types.long] } }),
     ] },
-    'analyses.json': { analyses: [
-      { id: 'an-demo-1km', name: w.analyses.kilometres, query: 'items=b%3Ab-demo-1km%3A0&m=speed%2CheartRate%2CgroundContactTime&tab=trends', savedAt: saved },
-      { id: 'an-demo-shoes', name: w.analyses.shoes, query: 'items=b%3Ab-demo-1km%3A0&m=groundContactTime%2Cspeed&v=dist', savedAt: saved },
-      { id: 'an-demo-easy', name: w.analyses.easy, query: 'items=b%3Ab-demo-easy%3A0&m=speed%2CheartRate%2Cefficiency&tab=trends', savedAt: saved },
-    ] },
+    // The saved analyses, one for each of Compare's views and its series by shoes, each with what it is for; the shoes' and the
+    // pace-against-heart-rate ones under the ids of the suggestions they are, so those are not offered again beside them.
+    'analyses.json': { analyses: ([
+      ['an-demo-1km', 'kilometres', { items: 'b:b-demo-1km:0', m: 'speed,heartRate,groundContactTime', views: 'time,dist' }],
+      ['an-s-shoes', 'shoes', { items: 'b:b-demo-1km:0', v: 'dist', dx: 'groundContactTime', m: 'groundContactTime,speed', series: 'shoes', si: 'b-demo-1km', views: 'time,dist' }],
+      ['an-demo-easy', 'easy', { items: 'b:b-demo-easy:0', m: 'heartRate,efficiency', agg: 'month', views: 'time' }],
+      ['an-s-pace-hr', 'paceHr', { items: 'b:b-demo-easy:0', v: 'rel', rx: 'heartRate', ry: 'speed', m: 'speed', views: 'rel' }],
+      ['an-demo-long', 'long', { items: 'b:b-demo-long:0', v: 'dist', dx: 'speed', dy: 'heartRate', m: 'speed,heartRate', views: 'dist,rel' }],
+    ] as const).map(([id, key, link]) => ({ id, name: w.analyses[key].name, description: w.analyses[key].about, query: new URLSearchParams(link).toString(), savedAt: saved })) },
     // The Dashboard in rows that fill: three figures of now, the weeks beside the last runs, then the charts
     // the whole width each, the runner's capacity first (the app names a chart by its view; the name kept is for a view gone).
     'dashboard.json': { tiles: [

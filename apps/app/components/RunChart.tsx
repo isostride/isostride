@@ -197,9 +197,6 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   const [d0, d1] = domain;
   const span = d1 - d0 || 1;
   const plotW = width - PLOT_L - laneR;
-  // The blocks' names over the plot, each ending at its band's end, none running into the one before it (the runner's screenshot
-  // of the names written through each other): a name short of room cut with "…", one of under a few letters left out.
-  const blockNames = fitNames(blocks.filter((b) => b.name && inView(b)).map((b) => ({ name: b.name!, x: Math.min(px(b.to), width - laneR) - 4 })), PLOT_L);
   // Spaced by distance, a time is placed at the distance run by then; the domain stays in time.
   const byDist = axis === 'distance' && !!dmap;
   const fwd = byDist ? dmap!.toDist : same;
@@ -437,6 +434,9 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   const sel = drag !== null && cursor !== null ? { from: Math.min(drag, cursor), to: Math.max(drag, cursor) } : selection;
   const band = (b: Band) => { const a = Math.max(px(b.from), PLOT_L); const z = Math.min(px(b.to), width - laneR); return { x: a, width: Math.max(1, z - a) }; };
   const inView = (b: Band) => b.to > d0 && b.from < d1;
+  // The blocks' names over the plot, each ending at its band's end, none running into the one before it (the runner's screenshot
+  // of the names written through each other): a name short of room cut with "…", one of under a few letters left out.
+  const blockNames = fitNames(blocks.filter((b) => b.name && inView(b)).map((b) => ({ name: b.name!, x: Math.min(px(b.to), width - laneR) - 4 })), PLOT_L);
   const cx = cursor !== null && cursor >= d0 && cursor <= d1 ? px(cursor) : null;
   const order = [...drawn.filter((d) => d !== scale), ...(scale ? [scale] : [])];
   // A selection by values set (the runner's "troche lepiej zaznaczaj to co jest wybrane ... linia ... i bloki pionowe"): every
