@@ -41,7 +41,7 @@ export function ScreensCard() {
     writeScreens(folder, next).then(() => window.dispatchEvent(new Event(SCREENS_CHANGED))).catch(() => undefined);
   };
   return (
-    <div className="screens-tab">
+    <section className="screens-tab" aria-label={t('Screens')}>
       <div className="segmented screens-switch" role="radiogroup" aria-label={t('Screens')}>
         {SCREENS.map(([k, name]) => <button key={k} type="button" role="radio" aria-checked={screen === k} className={screen === k ? 'on' : ''} onClick={() => show(k)}>{t(name)}</button>)}
       </div>
@@ -52,7 +52,7 @@ export function ScreensCard() {
         <RunChartCard />
       </>}
       {screen === 'compare' && <OverTimeCard />}
-    </div>
+    </section>
   );
 }
 

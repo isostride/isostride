@@ -1265,7 +1265,7 @@ table.data.changes td { padding-top: 14px; padding-bottom: 14px; }
 .figure-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .figure-column.available .figure-name { font-weight: 500; }
 .figure-badge { flex: none; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
-.figure-badge.compared { border-color: transparent; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.figure-badge.compared { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
 .figure-tools { margin-left: auto; display: inline-flex; gap: 2px; flex: none; }
 .icon-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
 .icon-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
@@ -2299,7 +2299,7 @@ table.data.reps-table th.num .sort-head { align-items: flex-end; }
 .chart-tools .clear-selection { flex: none; }
 .chart-expand { flex: none; margin-left: auto; gap: 6px; background: var(--surface); box-shadow: var(--shadow); }
 .run-chart-col.full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 4px; overflow: auto; background: var(--surface); padding: max(8px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
-.run-chart-col.full > :not(.run-chart):not(.chart-full-head) { display: none; }
+.run-chart-col.full > :not(.run-chart):not(.run-chart-wrap):not(.chart-full-head) { display: none; }
 .chart-full-head { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .chart-full-head b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .chart-full-head .spacer { flex: 1; }

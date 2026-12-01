@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useOpenFolder, runInWorker } from '@/lib/client';
-import { BUILT_IN_KINDS, SUGGESTED_KINDS, SUGGESTED_VALUES, addKind, newGearId, readGear, removeKind, renameKind, renameKindValue, tagKindsOf, withKindValues, writeGear, type Gear, type GearType, readRunTags, writeRunTags, type RunTagsFile, type TagKindInfo } from '@/lib/gear';
+import { BUILT_IN_KINDS, addKind, newKindId, suggestionsIn, newGearId, readGear, removeKind, renameKind, renameKindValue, tagKindsOf, withKindValues, writeGear, type Gear, type GearType, readRunTags, writeRunTags, type RunTagsFile, type TagKindInfo } from '@/lib/gear';
 import { readDefinitions, renameInDefinitions, writeDefinitions } from '@/lib/blocks';
 import { PATHS, readJson } from '@/lib/fs';
 import { EditButton, EditDialog, notify, useConfirm } from '@/components';
-import { msg, number, t, tn } from '@/lib/i18n';
+import { locale, msg, number, t, tn } from '@/lib/i18n';
 import type { RunsIndex } from '@/lib/kernel';
 
 /** The kinds of gear, as keys shown with t(). */
@@ -157,14 +157,17 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     const name = newKind.trim();
     if (!name || kindTaken(name)) return;
     setNewKind('');
-    await saveTags((f) => addKind(f, name));
+    // One id for the screen's copy and the file's: the change is made to both (the value added next goes to the same kind).
+    const id = newKindId(tags!.dictionary);
+    await saveTags((f) => addKind(f, name, [], id));
     setSaved(t('Added {name}', { name }));
   };
   /** A suggested kind added with its values, in the language in use. */
-  const addSuggestedKind = async (k: (typeof SUGGESTED_KINDS)[number]) => {
-    const name = t(k.name);
+  const addSuggestedKind = async (k: { name: string; values: string[] }) => {
+    const name = k.name;
     if (kindTaken(name)) return;
-    await saveTags((f) => addKind(f, name, k.values.map((v) => t(v))));
+    const id = newKindId(tags!.dictionary);
+    await saveTags((f) => addKind(f, name, k.values, id));
     setSaved(t('Added {name}', { name }));
   };
   const saveKind = async () => {
@@ -261,7 +264,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
           <div className="tag-kinds">
             {tagKindsOf(tags.dictionary).map((k) => (
               <TagList key={k.id} label={kindName(k)} builtIn={k.builtIn} newLabel={t('New value of {kind}', { kind: kindName(k) })} values={k.values} counts={new Map(k.values.map((v) => [v, tagCounts.get(`${k.id}:${v}`) ?? 0]))}
-                suggestions={k.builtIn ? SUGGESTED_VALUES[k.id as 'workoutType' | 'techniqueCue'].map((v) => t(v)).filter((v) => !k.values.some((x) => x.toLowerCase() === v.toLowerCase())) : []}
+                suggestions={k.builtIn ? suggestionsIn(locale())[k.id as 'workoutType' | 'techniqueCue'].filter((v) => !k.values.some((x) => x.toLowerCase() === v.toLowerCase())) : []}
                 runs={(index?.runs ?? []).filter((r) => (k.id === 'workoutType' ? r.workoutType : k.id === 'techniqueCue' ? r.techniqueCue : r.tags?.[k.id])).length}
                 onEditKind={() => setKindEdit({ kind: k, name: k.own ?? '' })}
                 onAdd={(v) => addTag(k.id, v)} onRename={(from, to) => renameTagTo(k.id, from, to)} onDelete={(v) => void removeTag(k, v)} />
@@ -276,11 +279,11 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
               </div>
               {kindTaken(newKind) && <span className="small zone-err">{t('There is a tag type “{name}” already.', { name: newKind.trim() })}</span>}
               {/* Kinds most runners keep, added with their values by a click; gone once added. */}
-              {SUGGESTED_KINDS.some((k) => !kindTaken(t(k.name))) && (
+              {suggestionsIn(locale()).kinds.some((k) => !kindTaken(k.name)) && (
                 <div className="tag-suggestions" role="group" aria-label={t('Suggested tag types')}>
                   <span className="muted small">{t('Suggestions')}</span>
-                  {SUGGESTED_KINDS.filter((k) => !kindTaken(t(k.name))).map((k) => (
-                    <button key={k.name} type="button" className="tag-suggestion" aria-label={t('Add {name}', { name: t(k.name) })} title={k.values.map((v) => t(v)).join(', ')} onClick={() => void addSuggestedKind(k)}>+ {t(k.name)}</button>
+                  {suggestionsIn(locale()).kinds.filter((k) => !kindTaken(k.name)).map((k) => (
+                    <button key={k.name} type="button" className="tag-suggestion" aria-label={t('Add {name}', { name: k.name })} title={k.values.join(', ')} onClick={() => void addSuggestedKind(k)}>+ {k.name}</button>
                   ))}
                 </div>
               )}

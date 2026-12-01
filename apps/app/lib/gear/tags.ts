@@ -47,13 +47,36 @@ export const DEFAULT_DICTIONARY: TagDictionary = {
 };
 
 /**
- * Values the built-in kinds offer to add with a click, beyond those of a new folder (a folder made before them keeps its
- * own lists): shown with t(), so they are added in the language in use.
+ * Values the built-in kinds offer to add with a click, beyond those of a new folder (a folder made before them keeps its own
+ * lists), and kinds offered with their values (the runner's "dodaj domyslne weather .... lub conditions ... co sugerujesz?",
+ * answered: weather and surface apart, as a run has one value of a kind, and the watch records the temperature itself). The
+ * runner's data once added, so in each language of the app its own words, not texts translated on the screen.
  */
-export const SUGGESTED_VALUES: Record<'workoutType' | 'techniqueCue', string[]> = {
-  workoutType: [msg('easy'), msg('long'), msg('tempo'), msg('intervals'), msg('race'), msg('recovery'), msg('threshold'), msg('hills'), msg('fartlek'), msg('progression')],
-  techniqueCue: [msg('cadence'), msg('relaxed shoulders'), msg('forward lean'), msg('quick feet'), msg('soft landing'), msg('arm swing'), msg('tall posture'), msg('breathing'), msg('hip extension'), msg('midfoot strike')],
+interface Suggestions { workoutType: string[]; techniqueCue: string[]; kinds: { name: string; values: string[] }[] }
+const SUGGESTIONS: Record<'en' | 'pl', Suggestions> = {
+  en: {
+    workoutType: ['easy', 'long', 'tempo', 'intervals', 'race', 'recovery', 'threshold', 'hills', 'fartlek', 'progression'],
+    techniqueCue: ['cadence', 'relaxed shoulders', 'forward lean', 'quick feet', 'soft landing', 'arm swing', 'tall posture', 'breathing', 'hip extension', 'midfoot strike'],
+    kinds: [
+      // i18n-ignore: the runner's data in its language, not a text of the app
+      { name: 'Weather', values: ['sunny', 'cloudy', 'rain', 'wind', 'snow', 'heat', 'cold', 'humid', 'fog'] },
+      // i18n-ignore: the runner's data in its language, not a text of the app
+      { name: 'Surface', values: ['road', 'trail', 'track', 'treadmill', 'gravel', 'grass', 'sand'] },
+    ],
+  },
+  pl: {
+    workoutType: ['spokojny', 'długi', 'tempo', 'interwały', 'zawody', 'regeneracyjny', 'progowy', 'podbiegi', 'fartlek', 'narastający'],
+    techniqueCue: ['kadencja', 'luźne ramiona', 'pochylenie do przodu', 'szybkie stopy', 'miękkie lądowanie', 'praca ramion', 'wyprostowana sylwetka', 'oddech', 'wyprost biodra', 'lądowanie na śródstopiu'],
+    kinds: [
+      // i18n-ignore: the runner's data in its language, not a text of the app
+      { name: 'Pogoda', values: ['słonecznie', 'pochmurno', 'deszcz', 'wiatr', 'śnieg', 'upał', 'zimno', 'parno', 'mgła'] },
+      // i18n-ignore: the runner's data in its language, not a text of the app
+      { name: 'Nawierzchnia', values: ['asfalt', 'trail', 'bieżnia', 'bieżnia mechaniczna', 'szuter', 'trawa', 'piasek'] },
+    ],
+  },
 };
+/** The suggestions in a language of the app (English for any other). */
+export const suggestionsIn = (lang: string): Suggestions => SUGGESTIONS[lang === 'pl' ? 'pl' : 'en'];
 
 export async function readRunTags(folder: DataFolder): Promise<RunTagsFile> {
   return (await readJson<RunTagsFile>(folder, PATHS.runTags)) ?? { dictionary: { ...DEFAULT_DICTIONARY }, tags: {} };
@@ -131,21 +154,12 @@ export function newKindId(d: TagDictionary): string {
 }
 
 /** The dictionary with a kind of the runner's added at the end, with values when given (its name trimmed; none or one there already: unchanged). */
-export function addKind(file: RunTagsFile, name: string, values: string[] = []): RunTagsFile {
+export function addKind(file: RunTagsFile, name: string, values: string[] = [], id: string = newKindId(file.dictionary)): RunTagsFile {
   const n = name.trim();
-  if (!n || tagKindsOf(file.dictionary).some((k) => (k.own ?? k.name).toLowerCase() === n.toLowerCase())) return file;
-  return { ...file, dictionary: { ...file.dictionary, kinds: [...(file.dictionary.kinds ?? []), { id: newKindId(file.dictionary), name: n, values: [...new Set(values)] }] } };
+  if (!n || tagKindsOf(file.dictionary).some((k) => k.id === id || (k.own ?? k.name).toLowerCase() === n.toLowerCase())) return file;
+  return { ...file, dictionary: { ...file.dictionary, kinds: [...(file.dictionary.kinds ?? []), { id, name: n, values: [...new Set(values)] }] } };
 }
 
-/**
- * Kinds of tag offered to add with a click, values and all (the runner's "dodaj domyslne weather .... lub conditions ... co
- * sugerujesz?", 1 Dec 2026, answered: weather and surface apart, as a run has one value of a kind, and the watch records the
- * temperature itself). Shown with t(): added in the language in use.
- */
-export const SUGGESTED_KINDS: { name: string; values: string[] }[] = [
-  { name: msg('Weather'), values: [msg('sunny'), msg('cloudy'), msg('rain'), msg('wind'), msg('snow'), msg('heat'), msg('cold'), msg('humid'), msg('fog')] },
-  { name: msg('Surface'), values: [msg('road'), msg('trail'), msg('track'), msg('treadmill'), msg('gravel'), msg('grass'), msg('sand')] },
-];
 
 /** A kind renamed: a built-in one gets the runner's name (empty: the app's again), one of the runner's its new name. */
 export function renameKind(file: RunTagsFile, kind: string, name: string): RunTagsFile {
