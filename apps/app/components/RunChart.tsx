@@ -141,6 +141,25 @@ function valueAt(x: number[], y: (number | null)[], at: number): number | null {
   return y[lo];
 }
 
+/** Width of a name at 10 px, a little over its letters, so that a wider font still fits. */
+const NAME_CHAR = 6;
+/**
+ * Names placed right-aligned at their x, left to right, none overlapping the one before it: a name wider than the room left
+ * shortened with "…", one with under 4 letters of room left out.
+ */
+export function fitNames(names: { name: string; x: number }[], left: number, gap = 8): { text: string; full: string; x: number }[] {
+  const out: { text: string; full: string; x: number }[] = [];
+  let free = left;
+  for (const n of [...names].sort((a, b) => a.x - b.x)) {
+    const room = Math.floor((n.x - free) / NAME_CHAR);
+    if (room < 4) continue;
+    const text = n.name.length <= room ? n.name : `${n.name.slice(0, room - 1).trimEnd()}…`;
+    out.push({ text, full: n.name, x: n.x });
+    free = n.x + gap;
+  }
+  return out;
+}
+
 /**
  * The metrics of a run laid over one chart (ADR "Run metrics on one chart"): one time axis, each
  * line scaled to its own range within the time shown, the focused line's ticks at the left and its
@@ -178,6 +197,9 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   const [d0, d1] = domain;
   const span = d1 - d0 || 1;
   const plotW = width - PLOT_L - laneR;
+  // The blocks' names over the plot, each ending at its band's end, none running into the one before it (the runner's screenshot
+  // of the names written through each other): a name short of room cut with "…", one of under a few letters left out.
+  const blockNames = fitNames(blocks.filter((b) => b.name && inView(b)).map((b) => ({ name: b.name!, x: Math.min(px(b.to), width - laneR) - 4 })), PLOT_L);
   // Spaced by distance, a time is placed at the distance run by then; the domain stays in time.
   const byDist = axis === 'distance' && !!dmap;
   const fwd = byDist ? dmap!.toDist : same;
@@ -487,7 +509,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
           ) : (
             <text key={g.id} x={PLOT_L - GUTTER_TEXT} y={g.y} fontSize="10" textAnchor="end" fill="var(--muted)" className="tnum run-scale">{g.text}</text>
           ))}
-          {blocks.filter((b) => b.name && inView(b)).map((b, i) => <text key={`n${i}`} x={Math.min(px(b.to), width - laneR) - 4} y={13} fontSize="10" textAnchor="end" fill="var(--text)">{b.name}</text>)}
+          {blockNames.map((n, i) => <text key={`n${i}`} x={n.x} y={13} fontSize="10" textAnchor="end" fill="var(--text)" className="block-name"><title>{n.full}</title>{n.text}</text>)}
           {sel && inView(sel) && <rect {...band(sel)} y={top} height={height} fill="var(--accent)" opacity="0.16" className="run-selection" clipPath={`url(#${lanes})`} />}
           {byValues && (
             <defs>
