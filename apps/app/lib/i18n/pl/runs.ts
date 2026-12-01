@@ -112,6 +112,7 @@ export const RUNS: Dictionary = {
   'effort of a segment (top line: accepted)': 'wysiłek segmentu (linia u góry: przyjęty)',
   'each line on its own scale · drag to select · scroll to zoom at the pointer · what is shown is the selection': 'każda linia we własnej skali · przeciągnij, by zaznaczyć · przewiń, by przybliżyć w miejscu wskaźnika · to, co pokazane, jest zaznaczeniem',
   Laps: 'Okrążenia',
+  'The pace changed a lot here (±{n} %), so the two halves compare different efforts and the drift says little. Select an even part, such as one rep or the warm-up.': 'Tempo mocno się tu zmieniało (±{n} %), więc obie połowy porównują różny wysiłek i dryft mówi niewiele. Zaznacz równy fragment, np. jedno powtórzenie albo rozgrzewkę.',
   'Laps of the run': 'Okrążenia biegu',
   Lap: 'Okrążenie',
   "HR drift: the efficiency (speed per heartbeat) of the selection's first half against its second, stops left out (Pa:HR decoupling); above 5 % the heart rate drifted up against the pace": 'Dryf tętna: efektywność (prędkość na uderzenie serca) pierwszej połowy zaznaczenia wobec drugiej, bez postojów (decoupling Pa:HR); powyżej 5 % tętno dryfowało w górę względem tempa',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rangeStats, trendPer10Min, zoneShares } from '@/lib/blocks';
+import { UNEVEN_PACE, rangeStats, trendPer10Min, zoneShares } from '@/lib/blocks';
 import { syntheticRun } from '../support/synthetic';
 
 const PACE = (s: number) => 1000 / s;
@@ -54,6 +54,16 @@ describe('Trend of a selection', () => {
     expect(rangeStats(run, 100, 150).metrics.heartRate!.trend).toBeNull();
     expect(rangeStats(syntheticRun(600, () => ({ speed: PACE(300) })), 0, 600).decoupling).toBeNull();
     expect(trendPer10Min([0], [1])).toBeNull();
+  });
+
+  it('HR drift of an uneven stretch says little', () => {
+    // The steady run: its pace does not vary; its drift is one to read.
+    const steady = rangeStats(syntheticRun(1200, (t) => ({ speed: PACE(300), heartRate: 140 + (20 * t) / 1200 })), 0, 1200);
+    expect(steady.paceVariation!).toBeLessThan(0.01);
+    // Intervals: 3 min at 3:45 /km, 2 min at 6:00 /km, over and over; its pace varies far past an even run's.
+    const reps = rangeStats(syntheticRun(1500, (t) => ({ speed: PACE(t % 300 < 180 ? 225 : 360), heartRate: t % 300 < 180 ? 170 : 140 })), 0, 1500);
+    expect(reps.paceVariation!).toBeGreaterThan(UNEVEN_PACE);
+    expect(reps.decoupling).not.toBeNull();
   });
 });
 

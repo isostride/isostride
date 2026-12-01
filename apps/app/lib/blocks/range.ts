@@ -43,7 +43,19 @@ export interface RangeStats {
    * stretch's first half against its second; positive when the heart rate drifted up against the pace
    */
   decoupling: number | null;
+  /**
+   * how much the pace changed over the stretch: its speed's standard deviation over its mean, of the windows with movement;
+   * above UNEVEN_PACE the halves of the decoupling compare unlike efforts (intervals, a warm-up and a tempo)
+   */
+  paceVariation: number | null;
 }
+
+/**
+ * The pace's variation over which a stretch is uneven and its HR drift says little (the runner's "ok wariant": the drift greyed
+ * out with why): the demo's easy runs vary about 3 % (up to 18 % with strides), long runs up to 13 %, tempo runs with their
+ * warm-up 14–22 %, races 17–28 %, intervals 24–34 %.
+ */
+export const UNEVEN_PACE = 0.15;
 
 const WINDOW = 10;
 /** The least stretch with a trend, s. */
@@ -171,6 +183,20 @@ export function decouplingOf(run: RunFile, from: number, to: number, keep: boole
   return ((a - b) / a) * 100;
 }
 
+/** The pace's variation over [from, to): the speed's standard deviation over its mean, of the windows with movement; null under 3. */
+export function paceVariationOf(run: RunFile, from: number, to: number, keep: boolean[] | null = null): number | null {
+  const w = run.windows;
+  const sp: number[] = [];
+  for (let i = 0; i < w.start.length; i++) {
+    const c = w.start[i] + WINDOW / 2;
+    const v = w.values.speed?.[i] ?? null;
+    if (c >= from && c < to && !w.flags.stopped[i] && (!keep || keep[i]) && v !== null && v > 0) sp.push(v);
+  }
+  if (sp.length < 3) return null;
+  const mean = sp.reduce((a, b) => a + b, 0) / sp.length;
+  return Math.sqrt(sp.reduce((a, b) => a + (b - mean) ** 2, 0) / sp.length) / mean;
+}
+
 /** The cumulative distance at a time: that of the last sample by then, the run's distance past its last sample. */
 function distanceAt(run: RunFile, at: number): number | null {
   const { t, distance } = run.samples;
@@ -240,7 +266,7 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
     // By values, the time is that of the windows kept, all of them moving.
     from, to, seconds: keep ? moving : to - from, moving, distance: keep ? kept : a !== null && b !== null ? b - a : null,
     ascent: anyAlt ? ascent : null, descent: anyAlt ? descent : null,
-    metrics, decoupling: decouplingOf(run, from, to, keep),
+    metrics, decoupling: decouplingOf(run, from, to, keep), paceVariation: paceVariationOf(run, from, to, keep),
   };
 }
 

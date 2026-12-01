@@ -2640,3 +2640,8 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 @media (max-width: 1100px) {
   .run-side > .laps-panel { flex: none; }
 }
+
+/* A figure that says little for this stretch (the HR drift of an uneven one): greyed out, an ⓘ after it, why on hover. */
+.fig-uneven dd { color: var(--muted); }
+.fig-uneven { cursor: help; }
+.fig-warn { margin-left: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }

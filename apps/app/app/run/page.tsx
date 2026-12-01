@@ -9,7 +9,7 @@ import { distanceUnit, elevationText, elevationUnit, msg, number, paceUnit, sign
 import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@/lib/gear';
 import { PATHS, readJson, readRunFile, markRunsSeen } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
-import { asRule, efficiencyOf, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
+import { UNEVEN_PACE, asRule, efficiencyOf, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
 import { date, duration, km, pace, time } from '@/lib/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
 import { runMetric, runMetricsOf, secondsInRanges, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
@@ -525,7 +525,7 @@ function RunPage() {
   // bylo na dole... jesli nie ma selection to statystyki sa z biegu jesli jest selection to z selection"); the whole run's distance,
   // moving time and pace as its watch gives them; a figure of the run only (its load) or of a selection only (its laps), and a
   // metric the run has none of (power), left out.
-  const statFigure = (k: RunFigure): { label: string; value: string; title?: string } | null => {
+  const statFigure = (k: RunFigure): { label: string; value: string; title?: string; warn?: string } | null => {
     if (!stats) return null;
     const only = RUN_FIGURES.find((f) => f.key === k)?.only;
     // A part of the run: a stretch selected, or the moments the ranges of values keep.
@@ -544,7 +544,15 @@ function RunPage() {
       case 'heartRate': return { label, value: of('heartRate') ?? '–' };
       case 'maxHeartRate': return { label, value: of('heartRate', 'max') ?? '–' };
       case 'elevation': return { label, value: stats.ascent !== null ? `+${number(Math.round(toElevation(stats.ascent)))} / −${elevationText(stats.descent ?? 0)}` : '–' };
-      case 'hrDrift': return { label, value: stats.decoupling === null ? '–' : `${signOf(stats.decoupling, 1)}${number(Math.abs(stats.decoupling), 1)} %`, title: t("HR drift: the efficiency (speed per heartbeat) of the selection's first half against its second, stops left out (Pa:HR decoupling); above 5 % the heart rate drifted up against the pace") };
+      case 'hrDrift': {
+        // An uneven stretch (intervals, a warm-up and a tempo) greyed out with why: its halves compare unlike efforts.
+        const uneven = stats.decoupling !== null && stats.paceVariation !== null && stats.paceVariation > UNEVEN_PACE;
+        return {
+          label, value: stats.decoupling === null ? '–' : `${signOf(stats.decoupling, 1)}${number(Math.abs(stats.decoupling), 1)} %`,
+          title: t("HR drift: the efficiency (speed per heartbeat) of the selection's first half against its second, stops left out (Pa:HR decoupling); above 5 % the heart rate drifted up against the pace"),
+          ...(uneven ? { warn: t('The pace changed a lot here (±{n} %), so the two halves compare different efforts and the drift says little. Select an even part, such as one rep or the warm-up.', { n: number(Math.round(stats.paceVariation! * 100)) }) } : {}),
+        };
+      }
       case 'efficiency': return { label, value: of('efficiency') ?? '–' };
       case 'cadence': { const v = of('cadence'); return v ? { label, value: v } : null; }
       case 'power': { const v = of('power'); return v ? { label, value: v } : null; }
@@ -674,7 +682,7 @@ function RunPage() {
                     teraz sie to zlewa"): the figures each in a cell of its own, the metrics each a tile in its line's colour. */}
                 <div className="chart-full-stats-body">
                   <dl className="chart-full-figures">
-                    {figures.map((f) => <div key={f.key} data-figure={f.key}><dt>{f.label}</dt><dd className="tnum"><FigureValue value={f.value} /></dd></div>)}
+                    {figures.map((f) => <div key={f.key} data-figure={f.key} className={f.warn ? 'fig-uneven' : undefined} title={f.warn}><dt>{f.label}</dt><dd className="tnum"><FigureValue value={f.value} />{f.warn && <FigureWarn text={f.warn} />}</dd></div>)}
                   </dl>
                   {shownStats.length > 0 && (
                     <dl className="chart-full-lines">
@@ -787,7 +795,7 @@ function RunPage() {
           <div className="range-body">
           <div className="range-side">
             <dl className="sel-figures">
-              {figures.map((f) => <div key={f.key} data-figure={f.key} className={f.key === 'load' ? 'run-load' : undefined} title={f.title}><dt>{f.label}</dt><dd className="tnum"><FigureValue value={f.value} /></dd></div>)}
+              {figures.map((f) => <div key={f.key} data-figure={f.key} className={[f.key === 'load' ? 'run-load' : '', f.warn ? 'fig-uneven' : ''].filter(Boolean).join(' ') || undefined} title={f.warn ?? f.title}><dt>{f.label}</dt><dd className="tnum"><FigureValue value={f.value} />{f.warn && <FigureWarn text={f.warn} />}</dd></div>)}
             </dl>
           </div>
           {shownStats.length ? (
@@ -870,4 +878,9 @@ function SideHead({ title, count, open, toggles, controls, onOpen }: { title: st
   );
   if (!toggles) return <div className="laps-head">{inner}</div>;
   return <button type="button" className="laps-head side-toggle" aria-expanded={open} aria-controls={open ? controls : undefined} onClick={onOpen}>{inner}</button>;
+}
+
+/** The mark of a figure that says little here, its reason told on hover and to a screen reader. */
+function FigureWarn({ text }: { text: string }) {
+  return <span className="fig-warn" role="img" aria-label={text}>ⓘ</span>;
 }
