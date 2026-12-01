@@ -571,7 +571,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
             const text = st.lo === null ? `< ${d.line.tick(st.hi!)}` : st.hi === null ? `≥ ${d.line.tick(st.lo)}` : `${d.line.tick(st.lo)}–${d.line.tick(st.hi)}`;
             const name = t('Select {metric} in Z{zone} ({range})', { metric: d.line.title, zone: st.z + 1, range: text });
             const pick = (e: MouseEvent) => { e.stopPropagation(); onRange(d.line.key, on ? removeRange(list, zone) : addRange(list, zone)); };
-            const stop = { onPointerDown: (e: PointerEvent) => e.stopPropagation(), onMouseDown: (e: MouseEvent) => e.stopPropagation(), onMouseUp: (e: MouseEvent) => e.stopPropagation(), onMouseEnter: () => setOnHandle(true), onMouseLeave: () => setOnHandle(false) };
+            const stop = { onPointerDown: (e: PointerEvent) => e.stopPropagation(), onMouseDown: (e: MouseEvent) => e.stopPropagation(), onMouseUp: (e: MouseEvent) => e.stopPropagation(), onMouseEnter: (e: MouseEvent) => { if (!byFinger(e)) setOnHandle(true); }, onMouseLeave: () => setOnHandle(false) };
             return (
               // Seen where to click ("nie widze gdzie mam klikac"): a rail of the zones' colours at the band's left edge, wider when
               // pointed at, the gutter beside it taking the click too; the rail at the right edge picks the same zone.
@@ -604,6 +604,12 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
             const ys = { top: yOf(r[topKey], 'top'), bottom: yOf(r[bottomKey], 'bottom') };
             const set = r.min !== null || r.max !== null;
             const grab = (edge: 'top' | 'bottom') => (e: PointerEvent<SVGRectElement>) => {
+              // A finger takes the line only by its grips at either end: elsewhere along it a tap shows the values there and a
+              // drag selects, as anywhere on the chart (a mouse takes it all along).
+              if (e.pointerType === 'touch') {
+                const x = e.clientX - svg.current!.getBoundingClientRect().left;
+                if (x > PLOT_L + 44 && x < width - laneR - 44) return;
+              }
               e.stopPropagation();
               e.preventDefault();
               (e.target as Element).setPointerCapture(e.pointerId);
@@ -645,7 +651,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
                   <rect className="y-hit" x={PLOT_L} y={y - 5} width={Math.max(0, plotW)} height={10} fill="transparent" style={{ cursor: 'ns-resize', touchAction: 'none' }}
                     role="slider" aria-label={name} aria-valuetext={on ? d.line.format(v!) : t('no bound')}
                     onPointerDown={grab(edge)} onPointerMove={move(edge)} onPointerUp={drop(edge)} onPointerCancel={drop(edge)} onMouseDown={(e) => e.stopPropagation()} onMouseUp={(e) => e.stopPropagation()}
-                    onMouseEnter={() => setOnHandle(true)} onMouseLeave={() => setOnHandle(false)} />
+                    onMouseEnter={(e) => { if (!byFinger(e)) setOnHandle(true); }} onMouseLeave={() => setOnHandle(false)} />
                 </g>
               );
             };

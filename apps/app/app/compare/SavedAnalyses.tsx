@@ -178,7 +178,8 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
     setEditing(null);
     setList(await changeAnalyses(folder, (now) => removeAnalysis(now, a.id)));
   };
-  if (!list?.length) return <>{list && empty}{offered && <section className="card saved-list" aria-label={t('Your saved analyses')}>{offered}</section>}{confirmDialog}</>;
+  // None saved: what may be added, in a card of its own (not the list of the saved ones).
+  if (!list?.length) return <>{list && empty}{offered && <div className="card saved-list saved-offer">{offered}</div>}{confirmDialog}</>;
   return (
     // A table of the app's own: a head, a row for each, the name opening it ("jakis header ? kiepsko wyglada ta tabela").
     <section className="card saved-list" aria-label={t('Your saved analyses')}>
