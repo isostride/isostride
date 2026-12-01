@@ -145,6 +145,13 @@ describe('Demo runner', () => {
       expect(items.length).toBeGreaterThan(0);
       for (const i of items) expect(defs.some((d) => d.id === i.id)).toBe(true);
     }
+    // Each says what it is for and the views it makes sense in, the view it opens in one of them.
+    for (const a of (files['analyses.json'] as { analyses: { query: string; description?: string }[] }).analyses) {
+      expect(a.description?.length).toBeGreaterThan(20);
+      const q = new URLSearchParams(a.query);
+      expect(q.get('views')).toBeTruthy();
+      expect(q.get('views')!.split(',')).toContain(q.get('v') ?? 'time');
+    }
     // In Polish: the same files, the runner's own words in Polish.
     expect(demoDictionary('pl').workoutTypes).toContain('interwały');
     expect(demoGear(ANCHOR, 'pl').map((g) => g.id)).toEqual(gear.map((g) => g.id));
