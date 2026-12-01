@@ -50,12 +50,6 @@
     "targetId": "c0171ff7-cd96-4397-bfa6-0dc87e93beb7"
   },
   {
-    "id": "014d3726-e523-430a-9e0b-4ea597ab0dbe",
-    "relationType": "verifies",
-    "sourceId": "57aab67e-c55c-476d-9cac-50cc36dc08aa",
-    "targetId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69"
-  },
-  {
     "id": "01680cc3-f768-41ca-909b-a26819786196",
     "relationType": "traces-to",
     "sourceId": "c811d742-0659-4f3a-b7b9-da09229a7bf0",
@@ -74,11 +68,11 @@
     "targetId": "f3de29b6-3564-4a94-96f5-ea8dd99f97ec"
   },
   {
-    "id": "024845f3-2c64-49a9-aa7c-5329fae04350",
-    "quote": "jak wybiore pojawia sie diagram i mam tam znowu wybor metryk\nchce toogle ... tabela/wykres\ntryb wykres i tak wyswietla tabele tylko ponizej\nWybór biegów",
+    "id": "024ad3ba-ac73-4966-88a3-a0407d47d28d",
+    "quote": "dodaj opisy do analiz .... sczegolnie jest to istotne w zapisanych analizach\"",
     "relationType": "derives",
-    "sourceId": "83720867-f025-4cd7-9162-1ea53afba93f",
-    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+    "sourceId": "fe3fefd2-c524-4a8a-abc2-90a4bcff0240",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
   },
   {
     "id": "027f742c-752f-4085-afd6-29b467cd0980",
@@ -110,12 +104,6 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "8e01d6f8-adf0-46be-8b36-9c17029cd39c"
-  },
-  {
-    "id": "03d89319-ae75-4bcb-90dd-fa97a607e515",
-    "relationType": "verifies",
-    "sourceId": "1bc34159-180e-454b-839c-a600d58988c1",
-    "targetId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69"
   },
   {
     "id": "03fa370c-ab5d-48e3-8897-37f9402fb311",
@@ -266,6 +254,13 @@
     "relationType": "derives",
     "sourceId": "505e6fba-5b0d-4595-8792-d8e0cf2751c0",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "089e0809-2d27-43fb-a825-a8f49168e540",
+    "quote": "ok przesun wybor metryk pod konkretne widoki ... w series .. tak jak teraz / w distribution na osie ... przycisk przy osi x i y z wyborami ... tak samo x-y\"\n  Q: What does the button at the distribution's Y axis choose? A: \"A second metric\". Q: Where do Over time's metric pills go? A: \"Above the charts in the view (Recommended)\".",
+    "relationType": "derives",
+    "sourceId": "62fbb21f-afe7-4bc8-a566-5a86a6480fed",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
   },
   {
     "id": "08b47fae-7d86-4f8d-98a1-abc3f4f20a2a",
@@ -423,6 +418,13 @@
     "targetId": "f38be323-1d87-49bf-bcaa-54521f704865"
   },
   {
+    "id": "0c419fbc-6e9f-4ea0-bddb-361175dc50dc",
+    "quote": "czy ma sens w compare?\" (Even out to the same pace) — \"momemnet ... a czy teraz tego same nie przeanlaizuje przy pomocy efficiency?\" — \"ok ... znaznacz tez co to zonacza\"",
+    "relationType": "derives",
+    "sourceId": "55f8995a-5776-49c9-a7cd-021da33a7793",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "0c494a88-7619-4694-abc3-992af07e465b",
     "quote": "zamien ikonke close na opdowiednie - odwrotna do fullscreen",
     "relationType": "derives",
@@ -471,13 +473,6 @@
     "relationType": "verifies",
     "sourceId": "eedbc272-266e-498a-871e-850ef29657ce",
     "targetId": "79d48e18-956c-4108-9eaf-18e7dd467f81"
-  },
-  {
-    "id": "0d08a6a7-bfca-4cbd-96f6-b54cac8c87a6",
-    "quote": "jak to pokazesz?\nWiersz na bieg, rozwijany (Recommended)",
-    "relationType": "derives",
-    "sourceId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69",
-    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "0d226ce8-9e41-4e03-b536-6d0f48375d35",
@@ -808,6 +803,12 @@
     "targetId": "f7f92a23-e8ff-4eaf-86c4-f0409fcca6d1"
   },
   {
+    "id": "1492182a-60a7-42ab-a57d-0dd266b419be",
+    "relationType": "verifies",
+    "sourceId": "5a607140-e7f0-4729-b236-025d4ece4030",
+    "targetId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358"
+  },
+  {
     "cardinality": "one",
     "description": "the route segment of a route-segment definition",
     "id": "14a2464e-5a3f-4bcd-84af-0545494cbba7",
@@ -826,6 +827,12 @@
     "relationType": "verifies",
     "sourceId": "05f1008a-d515-43d2-958e-fccc67ffb363",
     "targetId": "d61eb6c6-1894-4c74-a00d-1d90d91e302d"
+  },
+  {
+    "id": "14c38016-dc39-4d5e-a050-7fe9b3e79953",
+    "relationType": "derives",
+    "sourceId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23",
+    "targetId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900"
   },
   {
     "id": "14e68d3a-2027-4d26-b766-10528eae981a",
@@ -925,6 +932,12 @@
     "relationType": "illustrates",
     "sourceId": "22c09ac4-050d-4fe3-b0e2-eedd9b8a51a3",
     "targetId": "e99d27f4-aa92-4a29-b259-8c7709b007d1"
+  },
+  {
+    "id": "1766d12e-f6c8-43be-b1f3-30feb5b6708b",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "3ce12db5-a861-4caf-b97c-232224e19a5e"
   },
   {
     "id": "176a4cbc-c799-464b-ac20-b7b9ecc58dc9",
@@ -1089,6 +1102,12 @@
     "targetId": "24eaa0d4-dbf7-4b7c-8229-ad197ea5829e"
   },
   {
+    "id": "1a989d2a-ab33-462b-8279-f16cb85acd42",
+    "relationType": "derives",
+    "sourceId": "3ce12db5-a861-4caf-b97c-232224e19a5e",
+    "targetId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900"
+  },
+  {
     "id": "1aaa9356-e880-4b1d-b348-072d2a5335c3",
     "label": "Jump to run",
     "relationType": "navigates-to",
@@ -1204,12 +1223,6 @@
     "targetId": "4af56562-2cf3-4808-a6a5-5cd7d3dd13fd"
   },
   {
-    "id": "1e31b832-8d14-4c67-8d9a-db66356e1b92",
-    "relationType": "verifies",
-    "sourceId": "5e113a45-b3dc-4903-869c-0bcb5ddc1796",
-    "targetId": "83720867-f025-4cd7-9162-1ea53afba93f"
-  },
-  {
     "id": "1e49d885-8476-4c69-a9a0-67145349e933",
     "relationType": "verifies",
     "sourceId": "afe8191c-e280-4118-b571-53e876cd904e",
@@ -1276,6 +1289,12 @@
     "relationType": "satisfies",
     "sourceId": "b493eda5-2af5-4894-8ad8-5ddd03cd76ff",
     "targetId": "e994cb73-b961-4a9d-8334-de1cd8a785e4"
+  },
+  {
+    "id": "207a18ac-cedc-439c-bc63-989c70087bb7",
+    "relationType": "verifies",
+    "sourceId": "40e0ccaf-0c4c-416c-becc-bdcf3770e408",
+    "targetId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23"
   },
   {
     "id": "208f40bb-423a-4158-acb7-2869b98b8c9c",
@@ -1353,6 +1372,12 @@
     "relationType": "derives",
     "sourceId": "e34e41c2-1850-4479-8a3f-380d7834213d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "21c0fe69-fd82-4a56-a6fc-43edbeca3bb0",
+    "relationType": "verifies",
+    "sourceId": "9bc71f98-ce3e-45bb-86d7-75c1b5732407",
+    "targetId": "e3866d17-c9ce-4bf5-ba32-d40f0bd5f34d"
   },
   {
     "id": "21d54f0b-d737-4563-b0a6-404b8ccfede0",
@@ -1516,6 +1541,12 @@
     "targetId": "d00107b1-a4df-4790-b933-7c13969f8952"
   },
   {
+    "id": "25419bee-da3f-41aa-9c13-7c07f7dc3fbd",
+    "relationType": "verifies",
+    "sourceId": "f430545b-cec9-487d-9065-9edc0b841029",
+    "targetId": "eff2c210-ee36-48cb-9180-f0233ddf82b9"
+  },
+  {
     "id": "25664572-9d0e-48f1-a995-111547539a2e",
     "relationType": "satisfies",
     "sourceId": "31df2b33-7d61-4128-bd2a-a8fd73481b33",
@@ -1544,6 +1575,13 @@
     "relationType": "satisfies",
     "sourceId": "dcc9c750-4930-43ec-b29a-96d8cc3419e7",
     "targetId": "7b3e4237-0133-4605-9a4b-c44539577d82"
+  },
+  {
+    "id": "262493dd-7f29-49dc-9c37-0ddf70e6f207",
+    "quote": "ok aggreated by bedzie rozne dla typu wykresu ... w distirbtion ... chodzi o to jakie beda przedzaly czasu w series ... each effort or month t..\"\n  Q: Does the aggregation replace the values of a distribution? A: \"Nie, wartość w histogramie\". Q: Periods? A: \"Okresy w każdej serii\".\n- \"nie zastepuje wartosci ... ale rozdzielczoc histogramu ....\", \"domyslna rozdzieclzosc jako auto musi brac pod uwage metryke ..... i jej zakres ... mozesz to wziac ze stref\", \"gesciej prossze ..\", \"tetbno co 1 uderzenie, moc co 1 wat\"",
+    "relationType": "derives",
+    "sourceId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
   },
   {
     "id": "2627cca4-a7f6-4a72-8442-acf69e1ea921",
@@ -1657,12 +1695,6 @@
     "relationType": "references",
     "sourceId": "b5b4d684-1cc3-4404-b87d-575310014b5a",
     "targetId": "be3423a1-1145-46d6-97c5-40b0abf4f00b"
-  },
-  {
-    "id": "29584c57-73b0-4d7e-8756-5fc92b6573b1",
-    "relationType": "satisfies",
-    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
-    "targetId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69"
   },
   {
     "id": "297f29c7-58c4-435f-824a-ccc738bc6c04",
@@ -2140,13 +2172,6 @@
     "relationType": "traces-to",
     "sourceId": "645425d9-d9a4-4adf-bae2-392cc0fdc84f",
     "targetId": "a0e2d555-fcc7-45bd-a3e4-a9e4403028cb"
-  },
-  {
-    "id": "3635b875-7b0b-4468-8085-00fe699d034f",
-    "quote": "w seria po serii chce statystyki ... jak zmieniaja sie metryki\nŚrednia biegu + zmiana, Zmiana w biegu (1. → ostatnia), Trend w czasie",
-    "relationType": "derives",
-    "sourceId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69",
-    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "36ea114c-8971-42cd-afe8-05f28a0d8d0d",
@@ -2866,6 +2891,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "495c0433-912d-4e61-bbd8-6b81566c7b6c",
+    "quote": "ok teraz split by oraz wykres over time ... czy nie mozna tego zgenerowalizowac do ..... series i aggregated by?\"\n  Q: A verdict? A: \"Bez werdyktu\". Q: Aggregation in which views? A: \"We wszystkich\". Q: How many series? A: \"Do 6, reszta „inne”\".",
+    "relationType": "derives",
+    "sourceId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "4986534f-20ec-4e2a-8b2e-a734dfe3a6b3",
     "quote": "People use this front end on their own devices, browsers and networks, some with disabilities and assistive technology. It has to load and respond quickly on an ordinary phone, work in the browsers its users have, be usable by everyone, look and behave consistently, and be built on a framework the team knows and that keeps receiving fixes. The choices and the numbers it is held to must be written down and checked, not rediscovered after users complain. The checks assume one front end per repository with its package.json at the root, a versions.txt listing the endoflife.date products and cycles in use, server templates (htmx) under templates/ or src/, and a RUM table rum_events(name, value, page_group, received_at) fed by the page.",
     "relationType": "derives",
@@ -3025,6 +3057,12 @@
     "targetId": "f69a0da2-2a43-471f-9863-97268ea75c06"
   },
   {
+    "id": "4db26095-81b1-4dc7-8484-7da5bad3f0f0",
+    "relationType": "verifies",
+    "sourceId": "c5aab98f-fbf2-4d7d-aef4-26cfe48439fd",
+    "targetId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358"
+  },
+  {
     "id": "4dee96e0-78a9-4341-81d7-bbf555b77290",
     "relationType": "constrains",
     "sourceId": "6f9ae10d-bb61-43c7-b0d8-c0b4996e419f",
@@ -3151,20 +3189,6 @@
     "relationType": "implements",
     "sourceId": "714b331c-200a-490e-85f7-6a72d565f28a",
     "targetId": "db7bc61d-5dad-4fc7-a241-5d1fa31ca854"
-  },
-  {
-    "id": "52545b3b-b8b8-415b-960b-b18da13fafbf",
-    "quote": "seria po serii porownanie nie dziala\nchce powornwanie seria po serii a nie bieg z seria vs bieg z seriami\nKażda seria osobno",
-    "relationType": "derives",
-    "sourceId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69",
-    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
-  },
-  {
-    "id": "52e9f845-52c2-4925-a808-186968997a01",
-    "quote": "w compare ... chcialbym moc pokazac takie statystyki\nNowa zakładka (Recommended)",
-    "relationType": "derives",
-    "sourceId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69",
-    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "cardinality": "many",
@@ -3454,12 +3478,6 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
-    "id": "5c5fd0b5-b2b8-46ad-b87e-74eed1de574f",
-    "relationType": "satisfies",
-    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
-    "targetId": "83720867-f025-4cd7-9162-1ea53afba93f"
-  },
-  {
     "id": "5c6a7db3-c0bf-4250-a825-fb1c7048ecee",
     "quote": "performance ... przegladnij co jest i dodaj brakujace elementy .. ktore pomoga w ocenie wydajnsoci .. przekladnij modele i co jeszcze mozna dodac ... dodaj je ocenie je pozniej\nupewnij sie ze sa popranie zimplementowane\nok popraw wszystko pokolei\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
     "relationType": "derives",
@@ -3744,6 +3762,12 @@
     "targetId": "5745b107-b2ee-4266-9c18-4e5286ed032c"
   },
   {
+    "id": "6497a738-717f-43d8-a29e-3e10761f31c8",
+    "relationType": "verifies",
+    "sourceId": "688ccf08-3543-413f-81c1-1f781bcf2798",
+    "targetId": "3ce12db5-a861-4caf-b97c-232224e19a5e"
+  },
+  {
     "id": "64b2aa67-80a5-40c6-a2bc-881a606be886",
     "relationType": "verifies",
     "sourceId": "b9907905-f70c-445d-a7f0-9e0d2355b3e4",
@@ -3963,12 +3987,6 @@
     "targetId": "2a2679a0-5b08-45cf-acef-65dbf402777a"
   },
   {
-    "id": "6b745a46-0995-4cf7-83e8-55198b6c6fdd",
-    "relationType": "verifies",
-    "sourceId": "a4c0dbc9-0686-4c8e-a892-ef9d83e23c96",
-    "targetId": "e34e41c2-1850-4479-8a3f-380d7834213d"
-  },
-  {
     "id": "6bb72d13-f65f-42f1-a853-0e1d646ed004",
     "relationType": "emits",
     "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
@@ -4114,12 +4132,6 @@
     "relationType": "verifies",
     "sourceId": "a1fab1e4-7b2d-4e1a-b353-7faa5260a5b8",
     "targetId": "72290154-1cea-4ab3-87ce-510728d1f077"
-  },
-  {
-    "id": "70658eed-0e78-4890-aab8-77af35971538",
-    "relationType": "verifies",
-    "sourceId": "868dcd0f-3b38-48f6-b9f0-08ef0f8391f4",
-    "targetId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69"
   },
   {
     "id": "707afaad-817e-48f4-ba48-d6d3bd4c27d8",
@@ -5292,13 +5304,6 @@
     "targetId": "81c6cd6b-1573-4ed9-b51b-20dbc36e51f3"
   },
   {
-    "id": "8d8c65cd-e5bb-4710-b15a-4775922b8c3d",
-    "quote": "z tego co widze tab wysilek robi prawie to samo\nPołącz w „Wysiłki” (Recommended)\na moze sortowanie na headerze kolumn ?\nJedna tabela, bez rankingu (Recommended)\nusun przycisk podobne\nusun tytul: Wysiłki... bo jest juz u goty\nkolumna bieg za szeroka\nnaglowki moga miec 2 wiersze",
-    "relationType": "derives",
-    "sourceId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69",
-    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
-  },
-  {
     "id": "8dcdd4e4-ad33-48c3-9d93-a56c1ac486a5",
     "relationType": "verifies",
     "sourceId": "4af56562-2cf3-4808-a6a5-5cd7d3dd13fd",
@@ -5309,13 +5314,6 @@
     "relationType": "verifies",
     "sourceId": "57e12626-04a5-48ed-91c5-a77303df52bc",
     "targetId": "d6e83e7b-9fee-4c63-9437-767f86bf5aed"
-  },
-  {
-    "id": "8de561d1-de0a-4a88-b2dc-a65f200097cc",
-    "quote": "maja byc tak rozbudowane jak w sekcji runs",
-    "relationType": "derives",
-    "sourceId": "83720867-f025-4cd7-9162-1ea53afba93f",
-    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "8e0a3434-e1d6-4c8f-a34d-d4a6d5e08ae9",
@@ -5348,6 +5346,13 @@
     "targetId": "53251c56-3638-4ae7-909e-759e305873ad"
   },
   {
+    "id": "8e4c69d6-42ac-4875-9ea7-ff1b8b2975e8",
+    "quote": "dodaj mozliwosc zmiany wykresu ... teraz jest to os czasu lub dystansu i metryka ... chce miec mozliwosc 1. distribution .... dystrybucja wartosci metryki ... rozklad? 2. zaleznosc metryki od metryki ... os x - metryka np. power, os y metryka predkosc\"\n  Q: How are several metrics laid out in the distribution? A: \"Każda w swoim paśmie\". Q: How are the relation's points shown? A: \"srednia i odchylenie ???\". Q: Whole run or the selection? A: \"Tylko zaznaczenie\".",
+    "relationType": "derives",
+    "sourceId": "eff2c210-ee36-48cb-9180-f0233ddf82b9",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "8e9ca50b-d5fd-4861-8263-f6b87e12fd15",
     "quote": "tak zmerguj",
     "relationType": "derives",
@@ -5377,6 +5382,12 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "81ad7b9e-17ca-4f1c-9679-239bec871155"
+  },
+  {
+    "id": "9103d4ea-4cc1-45ae-95f1-29aeecc57f28",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "9c40c226-291f-47ed-a418-fb01d435a41b"
   },
   {
     "id": "91347e0c-9ff3-4408-b5e6-45f50a22b97f",
@@ -5651,6 +5662,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "98a00fb1-fd42-4c25-9d9e-40ebe259d170",
+    "quote": "ok ... nie o to mi chodzilo, po kolei w compare chce uzyc tego same co zrobilem dla runa ... tyko w konkesiecie segmenntow ... tzn zamiast trends, efforst a/b przelaczniki roznych wizualizacji na ktorych mozna pokazac dokladnie to co teraz jest w compare\"\n  Q: Which views? A: \"W czasie, Rozkład, Zależność, czy a/b to nie zalezosc ?\". Q: The A/B card and Performance's heart rate at pace? A: \"Usuń oba\". Q: Where does A/B go? A: \"Podział w Rozkładzie\". Q: The Efforts table? A: \"Usuń ją\".",
+    "relationType": "derives",
+    "sourceId": "62fbb21f-afe7-4bc8-a566-5a86a6480fed",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "98ab0a2a-4530-4759-858a-f664bca38b78",
     "relationType": "transition",
     "sourceId": "05d29d12-ac83-4c8f-b9b4-74fbf68209b8",
@@ -5788,13 +5806,6 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
-    "id": "9bc96548-ab34-4b98-a831-856afea82056",
-    "quote": "wzialem 2 biegi podobnej dlugsoci ... w analize .. w wysilkach jest pusto\n1 ma lapy, 2-i nie ma\nw czartach sie cos dziwnego dzieje",
-    "relationType": "derives",
-    "sourceId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69",
-    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
-  },
-  {
     "id": "9c18f417-571f-4dfa-9d54-edd68e14d56f",
     "relationType": "constrains",
     "sourceId": "4657ac26-ce37-4d24-a2cf-0e02511d9e0a",
@@ -5829,12 +5840,6 @@
     "relationType": "satisfies",
     "sourceId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9",
     "targetId": "a07463a7-0792-4e04-89c9-288eaaa8cd70"
-  },
-  {
-    "id": "9ce6058d-e3e8-4475-8e47-5dca3c334063",
-    "relationType": "verifies",
-    "sourceId": "957fcd60-9f3c-4840-a0ea-f743b18dd13b",
-    "targetId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69"
   },
   {
     "id": "9cf4b17a-fa65-4472-a020-37e8f2431103",
@@ -6207,6 +6212,12 @@
     "targetId": "a694fdc9-58ad-462b-a996-c49812b6da79"
   },
   {
+    "id": "a8b8092e-92c4-4201-b3ae-4f5272029c8e",
+    "relationType": "verifies",
+    "sourceId": "037de745-04bd-4b60-9d11-f93c1a24b544",
+    "targetId": "55f8995a-5776-49c9-a7cd-021da33a7793"
+  },
+  {
     "id": "a9124800-5c63-403a-a1ac-eeed3a785410",
     "relationType": "implements",
     "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
@@ -6453,6 +6464,12 @@
     "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f"
   },
   {
+    "id": "af91b4a7-8524-4d43-9fce-d42729d3ab6c",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "55f8995a-5776-49c9-a7cd-021da33a7793"
+  },
+  {
     "id": "afd595dd-9e8c-4fec-a2e5-fafacf083b7a",
     "quote": "Next.js with static export, React, TypeScript\nNo server; the same model as Radical Studio; can be published as a plain web page",
     "relationType": "derives",
@@ -6535,6 +6552,12 @@
     "relationType": "presented-by",
     "sourceId": "be79318f-f4cc-475f-8b33-08c6727c3691",
     "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f"
+  },
+  {
+    "id": "b15eba38-a299-4273-a185-d3fa3f92af5a",
+    "relationType": "verifies",
+    "sourceId": "abd66724-90cb-45e5-a372-11c916926fea",
+    "targetId": "9c40c226-291f-47ed-a418-fb01d435a41b"
   },
   {
     "id": "b1696b27-443e-4faf-9ca9-05b4f45592d8",
@@ -7043,6 +7066,13 @@
     "targetId": "35cf3a74-f6aa-4e4e-9d29-09e491acb525"
   },
   {
+    "id": "bdbccff9-32c0-4ff1-b94e-ecc81e012f7a",
+    "quote": "w saved comparisison daj mozliwosc wyszarzania widokow ktore nie maja sensu\ndla danej analizy\"",
+    "relationType": "derives",
+    "sourceId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "bdd450f3-a426-42b3-8972-32ded0c31182",
     "relationType": "performed-by",
     "sourceId": "c9e00599-d733-4811-9cd0-1a9ef00aeced",
@@ -7053,6 +7083,12 @@
     "relationType": "satisfies",
     "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
     "targetId": "5f000913-f470-4fb5-8bd5-8121a2631948"
+  },
+  {
+    "id": "bdece9aa-f96d-4384-923a-9d1fda13f997",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "e3866d17-c9ce-4bf5-ba32-d40f0bd5f34d"
   },
   {
     "id": "be333b40-abb0-4975-bd5a-8b5dbb87f5c6",
@@ -7354,12 +7390,6 @@
     "relationType": "verifies",
     "sourceId": "bce684cd-a33b-41b5-afe7-ab471102446f",
     "targetId": "cdc3cba3-c6e0-4935-ae73-d3ddd6fdd564"
-  },
-  {
-    "id": "c7508dfb-27cf-4763-83ec-f52321836385",
-    "relationType": "illustrates",
-    "sourceId": "45412314-e70a-445a-bb9e-27340722d02c",
-    "targetId": "a4c0dbc9-0686-4c8e-a892-ef9d83e23c96"
   },
   {
     "id": "c78d4b9d-d223-4edf-b575-f22257106f70",
@@ -7726,6 +7756,12 @@
     "targetId": "86504ad7-c432-442d-95f2-3eb82a72fe2a"
   },
   {
+    "id": "d1fa69c9-7fc5-42ab-b543-ab7d05603514",
+    "relationType": "derives",
+    "sourceId": "fe3fefd2-c524-4a8a-abc2-90a4bcff0240",
+    "targetId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900"
+  },
+  {
     "id": "d202062f-bb1a-4165-9bd8-23420a39eb94",
     "relationType": "satisfies",
     "sourceId": "c68701bb-cda9-41a6-a434-1fb4199752aa",
@@ -7788,6 +7824,13 @@
     "targetId": "09caeaad-7d11-4eda-8b47-0c314d79dd27"
   },
   {
+    "id": "d3718238-090f-4998-b4f0-8ab79393785c",
+    "quote": "ok stworz mi kilka domyslnych ... ale do dodaania .. tak jak zrobiles z tagami ... np. porownaj buty ....\"",
+    "relationType": "derives",
+    "sourceId": "3ce12db5-a861-4caf-b97c-232224e19a5e",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "d37b1a7c-23e3-4de1-9dfa-67411d48275c",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -7836,6 +7879,12 @@
     "relationType": "verifies",
     "sourceId": "8d46ce69-d3a5-4813-80eb-a356f27100be",
     "targetId": "e59886da-dd99-4f9a-a722-ee9026468a35"
+  },
+  {
+    "id": "d4329fae-86ff-49ea-b61a-a4fd5fab3fee",
+    "relationType": "verifies",
+    "sourceId": "be4389ab-c331-4a93-9602-b701e7787fb1",
+    "targetId": "fe3fefd2-c524-4a8a-abc2-90a4bcff0240"
   },
   {
     "id": "d4795330-10a4-4e7a-8752-23a2c483e46d",
@@ -7979,6 +8028,13 @@
     "targetId": "4265e3ce-648a-4471-8c97-0100fede2b68"
   },
   {
+    "id": "d8a2c485-ebe5-4f29-a0a2-7437e2874f82",
+    "quote": "brakuje znacznikow osi ... wartosci po najechaniu myszka ... heatmapa powinna byc 2 kolorowa... ustawiana w settingsach\", \"na linii trendu chce miec informacje\"",
+    "relationType": "derives",
+    "sourceId": "9c40c226-291f-47ed-a418-fb01d435a41b",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "d8b93f08-3acd-4f37-a6eb-690d66d2dc2d",
     "quote": "na telfonie kiepsko to wylada.. .moze pokazuj wykresy w aspekcie rozyntoalnym? fullscreen?",
     "relationType": "derives",
@@ -8026,12 +8082,6 @@
     "relationType": "satisfies",
     "sourceId": "3614e7f4-9407-407b-a23b-56e0b424d992",
     "targetId": "d3295c52-b649-4492-aa82-5539aa4a1a1b"
-  },
-  {
-    "id": "da1a0be7-997a-4c65-9487-aa61bf917071",
-    "relationType": "verifies",
-    "sourceId": "93ce685a-e1b3-4be5-9797-463055592ec2",
-    "targetId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69"
   },
   {
     "id": "da3fcbae-affc-4e8a-9ce2-f5d43a4ffa73",
@@ -8160,6 +8210,12 @@
     "relationType": "traces-to",
     "sourceId": "22d6df09-ddc7-4b2a-b735-e4b8aab92b10",
     "targetId": "5126b424-ff43-4f89-a418-179569e7e47d"
+  },
+  {
+    "id": "ddea91c9-b064-4e00-98e5-b9e36665ddc2",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "fe3fefd2-c524-4a8a-abc2-90a4bcff0240"
   },
   {
     "id": "de60449b-169e-4131-803a-a10116f10e79",
@@ -8379,6 +8435,12 @@
     "targetId": "ce42067b-80ea-40e1-a577-39607ab89630"
   },
   {
+    "id": "e3e3e127-8288-4c10-9bb7-cfa28893fec6",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "eff2c210-ee36-48cb-9180-f0233ddf82b9"
+  },
+  {
     "id": "e42f6ab4-07af-49c9-b1ba-5319412984ee",
     "relationType": "constrains",
     "sourceId": "443e43b6-6641-4758-a0ae-f73ca1bd3601",
@@ -8444,13 +8506,6 @@
     "relationType": "satisfies",
     "sourceId": "ca29b4d4-2e21-4bd0-8a7d-dedef3dab8b4",
     "targetId": "b0289efc-ad5a-46b3-b57d-9abbb703ae9a"
-  },
-  {
-    "id": "e6a4cf83-c527-4ff8-a8a4-d686d5f4592e",
-    "quote": "w seria po serii .. wybor 2 dat nie ma sensu",
-    "relationType": "derives",
-    "sourceId": "8c9cd904-c4fc-4d24-96ae-bb6a93c37d69",
-    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "e6d91950-480d-4faf-9af6-4826e30066ef",
@@ -8921,6 +8976,13 @@
     "targetId": "8cd8c786-c600-4808-95b3-d73aac37d4b1"
   },
   {
+    "id": "f2c7e01c-bb7a-428a-8183-d174a8a2cebe",
+    "quote": "brakuje znacznikow osi ... wartosci po najechaniu myszka ... heatmapa powinna byc 2 kolorowa... ustawiana w settingsach\"",
+    "relationType": "derives",
+    "sourceId": "38f218d7-a0b3-496d-b42b-6af0a9f6b204",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "f2da64b7-4f65-4bc1-a685-d12c823b6efd",
     "relationType": "satisfies",
     "sourceId": "340e82f0-6223-4f6f-85eb-5418fff8ddec",
@@ -9363,6 +9425,13 @@
     "targetId": "4657ac26-ce37-4d24-a2cf-0e02511d9e0a"
   },
   {
+    "id": "fd4d3ec1-14db-4331-98ab-18e470c2a33c",
+    "quote": "na kazdym wykresie chce miec mozlisoc przesuwania linii poziomowej, gora i dol, tak aby przyciac selection ... nie w osi x tylko y, - taki nowy typ selection ... tylko w run\n  Q: What does the band between the lines do? A: \"Filtr wartości\". Q: Which metrics? A: \"Wszystkie naraz (i)\".\n- \"co sie stanie gdy ustawie zakresy na 2 wyrkesach naraz?\" — \"upewnij sie ze tak jest\"",
+    "relationType": "derives",
+    "sourceId": "e3866d17-c9ce-4bf5-ba32-d40f0bd5f34d",
+    "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
+  },
+  {
     "id": "fd595f40-04db-4a9f-8ecc-761d96f06d1f",
     "relationType": "satisfies",
     "sourceId": "e6909b1e-ea15-4395-b4e5-0ecdb64eef5b",
@@ -9429,6 +9498,12 @@
     "relationType": "satisfies",
     "sourceId": "0e952c97-92a0-4037-846e-9154619a2261",
     "targetId": "09bf8331-d3de-41d6-bf2f-709f1b770e1f"
+  },
+  {
+    "id": "ff5cdf9b-4adf-47ef-9332-b1c06ad0481c",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23"
   },
   {
     "id": "ff980325-0ba3-4c50-bad5-bfc4c77646b3",

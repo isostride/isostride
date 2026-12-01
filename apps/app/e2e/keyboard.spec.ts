@@ -4,7 +4,7 @@ import { fakeFolderPicker, fitFiles, importDone, putFitFiles, recordMeasure } fr
 let presses = 0;
 
 /** Tabs forward to the control with this accessible name; fails after 200 tabs. */
-async function tabTo(page: Page, role: 'button' | 'link' | 'radio' | 'combobox' | 'tab', name: string | RegExp): Promise<void> {
+async function tabTo(page: Page, role: 'button' | 'link' | 'radio' | 'combobox' | 'tab' | 'checkbox', name: string | RegExp): Promise<void> {
   const target = page.getByRole(role, { name }).first();
   await target.waitFor();
   for (let i = 0; i < 200; i++) {
@@ -51,15 +51,21 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
     await page.keyboard.type('km');
     await page.keyboard.press('Enter');
     await expect(page.locator('.item-chip')).toHaveCount(1, { timeout: 30_000 });
-    // Analysis for pace.
-    await tabTo(page, 'button', 'Pace');
+    // Analysis for pace and heart rate: the Y axis's menu opened, a metric checked by Space, closed by Esc.
+    await tabTo(page, 'button', /^Y axis: /);
     await page.keyboard.press('Enter');
+    await tabTo(page, 'checkbox', /^Heart rate/);
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('checkbox', { name: /^Heart rate/ })).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('img', { name: 'Over time · Heart rate (bpm)' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: 'Compare' })).toBeVisible();
-    // A/B comparison, a tab of Analysis.
-    await tabTo(page, 'tab', 'A/B');
+    // The A/B comparison: Distribution, a tab over the chart, its series split by a field.
+    await tabTo(page, 'tab', 'Distribution');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('tab', { name: 'A/B' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('group', { name: 'Metrics', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Distribution' })).toHaveAttribute('aria-selected', 'true');
+    await tabTo(page, 'combobox', 'Series');
+    await expect(page.getByRole('combobox', { name: 'Series', exact: true })).toBeFocused();
     await recordMeasure('keyboardJourneyCompleted', 1);
     await recordMeasure('keyboardJourneyTabs', presses);
   });

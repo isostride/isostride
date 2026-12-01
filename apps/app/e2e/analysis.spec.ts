@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addFromPicker, goToStep, saveSegment, fitFiles, importAll, nav, openWithFolder } from './support';
+import { addFromPicker, chooseMetrics, goToStep, saveSegment, fitFiles, importAll, nav, openWithFolder } from './support';
 
 test.describe('Analysis workspace', () => {
   test('Rule blocks compared, ranked and curved', async ({ page }) => {
@@ -28,12 +28,9 @@ test.describe('Analysis workspace', () => {
     const whole = page.locator('.item-chip', { hasText: 'Runs · since 2026-03-01 · maximum' });
     await expect(whole).toHaveCount(1, { timeout: 30_000 });
 
-    // Pace and heart rate, chosen above the tabs: one chart each, both blocks on them; no table of changes under them ("ok usun mi to wogole z dolu").
-    const metrics = page.getByRole('group', { name: 'Metrics', exact: true });
-    for (const m of ['Pace', 'Heart rate']) {
-      const b = metrics.getByRole('button', { name: m, exact: true });
-      if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click();
-    }
+    // Pace and heart rate, chosen at the Y axis of Over time: one chart each, both blocks on them; no table of changes under them ("ok usun mi to wogole z dolu").
+    await chooseMetrics(page, ['Pace', 'Heart rate']);
+    await expect(page.getByRole('button', { name: 'Y axis: Pace (min/km), Heart rate (bpm)' })).toBeVisible();
     const hr = page.getByRole('img', { name: 'Over time · Heart rate (bpm)' });
     await expect(hr.locator('.trend-line')).toHaveCount(2, { timeout: 30_000 });
     await expect(page.getByRole('table', { name: 'Changes' })).toHaveCount(0);
@@ -61,43 +58,55 @@ test.describe('Analysis workspace', () => {
     await page.goBack();
     await expect(page.locator('.item-chip')).toHaveCount(2);
 
-    // The sections are tabs, kept in the link: Trends first, then Efforts and A/B (no pace or power curve: "usun"); one at a time.
-    const tabs = page.getByRole('tablist', { name: 'Compare sections' });
-    await expect(tabs.getByRole('tab')).toHaveText(['Trends', 'Efforts', 'A/B']);
-    await expect(tabs.getByRole('tab', { name: 'Trends' })).toHaveAttribute('aria-selected', 'true');
-    await tabs.getByRole('tab', { name: 'Efforts' }).click();
-    await expect(page).toHaveURL(/tab=segments/);
-    // The metrics are chosen above the tabs, for Trends, Efforts and A/B alike ("moze daj je powyzej").
-    await expect(page.getByRole('group', { name: 'Metrics', exact: true })).toHaveCount(1);
-    // The fastest-10-minutes block by run, sorted by a click on a column's head ("sortowanie na headerze kolumn"):
-    // the newest first at first, Pace the fastest first, again the slowest; an effort opens its run with the stretch selected.
-    const segments = page.getByRole('table', { name: 'Efforts by run' });
-    await page.getByLabel('Segment', { exact: true }).selectOption({ label: 'Fastest 10 min · since 2026-03-01' });
-    const runRows = segments.locator('tbody tr.reps-run-row');
-    await expect.poll(() => runRows.count(), { timeout: 30_000 }).toBeGreaterThan(2);
-    const paceHead = segments.getByRole('columnheader', { name: /^Pace/ });
-    const paceOf = async (n: number) => { const [m, x] = (await runRows.nth(n).getByRole('cell').nth(2).locator('.strong').textContent())!.split(':').map(Number); return m * 60 + x; };
-    await paceHead.getByRole('button').click();
-    await expect(paceHead).toHaveAttribute('aria-sort', 'ascending');
-    expect(await paceOf(0)).toBeLessThanOrEqual(await paceOf(1));
-    await paceHead.getByRole('button').click();
-    await expect(paceHead).toHaveAttribute('aria-sort', 'descending');
-    expect(await paceOf(0)).toBeGreaterThanOrEqual(await paceOf(1));
-    await runRows.first().getByRole('button').click();
-    const effortRow = segments.locator('tbody tr.reps-rep-row').first();
-    // No Similar link in the rows ("usun przycisk podobne").
-    await expect(effortRow.getByRole('link', { name: 'Similar' })).toHaveCount(0);
-    await effortRow.getByRole('link', { name: '#1' }).click();
+    // The views are tabs over the chart, kept in the link: Over time first, then Distribution and Relation (no Trends, Efforts
+    // or A/B: "zamiast trends, efforts a/b ... przelaczniki roznych wizualizacji"); one at a time.
+    const tabs = page.getByRole('tablist', { name: 'Chart' });
+    await expect(tabs.getByRole('tab')).toHaveText(['Over time', 'Distribution', 'Relation']);
+    await expect(tabs.getByRole('tab', { name: 'Over time' })).toHaveAttribute('aria-selected', 'true');
+    // What a point is, at the bottom left (Resolution), kept in the link: each run.
+    await page.getByRole('button', { name: /^Resolution: / }).click();
+    await page.getByRole('menuitemradio', { name: 'Each run' }).click();
+    await expect(page).toHaveURL(/[?&]agg=run/);
+    await expect(page.getByRole('button', { name: 'Resolution: Each run' })).toBeVisible();
+    // A point opens its run with the stretch selected; the run's back link names the screen it was opened from and
+    // returns to it as it was left.
+    await hr.scrollIntoViewIfNeeded();
+    const dot = (await hr.locator('circle[r="4.5"]').last().boundingBox())!;
+    await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+    await expect(page.locator('.tooltip')).toContainText('1 run');
+    await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
     await expect(page.locator('.range-stats h3')).toHaveText('Selection');
-    // The run's back link names the screen it was opened from and returns to it as it was left.
     await page.getByRole('link', { name: '← Compare' }).click();
-    await expect(page).toHaveURL(/\/compare\?.*tab=segments/);
+    await expect(page).toHaveURL(/\/compare\?.*agg=run/);
     await expect(page.locator('.item-chip')).toHaveCount(2);
+    // Relation: one metric against another, chosen at its axes (Over time's first two at first), swapped by a button.
+    await tabs.getByRole('tab', { name: 'Relation' }).click();
+    await expect(page).toHaveURL(/[?&]v=rel/);
+    await expect(page.getByRole('button', { name: 'Y axis: Pace (min/km)' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: 'X axis: Heart rate (bpm)' })).toBeVisible();
+    await page.getByRole('button', { name: 'Swap the axes' }).click();
+    await expect(page.getByRole('button', { name: 'Y axis: Heart rate (bpm)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'X axis: Pace (min/km)' })).toBeVisible();
+    await expect(page).toHaveURL(/[?&]ry=heartRate/);
+    // Distribution: the metric at x, none at y (a histogram) or a second metric (a heatmap); its bins its resolution.
+    await tabs.getByRole('tab', { name: 'Distribution' }).click();
+    await expect(page).toHaveURL(/[?&]v=dist/);
+    await expect(page.getByRole('button', { name: 'X axis: Pace (min/km)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Y axis: None' })).toBeVisible();
+    await expect(page.locator('.dist-bar').first()).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Y axis: None' }).click();
+    await page.getByRole('menuitemradio', { name: 'Heart rate (bpm)' }).click();
+    await expect(page).toHaveURL(/[?&]dy=heartRate/);
+    await expect(page.locator('.heat-cell').first()).toBeVisible();
+    await expect(page.locator('.dist-bar')).toHaveCount(0);
+    await page.getByRole('button', { name: /^Y axis: Heart rate/ }).click();
+    await page.getByRole('menuitemradio', { name: 'None' }).click();
+    await page.getByRole('button', { name: 'Resolution: Auto' }).click();
+    await page.getByRole('menuitemradio', { name: '20 bins' }).click();
+    await expect(page).toHaveURL(/[?&]bins=20/);
+    await expect(page.locator('.dist-bar').first()).toBeVisible();
 
-    // Back on Segments after the run (the tab is in the link).
-    await expect(tabs.getByRole('tab', { name: 'Efforts' })).toHaveAttribute('aria-selected', 'true');
-
-    // Saved (scenario "Analysis saved and opened again"): named in the app, kept with its items and tab;
+    // Saved (scenario "Analysis saved and opened again"): named in the app, kept with its items and view;
     // Analysis opened from the menu is empty, and the saved analysis opens as it was.
     await page.getByRole('button', { name: 'Save analysis' }).click();
     const save = page.getByRole('dialog', { name: 'Save analysis' });
@@ -109,7 +118,7 @@ test.describe('Analysis workspace', () => {
     await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
     await page.locator('.sidebar').getByRole('link', { name: /Compare$/ }).click();
     // Empty, an analysis saved: the list of them, no tabs.
-    await expect(page.getByRole('tablist', { name: 'Compare sections' })).toHaveCount(0);
+    await expect(tabs).toHaveCount(0);
     await expect(page.locator('.item-chip')).toHaveCount(0);
     // Listed on the empty screen, each row opening its analysis, with Edit ("jak zapisze to chce open oraz edit");
     // no list of them in the head as well ("nie ma chyba sensu").
@@ -134,7 +143,7 @@ test.describe('Analysis workspace', () => {
     // Opened by a click on its row.
     await saved.getByText('Spring check', { exact: true }).click();
     await expect(page.locator('.item-chip')).toHaveCount(2, { timeout: 30_000 });
-    await expect(tabs.getByRole('tab', { name: 'Efforts' })).toHaveAttribute('aria-selected', 'true');
+    await expect(tabs.getByRole('tab', { name: 'Distribution' })).toHaveAttribute('aria-selected', 'true');
 
     // A saved analysis deleted from its editor in the list of the empty screen, once confirmed in the app.
     await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();

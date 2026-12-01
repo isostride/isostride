@@ -118,16 +118,16 @@ export const CONTENT: Record<Lang, Content> = {
       h2: 'Analysis of metrics',
       lead: 'Every numeric field in the file is a metric: pace, heart rate, cadence, ground contact time, vertical oscillation, step length, power, and whatever else your watch or its apps record, for example COROS Form Power, Garmin stance time balance or the fields of Stryd.',
       rows: [
-        ['A single run', 'Up to four metrics on one chart, with your zones, the laps and the map. Select any part of the run to get its minimum, average and maximum.'],
+        ['A single run', 'Up to four metrics on one chart, with your zones, the laps and the map. Select a part of the run by time or by values, say heart rate between 150 and 160 bpm, and get its statistics; or see how a metric is spread over the run, and one metric against another.'],
         ['Segments', 'A route you run often, the laps of a workout, or a rule you write, such as the fastest 5 minutes with the heart rate above 160. The app finds every occurrence in your runs.'],
-        ['Change over time', 'A metric on one segment across months, with a fitted trend, the variation between efforts and a 95% interval. A change is reported only when it is larger than that variation.'],
-        ['A/B comparison', 'The same segment split by shoes, heart rate sensor, watch or workout type.'],
+        ['Change over time', 'A metric on one segment across months, each effort, run, week or month a point, with a fitted trend and the variation about it; point at the trend for its change a month.'],
+        ['Series', 'The same segment split into series by shoes, heart rate sensor, watch or your own tags, shown over time, as a distribution (a histogram, or a heatmap of two metrics) or as one metric against another.'],
         ['Export', 'Every segment with its metrics and context as CSV.'],
       ],
       shots: [
         ['run', 'A run in IsoStride: pace, heart rate, cadence and ground contact time of an interval session on one chart, with the laps and the map beside it.', 'A run: an interval session of 6 × 1 km, four metrics on one chart, the laps and the route.'],
-        ['trend', 'The Compare screen: the pace and ground contact time of every 1 km repetition over five months, with trend lines and the table of changes.', 'A segment over time: every 1 km repetition over five months, with the trend and the table of changes.'],
-        ['ab', 'The A/B tab of Compare: ground contact time of the 1 km repetitions in two pairs of shoes, with the difference and its interval.', 'A/B: the same repetitions in two pairs of shoes, with the difference, its 95% interval and a warning that the comparison is not a fair one.'],
+        ['trend', 'The Compare screen, Over time: the pace and ground contact time of every 1 km repetition over five months, with the trend lines and the variation about them.', 'A segment over time: every 1 km repetition over five months, with its trend.'],
+        ['ab', 'The Distribution view of Compare: the ground contact time of the 1 km repetitions in three pairs of shoes, their histograms side by side with their means.', 'Distribution: the same repetitions in three pairs of shoes, side by side.'],
       ],
     },
     models: {
@@ -148,7 +148,7 @@ export const CONTENT: Record<Lang, Content> = {
       lead: 'IsoStride is meant to be built on. The code is open, and the models and analyses are ordinary TypeScript modules with tests, not a closed engine. If a model you use is missing, or you want to analyse your data in a way the app does not, you can add it.',
       rows: [
         ['Your own model', <>The performance models are in <code>apps/app/lib/load</code> and <code>lib/curve</code>. A new one is added the same way: it states its inputs and assumptions, and gets its view on the Performance screen.</>],
-        ['Your own analysis', <>Trends, A/B comparisons and their statistics are in <code>lib/compare</code> and <code>lib/stats</code>; the rules that find segments are in <code>lib/blocks</code> and <code>lib/detection</code>.</>],
+        ['Your own analysis', <>The series, trends and their statistics are in <code>lib/compare</code> and <code>lib/stats</code>; the rules that find segments are in <code>lib/blocks</code> and <code>lib/detection</code>.</>],
         ['Your own metrics', 'Nothing to write: every numeric field in a FIT file, also from apps on your watch, becomes a metric by itself.'],
       ],
       invite: {
@@ -223,16 +223,16 @@ export const CONTENT: Record<Lang, Content> = {
       h2: 'Analiza metryk',
       lead: 'Metryką jest każde pole liczbowe w pliku: tempo, tętno, kadencja, czas kontaktu z podłożem, oscylacja pionowa, długość kroku, moc i wszystko inne, co zapisuje Twój zegarek albo zainstalowane na nim aplikacje, na przykład Form Power z COROS, balans czasu kontaktu z Garmina czy pola Stryda.',
       rows: [
-        ['Pojedynczy bieg', 'Do czterech metryk na jednym wykresie, razem z Twoimi strefami, okrążeniami i mapą. Zaznacz dowolny fragment, a zobaczysz jego minimum, średnią i maksimum.'],
+        ['Pojedynczy bieg', 'Do czterech metryk na jednym wykresie, razem z Twoimi strefami, okrążeniami i mapą. Zaznacz fragment biegu w czasie albo po wartościach, na przykład tętno między 150 a 160, i zobacz jego statystyki; albo rozkład metryki w biegu i zależność jednej metryki od drugiej.'],
         ['Segmenty', 'Trasa, którą często biegasz, okrążenia z treningu albo własna reguła, na przykład najszybsze 5 minut przy tętnie powyżej 160. Aplikacja sama znajdzie wszystkie takie fragmenty w Twoich biegach.'],
-        ['Zmiany w czasie', 'Jedna metryka na jednym segmencie przez wiele miesięcy: dopasowany trend, rozrzut między wysiłkami i 95-procentowy przedział. Zmianę widać dopiero wtedy, gdy wyraźnie wychodzi poza ten rozrzut.'],
-        ['Porównanie A/B', 'Ten sam segment w podziale na buty, czujnik tętna, zegarek albo rodzaj treningu.'],
+        ['Zmiany w czasie', 'Jedna metryka na jednym segmencie przez wiele miesięcy, punktem każdy wysiłek, bieg, tydzień albo miesiąc: dopasowany trend i rozrzut wokół niego. Najedź na linię trendu, a zobaczysz zmianę na miesiąc.'],
+        ['Serie', 'Ten sam segment podzielony na serie według butów, czujnika tętna, zegarka albo Twoich tagów, pokazany w czasie, jako rozkład (histogram albo mapa cieplna dwóch metryk) albo jako zależność jednej metryki od drugiej.'],
         ['Eksport', 'Wszystkie segmenty z metrykami i kontekstem w jednym pliku CSV.'],
       ],
       shots: [
         ['run', 'Bieg w IsoStride: tempo, tętno, kadencja i czas kontaktu z podłożem z treningu interwałowego na jednym wykresie, obok okrążenia i mapa.', 'Bieg: interwały 6 × 1 km. Cztery metryki na jednym wykresie, okrążenia i trasa.'],
-        ['trend', 'Ekran Porównaj: tempo i czas kontaktu z podłożem we wszystkich powtórzeniach 1 km z pięciu miesięcy, z liniami trendu i tabelą zmian.', 'Segment w czasie: wszystkie powtórzenia 1 km z pięciu miesięcy, z trendem i tabelą zmian.'],
-        ['ab', 'Zakładka A/B: czas kontaktu z podłożem w powtórzeniach 1 km w dwóch parach butów, z różnicą i jej przedziałem.', 'A/B: te same powtórzenia w dwóch parach butów. Różnica, jej 95-procentowy przedział i ostrzeżenie, że grupy nie są w pełni porównywalne.'],
+        ['trend', 'Ekran Porównaj, widok W czasie: tempo i czas kontaktu z podłożem we wszystkich powtórzeniach 1 km z pięciu miesięcy, z liniami trendu i rozrzutem wokół nich.', 'Segment w czasie: wszystkie powtórzenia 1 km z pięciu miesięcy, z trendem.'],
+        ['ab', 'Widok Rozkład w Porównaj: czas kontaktu z podłożem w powtórzeniach 1 km w trzech parach butów, ich histogramy obok siebie ze średnimi.', 'Rozkład: te same powtórzenia w trzech parach butów, obok siebie.'],
       ],
     },
     models: {
@@ -264,7 +264,7 @@ export const CONTENT: Record<Lang, Content> = {
       lead: 'IsoStride jest pomyślane jako baza do rozbudowy. Kod jest otwarty, a modele i analizy to zwykłe moduły w TypeScripcie z testami, nie zamknięta czarna skrzynka. Brakuje modelu, z którego korzystasz, albo chcesz spojrzeć na dane po swojemu? Możesz to dopisać.',
       rows: [
         ['Własny model', <>Modele wydolności są w <code>apps/app/lib/load</code> i <code>lib/curve</code>. Nowy dodaje się tak samo: opisuje swoje dane wejściowe i założenia, a na ekranie Wydolność dostaje własny widok.</>],
-        ['Własna analiza', <>Trendy, porównania A/B i statystyka są w <code>lib/compare</code> i <code>lib/stats</code>, a reguły wyszukujące segmenty w <code>lib/blocks</code> i <code>lib/detection</code>.</>],
+        ['Własna analiza', <>Serie, trendy i statystyka są w <code>lib/compare</code> i <code>lib/stats</code>, a reguły wyszukujące segmenty w <code>lib/blocks</code> i <code>lib/detection</code>.</>],
         ['Własne metryki', 'Tu nie trzeba nic pisać: każde pole liczbowe z pliku FIT, także z aplikacji na zegarku, samo staje się metryką.'],
       ],
       invite: {

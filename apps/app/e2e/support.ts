@@ -205,7 +205,7 @@ export async function nav(page: Page, name: string): Promise<void> {
   await page.locator('.sidebar').getByRole('link', { name: new RegExp(`${name.replace('/', '\\/')}$`) }).click();
 }
 
-/** May 2026 in one pair of shoes, June in another: the A/B screen can split by shoes. */
+/** May 2026 in one pair of shoes, June in another: Compare's series can split a segment's efforts by shoes. */
 export const GEAR_MAY_JUNE = {
   gear: [
     { id: 'g1', name: 'Shoes May', type: 'shoes', from: '2026-05-01', to: '2026-05-31' },
@@ -220,6 +220,35 @@ export const GEAR_AUTUMN = {
     { id: 'g2', name: 'Shoes Autumn', type: 'shoes', from: '2026-10-01', to: null },
   ],
 };
+
+/** A metric's row in an axis's menu of Compare, by its name ('Pace' for "Pace (min/km)"). */
+const escaped = (s: string) => s.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+const metricRow = (name: string) => new RegExp(`^${escaped(name)}( \\(.*\\))?$`);
+
+/**
+ * On Compare, Over time: the metrics at its Y axis, chosen in the axis's menu (a checkbox each, a chart each), by their names
+ * ('Pace', 'Heart rate'); the others left as they are. The menu is closed again.
+ */
+export async function chooseMetrics(page: Page, names: string[]): Promise<void> {
+  const button = page.locator('.axis-pick.y .axis-menu-button').first();
+  await button.click();
+  const list = page.locator('.axis-menu-list');
+  for (const name of names) {
+    // Checked once the link holds it (m=…): a click, then its state.
+    const box = list.getByRole('checkbox', { name: metricRow(name) });
+    if (!(await box.isChecked())) await box.click();
+    await expect(box).toBeChecked();
+  }
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+}
+
+/** On Compare: opens a view, a tab of the tablist Chart over the card ('Over time', 'Distribution', 'Relation'). */
+export async function compareView(page: Page, name: 'Over time' | 'Distribution' | 'Relation'): Promise<void> {
+  const tab = page.getByRole('tablist', { name: 'Chart' }).getByRole('tab', { name, exact: true });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+}
 
 /** On the Analysis screen, which opens empty: removes whatever a link put there, to start from no item. */
 export async function clearAnalysis(page: Page): Promise<void> {

@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EditButton, Expandable, ItemKey, ReadError, useDataVersion, useMetrics, OverTimeChart, SLOT_COLORS, SLOT_SHAPES, type Marker, type OverTimeGroup, eager } from '@/components';
+import { ChartKindSwitch, EditButton, Expandable, ItemKey, ReadError, useDataVersion, useMetrics, SLOT_COLORS, SLOT_SHAPES, type ChartKind, type Marker, type OverTimeGroup, eager } from '@/components';
 import { RECOMMENDATIONS_PATH, RULE_TOLERANCES, asRule, definitionFromProfile, definitionFromRoute, decodeRule, definitionFromRule, encodeRule, fromRecommendation, readDefinitions, ruleName, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric, type Recommendation, type Rule, ruleOf } from '@/lib/blocks';
 import { instancesInWorker, runInWorker, similarInWorker, useChartSettings, useOpenFolder } from '@/lib/client';
-import { MAX_ITEMS, addItem, lapEfforts, computeTrend, firstUsableMetric, formatItems, instancesCsv, parseItems, runMean, type AnalysisItem } from '@/lib/compare';
+import { MAX_ITEMS, SAVED_PARAM, addItem, viewsOf, type SavedAnalysesFile, computeTrend, firstUsableMetric, formatItems, instancesCsv, parseItems, runMean, type Aggregate, type AnalysisItem, type SeriesEffort } from '@/lib/compare';
+import type { SeriesBy, ViewAxes } from './CompareViews';
 import { PATHS, isOutdated, readJson, readManifest, readRunFile } from '@/lib/fs';
 import { msg, t } from '@/lib/i18n';
 import { readGear, type Gear } from '@/lib/gear';
@@ -17,16 +18,17 @@ import type { BuilderOptions } from '../segments/RuleBuilder';
 import { isUnsaved, keepUnsaved, readUnsaved } from './unsaved';
 
 // The tabs' parts load when the tab is first opened (ADR "Built with React": 200 KB of script per route).
-const AbTab = eager(() => import('./AbTab').then((m) => m.AbTab), () => <div className="card chart muted small" style={{ padding: 18 }}>{t('Loading the A/B comparison…')}</div>);
+/** The views of the segments' efforts: over time, their distribution, one metric against another (and a split of them in two). */
+const CompareViews = eager(() => import('./CompareViews').then((m) => m.CompareViews), () => <div className="card chart muted small" style={{ padding: 18 }}>{t('Reading the runs…')}</div>);
 /** The picker and the sheet that edits a block, loaded when they open. */
 /** The saved analyses: loaded after the screen (requirement "Saved analyses"). */
-const SavedAnalyses = eager(() => import('./SavedAnalyses').then((m) => m.SavedAnalyses));
+// Its room held while it loads, as wide as any of its words: the head's chips beside it never move (Core Web Vitals).
+const SavedAnalyses = eager(() => import('./SavedAnalyses').then((m) => m.SavedAnalyses), () => <div className="saved-analyses" />);
 /** Pin to the Dashboard, in the Over time card's corner: loaded after the screen, as the budget wants. */
 const PinButton = eager(() => import('../dashboard/PinButton').then((m) => m.PinButton));
 const SavedList = eager(() => import('./SavedAnalyses').then((m) => m.SavedList));
 const AddDialog = eager(() => import('./AddDialog').then((m) => m.AddDialog));
 const BlockSheet = eager(() => import('../segments/BlockSheet').then((m) => m.BlockSheet));
-const EffortsPanel = eager(() => import('./EffortsPanel').then((m) => m.EffortsPanel), () => <div className="card muted small" style={{ padding: 18 }}>{t('Loading the efforts…')}</div>);
 
 const DAY = 86_400_000;
 /** The item Analysis opens with: every run, whole (a rule with nothing set). */
@@ -35,8 +37,11 @@ const ALL_RUNS = encodeRule(ruleOf({ type: 'run' }));
 
 /** The sections of the screen, one at a time (requirement "Analysis sections as tabs"). */
 // No pace or power curve here ("czy krzywa tempa i mocy ma sens w analizie segmentow?" ... "usun"): the Performance screen has the best efforts.
-type Tab = 'trends' | 'segments' | 'ab';
-const TABS: [Tab, string][] = [['trends', msg('Trends')], ['segments', msg('Efforts')], ['ab', 'A/B']];
+/**
+ * No tabs (the runner's "zamiast trends, efforts a/b ... przelaczniki roznych wizualizacji"): the kind of view in the link (v=dist,
+ * v=rel; over time when left out), a split in two (split=<field>&sa=<value A>&sb=<value B>&ab=<segment>), the axes swapped (sw=1).
+ * Links of the tabs of before: tab=ab opens the distribution split in two, the others over time.
+ */
 /** The run screen of a run, with a stretch of it selected when one is given. */
 /** A part of a run as a link carries it: <run id>~<from s>~<to s>; null when it is not one. */
 function partOf(text: string | null): { runId: string; from: number; to: number } | null {
@@ -105,7 +110,6 @@ function AnalysisPage() {
     setOptionsRead(true);
     import('../segments/options').then((m) => m.builderOptions(folder, runs)).then(setOptions).catch(() => undefined);
   }, [optionsRead, editing, folder, runs]);
-  const [tableItem, setTableItem] = useState<string | null>(null);
   /** the efforts drawn on the overlay of the Efforts tab, per segment, by key (run:start) */
 
   const load = useCallback(async () => {
@@ -179,8 +183,6 @@ function AnalysisPage() {
   // The runs added whole, on the Efforts tab as one more choice: each run a row, its laps its efforts ("w wysilkach jest pusto").
   const runIds = useMemo(() => items.filter((i) => i.kind === 'run').map((i) => i.id), [items]);
   // i18n-ignore: an id, never shown
-  const RUNS_ITEM = '~runs';
-  const runEfforts = useMemo(() => runIds.flatMap((id) => { const f = files.get(id); return f ? lapEfforts(f, RUNS_ITEM, known.blockKeys) : []; }), [runIds, files, known.blockKeys]);
 
   // The metrics chosen live in the URL too (m=speed,heartRate); none given: the first with a result.
   const firstBlock = blocks[0] ? defId(blocks[0]) : null;
@@ -202,9 +204,8 @@ function AnalysisPage() {
   // A part of a run to compare with the efforts like it (Compare similar on the Run screen, Similar by an
   // effort): similar=<run id>~<from s>~<to s>. Its efforts on the same route and of the same profile are found
   // in the worker and come in as unsaved segments, each only when it finds some; the part stays the
-  // reference (ref=…), marked among their efforts on the Efforts tab, which opens.
+  // reference (ref=…).
   const similar = useMemo(() => partOf(params.get('similar')), [params]);
-  const reference = useMemo(() => partOf(params.get('ref')), [params]);
   const [finding, setFinding] = useState<string | null>(null);
   // What a search found none of is no longer said once something else is added or taken away.
   const counted = useRef(items.length);
@@ -229,17 +230,74 @@ function AnalysisPage() {
       q.delete('similar');
       q.set('ref', `${similar.runId}~${similar.from}~${similar.to}`);
       q.set('items', formatItems(next));
-      q.set('tab', 'segments');
-      if (codes[0]) setTableItem(codes[0]);
       setFinding(add.length ? null : t('No other run passes over this part, and no effort of another run is alike enough.'));
       router.replace(`/compare?${q.toString()}`);
     }).catch((e: unknown) => { if (!(e instanceof DOMException && e.name === 'AbortError')) setFinding(e instanceof Error ? e.message : String(e)); });
     return () => controller.abort();
     // The search follows the part asked for only.
   }, [similar]);
-  // The Rep by rep tab, merged into Efforts ("Połącz w „Wysiłki”"): its links open Efforts.
-  // Links of the tabs gone: Rep by rep opens Efforts, the curve Trends.
-  const tab: Tab = tabParam === 'reps' ? 'segments' : TABS.some(([k]) => k === tabParam) ? (tabParam as Tab) : 'trends';
+  // The kind of view: the link's, or a tab's of before (A/B: the distribution, split).
+  const vParam = params.get('v');
+  const asked: ChartKind = vParam === 'dist' || vParam === 'rel' ? vParam : tabParam === 'ab' ? 'dist' : 'time';
+  // The views of the analysis (views=): the others greyed out; one of them shown whatever the link asks.
+  const views = viewsOf(params.toString());
+  // The description of the saved analysis open (a=), read again as the link changes (saved again, another opened).
+  const openedId = params.get(SAVED_PARAM);
+  const [openedAbout, setOpenedAbout] = useState<string | null>(null);
+  useEffect(() => {
+    if (!openedId) { setOpenedAbout(null); return; }
+    readJson<SavedAnalysesFile>(folder, PATHS.analyses).then((f) => setOpenedAbout(f?.analyses.find((a) => a.id === openedId)?.description ?? null)).catch(() => setOpenedAbout(null));
+  }, [folder, openedId, params]);
+  const kind: ChartKind = views.includes(asked) ? asked : views[0];
+  const setKind = (k: ChartKind) => {
+    if (!views.includes(k)) return;
+    const q = new URLSearchParams(params.toString());
+    q.delete('tab');
+    if (k === 'time') q.delete('v'); else q.set('v', k);
+    router.replace(`/compare?${q.toString()}`);
+  };
+  // What the series are and what a point is (the runner's "series i aggregated by"): series=<field> (the items when left out),
+  // si=<segment> whose efforts a field splits, agg=run|week|month (each effort when left out). The items by default, whatever a
+  // link of before asked (the runner's "w series - domyslnie bez podzialu na buty": split=, tab=ab of the A/B of before).
+  const seriesBy = (params.get('series') ?? 'item') as SeriesBy;
+  const seriesItem = params.get('si');
+  const aggParam = params.get('agg');
+  // The distribution's resolution: bins=10|20|40 (by the number of efforts when left out).
+  const binsParam = Number(params.get('bins'));
+  const bins = [10, 20, 40].includes(binsParam) ? binsParam : null;
+  const by: Aggregate = aggParam === 'run' || aggParam === 'week' || aggParam === 'month' ? aggParam : 'effort';
+  const setParam = (k: string, v: string | null) => {
+    const q = new URLSearchParams(params.toString());
+    for (const old of ['tab', 'split', 'sa', 'sb', 'ab']) q.delete(old);
+    if (kind !== 'time') q.set('v', kind);
+    if (v === null) q.delete(k); else q.set(k, v);
+    router.replace(`/compare?${q.toString()}`);
+  };
+  // The metrics of the axes of a distribution and of a relation, chosen at the axes (the runner's "przycisk przy osi x i y z
+  // wyborami"): dx, dy (a second metric: a heatmap), rx, ry; left out, Over time's first metrics (y the first, x the second; a
+  // link of before with sw=1 the other way).
+  const metricKey = (v: string | null): BlockMetric | null => (v && METRICS.some((x) => x.key === v) ? v : null);
+  const axes: ViewAxes = useMemo(() => {
+    const keys = METRICS.map((x) => x.key);
+    const dx = metricKey(params.get('dx')) ?? metrics[0];
+    const dy = metricKey(params.get('dy'));
+    const other = (k: string | null) => metrics.find((x) => x !== k) ?? keys.find((x) => x !== k) ?? null;
+    const swapped = params.get('sw') === '1' && !params.has('rx') && !params.has('ry');
+    let ry = metricKey(params.get('ry')) ?? metrics[0];
+    let rx = metricKey(params.get('rx')) ?? other(ry);
+    if (rx === ry) rx = other(ry);
+    if (swapped && rx) [rx, ry] = [ry, rx];
+    return { dx, dy: dy !== dx ? dy : null, rx, ry };
+  }, [params, metrics, METRICS]);
+  /** Every metric a view takes: Over time's and the axes'. */
+  const used = useMemo(() => [...new Set([...metrics, axes.dx, axes.dy, axes.rx, axes.ry].filter((k): k is BlockMetric => !!k))], [metrics, axes]);
+  const setAxes = (next: Partial<ViewAxes>) => {
+    const q = new URLSearchParams(params.toString());
+    q.delete('sw');
+    for (const [k, v] of Object.entries(next)) { if (v === undefined) continue; if (v === null) q.delete(k); else q.set(k, v); }
+    router.replace(`/compare?${q.toString()}`);
+  };
+  const swap = () => setAxes({ rx: axes.ry, ry: axes.rx ?? undefined });
   // The form, a tab of Analysis at first, is the Performance screen: its old links open there.
   useEffect(() => { if (tabParam === 'form') router.replace('/performance?tab=load'); }, [tabParam, router]);
   // The A/B screen's old links (/compare?def=…, before A/B was a tab here) open A/B on that segment.
@@ -247,19 +305,6 @@ function AnalysisPage() {
   useEffect(() => {
     if (legacyDef) router.replace(`/compare?items=b:${encodeURIComponent(legacyDef)}:0&tab=ab&ab=${encodeURIComponent(legacyDef)}`);
   }, [legacyDef, router]);
-  const setTab = (k: Tab) => {
-    const q = new URLSearchParams(params.toString());
-    if (k === 'trends') q.delete('tab'); else q.set('tab', k);
-    router.replace(`/compare?${q.toString()}`);
-  };
-  // The item the A/B tab splits, in the URL (ab=<item id>); the first block or rule when left out.
-  const abChosen = params.get('ab');
-  const chooseAb = (id: string) => {
-    const q = new URLSearchParams(params.toString());
-    q.set('ab', id);
-    router.replace(`/compare?${q.toString()}`);
-  };
-  /** The link of this screen on the A/B tab, splitting an item. */
 
   const color = (i: AnalysisItem) => SLOT_COLORS[i.slot % SLOT_COLORS.length];
   const shape = (i: AnalysisItem) => SLOT_SHAPES[i.slot % SLOT_SHAPES.length];
@@ -270,28 +315,57 @@ function AnalysisPage() {
   };
 
   /** Each metric's trends of the blocks added. */
-  const trendsBy = useMemo(() => new Map(metrics.map((mt) => [mt, new Map(blocks.map((i) => [i.id, computeTrend(all, i.kind === 'rule' ? ruleId(i.id) : i.id, mt, {}, corrected)]))])), [all, blocks, metrics, corrected]);
+  // The values evened out to the same pace (the runner's choice, on unless pace=raw), but never in a relation: its axis may be the
+  // pace itself, whose bond with the metric the evening out takes away ("czy ma sens w compare?").
+  const evened = corrected && kind !== 'rel';
+  const trendsBy = useMemo(() => new Map(used.map((mt) => [mt, new Map(blocks.map((i) => [i.id, computeTrend(all, i.kind === 'rule' ? ruleId(i.id) : i.id, mt, {}, evened)]))])), [all, blocks, used, evened]);
 
-  const groupsFor = (metric: BlockMetric): OverTimeGroup[] => items.flatMap((i): OverTimeGroup[] => {
+  /** An item's group of the Over time chart of a metric: a segment's efforts with its trend lines, a run's average. */
+  const overTimeOf = (i: AnalysisItem, metric: BlockMetric): OverTimeGroup | null => {
     const base = { key: i.id, label: label(i), color: color(i), shape: shape(i) };
     if (i.kind !== 'run') {
       const tr = trendsBy.get(metric)?.get(i.id);
-      if (!tr) return [];
-      return [{
+      if (!tr) return null;
+      return {
         ...base,
-        points: tr.series.flatMap((s) => s.points.map((p) => ({ t: Date.parse(p.date), v: corrected ? p.corrected : p.raw, instance: p.instance, note: t('minute {minute} of the run', { minute: p.instance.context.before.minuteOfRun }), href: runHref(p.instance.runId, p.instance.start, p.instance.end) }))),
+        points: tr.series.flatMap((s) => s.points.map((p) => ({ t: Date.parse(p.date), v: evened ? p.corrected : p.raw, instance: p.instance, note: t('minute {minute} of the run', { minute: p.instance.context.before.minuteOfRun }), href: runHref(p.instance.runId, p.instance.start, p.instance.end) }))),
         fits: tr.series.flatMap((s) => {
           if (!s.fit) return [];
           const t0 = Date.parse(s.points[0].date);
           const t1 = Date.parse(s.points[s.points.length - 1].date);
           return [{ t0, t1, v0: s.fit.intercept, v1: s.fit.intercept + s.fit.slope * ((t1 - t0) / DAY), noise: s.noise }];
         }),
-      }];
+      };
     }
     const f = files.get(i.id);
     const v = f ? runMean(f, metric) : null;
-    return f && v !== null ? [{ ...base, points: [{ t: Date.parse(f.startTime), v, note: t('average of the run'), href: runHref(f.id) }], fits: [] }] : [];
-  });
+    return f && v !== null ? { ...base, points: [{ t: Date.parse(f.startTime), v, note: t('average of the run'), href: runHref(f.id) }], fits: [] } : null;
+  };
+  const groupsFor = (metric: BlockMetric): OverTimeGroup[] => items.flatMap((i) => { const g = overTimeOf(i, metric); return g ? [g] : []; });
+  /** The items as the views take them, and an item's efforts of a metric (a run's average for a run added whole). */
+  const viewItems = items.map((i) => ({ id: i.id, defId: i.kind === 'run' ? null : defId(i), label: label(i), color: color(i), shape: shape(i) }));
+  /** An item's efforts with each metric's value (corrected for pace when chosen); a run added whole, its averages. */
+  const effortsOf = useCallback((vi: { id: string }): SeriesEffort[] => {
+    const i = items.find((x) => x.id === vi.id);
+    if (!i) return [];
+    if (i.kind === 'run') {
+      const f = files.get(i.id);
+      return f ? [{ id: `run:${f.id}`, runId: f.id, t: Date.parse(f.startTime), values: Object.fromEntries(used.map((mt) => [mt, runMean(f, mt)])) }] : [];
+    }
+    const byId = new Map<string, SeriesEffort>();
+    for (const mt of used) {
+      for (const s of trendsBy.get(mt)?.get(i.id)?.series ?? []) {
+        for (const p of s.points) {
+          const e = byId.get(p.instance.id) ?? { id: p.instance.id, runId: p.instance.runId, t: Date.parse(p.date), values: {} };
+          e.values[mt] = evened ? p.corrected : p.raw;
+          byId.set(p.instance.id, e);
+        }
+      }
+    }
+    return [...byId.values()].sort((a, b) => a.t - b.t);
+  }, [items, files, used, trendsBy, evened]);
+  const instances = useMemo(() => new Map(all.map((i) => [i.id, i])), [all]);
+  const instanceOf = useCallback((id: string) => instances.get(id), [instances]);
 
   // The analysis as its Dashboard widget keeps it: its items and metrics.
   const pinQuery = `items=${formatItems(items)}&m=${metrics.join(',')}`;
@@ -352,7 +426,6 @@ function AnalysisPage() {
 
   if (!loaded) return <div className="page wide-page"><div className="page-head"><h1>{t('Compare')}</h1></div>{failed && <ReadError onRetry={reload} />}</div>;
 
-  const titleOf = (runId: string) => runs.find((r) => r.id === runId)?.title ?? null;
   const computing = items.some((i) => i.kind === 'rule' && !adhoc.has(i.id));
   const editingDef = editing ? defOf(editing) : null;
 
@@ -361,26 +434,10 @@ function AnalysisPage() {
       <div className="page-head">
         <h1>{t('Compare')}</h1>
         <span className="spacer" />
-        {busy && <span className="chip">⟳ {busy}…</span>}
-        <SavedAnalyses folder={folder} query={params.toString()} labels={items.map(label)} hasItems={items.length > 0} onOpen={(q) => router.replace(`/compare${q ? `?${q}` : ''}`)} />
-        {blocks.length > 0 && <button className="btn" onClick={exportCsv}>{t('Export CSV')}</button>}
-        {/* At the right of the head, as New segment on Segments ("add segment or run daj po prawej tak samo jak w segments"). */}
-        <button className="btn primary" disabled={items.length >= MAX_ITEMS || !!busy} onClick={() => setAdding(true)}>{t('+ Add segment or run')}</button>
-      </div>
-
-      {outdated && (
-        <div className="banner warn">
-          {t('These results were computed by an older version of the app, so some metrics (such as efficiency) are missing.')} <Link href="/">{t('Recompute on the Runs screen')}</Link> {t('to bring them up to date.')}
-        </div>
-      )}
-
-      {/* What is compared, apart from the tabs that show it ("filtry sie zlewaja z podstronami"): the data, then the metrics
-          and how the values are read, one choice for Trends, Efforts and A/B. */}
-      {items.length > 0 && (
-        <section className="card analysis-filters" aria-label={t('What is compared')}>
-          <div className="filter-row">
-            <span className="filter-label">{t('Data')}</span>
-            <div className="items-bar">
+        {/* What is compared, in the head at the left of Save analysis (the runner's "przenies wyzej na lewo od save analysis"): the
+            segments and runs added, each named, edited, saved or taken away. */}
+        {items.length > 0 && (
+          <div className="items-bar head-items" role="group" aria-label={t('What is compared')}>
             {items.map((i) => (
               <span key={i.id} className="item-chip">
                 <ItemKey shape={shape(i)} color={color(i)} />
@@ -391,18 +448,20 @@ function AnalysisPage() {
               </span>
             ))}
             {items.length >= MAX_ITEMS && <span className="muted small">{t('Up to {n} at once.', { n: MAX_ITEMS })}</span>}
-            </div>
           </div>
-          <div className="filter-row">
-            <span className="filter-label">{t('Metrics')}</span>
-            <div className="metric-picker" role="group" aria-label={t('Metrics')}>
-              {METRICS.map((x) => <button key={x.key} className={`pill ${metrics.includes(x.key) ? 'on' : ''}`} aria-pressed={metrics.includes(x.key)} title={x.name} onClick={() => toggleMetric(x.key)}>{x.short}</button>)}
-            </div>
-            <label className="setting inline pace-even" title={t('Each value moved to the segment’s mean pace, by how the metric goes with the pace beside the passing of time (in A/B: inside each group): what is left is what the pace does not explain (technique, form). A pace itself is never moved, and nothing is when pace and time cannot be told apart.')}>
-              <input type="checkbox" checked={corrected} onChange={(e) => setCorrected(e.target.checked)} /> {t('Even out to the same pace')}
-            </label>
-          </div>
-        </section>
+        )}
+        {busy && <span className="chip">⟳ {busy}…</span>}
+        <SavedAnalyses folder={folder} query={params.toString()} labels={items.map(label)} hasItems={items.length > 0} onOpen={(q) => router.replace(`/compare${q ? `?${q}` : ''}`)} />
+        {/* There as soon as anything is compared, usable once a segment is: the head's chips never move (Core Web Vitals). */}
+        {items.length > 0 && <button className="btn" disabled={!blocks.length} onClick={exportCsv}>{t('Export CSV')}</button>}
+        {/* At the right of the head, as New segment on Segments ("add segment or run daj po prawej tak samo jak w segments"). */}
+        <button className="btn primary" disabled={items.length >= MAX_ITEMS || !!busy} onClick={() => setAdding(true)}>{t('+ Add segment or run')}</button>
+      </div>
+
+      {outdated && (
+        <div className="banner warn">
+          {t('These results were computed by an older version of the app, so some metrics (such as efficiency) are missing.')} <Link href="/">{t('Recompute on the Runs screen')}</Link> {t('to bring them up to date.')}
+        </div>
       )}
 
       {/* No analysis chosen: no tabs to show nothing ("zobacz co widze gdy nie wybiore zadnej analizy"); the analyses saved, then a start. */}
@@ -420,50 +479,33 @@ function AnalysisPage() {
       )}
 
       {items.length > 0 && <>
-        {/* The progress stands in the row of the tabs, which keeps its height: nothing below moves (Core Web Vitals). */}
-        <div className="tabs-row">
-          <div className="tabs analysis-tabs" role="tablist" aria-label={t('Compare sections')}>
-            {TABS.map(([k, name]) => (
-              <button key={k} type="button" role="tab" id={`tab-${k}`} aria-controls={tab === k ? `panel-${k}` : undefined} aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(name)}</button>
-            ))}
-          </div>
-          {progress && (
+        {/* The progress stands in a row of its own, which keeps its height: nothing below moves (Core Web Vitals). */}
+        {progress && (
+          <div className="tabs-row">
             <span className="tabs-progress" role="status" aria-label={progress.total ? t('Reading the runs: {done} of {total}', { done: progress.done, total: progress.total }) : t('Reading the runs: {done} of all', { done: progress.done })}>
               <span className="progress"><span style={{ width: progress.total ? `${(100 * progress.done) / progress.total}%` : '3%' }} /></span>
               {/* No count that changes as it goes: a text that changes its width moves (layout shift 0); the bar shows how far, the label says it. */}
               <span className="muted small" aria-hidden="true">{t('Reading the runs…')}</span>
             </span>
-          )}
+          </div>
+        )}
+        {/* The kinds of view as the screen's tabs over the card, as Performance's (the runner's "te 3 przyciski ... daj horyzontalnie
+            nad wykresami", "chodzi mi o to"). */}
+        <div className="view-row">
+          <ChartKindSwitch vertical={false} kind={kind} onKind={setKind} timeName={t('Over time')} off={(['time', 'dist', 'rel'] as ChartKind[]).filter((k) => !views.includes(k))} />
+          {/* The open analysis's description, beside its views ("dodaj opisy do analiz"). */}
+          {openedAbout && <p className="analysis-about muted small">{openedAbout}</p>}
         </div>
-        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="analysis-panel">
+        <div className="analysis-panel">
           {finding && <div className="card empty" role="status">{finding}</div>}
-          {items.length > 0 && tab === 'trends' && (
-            <>
-              <Expandable className="card chart pin-host" title={t('Over time')}>
-                <PinButton folder={folder} kind="compare" target={pinQuery} name={t('Over time · {items}', { items: items.map(label).join(', ') })} />
-                <h3 className="chart-title">{t('Over time')} <span className="muted">· {t("each segment's efforts with its trend line, each run's average")}</span></h3>
-                {/* While a rule's segments are read, the charts' room is kept, so nothing below moves when they come. */}
-                {computing && <div className="chart-loading muted small" style={{ height: metrics.length > 1 ? metrics.length * 228 + (metrics.length - 1) * 21 : 318 }}>{t('Reading the runs…')}</div>}
-                {!computing && groupsByMetric.map(({ mt, groups }, k) => (
-                  <div key={mt} className="stacked">
-                    <div className="metric-head" style={{ paddingLeft: 52 }}><span className="metric-title">{view(mt).short}<span className="muted"> · {view(mt).name.replace(/^.*\((.*)\)$/, '$1')}</span></span></div>
-                    <OverTimeChart title={view(mt).name} groups={groups} format={view(mt).fmt} tick={view(mt).tick} minSpan={view(mt).minSpan} invert={view(mt).invert} markers={markers}
-                      domain={domain} join={joinPoints} fit={trendLine} labels={k === 0} height={metrics.length > 1 ? 210 : 300} />
-                  </div>
-                ))}
-                <div className="chart-note">{t("Thin line: the points in date order. Thick line: the fitted trend through the runs, its band the noise about it (±1 standard deviation of the runs from the line). Click a point to open its run.")}</div>
-              </Expandable>
-
-              {/* No table of changes under the charts ("ok usun mi to wogole z dolu"): the Efforts tab has the changes by run. */}
-            </>
-          )}
-          {items.length > 0 && tab === 'segments' && (blocks.length > 0 || runIds.length > 0) && (
-            <EffortsPanel blocks={[...blocks.map((i) => ({ id: i.id, defId: defId(i), label: label(i) })), ...(runIds.length ? [{ id: RUNS_ITEM, defId: RUNS_ITEM, label: t('The runs added, lap by lap') }] : [])]} item={tableItem} onItem={setTableItem} all={runEfforts.length ? [...all, ...runEfforts] : all} metric={metrics[0]} metrics={metrics}
-              reference={reference} titleOf={titleOf} computing={computing} handle={handle} folder={folder} />
-          )}
-          {items.length > 0 && tab === 'ab' && (
-            <AbTab items={blocks.map((i) => ({ id: i.id, defId: defId(i), label: label(i) }))} all={all} chosen={abChosen} onChoose={chooseAb} computing={computing} corrected={corrected} metrics={metrics} />
-          )}
+          {/* One card, its views at its left (the runner's "zamiast trends, efforts a/b ... przelaczniki roznych wizualizacji"). */}
+          <Expandable className="card chart pin-host compare-card" title={t('Compare')}>
+            <PinButton folder={folder} kind="compare" target={pinQuery} name={t('Over time · {items}', { items: items.map(label).join(', ') })} />
+            <CompareViews items={viewItems} metrics={metrics} onToggleMetric={toggleMetric} axes={axes} onAxes={setAxes} kind={kind} onSwap={swap} evened={corrected} onEvened={setCorrected}
+              seriesBy={seriesBy} onSeriesBy={(s) => setParam('series', s === 'item' ? null : s)} seriesItem={seriesItem} onSeriesItem={(id) => setParam('si', id)}
+              by={by} onBy={(a) => setParam('agg', a === 'effort' ? null : a)} bins={bins} onBins={(b) => setParam('bins', b === null ? null : String(b))}
+              effortsOf={effortsOf} instanceOf={instanceOf} markers={markers} domain={domain} join={joinPoints} fit={trendLine} computing={computing} />
+          </Expandable>
         </div>
       </>}
 

@@ -23,6 +23,112 @@ async function shown(page: Page): Promise<[number, number] | null> {
 }
 
 test.describe('Run chart', () => {
+  test('Distribution and relation of the metrics', async ({ page }) => {
+    // The chart's kind ("dodaj mozliwosc zmiany wykresu ... 1. distribution ... 2. zaleznosc metryki od metryki"): each metric's
+    // histogram in its band; one metric against another, each bin its mean ± SD; both in the link, kept by a reload.
+    await openRun(page);
+    const kinds = page.getByRole('radiogroup', { name: 'Chart' });
+    await kinds.getByRole('radio', { name: 'Distribution' }).click();
+    const dist = page.getByRole('img', { name: /^Distribution · / });
+    await expect(dist.locator('.dist-band')).toHaveCount(4);
+    expect(await dist.locator('.dist-bar').count()).toBeGreaterThan(10);
+    await expect.poll(() => new URL(page.url()).searchParams.get('c')).toBe('dist');
+    await kinds.getByRole('radio', { name: 'Relation' }).click();
+    // The two metrics shown first, the first on y ("przy wybranych 2 metrykach wykres x-y automatycznie je wybiera"); only a swap.
+    const rel = page.getByRole('img', { name: 'Pace against Heart rate' });
+    await expect(rel).toBeVisible();
+    expect(await rel.locator('.rel-bin').count()).toBeGreaterThan(2);
+    await page.getByRole('button', { name: 'Swap the axes' }).click();
+    await expect(page.getByRole('img', { name: 'Heart rate against Pace' })).toBeVisible();
+    await expect.poll(() => new URL(page.url()).searchParams.get('c')).toBe('rel~speed~heartRate');
+    await page.reload();
+    await expect(page.getByRole('img', { name: 'Heart rate against Pace' })).toBeVisible();
+    await page.getByRole('radiogroup', { name: 'Chart' }).getByRole('radio', { name: 'Over the run' }).click();
+    await expect(page.getByRole('img', { name: /^Run metrics · / })).toBeVisible();
+  });
+
+  test('Selection by values', async ({ page }) => {
+    // The top line of the heart rate's band dragged down (the runner's "przesuwania linii poziomowej, gora i dol, tak aby przyciac
+    // selection ... nie w osi x tylko y"): the moments under it kept, lit on the chart, their statistics, the range in the link.
+    const chart = await openRun(page);
+    const hit = page.locator('.y-handle[data-metric="heartRate"][data-edge="top"] .y-hit');
+    const b = (await hit.boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2, b.y + 25, { steps: 5 });
+    await page.mouse.up();
+    const chip = page.locator('.value-range');
+    await expect(chip).toHaveText(/^HR: ≤ \d+ bpm ×$/);
+    await expect(page.locator('.range-stats h3')).toHaveText('Selection');
+    expect(await page.locator('.run-kept-bar').count()).toBeGreaterThan(0);
+    // Clear selection shows for a selection by values too.
+    await expect(page.locator('.clear-corner')).toBeVisible();
+    expect(await page.locator('.route-kept').count()).toBeGreaterThan(0);
+    await expect.poll(() => new URL(page.url()).searchParams.get('y')).toMatch(/^heartRate~~\d+(\.\d+)?$/);
+    // Fewer minutes than the whole run, each within the range: the highest heart rate kept not above it.
+    const max = Number((await chip.textContent())!.match(/\d+/)![0]);
+    await expect(page.getByRole('table', { name: 'Statistics' }).getByRole('row', { name: /^Heart rate/ })).toBeVisible();
+    const kept = await page.locator('.stat-cell[data-metric="heartRate"][data-stat="max"]').textContent();
+    expect(Number(kept!.match(/\d+/)![0])).toBeLessThanOrEqual(max);
+    // A stretch selected on the chart still selects, within the range; × takes the range off.
+    const c = (await chart.boundingBox())!;
+    await page.mouse.move(c.x + c.width * 0.4, c.y + c.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(c.x + c.width * 0.6, c.y + c.height * 0.5, { steps: 5 });
+    await page.mouse.up();
+    await expect(page.locator('.clear-corner')).toBeVisible();
+    // The stretch a chip of its own, as the ranges are ("tak samo pokazuj selection czasowe ... jako tabletka").
+    await expect(page.locator('.time-range')).toHaveText(/^\d+:\d\d–\d+:\d\d ×$/);
+    // × takes the range off, the stretch stays; Clear selection takes off both.
+    await chip.click();
+    await expect(chip).toHaveCount(0);
+    await expect(page.locator('.run-kept-bar')).toHaveCount(0);
+    await expect(page.locator('.range-stats h3')).toHaveText('Selection');
+    await page.locator('.clear-corner').click();
+    await expect(page.locator('.range-stats h3')).toHaveText('Whole run');
+    await expect(page.locator('.clear-corner')).toHaveCount(0);
+    // A zone clicked at the left of its band selects its range ("gdy klikne na zakres ktory jest pokazany po lewej stronie
+    // wykresu to automatycznie tworzy sie selekcja"); clicked again, it is taken off.
+    const zones = page.locator('.zone-pick[data-metric="heartRate"]');
+    await zones.nth(0).locator('.zone-pick-rail').first().click();
+    await expect(chip).toHaveCount(1);
+    await expect(zones.nth(0)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.range-stats h3')).toHaveText('Selection');
+    // A second zone picked too ("dzieki temu moge zaznaczyc kilka"): both kept, one chip for the metric; each dropped by its own click.
+    await zones.nth(1).locator('.zone-pick-rail').first().click();
+    await expect(zones.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(zones.nth(0)).toHaveAttribute('aria-pressed', 'true');
+    await expect(chip).toHaveCount(1);
+    await zones.nth(0).locator('.zone-pick-rail').first().click();
+    await expect(zones.nth(0)).toHaveAttribute('aria-pressed', 'false');
+    await expect(zones.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await zones.nth(1).locator('.zone-pick-rail').first().click();
+    await expect(chip).toHaveCount(0);
+    // The rail at the right picks the same zone ("po prawej strony tak samo").
+    await zones.nth(1).locator('.zone-pick-rail.right').click();
+    await expect(zones.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await zones.nth(1).locator('.zone-pick-rail.right').click();
+    await expect(chip).toHaveCount(0);
+    // A stretch's chip takes the stretch off.
+    await page.locator('.lap-bar').nth(1).click();
+    await page.locator('.time-range').click();
+    await expect(page.locator('.time-range')).toHaveCount(0);
+    await expect(page.locator('.range-stats h3')).toHaveText('Whole run');
+    // A metric taken off the chart takes its range with it ("odznaczenie metryki powinno czyscic selekcje na tej metryce").
+    await zones.nth(1).locator('.zone-pick-rail').first().click();
+    await expect(chip).toHaveCount(1);
+    const picker = page.getByRole('group', { name: 'Metrics shown' });
+    await picker.getByRole('button', { name: 'Heart rate' }).click();
+    await expect(chip).toHaveCount(0);
+    await expect.poll(() => new URL(page.url()).searchParams.get('y')).toBeNull();
+    await picker.getByRole('button', { name: 'Heart rate' }).click();
+    await expect(chip).toHaveCount(0);
+    // One metric stays on the chart at least ("chce aby na wykresie byla zawsze przynajmniej jedna"): the last one cannot be turned off.
+    for (const name of ['Heart rate', 'Cadence', 'Ground contact time']) await picker.getByRole('button', { name, exact: true }).click();
+    await expect(picker.getByRole('button', { name: 'Pace', exact: true })).toBeDisabled();
+    await expect(chart.locator('.run-line')).toHaveCount(1);
+  });
+
   test('Run left right after a change', async ({ page }) => {
     // The next screen slow to load (its prefetch too): the link of the run, written a quarter of a second
     // after the change, does not keep the browser on the run.
@@ -235,8 +341,9 @@ test.describe('Run chart', () => {
     await expect(stats.getByRole('row', { name: /^Heart rate/ }).locator('.trend-cell')).toHaveText(/^[+−]\d+ bpm$/);
     await expect(page.locator('.sel-figures [data-figure="hrDrift"] dd')).toHaveText(/^[+−]\d+\.\d %$/);
     await page.mouse.move(0, 0);
-    // The statistics' head holds no button, only Compare similar, which leads to Compare (Clear selection is at the top right of the chart).
-    await expect(page.locator('.range-stats').getByRole('button')).toHaveCount(0);
+    // The statistics' head holds the stretch's chip (× takes it off) and Compare similar, which leads to Compare (Clear selection is at the top right of the chart).
+    await expect(page.locator('.range-stats').getByRole('button')).toHaveCount(1);
+    await expect(page.locator('.range-stats').getByRole('button', { name: /^Remove the selected stretch / })).toBeVisible();
     await expect(page.locator('.range-stats').getByRole('link', { name: 'Compare similar' })).toHaveAttribute('href', /^\/compare\?similar=/);
     await expect(page.locator('.run-board').getByRole('button', { name: 'Clear selection' })).toBeVisible();
 
@@ -532,6 +639,11 @@ test.describe('Back to the previous screen', () => {
     const dialog = page.getByRole('dialog', { name: 'Run chart, expanded' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('img', { name: /^Run metrics · / })).toBeVisible();
+    // Its statistics under it ("w trybie pelnoekranowym wykresu runa .. nie ma statstyk... dodaj je na dole"), the whole of it on the screen.
+    const fullStats = dialog.getByRole('region', { name: 'Statistics' });
+    await expect(fullStats).toBeVisible();
+    await expect(fullStats.locator('[data-figure="distance"] dd')).toHaveText(/\d/);
+    await expect.poll(() => dialog.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(1);
     await expect.poll(async () => (await chart.boundingBox())!.width).toBeGreaterThan(before + 200);
     expect((await dialog.boundingBox())!.width).toBeGreaterThan(1400);
     // A range chosen there stays chosen when it is closed: it is the same chart.

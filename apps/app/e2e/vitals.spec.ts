@@ -3,7 +3,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { addFromPicker, chooseFolder, fakeFolderPicker, fitFiles, importAll, openRun, putFitFiles, recordMeasure } from './support';
+import { addFromPicker, chooseFolder, chooseMetrics, fakeFolderPicker, fitFiles, importAll, openRun, putFitFiles, recordMeasure } from './support';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXPORT = path.join(ROOT, '.next-build');
@@ -73,19 +73,20 @@ test.describe('Core Web Vitals met', () => {
       rows.push(`${name}: LCP ${Math.round(v.LCP)} ms, CLS ${v.CLS.toFixed(3)}, TBT ${Math.round(v.TBT)} ms, JS ${kb} KB`);
       worst.lcp = Math.max(worst.lcp, v.LCP); worst.cls = Math.max(worst.cls, v.CLS); worst.tbt = Math.max(worst.tbt, v.TBT); worst.scriptKB = Math.max(worst.scriptKB, kb);
     }
-    // INP in the journeys' interactions: the trend's metric and filter, the A/B split.
+    // INP in the journeys' interactions: the trend's metrics and the same pace, the A/B split (series in Distribution).
     await page.goto(analysis);
     await page.getByRole('heading', { level: 1, name: 'Compare' }).waitFor();
-    for (const m of ['Pace', 'Heart rate', 'Cadence', 'Pace']) {
-      const b = page.getByRole('button', { name: m, exact: true });
-      if (await b.count()) await b.click();
-    }
-    await page.getByRole('checkbox', { name: 'Even out to the same pace' }).click();
+    await chooseMetrics(page, ['Pace', 'Heart rate', 'Cadence']);
+    await page.getByRole('checkbox', { name: 'Same pace' }).click();
     worst.inp = Math.max(worst.inp, (await vitals(page)).INP);
-    await page.goto(`${analysis}&tab=ab`);
-    const abMetrics = page.getByRole('group', { name: 'Metrics', exact: true });
-    await abMetrics.waitFor();
-    for (const m of ['Pace', 'Heart rate', 'Ground contact']) await abMetrics.getByRole('button', { name: m, exact: true }).click();
+    await page.goto(`${analysis}&v=dist`);
+    const series = page.getByRole('combobox', { name: 'Series', exact: true });
+    await series.waitFor();
+    await series.selectOption({ index: (await series.locator('option').count()) - 1 });
+    await page.getByRole('button', { name: /^X axis: / }).click();
+    await page.getByRole('menuitemradio', { name: /^Heart rate/ }).click();
+    await page.getByRole('button', { name: /^Y axis: / }).click();
+    await page.getByRole('menuitemradio', { name: /^Ground contact/ }).click();
     worst.inp = Math.max(worst.inp, (await vitals(page)).INP);
     // The run chart: a metric off and on, the scale of another, a lap selected and zoomed to, the selection closed.
     await page.goto('/');

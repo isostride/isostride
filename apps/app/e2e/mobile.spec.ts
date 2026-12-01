@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test, type Page } from '@playwright/test';
-import { addFromPicker, fakeFolderPicker, fitFiles, nav, putFitFiles, recordMeasure, goToStep } from './support';
+import { addFromPicker, compareView, fakeFolderPicker, fitFiles, nav, putFitFiles, recordMeasure, goToStep } from './support';
 
 // A phone: its width, a touch screen (requirement "Layout that fits a phone").
 test.use({ ...devices['Pixel 7'] });
@@ -151,14 +151,17 @@ test.describe('Layout that fits a phone', () => {
     await check('Segments · new segment', true);
     await page.keyboard.press('Escape');
 
-    // Analysis: each tab; the picker is a sheet over the bars.
+    // Analysis: each view, the Y axis's menu open; the picker is a sheet over the bars.
     await nav(page, 'Compare');
     await addFromPicker(page, 'All runs');
     await page.locator('.item-chip').first().waitFor({ timeout: 30_000 });
-    await check('Compare · Trends', true);
-    for (const tab of ['Efforts', 'A/B']) {
-      await page.getByRole('tab', { name: tab }).click();
-      await check(`Compare · ${tab}`);
+    await check('Compare · Over time', true);
+    await page.locator('.axis-pick.y .axis-menu-button').first().click();
+    await check('Compare · Over time · Y axis');
+    await page.keyboard.press('Escape');
+    for (const view of ['Distribution', 'Relation'] as const) {
+      await compareView(page, view);
+      await check(`Compare · ${view}`);
     }
     await page.getByRole('button', { name: '+ Add segment or run' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add segment or run' });

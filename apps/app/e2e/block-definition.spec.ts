@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addField, addFromPicker, goToStep, saveSegment, clearAnalysis, fitFiles, headGap, importAll, nav, openPicker, openRun, openWithFolder, setChart, showList } from './support';
+import { addField, addFromPicker, chooseMetrics, compareView, goToStep, saveSegment, clearAnalysis, fitFiles, headGap, importAll, nav, openPicker, openRun, openWithFolder, setChart, showList } from './support';
 
 test.describe('Accept or reject recommendation', () => {
   test('Accept recommendation', async ({ page }) => {
@@ -86,64 +86,29 @@ test.describe('Definition from selection', () => {
     await expect(page.locator('.range-stats h3')).toHaveText('Selection');
 
     // Similar efforts (scenario "Similar segments found and overlaid"), compared in Compare: Compare similar
-    // on the run brings the same route and the same profile as unsaved segments, the Efforts tab open.
+    // on the run brings the same route and the same profile as unsaved segments, Over time open.
     await page.getByRole('link', { name: 'Compare similar' }).click();
     await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible();
-    const sections = page.getByRole('tablist', { name: 'Compare sections' });
-    await expect(sections.getByRole('tab')).toHaveText(['Trends', 'Efforts', 'A/B']);
+    const views = page.getByRole('tablist', { name: 'Chart' });
+    await expect(views.getByRole('tab')).toHaveText(['Over time', 'Distribution', 'Relation']);
     const route = page.locator('.item-chip', { hasText: /^Same route as \w{3} \d+, 2026 · \d\.\d km/ });
     const profileChip = page.locator('.item-chip', { hasText: /^Same profile as / });
     await expect(route).toHaveCount(1, { timeout: 60_000 });
     await expect(profileChip).toHaveCount(1);
     await expect(route.getByRole('button', { name: 'Save' })).toBeVisible();
-    await expect(sections.getByRole('tab', { selected: true })).toHaveText('Efforts');
-    // Its efforts, the selection marked among them; it and the two newest others drawn over each other by distance.
-    const efforts = page.getByRole('table', { name: 'Efforts by run' });
-    // Read in the worker: the table fills once the efforts are found, the selection's run open, the selection marked; every run opened, each effort at a like pace (within 10 %).
-    await expect.poll(() => efforts.locator('tbody tr.reps-run-row').count(), { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
-    await expect(efforts.locator('tr.reference')).toHaveCount(1);
-    await expect(efforts.locator('tr.reference')).toContainText('your selection');
-    for (const toggle of await efforts.getByRole('button', { expanded: false }).all()) await toggle.click();
-    const paceCells = await efforts.locator('tbody tr.reps-rep-row').evaluateAll((rows) => rows.map((r) => ({ ref: r.classList.contains('reference'), text: r.children[2]?.textContent ?? '' })));
-    const paces = paceCells.map((c) => { const m = c.text.match(/(\d+):(\d\d)/)!; return { ref: c.ref, p: Number(m[1]) * 60 + Number(m[2]) }; });
-    const own = paces.find((x) => x.ref)!.p;
-    expect(paces.every((x) => Math.abs(x.p / own - 1) <= 0.12)).toBe(true);
-    // Drawn on a chart as rich as the run's, by the toggle (the chart alone): its runs chosen above it, at first the
-    // selection's and the two newest others, each the mean of its efforts; pace, heart rate and cadence in their bands, by distance.
-    const viewToggle = page.getByRole('radiogroup', { name: 'View' });
-    // Its lines the metrics chosen above the tabs.
-    const chosenMetrics = page.getByRole('group', { name: 'Metrics', exact: true });
-    for (const m of ['Pace', 'Heart rate', 'Cadence']) {
-      const b = chosenMetrics.getByRole('button', { name: m, exact: true });
-      if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click();
-    }
-    await viewToggle.getByRole('radio', { name: 'Chart' }).click();
-    await expect(efforts).toHaveCount(0);
-    const runsDrawn = page.getByRole('group', { name: 'Runs drawn' });
-    const drawn = await runsDrawn.getByRole('button', { pressed: true }).count();
-    expect(drawn).toBeGreaterThanOrEqual(2);
-    expect(drawn).toBeLessThanOrEqual(3);
-    const effortChart = page.getByRole('img', { name: `Pace, Heart rate, Cadence of ${drawn} efforts, by distance` });
-    await expect(effortChart).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByRole('list', { name: 'Efforts drawn' }).getByRole('listitem').first()).toContainText(/^This selection · /);
-    // Its figures under it, a row per effort drawn; the cursor gives every effort's values.
-    await expect(page.getByRole('region', { name: 'Figures of the efforts drawn' }).locator('tbody tr')).toHaveCount(drawn);
-    const cb = (await effortChart.boundingBox())!;
-    await page.mouse.move(cb.x + cb.width * 0.5, cb.y + 40);
-    await expect(page.locator('.effort-card')).toContainText(/Pace.*\d:\d\d \/km/);
-    await page.mouse.move(0, 0);
-    // One run taken off; ground contact time added above the tabs; along the time instead of the distance.
-    await runsDrawn.getByRole('button', { pressed: true }).last().click();
-    const left = drawn - 1;
-    await chosenMetrics.getByRole('button', { name: 'Ground contact', exact: true }).click();
-    await page.getByRole('radiogroup', { name: 'Along' }).getByRole('radio', { name: 'Time' }).click();
-    await expect(page.getByRole('img', { name: new RegExp(`^Pace, Heart rate, Cadence, Ground contact of ${left} efforts?, by time$`) })).toBeVisible();
-    // The same profile's efforts: the other segment of the list.
-    const pick = page.getByLabel('Segment', { exact: true });
-    await pick.selectOption({ label: (await pick.locator('option', { hasText: /^Same profile as / }).textContent())! });
-    await viewToggle.getByRole('radio', { name: 'Table' }).click();
-    await expect.poll(() => efforts.locator('tbody tr').count(), { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
-    await expect(efforts.locator('tr.reference')).toHaveCount(1);
+    await expect(views.getByRole('tab', { selected: true })).toHaveText('Over time');
+    // Read in the worker: the charts fill once the efforts are found, a series for each segment; pace, heart rate, cadence
+    // and ground contact time chosen at the Y axis, a chart each.
+    await chooseMetrics(page, ['Pace', 'Heart rate', 'Cadence', 'Ground contact time']);
+    await expect(page.getByRole('img', { name: /^Over time · / })).toHaveCount(4);
+    const keys = page.getByRole('group', { name: 'Series shown' }).locator('.series-key');
+    await expect(keys).toHaveCount(2, { timeout: 60_000 });
+    await expect(keys.filter({ hasText: /Same route as / })).toContainText(/\d+ efforts?/);
+    const pace = page.getByRole('img', { name: 'Over time · Pace (min/km)' });
+    await expect.poll(() => pace.locator('circle[r="4.5"]').count(), { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
+    // Their distribution, the two segments side by side.
+    await compareView(page, 'Distribution');
+    await expect.poll(async () => new Set(await page.locator('.dist-bar').evaluateAll((bs) => bs.map((b) => b.getAttribute('data-group')))).size, { timeout: 60_000 }).toBe(2);
     // Its parameters in the editor ("jak klikne edit to wszystko jest puste"): the route taken from the run as
     // its part of each run, the pace band around the selection's pace as its condition.
     await route.getByRole('button', { name: /^Edit / }).click();
@@ -155,8 +120,8 @@ test.describe('Definition from selection', () => {
     expect(hi / lo).toBeGreaterThan(1.2);
     expect(hi / lo).toBeLessThan(1.25);
     await page.keyboard.press('Escape');
-    // On Trends, the same route's trend; kept from its chip, it is the runner's own.
-    await sections.getByRole('tab', { name: 'Trends' }).click();
+    // Over time, the same route's trend; kept from its chip, it is the runner's own.
+    await compareView(page, 'Over time');
     await expect(page.getByRole('img', { name: /^Over time · / }).first().locator('.trend-line').first()).toBeVisible({ timeout: 60_000 });
     await route.getByRole('button', { name: 'Save' }).click();
     await expect(page.locator('.item-chip', { hasText: /^Same route as / }).getByRole('button', { name: 'Save' })).toHaveCount(0, { timeout: 30_000 });
@@ -266,11 +231,14 @@ test.describe('Every block on one screen', () => {
     await row.getByRole('cell').nth(2).click();
     const kept = page.locator('.item-chip', { hasText: 'Runs · 0.5–100 km · “coros”' });
     await expect(kept).toHaveCount(1, { timeout: 30_000 });
-    const tabs = page.getByRole('tablist', { name: 'Compare sections' });
-    await tabs.getByRole('tab', { name: 'Efforts' }).click();
-    const segments = page.getByRole('table', { name: 'Efforts by run' });
-    await expect(segments.locator('tbody tr.reps-run-row')).toHaveCount(1, { timeout: 30_000 });
-    await expect(segments.locator('tbody tr.reps-run-row')).toContainText('COROS test');
+    // Its one effort over time, opening its run, the titled one.
+    const effort = page.getByRole('img', { name: /^Over time · / }).first().locator('circle[r="4.5"]');
+    await expect(effort).toHaveCount(1, { timeout: 30_000 });
+    const box = (await effort.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator('.tooltip')).toContainText('Click to open the run');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('COROS test');
     // Changed in the same editor from the Blocks screen: the fastest 5 minutes with the heart rate never below 100.
     await nav(page, 'Segments');
     await row.getByRole('button', { name: /^Edit / }).click();

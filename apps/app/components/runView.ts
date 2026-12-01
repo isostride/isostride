@@ -23,6 +23,30 @@ export interface RunView {
   blocks: boolean;
   /** the map moved by hand; null: it follows the chart */
   map: MapCamera | null;
+  /**
+   * how the chart shows the run (the runner's "dodaj mozliwosc zmiany wykresu ... 1. distribution ... 2. zaleznosc metryki od
+   * metryki"): over time (or distance), each metric's distribution, or one metric against another (its two metrics)
+   */
+  chart?: { kind: 'time' | 'dist' | 'rel'; x?: string; y?: string };
+  /** the selection by values: each metric's ranges kept, in the chart's units (pace in s/km); none left out */
+  values?: Record<string, { min: number | null; max: number | null }[]>;
+}
+
+/** Ranges of values in a link: <metric>~<min>~<max>[~<min>~<max>…], a bound left empty for none, the metrics apart by commas. */
+function valuesFrom(text: string, keys: { has: (key: string) => boolean }): RunView['values'] {
+  const out: NonNullable<RunView['values']> = {};
+  for (const part of text.split(',')) {
+    const [k, ...bounds] = part.split('~');
+    if (!k || !keys.has(k) || bounds.length < 2 || bounds.length % 2) continue;
+    const bound = (s: string) => (s.trim() === '' || !Number.isFinite(Number(s)) ? null : Number(s));
+    const list: { min: number | null; max: number | null }[] = [];
+    for (let i = 0; i < bounds.length; i += 2) {
+      const [min, max] = [bound(bounds[i]), bound(bounds[i + 1])];
+      if ((min !== null || max !== null) && (min === null || max === null || min <= max)) list.push({ min, max });
+    }
+    if (list.length) out[k] = list;
+  }
+  return out;
 }
 
 /** The longest range of a run a link may ask for, s (a week), and the zoom levels a map has. */
@@ -58,6 +82,12 @@ export function viewFromParams(p: URLSearchParams, base: RunView, keys: { has: (
   if (b === '1' || b === '0') v.blocks = b === '1';
   const map = p.get('map')?.split(',').map(Number);
   if (map && map.length === 3 && map.every(Number.isFinite) && map[0] >= MAP_ZOOM[0] && map[0] <= MAP_ZOOM[1]) v.map = { z: map[0], cx: map[1], cy: map[2] };
+  const y = p.get('y');
+  if (y !== null) v.values = valuesFrom(y, keys);
+  // The chart's kind: c=dist, or c=rel~<x metric>~<y metric>; anything else over time.
+  const [kind, cx, cy] = (p.get('c') ?? '').split('~');
+  if (kind === 'dist') v.chart = { kind: 'dist' };
+  else if (kind === 'rel' && cx && cy && keys.has(cx) && keys.has(cy)) v.chart = { kind: 'rel', x: cx, y: cy };
   return v;
 }
 
@@ -72,6 +102,12 @@ export function viewToParams(id: string, v: RunView): URLSearchParams {
   p.set('s', v.smooth ? 'smooth' : 'raw');
   p.set('b', v.blocks ? '1' : '0');
   if (v.map) p.set('map', [v.map.z.toFixed(3), v.map.cx.toFixed(1), v.map.cy.toFixed(1)].join(','));
+  const n = (x: number | null) => (x === null ? '' : String(Math.round(x * 1000) / 1000));
+  const y = Object.entries(v.values ?? {}).filter(([, list]) => list.length)
+    .map(([k, list]) => [k, ...list.flatMap((r) => [n(r.min), n(r.max)])].join('~'));
+  if (y.length) p.set('y', y.join(','));
+  if (v.chart?.kind === 'dist') p.set('c', 'dist');
+  if (v.chart?.kind === 'rel' && v.chart.x && v.chart.y) p.set('c', ['rel', v.chart.x, v.chart.y].join('~'));
   return p;
 }
 
@@ -82,7 +118,7 @@ export function viewToParams(id: string, v: RunView): URLSearchParams {
 export function mergeParams(...layers: (URLSearchParams | null)[]): URLSearchParams {
   const out = new URLSearchParams();
   const has = (p: URLSearchParams, k: string) => (k === 'range' ? p.has('from') && p.has('to') : p.has(k));
-  for (const k of ['id', 'range', 'm', 'f', 'l', 'x', 's', 'b', 'map']) {
+  for (const k of ['id', 'range', 'm', 'f', 'l', 'x', 's', 'b', 'map', 'y', 'c']) {
     const layer = layers.find((p): p is URLSearchParams => !!p && has(p, k));
     if (!layer) continue;
     if (k === 'range') { out.set('from', layer.get('from')!); out.set('to', layer.get('to')!); } else out.set(k, layer.get(k)!);

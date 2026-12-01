@@ -110,7 +110,7 @@ export function demoUserFiles(anchor: number, lang: DemoLang, now: Date): Record
     ] },
     'analyses.json': { analyses: [
       { id: 'an-demo-1km', name: w.analyses.kilometres, query: 'items=b%3Ab-demo-1km%3A0&m=speed%2CheartRate%2CgroundContactTime&tab=trends', savedAt: saved },
-      { id: 'an-demo-shoes', name: w.analyses.shoes, query: 'items=b%3Ab-demo-1km%3A0&m=groundContactTime%2Cspeed&tab=ab&ab=b-demo-1km', savedAt: saved },
+      { id: 'an-demo-shoes', name: w.analyses.shoes, query: 'items=b%3Ab-demo-1km%3A0&m=groundContactTime%2Cspeed&v=dist', savedAt: saved },
       { id: 'an-demo-easy', name: w.analyses.easy, query: 'items=b%3Ab-demo-easy%3A0&m=speed%2CheartRate%2Cefficiency&tab=trends', savedAt: saved },
     ] },
     // The Dashboard in rows that fill: three figures of now, the weeks beside the last runs, then the charts

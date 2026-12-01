@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { addFromPicker, nav, openPicker, openRun, recordMeasure, setUpWithBlock } from './support';
+import { addFromPicker, compareView, nav, openPicker, openRun, recordMeasure, setUpWithBlock } from './support';
 
 /** WCAG 2.2 AA rules axe checks automatically (ADR "Built with React"). */
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -27,12 +27,25 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
         await page.waitForTimeout(200);
         found.push(...(await serious(page, `${screen} (${scheme})`)));
       }
-      // The A/B tab of Analysis, on the block taken.
+      // The views of Compare on the block taken: Over time with its Y axis's menu open, the A/B split as series in
+      // Distribution, a heatmap, Relation.
       await nav(page, 'Compare');
       await addFromPicker(page, /^1\.6 km northeast/);
-      await page.getByRole('tab', { name: 'A/B' }).click();
-      await page.getByRole('img', { name: 'Difference and interval' }).waitFor({ timeout: 30_000 });
-      found.push(...(await serious(page, `Compare · A/B (${scheme})`)));
+      await page.getByRole('img', { name: /^Over time · / }).first().waitFor({ timeout: 30_000 });
+      await page.locator('.axis-pick.y .axis-menu-button').first().click();
+      found.push(...(await serious(page, `Compare · Over time (${scheme})`)));
+      await page.keyboard.press('Escape');
+      await compareView(page, 'Distribution');
+      await page.getByRole('combobox', { name: 'Series', exact: true }).selectOption({ label: 'Shoes' });
+      await page.getByRole('group', { name: 'Series shown' }).waitFor({ timeout: 30_000 });
+      found.push(...(await serious(page, `Compare · Distribution, A/B (${scheme})`)));
+      await page.getByRole('button', { name: 'Y axis: None' }).click();
+      await page.getByRole('menuitemradio', { name: /^Heart rate/ }).click();
+      await page.locator('.heat-cell').first().waitFor();
+      found.push(...(await serious(page, `Compare · Distribution, heatmap (${scheme})`)));
+      await compareView(page, 'Relation');
+      await page.getByRole('img', { name: / against / }).first().waitFor();
+      found.push(...(await serious(page, `Compare · Relation (${scheme})`)));
       // Performance: its overview, every view of every group, and the settings.
       await nav(page, 'Performance');
       await page.locator('.map-node[data-model]').first().waitFor({ timeout: 60_000 });
