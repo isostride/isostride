@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The site's analytics from CloudFront's access logs (infra/analytics.tf): no script or cookie on the site,
 // no IP address in the logs. Syncs the logs bucket to infra/.analytics and prints the page views of the last
-// days by day, page, referrer, country, device and browser.
+// days by day, page, referrer, country, device and browser; and the openings of the app (its logs beside the site's), above all
+// those from the site, by the site's page they came from.
 //
 //   npm run analytics                       the last 30 days
 //   npm run analytics -- --days 90 --profile isostride
@@ -15,6 +16,7 @@ import zlib from 'node:zlib';
 
 const BOT = /bot|crawl|spider|slurp|scrape|preview|monitor|uptime|lighthouse|headless|phantom|curl|wget|python|go-http|java\/|okhttp|axios|node-fetch|libwww|httpclient|facebookexternalhit|embedly|whatsapp|telegram|discord|semrush|ahrefs|mj12|dotbot|petal|bytespider|gptbot|claude|perplexity/i;
 const SITE_HOSTS = ['isostride.com', 'www.isostride.com'];
+const APP_HOSTS = ['app.isostride.com'];
 
 /** A field of a log record as it was written: CloudFront URL-encodes some and writes "-" for none. */
 const field = (r, name) => {
@@ -102,8 +104,42 @@ export function summarize(records, { from, to, siteHosts = SITE_HOSTS }) {
   };
 }
 
-/** Every record of the log files under dir, of files from the day before `from` on (by their path, when it says). */
-export function readLogs(dir, from) {
+/**
+ * The openings of the app over the days from..to of the given log records (the runner's "liczyc kto kliknal app.isostride.com"):
+ * a page of the app loaded by a person (the app moves between its screens without loading another, so a load is an opening, or a
+ * reload); those whose referrer is the site counted by the site's page, the others by where they came from. The link's query
+ * (the demo's ?demo) is not logged, so the demo is not told from the app.
+ * @param {Record<string, unknown>[]} records
+ * @param {{ from: string, to: string, siteHosts?: string[], appHosts?: string[] }} range
+ */
+export function summarizeApp(records, { from, to, siteHosts = SITE_HOSTS, appHosts = APP_HOSTS }) {
+  const days = new Map();
+  for (let d = new Date(`${from}T00:00:00Z`); d.toISOString().slice(0, 10) <= to; d.setUTCDate(d.getUTCDate() + 1)) {
+    days.set(d.toISOString().slice(0, 10), { opens: 0, fromSite: 0 });
+  }
+  const sitePages = new Map(), referrers = new Map();
+  let opens = 0, fromSite = 0;
+  for (const r of records) {
+    const day = dayOf(r.timestamp);
+    if (!days.has(day) || !isPageView(r)) continue;
+    opens++;
+    days.get(day).opens++;
+    let ref = null;
+    try { ref = new URL(field(r, 'cs(Referer)')); } catch { /* none */ }
+    if (ref && siteHosts.includes(ref.hostname)) {
+      fromSite++;
+      days.get(day).fromSite++;
+      count(sitePages, pageOf(ref.pathname));
+    } else if (!ref || !appHosts.includes(ref.hostname)) count(referrers, ref ? ref.hostname.replace(/^www\./, '') : '(direct)');
+  }
+  return { opens, fromSite, days: [...days].map(([date, d]) => ({ date, ...d })), sitePages: ranked(sitePages), referrers: ranked(referrers) };
+}
+
+/**
+ * Every record of the log files under dir, of files from the day before `from` on (by their path, when it says), of one
+ * distribution's: those of the site under site/, the app's under app/ (their records name only the distribution's own host).
+ */
+export function readLogs(dir, from, part = 'site') {
   const records = [];
   const since = new Date(`${from}T00:00:00Z`);
   since.setUTCDate(since.getUTCDate() - 1);
@@ -111,6 +147,7 @@ export function readLogs(dir, from) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
       if (e.isDirectory()) { walk(p); continue; }
+      if (!p.split(path.sep).includes(part)) continue;
       const m = p.match(/(\d{4})\/(\d{2})\/(\d{2})\//);
       if (m && new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00Z`) < since) continue;
       const raw = fs.readFileSync(p);
@@ -157,7 +194,7 @@ function main() {
   const start = new Date();
   start.setUTCDate(start.getUTCDate() - days + 1);
   const from = start.toISOString().slice(0, 10);
-  const s = summarize(readLogs(cache, from), { from, to });
+  const s = summarize(readLogs(cache, from, 'site'), { from, to });
 
   console.log(`isostride.com, ${from} – ${to} (UTC): ${s.views} page views, ${s.entries} entries; ${s.bots} requests of bots left out`);
   const peak = Math.max(1, ...s.days.map((d) => d.views));
@@ -170,6 +207,13 @@ function main() {
   table('Countries', s.countries, s.views);
   table('Devices', s.devices, s.views);
   table('Browsers', s.browsers, s.views);
+
+  const a = summarizeApp(readLogs(cache, from, 'app'), { from, to });
+  console.log(`\n\napp.isostride.com, ${from} – ${to} (UTC): ${a.opens} openings, ${a.fromSite} of them from the site (its logs since 2 Dec 2026)`);
+  console.log('\nDay          opens  from the site');
+  for (const d of a.days) if (d.opens) console.log(`  ${d.date}  ${String(d.opens).padStart(5)}  ${String(d.fromSite).padStart(13)}`);
+  table('From the site, by its page', a.sitePages, a.fromSite);
+  table('From elsewhere', a.referrers, a.opens - a.fromSite);
 }
 
 if (import.meta.main) main();

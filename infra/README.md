@@ -54,7 +54,7 @@ npm run analytics                                  # the last 30 days
 npm run analytics -- --days 90                     # or more
 ```
 
-It syncs the bucket to `infra/.analytics/` (kept out of git) and prints the page views and entries by day, the pages, where the entries came from, the countries, the devices and the browsers; bots are left out by their user agent. The logs arrive a few minutes after the requests. CloudFront's own reports (console → CloudFront → Reports & analytics) show the popular files, referrers and viewers of the last 60 days as well.
+It syncs the bucket to `infra/.analytics/` (kept out of git) and prints the page views and entries by day, the pages, where the entries came from, the countries, the devices and the browsers; bots are left out by their user agent. The app's distribution is logged the same way (into `app/` of the bucket, since 2 Dec 2026), and the report ends with the app's openings: by day, those from the site by the site's page, and the others by where they came from. Its links' queries are not logged, so an opening of the demo is not told from one of the app. The logs arrive a few minutes after the requests. CloudFront's own reports (console → CloudFront → Reports & analytics) show the popular files, referrers and viewers of the last 60 days as well.
 
 ## Costs
 
