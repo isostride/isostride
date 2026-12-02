@@ -1189,6 +1189,23 @@
     ] },
     { "element": "be4389ab-c331-4a93-9602-b701e7787fb1", "name": "A description kept with an analysis", "tests": [
       "tests/unit/suggested.test.ts › Description of an analysis › A description kept, kept again when saved in place, gone when emptied"
+    ] },
+    { "element": "76a17f67-5ecf-4b21-858b-a9e0c80b2b0d", "name": "Laps of a run one by one", "tests": [
+      "apps/app/e2e/run.spec.ts › Run chart › Laps of a run one by one"
+    ] },
+    { "element": "e8262f6a-9c02-4d57-9d2b-6267b92e7f1f", "name": "Work laps and their trend", "tests": [
+      "apps/app/tests/unit/laps.test.ts › Laps of a run one by one › Work laps told from the rest between them",
+      "apps/app/tests/unit/laps.test.ts › Laps of a run one by one › Trend of a metric over the work laps"
+    ] },
+    { "element": "0a4d3979-e361-4806-afb5-a4ef214ac05a", "name": "The end of a rep", "tests": [
+      "apps/app/tests/unit/range.test.ts › End of a stretch › The end of a rep, not its mean",
+      "apps/app/tests/unit/range.test.ts › End of a stretch › Heart rate fall over a minute of rest"
+    ] },
+    { "element": "c2d442a4-8e0d-4aa0-88db-2335cfd5050b", "name": "A lap as the watch gives it", "tests": [
+      "apps/app/tests/unit/range.test.ts › Statistics of a selection › Statistics of a selected stretch"
+    ] },
+    { "element": "1e2a9289-25e2-4ade-afa8-126c4dafbea1", "name": "HR drift of an uneven stretch", "tests": [
+      "apps/app/tests/unit/range.test.ts › Trend of a selection › HR drift of an uneven stretch says little"
     ] }
   ]
 }

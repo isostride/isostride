@@ -1697,6 +1697,13 @@
     "targetId": "be3423a1-1145-46d6-97c5-40b0abf4f00b"
   },
   {
+    "id": "28c8423f-cd78-459c-8ece-34cf86cbf23e",
+    "quote": "jesli nie dryft tetna to znacz jakis dobry sposob aby oceniac trening interwalowy?\"\n- \"jakie ostrzezenie dla biegow interwaloch?\" — Q: grey the HR drift of an uneven stretch out with why? A: \"ok wariant",
+    "relationType": "derives",
+    "sourceId": "7ea29ed1-8e85-4bfd-b5e9-b7a97f80fdd6",
+    "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
+  },
+  {
     "id": "297f29c7-58c4-435f-824a-ccc738bc6c04",
     "relationType": "satisfies",
     "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
@@ -2034,6 +2041,12 @@
     "relationType": "satisfies",
     "sourceId": "c72b5772-c80f-4e76-95de-c7ed8a022f88",
     "targetId": "3c2bf7b7-2a97-4c4a-bbb5-ac02a23c0800"
+  },
+  {
+    "id": "3217e9c9-242b-4a80-9fc0-c5103e26f519",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "7ea29ed1-8e85-4bfd-b5e9-b7a97f80fdd6"
   },
   {
     "id": "321c5d5c-162d-4144-99dd-139150f72a07",
@@ -3051,6 +3064,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "4cf2fa43-ec87-4ef9-b31f-439081d643e3",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "0db745ea-3420-4638-99cc-1109dbe4b3b7"
+  },
+  {
     "id": "4d1b00bf-e239-4e6b-959e-b64057db92b4",
     "relationType": "derives",
     "sourceId": "f0ce90cd-4cf5-47df-bc6f-d44ce24ec168",
@@ -3389,6 +3408,13 @@
     "targetId": "9a68dcb0-3994-4514-940a-204bd341fcfb"
   },
   {
+    "id": "5a6bce93-db74-412d-b09e-5169120a3fdf",
+    "quote": "ok wiem czego brakuje ... brakuje mozliwosc porownywania lapow w biegu w tym samym czy jakos juz teraz moge to zrobic?\"\n  Q: a table of the laps with more columns (A), or a fourth kind of the run chart, a bar a lap in each metric's band (B)? A: \"ok zrob b\"\n- \"zrob ten 4 widok i rano go ocenie",
+    "relationType": "derives",
+    "sourceId": "0db745ea-3420-4638-99cc-1109dbe4b3b7",
+    "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
+  },
+  {
     "id": "5aaae808-44c2-4a62-995f-0dc86cad9a06",
     "relationType": "verifies",
     "sourceId": "cd3abfc1-7ffe-49f9-8fba-12ee3dc7f76e",
@@ -3580,6 +3606,12 @@
     "relationType": "derives",
     "sourceId": "400ec5b1-5434-4245-b147-aa3648c52c95",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "60ae96b2-a586-4983-9cd4-a1541c6249b6",
+    "relationType": "satisfies",
+    "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
+    "targetId": "c9f3296e-38dc-4fe4-ae1e-4d671ad4e988"
   },
   {
     "id": "60b79b7f-0319-488c-a4e9-668b39d8c21f",
@@ -3807,6 +3839,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "660d4093-73d5-4ce9-9a50-b3189ad00bb9",
+    "relationType": "verifies",
+    "sourceId": "1e2a9289-25e2-4ade-afa8-126c4dafbea1",
+    "targetId": "7ea29ed1-8e85-4bfd-b5e9-b7a97f80fdd6"
+  },
+  {
     "id": "66298858-173a-469f-99d8-b944ca6751b7",
     "relationType": "verifies",
     "sourceId": "3a63bb78-1c25-4287-8a31-2192f137a801",
@@ -3861,6 +3899,12 @@
     "relationType": "interacts",
     "sourceId": "df4990c9-dd90-49cc-9eca-6507c3d5dd66",
     "targetId": "31df2b33-7d61-4128-bd2a-a8fd73481b33"
+  },
+  {
+    "id": "6801523e-8eba-4037-ba14-d5433e61bf56",
+    "relationType": "satisfies",
+    "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
+    "targetId": "f696fe76-21f0-44fe-8749-6f5eda59c2db"
   },
   {
     "id": "680542ad-f13f-45f5-9edb-34bc5b87a579",
@@ -4323,6 +4367,12 @@
     "targetId": "ce948ace-bcae-4bc0-843b-68941b12e0c3"
   },
   {
+    "id": "74d53c9a-9a3e-4835-846c-2ffc85180d7f",
+    "relationType": "verifies",
+    "sourceId": "0a4d3979-e361-4806-afb5-a4ef214ac05a",
+    "targetId": "f696fe76-21f0-44fe-8749-6f5eda59c2db"
+  },
+  {
     "id": "74e2be07-ed18-462c-aec9-cddbdcf302e3",
     "quote": "clear selection (przycisk ktory sie pojawia) tez zamien na jaks inone i postaw po lewej od fullscreen",
     "relationType": "derives",
@@ -4563,10 +4613,23 @@
     "targetId": "62453160-130b-4517-ae25-023829dea55e"
   },
   {
+    "id": "7b461f40-0114-434d-b18c-e25a3ba0e5c4",
+    "relationType": "verifies",
+    "sourceId": "76a17f67-5ecf-4b21-858b-a9e0c80b2b0d",
+    "targetId": "c9f3296e-38dc-4fe4-ae1e-4d671ad4e988"
+  },
+  {
     "id": "7b4fb41d-28dd-44a9-bafa-f4e91d3ec88d",
     "relationType": "verifies",
     "sourceId": "4f0590be-3281-4ba8-88ac-ec3d079f0825",
     "targetId": "e99d27f4-aa92-4a29-b259-8c7709b007d1"
+  },
+  {
+    "id": "7b61c16d-306b-469e-96f2-50e3c9ed200e",
+    "quote": "later, the heart rate's fall over the first minute of a rest. A: \"dodaj oba",
+    "relationType": "derives",
+    "sourceId": "f696fe76-21f0-44fe-8749-6f5eda59c2db",
+    "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
   },
   {
     "id": "7b6c56b3-a919-4f31-bf2f-0b35051474d9",
@@ -4762,6 +4825,12 @@
     "relationType": "derives",
     "sourceId": "81ad7b9e-17ca-4f1c-9679-239bec871155",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "8039f074-ff04-4833-b8ae-465809961b0f",
+    "relationType": "verifies",
+    "sourceId": "c2d442a4-8e0d-4aa0-88db-2335cfd5050b",
+    "targetId": "f470607c-b50b-4c9e-b53c-bec4c1ef464f"
   },
   {
     "id": "8069f8e3-ec44-465e-9cab-162c92c529b7",
@@ -5466,6 +5535,12 @@
     "relationType": "satisfies",
     "sourceId": "ce42067b-80ea-40e1-a577-39607ab89630",
     "targetId": "45572cbe-87cb-4089-ae6d-83edb67bb724"
+  },
+  {
+    "id": "92fdd84a-66b2-4508-9d36-77fbb1e0bf36",
+    "relationType": "satisfies",
+    "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
+    "targetId": "f470607c-b50b-4c9e-b53c-bec4c1ef464f"
   },
   {
     "description": "definitions in user/, instances in derived/",
@@ -6222,6 +6297,12 @@
     "relationType": "implements",
     "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
     "targetId": "9af04b42-1352-4b04-880f-a46bcd62caf2"
+  },
+  {
+    "id": "a946dc3d-9557-4e7e-be26-6dc8a32cd09e",
+    "relationType": "verifies",
+    "sourceId": "e8262f6a-9c02-4d57-9d2b-6267b92e7f1f",
+    "targetId": "0db745ea-3420-4638-99cc-1109dbe4b3b7"
   },
   {
     "id": "a9784b81-6f0e-4430-8c4d-817e72ccef0a",
@@ -7429,6 +7510,13 @@
     "targetId": "a90357d6-8d79-4dd5-bb07-f49493d04b3c"
   },
   {
+    "id": "c84a704a-5e7a-4a40-8e93-6166c99127bd",
+    "quote": "czemu tempo na wykresach rozni sie z tym co mamy w lapach ? jak to liczyssz?\"\n- \"wartosc powinny byc takie same ...\"\n- \"tzn te ktore wyswiealsz",
+    "relationType": "derives",
+    "sourceId": "f470607c-b50b-4c9e-b53c-bec4c1ef464f",
+    "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
+  },
+  {
     "id": "c8615bc5-9537-4250-9f93-a5e7eeed91e9",
     "relationType": "performed-by",
     "sourceId": "70770ea5-10de-41bf-9824-60c3c792bc52",
@@ -8112,6 +8200,12 @@
     "relationType": "traces-to",
     "sourceId": "1230372e-f376-4ce4-93b5-2dc594e9a7b2",
     "targetId": "316c4249-8e1b-4104-87de-f1cac5064fa7"
+  },
+  {
+    "id": "db43f8ae-d07c-41d1-9586-d39282fbffe6",
+    "relationType": "verifies",
+    "sourceId": "76a17f67-5ecf-4b21-858b-a9e0c80b2b0d",
+    "targetId": "f470607c-b50b-4c9e-b53c-bec4c1ef464f"
   },
   {
     "id": "db5dd771-de24-46e2-8132-d67b4d01bc80",
@@ -8874,6 +8968,13 @@
     "targetId": "8fb79d8d-79eb-4aba-80b4-9d59d5d7bb0c"
   },
   {
+    "id": "ef4857c3-c739-48dc-9ea2-205b11bd8eed",
+    "quote": "zazwyczaj w interwalach wazne nie jest srednie tetno tylko tetno z ostatnich 30 sekuned interwalu, jak to zrobic ? nowa metryka ? nowy tym procesowania ? mam srednia, min max, co sugerujesz?\"\n  Q (the model's proposal): a switch Average | End (30 s) in the Laps view over every metric; in the selection's statistics the end beside min–max; from the samples second by second, stops left out, a lap under a minute its second half; the pace of the end the last 30 s; later, the heart rate's fall over the first minute of a rest. A: \"dodaj oba\"\n- \"zanim .... ostatni wykres nie respekture selection\"\n- \"przesun i wyrownaj do prawej strony wykresu\" (the switch Average | End)\n- \"zmien nazwe koniec(30s) bo to czasami nie 30 sekund\"\n- \"przy przeladowaniu gubi pozycje (tzn ktory wykres jest wybrany)\", \"przechodzi na laps-end",
+    "relationType": "derives",
+    "sourceId": "c9f3296e-38dc-4fe4-ae1e-4d671ad4e988",
+    "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
+  },
+  {
     "id": "ef4fb321-3d4b-495d-bcb5-7212a4433066",
     "quote": "The code in this element must stay easy to understand, test and change as it grows and as people come and go. That needs parts with clear boundaries: a change to one part should not ripple through the others, each part should be testable on its own, and the rules about what may depend on what should hold because the build checks them, not because everyone remembers them. The checks below share one layout: each part lives in src/modules/<name> with its published API in src/modules/<name>/index.ts and its declarations in src/modules/<name>/module.json; shared code, where allowed, lives in src/shared-kernel; the rules are in .dependency-cruiser.cjs and run as `npm run check:deps` (depcruise src --config .dependency-cruiser.cjs); known violations, where frozen, are in .dependency-cruiser-known-violations.json.",
     "relationType": "derives",
@@ -8968,6 +9069,12 @@
     "relationType": "navigates-to",
     "sourceId": "22c09ac4-050d-4fe3-b0e2-eedd9b8a51a3",
     "targetId": "a58faa23-2592-4664-90ca-6b1c0143af21"
+  },
+  {
+    "id": "f2a3e5de-4927-4c1e-935f-be2801beb6c7",
+    "relationType": "verifies",
+    "sourceId": "0a4d3979-e361-4806-afb5-a4ef214ac05a",
+    "targetId": "c9f3296e-38dc-4fe4-ae1e-4d671ad4e988"
   },
   {
     "id": "f2c3eafe-5762-44f7-a532-da4fea1c6423",
@@ -9215,6 +9322,12 @@
     "relationType": "satisfies",
     "sourceId": "e6d75f58-bc3e-4c9c-b845-c6282fc4848d",
     "targetId": "83816ea6-8c1f-42fc-bc74-944304c249f5"
+  },
+  {
+    "id": "f8a3bc25-f00d-4510-893b-b1d55a7f377d",
+    "relationType": "verifies",
+    "sourceId": "76a17f67-5ecf-4b21-858b-a9e0c80b2b0d",
+    "targetId": "0db745ea-3420-4638-99cc-1109dbe4b3b7"
   },
   {
     "id": "f8d19278-b8ad-47d0-8911-3006a135f7c2",

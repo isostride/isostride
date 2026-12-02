@@ -4,6 +4,13 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### Laps one by one
+- A fourth kind of the run chart, Laps: each metric in a band of its own with a bar a lap, the reps in colour and the rests between them grey (told apart by their speeds), a dashed trend over the reps with how much the metric moved from the first to the last. Of the selection, as the other kinds; a lap pointed at tells its values, a lap clicked is selected.
+- Average or End at its top right: a lap's mean, or its end, the last 30 s of movement (the second half of a lap under a minute), where the heart rate of a rep says the most. The selection's statistics have an End column too.
+- Over each rest after a rep, how far the heart rate fell in its first minute.
+- A whole lap's distance, moving time and pace are the watch's, as in the list of laps (they differed by up to 4 s/km).
+- The HR drift of a stretch whose pace varies by more than 15 % (intervals, a warm-up and a tempo) is greyed out with why.
+
 ## 0.2 — 2026-11-27
 
 ### Every chart on the whole screen

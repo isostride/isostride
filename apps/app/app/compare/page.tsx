@@ -6,7 +6,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { ChartKindSwitch, EditButton, Expandable, ItemKey, ReadError, useDataVersion, useMetrics, SLOT_COLORS, SLOT_SHAPES, type ChartKind, type Marker, type OverTimeGroup, eager } from '@/components';
 import { RECOMMENDATIONS_PATH, RULE_TOLERANCES, asRule, definitionFromProfile, definitionFromRoute, decodeRule, definitionFromRule, encodeRule, fromRecommendation, readDefinitions, ruleName, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric, type Recommendation, type Rule, ruleOf } from '@/lib/blocks';
 import { instancesInWorker, runInWorker, similarInWorker, useChartSettings, useOpenFolder } from '@/lib/client';
-import { MAX_ITEMS, SAVED_PARAM, addItem, viewsOf, type SavedAnalysesFile, computeTrend, firstUsableMetric, formatItems, instancesCsv, parseItems, runMean, type Aggregate, type AnalysisItem, type SeriesEffort } from '@/lib/compare';
+import { ANALYSIS_VIEWS, MAX_ITEMS, SAVED_PARAM, addItem, viewsOf, type SavedAnalysesFile, computeTrend, firstUsableMetric, formatItems, instancesCsv, parseItems, runMean, type Aggregate, type AnalysisItem, type SeriesEffort } from '@/lib/compare';
 import type { SeriesBy, ViewAxes } from './CompareViews';
 import { PATHS, isOutdated, readJson, readManifest, readRunFile } from '@/lib/fs';
 import { msg, t } from '@/lib/i18n';
@@ -250,7 +250,8 @@ function AnalysisPage() {
   }, [folder, openedId, params]);
   const kind: ChartKind = views.includes(asked) ? asked : views[0];
   const setKind = (k: ChartKind) => {
-    if (!views.includes(k)) return;
+    // Lap by lap is the Run screen's alone.
+    if (k === 'laps' || !views.includes(k)) return;
     const q = new URLSearchParams(params.toString());
     q.delete('tab');
     if (k === 'time') q.delete('v'); else q.set('v', k);
@@ -492,7 +493,7 @@ function AnalysisPage() {
         {/* The kinds of view as the screen's tabs over the card, as Performance's (the runner's "te 3 przyciski ... daj horyzontalnie
             nad wykresami", "chodzi mi o to"). */}
         <div className="view-row">
-          <ChartKindSwitch vertical={false} kind={kind} onKind={setKind} timeName={t('Over time')} off={(['time', 'dist', 'rel'] as ChartKind[]).filter((k) => !views.includes(k))} />
+          <ChartKindSwitch vertical={false} kind={kind} onKind={setKind} timeName={t('Over time')} off={ANALYSIS_VIEWS.filter((k) => !views.includes(k))} />
           {/* The open analysis's description, beside its views ("dodaj opisy do analiz"). */}
           {openedAbout && <p className="analysis-about muted small">{openedAbout}</p>}
         </div>
