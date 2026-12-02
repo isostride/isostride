@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunMark, type RunView, backTarget, previousPage, runStartOf, eager } from '@/components';
+import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunLaps, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunMark, type RunView, backTarget, previousPage, runStartOf, eager } from '@/components';
 import { readChartSettings, runInWorker, useChartSettings, useLocale, useOpenFolder } from '@/lib/client';
 import { distanceUnit, elevationText, elevationUnit, msg, number, paceUnit, signOf, t, tn, toElevation } from '@/lib/i18n';
 import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@/lib/gear';
 import { PATHS, readJson, readRunFile, markRunsSeen } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
-import { UNEVEN_PACE, asRule, efficiencyOf, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
+import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, workLaps, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
 import { date, duration, km, pace, time } from '@/lib/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
 import { runMetric, runMetricsOf, secondsInRanges, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
@@ -347,6 +347,10 @@ function RunPage() {
       if (location.search !== `?${query}`) window.history.replaceState(null, '', `${location.pathname}?${query}`);
       written.current = query;
       try {
+        // The view is in the link now: a view left behind before (a remount, as React's strict mode makes one while developing,
+        // left its first view there) no longer stands for where the screen was, and a reload opened it (the runner's "przy
+        // przeladowaniu gubi pozycje ... przechodzi na laps-end").
+        localStorage.removeItem(leftKey(id));
         localStorage.setItem(viewKey(id), query);
         localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
       } catch { /* not kept */ }
@@ -462,6 +466,33 @@ function RunPage() {
       return m && view.series[m.key]?.some((v) => v !== null) ? [{ key: m.key, title: m.title, short: m.short, unit: m.unit, y: rollingMean(view.x, view.series[m.key], span), color: `var(--series-${i + 1})`, format: m.format, tick: m.tick, minSpan: m.minSpan, invert: m.invert, steps: m.steps, zones: zones[m.key] }] : [];
     });
   }, [view, slots, span, zones, metricsOfRun]);
+  /**
+   * Lap by lap (the runner's "brakuje mozliwosci porownywania lapow w biegu", "ok zrob b"): each metric's average in each lap, as a
+   * selected lap's statistics give it, and which laps are the work (the faster group) and which the rest between. Of the selection,
+   * as the other kinds (the runner's "ostatni wykres nie respekture selection"): its laps only, one it cuts by the part in it, and
+   * the windows the ranges of values keep; the work told from the whole run's laps, so that a selection of the reps keeps them work.
+   */
+  const lapsChart = useMemo(() => {
+    if (!run || !stats || chartKind.kind !== 'laps') return null;
+    const work = workLaps(run.laps);
+    const shown = run.laps.flatMap((l, i) => {
+      const [a, b] = [Math.max(l.start, stats.from), Math.min(l.end, stats.to)];
+      // Cut by the selection by more than a second (the run's last record ends a moment before its last lap): its part; else whole,
+      // its own ends, so that its values are the watch's.
+      const part = !!zoom && (a > l.start + 1 || b < l.end - 1);
+      return b - a > 1 ? [{ i, a: part ? a : l.start, b: part ? b : l.end, part }] : [];
+    });
+    const per = shown.map((s) => rangeStats(run, s.a, s.b, stats.keep).metrics);
+    const at = chartKind.end ? 'end' : 'avg';
+    return {
+      laps: shown.map((s) => s.i),
+      part: shown.map((s) => s.part),
+      values: lines.map((line) => per.map((m) => m[line.key as WindowKey]?.[at] ?? null)),
+      work: shown.map((s) => work[s.i]),
+      // A rest after a work lap: how far the heart rate fell over its first minute.
+      recovery: shown.map((s) => (!work[s.i] && s.i > 0 && work[s.i - 1] ? hrRecovery(run, run.laps[s.i - 1].end, run.laps[s.i].end) : null)),
+    };
+  }, [run, stats, zoom, chartKind.kind, chartKind.end, lines]);
   const mapMetrics = useMemo(() => (bigMap && view ? metricsOfRun.filter((m) => view.series[m.key]?.some((v) => v !== null)).map((m) => ({ key: m.key, title: m.title, format: m.format, invert: m.invert, values: rollingMean(view.wx, view.wseries[m.key], 30), zones: zones[m.key] })) : []), [bigMap, view, metricsOfRun, zones]);
 
   if (run === undefined) return <div className="page muted">{t('Loading…')}</div>;
@@ -655,8 +686,11 @@ function RunPage() {
             <div className="run-chart-wrap">
               {/* The chart's kind as icons one under another at the chart's left (the runner's "jako ikony ... na lewo od wykresow", "ok
                   wertykalnie"): over the run, each metric's distribution, one metric against another; on the whole screen too. */}
-              <ChartKindSwitch kind={chartKind.kind} onKind={(k) => setChartKind((c) => (k === 'rel' ? { kind: 'rel', x: relAxes.x ?? undefined, y: relAxes.y ?? undefined } : { ...c, kind: k }))} />
+              <ChartKindSwitch kinds={['time', 'dist', 'rel', 'laps']} kind={chartKind.kind} onKind={(k) => setChartKind((c) => (k === 'rel' ? { kind: 'rel', x: relAxes.x ?? undefined, y: relAxes.y ?? undefined } : { ...c, kind: k }))} />
               <div className="run-chart-main">
+                {chartKind.kind === 'laps' && (lapsChart && run.laps.length > 1
+                  ? <RunLaps lines={lines} laps={lapsChart.laps} labels={lapsChart.laps.map((i) => laps[i].label)} part={lapsChart.part} values={lapsChart.values} work={lapsChart.work} recovery={lapsChart.recovery} end={!!chartKind.end} onEnd={(end) => setChartKind((c) => ({ ...c, end }))} height={full ? fullRoom : chartHeight} selected={lapsChart.laps.indexOf(lapIndex)} onPick={(k) => { const l = run.laps[lapsChart.laps[k]]; select({ from: l.start, to: l.end }); }} />
+                  : <div className="chart-empty muted small" style={{ height: full ? fullRoom : chartHeight }}>{t('This run has no laps to compare: it was recorded as one lap.')}</div>)}
                 {chartKind.kind === 'dist' && <RunDistribution lines={lines} values={distValues} avg={Object.fromEntries(shownStats.map(({ line, v }) => [line.key, v.avg]))} height={full ? fullRoom : chartHeight} />}
                 {chartKind.kind === 'rel' && (
                   <RunRelation metrics={metricsOfRun.filter((m) => has(m.key))} xKey={relAxes.x} yKey={relAxes.y} groups={[{ key: 'run', label: t('Run'), color: 'var(--series-1)', points: relPoints }]} countText={(n) => tn(n, '{n} window of 10 s', '{n} windows of 10 s')} about={t('each bin its mean ± SD')} height={(full ? fullRoom : chartHeight) - 34}
@@ -806,6 +840,7 @@ function RunPage() {
                 <tr>
                   <th scope="col">{t('Metric')}</th>
                   <th scope="col" className="num">{t('Min')}</th><th scope="col" className="num">{t('Avg')}</th><th scope="col" className="num">{t('Max')}</th>
+                  {selection && <th scope="col" className="num" title={t("The mean over the selection's last {n} s of movement (of a selection under a minute, its second half): in intervals the heart rate at the end of a rep says more than its mean", { n: END_SECONDS })}>{t('End')}</th>}
                   {selection && <th scope="col" className="num" title={t('The least-squares change of the metric per 10 minutes over the selection')}>{t('Trend /10 min')}</th>}
                   {zoneBars.length > 0 && <th scope="col" title={t('The share of the moving time in each zone (Settings)')}>{t('Zones')}</th>}
                 </tr>
@@ -820,6 +855,7 @@ function RunPage() {
                         {k === 'avg' ? <b>{line.format(v[k])}</b> : line.format(v[k])}
                       </td>
                     ))}
+                    {selection && <td className="num end-cell" data-metric={line.key}>{v.end === null ? '–' : line.format(v.end)}</td>}
                     {selection && <td className="num trend-cell">{v.trend === null ? '–' : `${v.trend >= 0 ? '+' : '−'}${line.format(Math.abs(v.trend))}`}</td>}
                     {zoneBars.length > 0 && <td className="zones-cell">{(() => {
                       const zb = zoneBars.find((z) => z.line.key === line.key);

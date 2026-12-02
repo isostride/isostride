@@ -2645,3 +2645,11 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .fig-uneven dd { color: var(--muted); }
 .fig-uneven { cursor: help; }
 .fig-warn { margin-left: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+
+/* The run lap by lap ("ok zrob b"): a run of one lap says so in the chart's place; a lap's tooltip names it over its values. */
+.chart-empty { display: grid; place-items: center; text-align: center; padding: 0 24px; border-radius: 12px; background: var(--surface-2); }
+.run-laps .tooltip { min-width: 190px; pointer-events: none; }
+.run-laps .tip-head { margin-bottom: 4px; font-size: 12px; }
+
+/* The laps' switch of what a bar is: a lap's mean or its end. */
+.run-laps .laps-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-right: 14px; }

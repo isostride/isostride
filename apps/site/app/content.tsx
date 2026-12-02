@@ -119,6 +119,7 @@ export const CONTENT: Record<Lang, Content> = {
       lead: 'Every numeric field in the file is a metric: pace, heart rate, cadence, ground contact time, vertical oscillation, step length, power, and whatever else your watch or its apps record, for example COROS Form Power, Garmin stance time balance or the fields of Stryd.',
       rows: [
         ['A single run', 'Up to four metrics on one chart, with your zones, the laps and the map. Select a part of the run by time or by values, say heart rate between 150 and 160 bpm, and get its statistics; or see how a metric is spread over the run, and one metric against another.'],
+        ['Laps one by one', 'Each metric lap by lap, a bar a lap: the reps told from the rests between them and a trend over the reps. A lap’s mean, or its end, the last 30 seconds, where the heart rate of a rep says the most; and how far the heart rate fell in the first minute of each rest.'],
         ['Segments', 'A route you run often, the laps of a workout, or a rule you write, such as the fastest 5 minutes with the heart rate above 160. The app finds every occurrence in your runs.'],
         ['Change over time', 'A metric on one segment across months, each effort, run, week or month a point, with a fitted trend and the variation about it; point at the trend for its change a month.'],
         ['Series', 'The same segment split into series by shoes, heart rate sensor, watch or your own tags, shown over time, as a distribution (a histogram, or a heatmap of two metrics) or as one metric against another.'],
@@ -126,6 +127,7 @@ export const CONTENT: Record<Lang, Content> = {
       ],
       shots: [
         ['run', 'A run in IsoStride: pace, heart rate, cadence and ground contact time of an interval session on one chart, with the laps and the map beside it.', 'A run: an interval session of 6 × 1 km, four metrics on one chart, the laps and the route.'],
+        ['laps', 'The laps of the same session one by one: a bar a lap in each metric’s band, the 1 km reps in colour and the jogs between them grey, the heart rate at the end of each rep with its trend over the reps and its fall in the minute after each.', 'Laps one by one: the heart rate at the end of each rep, its trend and its fall in each rest.'],
         ['trend', 'The Compare screen, Over time: the pace and ground contact time of every 1 km repetition over five months, with the trend lines and the variation about them.', 'A segment over time: every 1 km repetition over five months, with its trend.'],
         ['ab', 'The Distribution view of Compare: the ground contact time of the 1 km repetitions in three pairs of shoes, their histograms side by side with their means.', 'Distribution: the same repetitions in three pairs of shoes, side by side.'],
       ],
@@ -224,6 +226,7 @@ export const CONTENT: Record<Lang, Content> = {
       lead: 'Metryką jest każde pole liczbowe w pliku: tempo, tętno, kadencja, czas kontaktu z podłożem, oscylacja pionowa, długość kroku, moc i wszystko inne, co zapisuje Twój zegarek albo zainstalowane na nim aplikacje, na przykład Form Power z COROS, balans czasu kontaktu z Garmina czy pola Stryda.',
       rows: [
         ['Pojedynczy bieg', 'Do czterech metryk na jednym wykresie, razem z Twoimi strefami, okrążeniami i mapą. Zaznacz fragment biegu w czasie albo po wartościach, na przykład tętno między 150 a 160, i zobacz jego statystyki; albo rozkład metryki w biegu i zależność jednej metryki od drugiej.'],
+        ['Okrążenia po kolei', 'Każda metryka okrążenie po okrążeniu, słupek na okrążenie: powtórzenia oddzielone od przerw i trend z powtórzenia na powtórzenie. Średnia okrążenia albo jego koniec, ostatnie 30 sekund, w których tętno mówi o powtórzeniu najwięcej; i o ile tętno spadło w pierwszej minucie każdej przerwy.'],
         ['Segmenty', 'Trasa, którą często biegasz, okrążenia z treningu albo własna reguła, na przykład najszybsze 5 minut przy tętnie powyżej 160. Aplikacja sama znajdzie wszystkie takie fragmenty w Twoich biegach.'],
         ['Zmiany w czasie', 'Jedna metryka na jednym segmencie przez wiele miesięcy, punktem każdy wysiłek, bieg, tydzień albo miesiąc: dopasowany trend i rozrzut wokół niego. Najedź na linię trendu, a zobaczysz zmianę na miesiąc.'],
         ['Serie', 'Ten sam segment podzielony na serie według butów, czujnika tętna, zegarka albo Twoich tagów, pokazany w czasie, jako rozkład (histogram albo mapa cieplna dwóch metryk) albo jako zależność jednej metryki od drugiej.'],
@@ -231,6 +234,7 @@ export const CONTENT: Record<Lang, Content> = {
       ],
       shots: [
         ['run', 'Bieg w IsoStride: tempo, tętno, kadencja i czas kontaktu z podłożem z treningu interwałowego na jednym wykresie, obok okrążenia i mapa.', 'Bieg: interwały 6 × 1 km. Cztery metryki na jednym wykresie, okrążenia i trasa.'],
+        ['laps', 'Okrążenia tego samego treningu po kolei: słupek na okrążenie w paśmie każdej metryki, powtórzenia 1 km w kolorze, a trucht między nimi na szaro; tętno na końcu każdego powtórzenia, jego trend i spadek w minutę po każdym.', 'Okrążenia po kolei: tętno na końcu powtórzeń, jego trend i spadek w każdej przerwie.'],
         ['trend', 'Ekran Porównaj, widok W czasie: tempo i czas kontaktu z podłożem we wszystkich powtórzeniach 1 km z pięciu miesięcy, z liniami trendu i rozrzutem wokół nich.', 'Segment w czasie: wszystkie powtórzenia 1 km z pięciu miesięcy, z trendem.'],
         ['ab', 'Widok Rozkład w Porównaj: czas kontaktu z podłożem w powtórzeniach 1 km w trzech parach butów, ich histogramy obok siebie ze średnimi.', 'Rozkład: te same powtórzenia w trzech parach butów, obok siebie.'],
       ],

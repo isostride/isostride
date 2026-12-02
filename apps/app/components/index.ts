@@ -26,6 +26,7 @@ export * from './tabsRow';
 export * from './Expandable';
 export * from './LibraryPicker';
 export * from './RunDistribution';
+export * from './RunLaps';
 export * from './RunRelation';
 export * from './GroupDistribution';
 export * from './GroupHeatmap';

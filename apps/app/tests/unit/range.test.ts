@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNEVEN_PACE, rangeStats, trendPer10Min, zoneShares } from '@/lib/blocks';
+import { UNEVEN_PACE, endOf, hrRecovery, rangeStats, trendPer10Min, zoneShares } from '@/lib/blocks';
 import { syntheticRun } from '../support/synthetic';
 
 const PACE = (s: number) => 1000 / s;
@@ -32,9 +32,46 @@ describe('Statistics of a selection', () => {
     expect(whole.metrics.heartRate!.avg).toBeCloseTo(150, 0);
     expect(whole.metrics.efficiency!.min).toBeLessThan(whole.metrics.efficiency!.max);
 
+    // A whole lap: its distance, moving time and pace as the watch gives them, as the list of laps shows them, not the windows'.
+    const lapped = { ...run, laps: [{ start: 0, end: 600, duration: 590, distance: 1990 }, { start: 600, end: 1200, duration: 600, distance: 2500 }] };
+    const lap = rangeStats(lapped, 0, 600);
+    expect(lap.distance).toBe(1990);
+    expect(lap.moving).toBe(590);
+    expect(lap.metrics.speed!.avg).toBeCloseTo((590 / 1990) * 1000, 6);
+    // Not quite the lap: the windows'.
+    expect(rangeStats(lapped, 0, 590).metrics.speed!.avg).toBeCloseTo(300, 0);
+
     // A stretch with only stops has no metrics.
     const stopped = syntheticRun(120, () => ({ speed: 0, heartRate: 100 }));
     expect(rangeStats(stopped, 0, 120).metrics).toEqual({});
+  });
+});
+
+describe('End of a stretch', () => {
+  it('The end of a rep, not its mean', () => {
+    // A 3 min rep at 4:00 /km, the heart rate rising from 150 to 180 bpm; then a minute standing.
+    const run = syntheticRun(240, (t) => (t < 180 ? { speed: PACE(240), heartRate: 150 + t / 6 } : { speed: 0, heartRate: 180 - (t - 180) / 2 }));
+    // Its last 30 s: 175 to 180 bpm, 177.5 about; the mean of the rep 165.
+    expect(endOf(run, 'heartRate', 0, 180)).toBeCloseTo(177.5, 0);
+    expect(rangeStats(run, 0, 180).metrics.heartRate!.avg).toBeCloseTo(165, 0);
+    expect(rangeStats(run, 0, 180).metrics.heartRate!.end).toBeCloseTo(177.5, 0);
+    // The stop after it is no end: the rep and the stand together end where the rep does.
+    expect(endOf(run, 'heartRate', 0, 240)).toBeCloseTo(177.5, 0);
+    // Pace in s/km from the mean speed.
+    expect(endOf(run, 'speed', 0, 180)).toBeCloseTo(240, 0);
+    // A stretch under a minute: its second half (40 s: its last 20 s, 176.7 to 180 bpm).
+    expect(endOf(run, 'heartRate', 140, 180)).toBeCloseTo(178.3, 0);
+    // Only stops: none.
+    expect(endOf(run, 'heartRate', 190, 240)).toBeNull();
+  });
+
+  it('Heart rate fall over a minute of rest', () => {
+    // The rep ends at 180 s at 180 bpm, then the heart rate falls 0.5 bpm a second: 179.5 over the rep's last 5 s, 151.5 over
+    // those before a minute of rest: 28 bpm.
+    const run = syntheticRun(300, (t) => (t < 180 ? { speed: PACE(240), heartRate: 150 + t / 6 } : { speed: 1, heartRate: 180 - (t - 180) / 2 }));
+    expect(hrRecovery(run, 180, 300)).toBeCloseTo(28, 0);
+    // A rest under a minute: none.
+    expect(hrRecovery(run, 180, 230)).toBeNull();
   });
 });
 

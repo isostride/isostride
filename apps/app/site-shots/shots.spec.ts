@@ -66,6 +66,16 @@ test('site shots', async ({ page }) => {
   await page.waitForTimeout(2500);
   await shot(page, 'run');
 
+  // The same session lap by lap, each lap by its end: the heart rate at the end of each rep, its trend over the reps and its fall
+  // in the minute of each jog after.
+  await page.getByRole('radiogroup', { name: 'Chart' }).getByRole('radio', { name: 'Laps' }).click();
+  await page.locator('.run-laps').getByRole('radio', { name: 'End', exact: true }).click();
+  await page.getByRole('img', { name: /^Laps · / }).waitFor();
+  console.log('laps:', ((await page.locator('.laps-trend text').allTextContents()) ?? []).join(' | '));
+  // The view in the link (a quarter of a second after its last change) before the shot's reload puts the screen in Polish.
+  await expect.poll(() => new URL(page.url()).searchParams.get('c')).toBe('laps~end');
+  await shot(page, 'laps');
+
   await nav(page, 'Compare');
   await clearAnalysis(page);
   await addFromPicker(page, KM_REPS);

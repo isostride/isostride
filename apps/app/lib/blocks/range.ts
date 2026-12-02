@@ -21,6 +21,8 @@ export interface RangeStat {
   maxAt: number;
   /** the least-squares change per 10 minutes over the stretch (pace in s/km); null under 1 minute */
   trend: number | null;
+  /** the mean of the stretch's end (endOf): its last 30 s of movement, the second half of a shorter one; null with no value there */
+  end: number | null;
 }
 
 /** The statistics of a stretch of a run: its length, its distance and each metric's min, avg and max. */
@@ -60,6 +62,16 @@ export const UNEVEN_PACE = 0.15;
 const WINDOW = 10;
 /** The least stretch with a trend, s. */
 const TREND_MIN = 60;
+/** The end of a stretch, s of movement (the runner's "w interwalach wazne nie jest srednie tetno tylko tetno z ostatnich 30 sekund"). */
+export const END_SECONDS = 30;
+/** A sample slower than this, m/s, is a stop, as a window is (lib/prepare STOPPED_SPEED). */
+const STOPPED_SPEED = 0.5;
+/** A gap between samples counts as movement up to this, s: longer, the watch was paused. */
+const SAMPLE_GAP = 5;
+/** The heart rate's drop after an effort, over this many seconds of the rest after it (HR recovery). */
+export const RECOVERY_SECONDS = 60;
+/** The heart rate at a moment: the mean of the samples over this many seconds. */
+const HR_AT = 5;
 
 /** A metric's value in a 10 s window as the chart shows it: pace in s/km, efficiency per window. */
 function windowValue(run: RunFile, m: RangeMetric, i: number): number | null {
@@ -207,6 +219,68 @@ function distanceAt(run: RunFile, at: number): number | null {
 }
 
 /**
+ * A metric's mean over the end of [from, to): its last 30 s of movement, or the second half of a stretch of under a minute (a 200 m
+ * rep), so that it is not the mean of the whole; from the samples second by second, so that the end is the lap's own, not that of
+ * a 10 s window; stops and moments the ranges of values leave out not counted. Pace in s/km from the mean speed. Null with none.
+ */
+export function endOf(run: RunFile, m: RangeMetric, from: number, to: number, keep: boolean[] | null = null): number | null {
+  const s = run.samples;
+  const speed = s.values.speed;
+  const at = (k: number): number | null => {
+    if (m === 'efficiency') return efficiencyOf(speed?.[k] ?? null, s.values.heartRate?.[k] ?? null);
+    return s.values[m]?.[k] ?? null;
+  };
+  // The samples with movement, with the seconds each stands for.
+  const moving: { k: number; dt: number }[] = [];
+  for (let k = 0; k < s.t.length; k++) {
+    const t = s.t[k];
+    if (t < from || t >= to) continue;
+    if (speed && (speed[k] ?? 0) < STOPPED_SPEED) continue;
+    if (keep && !keep[Math.floor(t / WINDOW)]) continue;
+    const next = k + 1 < s.t.length ? s.t[k + 1] : t + 1;
+    moving.push({ k, dt: Math.max(0, Math.min(next, to, t + SAMPLE_GAP) - t) });
+  }
+  const total = moving.reduce((a, x) => a + x.dt, 0);
+  const span = total < 2 * END_SECONDS ? total / 2 : END_SECONDS;
+  let got = 0;
+  let sum = 0;
+  let weight = 0;
+  for (let j = moving.length - 1; j >= 0 && got < span; j--) {
+    const { k, dt } = moving[j];
+    const w = Math.min(dt, span - got);
+    got += dt;
+    const v = at(k);
+    if (v === null || w <= 0) continue;
+    sum += v * w;
+    weight += w;
+  }
+  if (!weight) return null;
+  const mean = sum / weight;
+  return isPace(m) ? secondsPerKm(mean) : mean;
+}
+
+/**
+ * How far the heart rate fell over the first minute of the rest after an effort ending at `end`, bpm (HR recovery, the runner's
+ * "ok dodaj oba"): its mean over the 5 s before the end less that over the 5 s at a minute after; null when the rest lasts under a
+ * minute (`restEnd`) or the heart rate is missing there.
+ */
+export function hrRecovery(run: RunFile, end: number, restEnd: number): number | null {
+  if (restEnd - end < RECOVERY_SECONDS) return null;
+  const s = run.samples;
+  const hr = s.values.heartRate;
+  if (!hr) return null;
+  const mean = (a: number, b: number) => {
+    let sum = 0;
+    let n = 0;
+    for (let k = 0; k < s.t.length; k++) if (s.t[k] >= a && s.t[k] < b && hr[k] !== null) { sum += hr[k]!; n++; }
+    return n ? sum / n : null;
+  };
+  const before = mean(end - HR_AT, end);
+  const after = mean(end + RECOVERY_SECONDS - HR_AT, end + RECOVERY_SECONDS);
+  return before === null || after === null ? null : before - after;
+}
+
+/**
  * The statistics of [from, to) s of a run, for the Run screen's selection ("po zaznaczeniu
  * pokazuje mi statystyki metryk w danym zaznaczeniu - min, max, avg"): each metric over the 10 s
  * windows with movement whose centre lies in the stretch, as the statistic of a block is taken;
@@ -235,8 +309,13 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
       }
       avg = n ? 1000 / (sum / n) : null;
     } else avg = v.reduce((x, y) => x + y, 0) / v.length;
-    if (avg !== null) metrics[m] = { min, avg, max, minAt: t[lo], maxAt: t[hi], trend: trendPer10Min(t, v) };
+    if (avg !== null) metrics[m] = { min, avg, max, minAt: t[lo], maxAt: t[hi], trend: trendPer10Min(t, v), end: endOf(run, m, from, to, keep) };
   }
+  // A whole lap: its distance, moving time and pace as the watch gives them, as the list of laps shows them (the runner's "wartosc
+  // powinny byc takie same": the windows' mean speed, their 10 s edges off the lap's and their stops told otherwise, differed by
+  // up to 4 s/km).
+  const lap = keep ? undefined : run.laps.find((l) => l.start === from && l.end === to && l.distance > 0 && l.duration > 0);
+  if (lap && metrics.speed) metrics.speed = { ...metrics.speed, avg: secondsPerKm(lap.distance / lap.duration)! };
   const a = distanceAt(run, from);
   const b = distanceAt(run, to);
   const w = run.windows;
@@ -264,7 +343,8 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
   }
   return {
     // By values, the time is that of the windows kept, all of them moving.
-    from, to, seconds: keep ? moving : to - from, moving, distance: keep ? kept : a !== null && b !== null ? b - a : null,
+    from, to, seconds: keep ? moving : to - from, moving: lap ? lap.duration : moving,
+    distance: lap ? lap.distance : keep ? kept : a !== null && b !== null ? b - a : null,
     ascent: anyAlt ? ascent : null, descent: anyAlt ? descent : null,
     metrics, decoupling: decouplingOf(run, from, to, keep), paceVariation: paceVariationOf(run, from, to, keep),
   };

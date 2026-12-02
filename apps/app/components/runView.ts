@@ -27,7 +27,7 @@ export interface RunView {
    * how the chart shows the run (the runner's "dodaj mozliwosc zmiany wykresu ... 1. distribution ... 2. zaleznosc metryki od
    * metryki"): over time (or distance), each metric's distribution, or one metric against another (its two metrics)
    */
-  chart?: { kind: 'time' | 'dist' | 'rel'; x?: string; y?: string };
+  chart?: { kind: 'time' | 'dist' | 'rel' | 'laps'; x?: string; y?: string; /** of the laps: each lap's end (its last 30 s), not its mean */ end?: boolean };
   /** the selection by values: each metric's ranges kept, in the chart's units (pace in s/km); none left out */
   values?: Record<string, { min: number | null; max: number | null }[]>;
 }
@@ -84,9 +84,10 @@ export function viewFromParams(p: URLSearchParams, base: RunView, keys: { has: (
   if (map && map.length === 3 && map.every(Number.isFinite) && map[0] >= MAP_ZOOM[0] && map[0] <= MAP_ZOOM[1]) v.map = { z: map[0], cx: map[1], cy: map[2] };
   const y = p.get('y');
   if (y !== null) v.values = valuesFrom(y, keys);
-  // The chart's kind: c=dist, or c=rel~<x metric>~<y metric>; anything else over time.
+  // The chart's kind: c=dist, c=laps (c=laps~end: each lap's end), or c=rel~<x metric>~<y metric>; anything else over time.
   const [kind, cx, cy] = (p.get('c') ?? '').split('~');
-  if (kind === 'dist') v.chart = { kind: 'dist' };
+  if (kind === 'dist') v.chart = { kind };
+  else if (kind === 'laps') v.chart = cx === 'end' ? { kind, end: true } : { kind };
   else if (kind === 'rel' && cx && cy && keys.has(cx) && keys.has(cy)) v.chart = { kind: 'rel', x: cx, y: cy };
   return v;
 }
@@ -106,7 +107,8 @@ export function viewToParams(id: string, v: RunView): URLSearchParams {
   const y = Object.entries(v.values ?? {}).filter(([, list]) => list.length)
     .map(([k, list]) => [k, ...list.flatMap((r) => [n(r.min), n(r.max)])].join('~'));
   if (y.length) p.set('y', y.join(','));
-  if (v.chart?.kind === 'dist') p.set('c', 'dist');
+  if (v.chart?.kind === 'dist') p.set('c', v.chart.kind);
+  if (v.chart?.kind === 'laps') p.set('c', v.chart.end ? 'laps~end' : 'laps');
   if (v.chart?.kind === 'rel' && v.chart.x && v.chart.y) p.set('c', ['rel', v.chart.x, v.chart.y].join('~'));
   return p;
 }

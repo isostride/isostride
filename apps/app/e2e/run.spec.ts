@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fitFiles, importAll, nav, openWithFolder, readText, showList, setChart } from './support';
+import { fitFiles, importAll, nav, openRun as openNth, openWithFolder, readText, showList, setChart } from './support';
 
 /** Seconds of a clock: 12:30 or 1:05:00. */
 const secs = (c: string) => c.split(':').map(Number).reduce((a, b) => a * 60 + b, 0);
@@ -45,6 +45,54 @@ test.describe('Run chart', () => {
     await expect(page.getByRole('img', { name: 'Heart rate against Pace' })).toBeVisible();
     await page.getByRole('radiogroup', { name: 'Chart' }).getByRole('radio', { name: 'Over the run' }).click();
     await expect(page.getByRole('img', { name: /^Run metrics · / })).toBeVisible();
+  });
+
+  test('Laps of a run one by one', async ({ page }) => {
+    // The runner's "brakuje mozliwosci porownywania lapow w biegu", "ok zrob b": a fourth kind, a bar a lap in each metric's band,
+    // the work laps in colour and the jogs between greyed out, a line through the work laps with how the metric moved.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openWithFolder(page, await fitFiles(16, '2026-03-02'));
+    await importAll(page);
+    // The workout of 29 March: 5 min + 25 min + 2 × 3 min, with the jogs between.
+    await openNth(page, 1);
+    await page.getByRole('img', { name: /^Run metrics · / }).waitFor();
+    const lapRows = page.getByRole('table', { name: 'Laps' }).locator('tbody tr');
+    const lapCount = await lapRows.count();
+    expect(lapCount).toBeGreaterThan(3);
+    await page.getByRole('radiogroup', { name: 'Chart' }).getByRole('radio', { name: 'Laps' }).click();
+    const chart = page.getByRole('img', { name: /^Laps · / });
+    await expect(chart.locator('.laps-band')).toHaveCount(4);
+    // A bar a lap in a band; some of them work, some not.
+    const paceBars = chart.locator('.laps-band[data-metric="speed"] .lap-bar-v');
+    await expect(paceBars).toHaveCount(lapCount);
+    expect(await chart.locator('.laps-band[data-metric="speed"] .lap-bar-v.work').count()).toBeGreaterThan(1);
+    expect(await chart.locator('.laps-band[data-metric="speed"] .lap-bar-v:not(.work)').count()).toBeGreaterThan(0);
+    // The heart rate's fall over a minute of rest after a rep: none here, the lap after the last rep a stub of 12 s (unit tests).
+    await expect(chart.locator('.laps-recovery')).toHaveCount(0);
+    // Pointed at, a lap tells its values; clicked, it is selected, as from the list.
+    const second = paceBars.nth(1).locator('rect');
+    await second.hover();
+    await expect(page.locator('.run-laps .tooltip')).toContainText('Lap 2');
+    await expect(page.locator('.run-laps .tooltip')).toContainText('Pace');
+    await second.click();
+    await expect(lapRows.nth(1)).toHaveAttribute('aria-selected', 'true');
+    // Of the selection, as the other kinds ("ostatni wykres nie respekture selection"): the lap selected alone, its pace the
+    // watch's, as in the list ("wartosc powinny byc takie same").
+    await expect(paceBars).toHaveCount(1);
+    await expect(paceBars.first()).toHaveAttribute('data-lap', '2');
+    await expect(paceBars.first().locator('text')).toHaveText((await lapRows.nth(1).locator('.lap-pace .tnum').textContent())!);
+    // Each lap by its end ("w interwalach wazne nie jest srednie tetno tylko tetno z ostatnich 30 sekund"): its last 30 s, in the
+    // link; the statistics of the selection with its end beside its mean.
+    await page.locator('.run-laps').getByRole('radio', { name: 'End', exact: true }).click();
+    await expect.poll(() => new URL(page.url()).searchParams.get('c')).toBe('laps~end');
+    await paceBars.first().locator('rect').hover();
+    await expect(page.locator('.run-laps .tooltip')).toContainText('Heart rate at the end');
+    await expect(page.getByRole('table', { name: 'Statistics' }).getByRole('columnheader', { name: 'End', exact: true })).toBeVisible();
+    await expect(page.locator('.end-cell[data-metric="heartRate"]')).toHaveText(/^\d+ bpm$/);
+    // In the link, kept by a reload.
+    await page.reload();
+    await expect(page.getByRole('img', { name: /^Laps · / })).toBeVisible();
+    await expect(page.locator('.run-laps').getByRole('radio', { name: 'End', exact: true })).toHaveAttribute('aria-checked', 'true');
   });
 
   test('Selection by values', async ({ page }) => {
@@ -288,7 +336,7 @@ test.describe('Run chart', () => {
     // A row for each metric shown, min, avg, max and the trend in columns ("wiersz to metryka").
     const metricRows = stats.locator('tbody th[scope="row"]');
     await expect(metricRows).toHaveText(['Pace', 'Heart rate', fifth, 'Ground contact time']);
-    await expect(stats.getByRole('columnheader')).toHaveText(['Metric', 'Min', 'Avg', 'Max', 'Trend /10 min', 'Zones']);
+    await expect(stats.getByRole('columnheader')).toHaveText(['Metric', 'Min', 'Avg', 'Max', 'End', 'Trend /10 min', 'Zones']);
     await expect(stats.getByRole('row', { name: /^Pace/ })).toContainText(/\d:\d\d \/km.*\d:\d\d \/km.*\d:\d\d \/km/);
     await expect(stats.getByRole('row', { name: /^Heart rate/ })).toContainText(/\d+ bpm.*\d+ bpm.*\d+ bpm/);
     // Turning a metric off removes its row; on again, it comes back.
@@ -339,7 +387,8 @@ test.describe('Run chart', () => {
     const cbox = (await chart.boundingBox())!;
     for (const t of await chart.locator('.mark-max text, .mark-min text').all()) expect((await t.boundingBox())!.y).toBeGreaterThanOrEqual(cbox.y);
     await expect(stats.getByRole('row', { name: /^Heart rate/ }).locator('.trend-cell')).toHaveText(/^[+−]\d+ bpm$/);
-    await expect(page.locator('.sel-figures [data-figure="hrDrift"] dd')).toHaveText(/^[+−]\d+\.\d %$/);
+    // Its value, with an ⓘ when the stretch is uneven (its pace varied: the drift says little there).
+    await expect(page.locator('.sel-figures [data-figure="hrDrift"] dd')).toHaveText(/^[+−]\d+\.\d %(ⓘ)?$/);
     await page.mouse.move(0, 0);
     // The statistics' head holds the stretch's chip (× takes it off) and Compare similar, which leads to Compare (Clear selection is at the top right of the chart).
     await expect(page.locator('.range-stats').getByRole('button')).toHaveCount(1);
