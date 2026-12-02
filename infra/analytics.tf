@@ -3,8 +3,11 @@
 # on the site, only CloudFront's access logs of its distribution (standard logging v2), without the
 # visitor's IP address, in a private bucket. `npm run analytics` (infra/analytics.mjs) sums them up.
 #
+# The app's distribution is logged the same way, into app/ of the bucket (the runner's "chce ... liczyc kto kliknal
+# app.isostride.com", then "tylko czytanie logow z claudfront"): who came into the app from the site, by the site's page.
+#
 # The delivery source of a CloudFront distribution lives in us-east-1, and so do its destination and the
-# bucket. The app's distribution is not logged.
+# bucket.
 
 locals {
   # What each request leaves behind: no c-ip, x-forwarded-for, cs(Cookie) or cs-uri-query, so the logs hold
@@ -122,4 +125,25 @@ resource "aws_cloudwatch_log_delivery" "site" {
     suffix_path                 = "site/{yyyy}/{MM}/{dd}"
     enable_hive_compatible_path = false
   }]
+}
+
+resource "aws_cloudwatch_log_delivery_source" "app" {
+  region       = "us-east-1"
+  name         = "isostride-app"
+  log_type     = "ACCESS_LOGS"
+  resource_arn = module.app.distribution_arn
+}
+
+# The same fields as the site's: nothing personal, no query (the app's links name runs).
+resource "aws_cloudwatch_log_delivery" "app" {
+  region                   = "us-east-1"
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.app.name
+  delivery_destination_arn = aws_cloudwatch_log_delivery_destination.logs.arn
+  record_fields            = local.site_log_fields
+  s3_delivery_configuration = [{
+    suffix_path                 = "app/{yyyy}/{MM}/{dd}"
+    enable_hive_compatible_path = false
+  }]
+  # One delivery at a time to the destination.
+  depends_on = [aws_cloudwatch_log_delivery.site]
 }

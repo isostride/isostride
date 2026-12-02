@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -51,7 +52,9 @@ describe('Site analytics without consent', () => {
     expect(fields).toEqual(expect.arrayContaining(['timestamp', 'cs-uri-stem', 'sc-status', 'sc-content-type', 'cs(Referer)', 'cs(User-Agent)', 'c-country']));
     for (const personal of ['c-ip', 'x-forwarded-for', 'cs(Cookie)', 'cs-uri-query']) expect(fields).not.toContain(personal);
     expect(tf).toContain('resource_arn = module.site.distribution_arn');
-    expect(tf).not.toContain('module.app.distribution_arn');
+    // The app's distribution with the same fields, into app/ ("liczyc kto kliknal app.isostride.com", "tylko czytanie logow").
+    expect(tf).toContain('resource_arn = module.app.distribution_arn');
+    expect([...tf.matchAll(/record_fields\s*=\s*local\.site_log_fields/g)]).toHaveLength(2);
     // No script on the site reaches anyone else.
     const csp = JSON.parse(fs.readFileSync(infra('csp.json'), 'utf8')) as { site: string };
     expect(csp.site).toMatch(/script-src 'self' 'unsafe-inline';/);
@@ -81,5 +84,33 @@ describe('Site analytics without consent', () => {
     expect(s.countries).toEqual([['PL', 3], ['DE', 1]]);
     expect(s.devices).toEqual([['desktop', 3], ['mobile', 1]]);
     expect(s.browsers).toEqual([['Chrome', 3], ['Safari', 1]]);
+
+    // The app's records (its own files, app/ of the bucket): its openings, those from the site by the site's page.
+    const { summarizeApp } = (await import(pathToFileURL(infra('analytics.mjs')).href)) as { summarizeApp: (r: Record<string, string>[], range: { from: string; to: string }) => { opens: number; fromSite: number; days: { date: string; opens: number; fromSite: number }[]; sitePages: [string, number][]; referrers: [string, number][] } };
+    const app = (day: string, uri: string, more: Record<string, string> = {}) => log(day, uri, { 'cs(Host)': 'd2wykfhmjwbogf.cloudfront.net', ...more });
+    const records = [
+      app('2026-11-28', '/', { 'cs(Referer)': 'https://isostride.com/' }), // the demo or the app opened from the site
+      app('2026-11-29', '/', { 'cs(Referer)': 'https://isostride.com/pl' }),
+      app('2026-11-29', '/run', { 'cs(Referer)': 'https://app.isostride.com/' }), // a reload inside the app
+      app('2026-11-30', '/', { 'cs(Referer)': 'https://www.reddit.com/' }),
+      app('2026-11-30', '/_next/static/chunks/a.js', { 'sc-content-type': 'application/javascript', 'cs(Referer)': 'https://app.isostride.com/' }),
+    ];
+    const a = summarizeApp(records, { from: '2026-11-28', to: '2026-11-30' });
+    expect([a.opens, a.fromSite]).toEqual([4, 2]);
+    expect(a.days).toEqual([{ date: '2026-11-28', opens: 1, fromSite: 1 }, { date: '2026-11-29', opens: 2, fromSite: 1 }, { date: '2026-11-30', opens: 1, fromSite: 0 }]);
+    expect(a.sitePages).toEqual([['/', 1], ['/pl', 1]]);
+    expect(a.referrers).toEqual([['reddit.com', 1]]);
+
+    // Each distribution's records from its own folder of the bucket (a record names only the distribution's host, d….cloudfront.net).
+    const { readLogs } = (await import(pathToFileURL(infra('analytics.mjs')).href)) as { readLogs: (dir: string, from: string, part: string) => Record<string, string>[] };
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'logs-'));
+    for (const part of ['site', 'app']) {
+      const day = path.join(dir, 'AWSLogs', '1', 'CloudFront', part, '2026', '11', '28');
+      fs.mkdirSync(day, { recursive: true });
+      fs.writeFileSync(path.join(day, 'a.log'), JSON.stringify(log('2026-11-28', `/${part}`)));
+    }
+    expect(readLogs(dir, '2026-11-28', 'site').map((r) => r['cs-uri-stem'])).toEqual(['/site']);
+    expect(readLogs(dir, '2026-11-28', 'app').map((r) => r['cs-uri-stem'])).toEqual(['/app']);
+    fs.rmSync(dir, { recursive: true });
   });
 });
