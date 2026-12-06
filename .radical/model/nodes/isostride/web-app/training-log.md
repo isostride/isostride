@@ -5,4 +5,4 @@ label: "Training log"
 technology: "lib/log (main thread)"
 ---
 
-The runs grouped into weeks for the Runs screen's calendar: the local day of a run, the Monday of its week, the weeks from the latest back to the first (empty ones kept), each with its days and its totals (distance, time, runs, average pace, heart rate).
+The runs grouped into weeks for the Log's calendar: the local day of a run, the Monday of its week, the weeks from the latest back to the first run or the first measurement (empty ones kept), each with its days and its totals (distance, time, runs, average pace, heart rate). The Log's screen (app/page.tsx) draws the measurements of lib/settings on their days beside the runs, and the day's dialog of app/measures.

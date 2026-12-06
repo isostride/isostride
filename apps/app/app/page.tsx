@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { CellBar, EditButton, Expandable, ReadError, columnPath, useWidth, WithExpandedHeight } from '@/components';
+import { CellBar, EditButton, Expandable, ReadError, columnPath, useMetrics, useWidth, WithExpandedHeight } from '@/components';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useOpenFolder, runInWorker, watchJob } from '@/lib/client';
@@ -11,9 +11,15 @@ import { type RunsIndex, ALGORITHM_VERSION } from '@/lib/kernel';
 import { date, duration, km, pace, time } from '@/lib/format';
 import { readGear, type Gear, readRunTags, saveRunTag, tagKindsOf, type RunTag, type RunTagsFile } from '@/lib/gear';
 import { TagEditor } from './run/TagEditor';
-import { NO_SEARCH, isSearching, isoWeek, matchesSearch, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@/lib/log';
+import { NO_SEARCH, isSearching, isoWeek, localDay, matchesSearch, mondayOf, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@/lib/log';
 import type { IndexedRun } from '@/lib/kernel';
-import { LOAD_MODELS, readSettings } from '@/lib/settings';
+import { LOAD_MODELS, readSettings, today as todayOf, type Measurement } from '@/lib/settings';
+import type { MetricInfo } from '@/lib/kernel';
+import { MeasureChip, MeasureDay, useMeasurements, useSaveMeasurements } from './measures/Measures';
+
+/** Whether the Log's calendar shows the measurements, remembered in the browser. */
+// i18n-ignore
+const MEASURES_KEY = 'isostride.logMeasures';
 
 /** The view of the Runs screen, remembered in the browser. */
 const VIEW_KEY = 'strideprism.runsView';
@@ -34,7 +40,10 @@ const kmOf = (m: number) => number(toDistance(m), toDistance(m) >= 100 ? 0 : 1);
 /** The source of a run's heart rate: a strap by its name, or the watch's wrist sensor ("wrist (PACE 4)", as the context names it). */
 const hrFrom = (source: string) => { const m = /^wrist \((.*)\)$/.exec(source); return m ? t('wrist ({device})', { device: m[1] }) : source; };
 
-/** Runs: the imported runs, the import with its progress, and the files that could not be imported. */
+/**
+ * The Log (the Runs screen until the runner's "zmienic tab runs w callendar i tam dac mozliwosc dodawania pomiarow ... biegi
+ * to tez przeciez pomiar", named "Log"): the runs and the runner's measurements, by day, in a calendar or a list.
+ */
 export default function RunsPageWrapper() {
   return <Suspense><RunsPage /></Suspense>;
 }
@@ -59,6 +68,22 @@ function RunsPage() {
   const [loaded, setLoaded] = useState(false);
   /** the folder could not be read: said, with a way to try again */
   const [failed, setFailed] = useState(false);
+  /** the runner's measurements and changes, by day (lib/settings/measurements), and the day open */
+  const [measures, setMeasures] = useMeasurements();
+  const [measureDay, setMeasureDay] = useState<string | null>(null);
+  /** what the day's dialog opens with picked to add (?add=, from Settings) */
+  const [measureAdd, setMeasureAdd] = useState<string | undefined>(undefined);
+  const [measureStatus, setMeasureStatus] = useState<string | null>(null);
+  const saveMeasures = useSaveMeasurements(setMeasureStatus);
+  const [showMeasures, setShowMeasures] = useState(true);
+  useEffect(() => { try { if (localStorage.getItem(MEASURES_KEY) === 'off') setShowMeasures(false); } catch { /* the default */ } }, []);
+  const toggleMeasures = (on: boolean) => { setShowMeasures(on); try { localStorage.setItem(MEASURES_KEY, on ? 'on' : 'off'); } catch { /* not kept */ } };
+  const { catalog } = useMetrics();
+  const measuresByDay = useMemo(() => {
+    const by = new Map<string, Measurement[]>();
+    for (const m of measures?.measurements ?? []) by.set(m.day, [...(by.get(m.day) ?? []), m]);
+    return by;
+  }, [measures]);
   /** the calendar of weeks (the default) or the table of runs */
   const [view, setView] = useState<'calendar' | 'list'>('calendar');
   useEffect(() => { try { if (localStorage.getItem(VIEW_KEY) === 'list') setView('list'); } catch { /* the default */ } }, []);
@@ -115,6 +140,18 @@ function RunsPage() {
     });
   }, [load]);
 
+  // A link to a day (?day=, from Settings, with what to add as ?add=): the calendar at its week, the day open.
+  const dayDone = useRef(false);
+  useEffect(() => {
+    const day = params.get('day');
+    if (!loaded || dayDone.current || !day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+    dayDone.current = true;
+    setView('calendar');
+    setMeasureAdd(params.get('add') ?? undefined);
+    setMeasureDay(day);
+    requestAnimationFrame(() => document.querySelector(`[data-week="${mondayOf(day)}"]`)?.scrollIntoView({ block: 'center' }));
+  }, [loaded, params]);
+
   // An old link with ?action=import opens the Data tab of Settings (the import runs by itself).
   useEffect(() => {
     if (params.get('action') === 'import' && !actionDone.current) {
@@ -127,7 +164,9 @@ function RunsPage() {
   /** The longest run, the scale of the distance bars of the list. */
   const longest = Math.max(1, ...runs.map((r) => r.distance ?? 0));
   const totalKm = toDistance(runs.reduce((a, r) => a + r.distance, 0));
-  const weeks = useMemo(() => weeksOf(index?.runs ?? []), [index]);
+  // Back to the first measurement too, when it is older than every run.
+  const firstMeasure = showMeasures ? measures?.measurements?.[0]?.day : undefined;
+  const weeks = useMemo(() => weeksOf(index?.runs ?? [], undefined, firstMeasure), [index, firstMeasure]);
   // The kinds of tag the filter offers, with the values the runs carry, the most carried first.
   const tagKinds = useMemo(() => (tags ? tagKindsOf(tags.dictionary) : []).map((k) => {
     const count = new Map<string, number>();
@@ -138,7 +177,7 @@ function RunsPage() {
   return (
     <div className="page wide-page">
       <div className="page-head">
-        <h1>{t('Runs')}</h1>
+        <h1>{t('Log')}</h1>
         <span className="spacer" />
         {runs.length > 0 && (
           <div className="segmented" role="radiogroup" aria-label={t('View')}>
@@ -146,6 +185,9 @@ function RunsPage() {
               <button key={k} type="button" role="radio" aria-checked={view === k} className={view === k ? 'on' : ''} onClick={() => choose(k)}>{t(l)}</button>
             ))}
           </div>
+        )}
+        {runs.length > 0 && view === 'calendar' && (
+          <label className="measure-toggle small"><input type="checkbox" checked={showMeasures} onChange={(e) => toggleMeasures(e.target.checked)} /> {t('Measurements')}</label>
         )}
       </div>
 
@@ -175,7 +217,7 @@ function RunsPage() {
         </div>
       )}
       {failed && !loaded && <ReadError onRetry={reload} />}
-      {!loaded ? null : runs.length > 0 && view === 'calendar' ? <Calendar weeks={weeks} match={match} searching={isSearching(search)} loadUnit={loadUnit} fresh={fresh} /> : (
+      {!loaded ? null : runs.length > 0 && view === 'calendar' ? <Calendar weeks={weeks} match={match} searching={isSearching(search)} loadUnit={loadUnit} fresh={fresh} measures={showMeasures ? measuresByDay : null} catalog={catalog} onDay={(d) => { setMeasureStatus(null); setMeasureAdd(undefined); setMeasureDay(d); }} /> : (
       <div className="card">
         {runs.length === 0 ? (
           <div className="empty">{index ? t('No runs yet.') : t('Nothing imported yet.')} {t('Put your FIT files in this folder (or its fit/ subfolder): they are imported by themselves. The')} <Link href="/settings">{t('Data')}</Link> {t('tab of Settings shows the import and the files that could not be read.')}</div>
@@ -222,6 +264,12 @@ function RunsPage() {
         const r = runs.find((x) => x.id === editing);
         return r ? <TagEditor title={r.title ?? `${date(r.startTime)} ${time(r.startTime)}`} tag={tags.tags[r.id] ?? {}} gear={gear} dictionary={tags.dictionary} onSave={(tag) => saveTag(r.id, tag)} onCancel={() => setEditing(null)} /> : null;
       })()}
+      {/* A day's measurements: added, edited, moved and removed in a dialog over the Log. */}
+      {measureDay && measures && (
+        <MeasureDay day={measureDay} add={measureAdd} settings={measures} runs={(index?.runs ?? []).filter((r) => localDay(r.startTime) === measureDay).length} catalog={catalog} status={measureStatus}
+          onClose={() => setMeasureDay(null)}
+          onCommit={async (next) => { setMeasures(await saveMeasures(measures, next)); await load(); }} />
+      )}
     </div>
   );
 }
@@ -289,7 +337,15 @@ function WeeksAtAGlance({ weeks, runs, totalKm, since }: { weeks: LogWeek[]; run
  * The calendar of runs ("moze kalendarz ?"): a row per week, newest first, Monday to Sunday, each
  * run a tile in its day opening the run, the month named where it begins, the week's totals at the end.
  */
-function Calendar({ weeks, match, searching, loadUnit, fresh }: { weeks: LogWeek[]; match: (r: IndexedRun) => boolean; searching: boolean; loadUnit: string; fresh: Set<string> }) {
+function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog, onDay }: {
+  weeks: LogWeek[]; match: (r: IndexedRun) => boolean; searching: boolean; loadUnit: string; fresh: Set<string>;
+  /** the runner's measurements by day; null when hidden */
+  measures: Map<string, Measurement[]> | null;
+  catalog: readonly MetricInfo[];
+  /** a day opened, to see, add, edit or remove its measurements */
+  onDay: (day: string) => void;
+}) {
+  const now = todayOf();
   const today = new Date();
   const todayDay = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   // The weeks grouped by month ("miesiac pokazuj lepiej ... pogrupowac wiersze").
@@ -308,6 +364,10 @@ function Calendar({ weeks, match, searching, loadUnit, fresh }: { weeks: LogWeek
             {m.count > 0 ? (
               <span className="muted tnum">{kmOf(m.distance)} {distanceUnit()} · {duration(m.duration)} · {tn(m.count, '{n} run', '{n} runs')}</span>
             ) : <span className="muted">{t('no runs')}</span>}
+            {measures && (() => {
+              const n = [...measures.entries()].filter(([d]) => d.slice(0, 7) === m.month).reduce((sum, [, ms]) => sum + ms.length, 0);
+              return n > 0 ? <span className="muted tnum">{tn(n, '{n} measurement', '{n} measurements')}</span> : null;
+            })()}
             {searching && (() => {
               const n = m.weeks.flatMap((w) => w.days).filter((d) => d.date.slice(0, 7) === m.month).flatMap((d) => d.runs).filter(match).length;
               return <span className={`cal-found ${n ? 'some' : ''}`}>{t('{n} found', { n: number(n) })}</span>;
@@ -318,7 +378,14 @@ function Calendar({ weeks, match, searching, loadUnit, fresh }: { weeks: LogWeek
               <span className="cal-week-name"><b>{t('W{week}', { week: isoWeek(w.start) })}</b><span className="muted">{weekDates(w.start, w.days[6].date)}</span></span>
               {w.days.map((d) => (
                 <div key={d.date} className={`cal-day ${d.date === todayDay ? 'today' : ''} ${d.date.slice(0, 7) !== m.month ? 'other' : ''}`}>
-                  <span className="cal-date">{dayNumber(d.date)}</span>
+                  <div className="cal-day-head">
+                    <span className="cal-date">{dayNumber(d.date)}</span>
+                    {measures && d.date <= now && (
+                      <button type="button" className="measure-add" aria-label={t('Measurements of {day}', { day: shortDate(d.date) })} title={t('Add a measurement')} onClick={() => onDay(d.date)}>
+                        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                      </button>
+                    )}
+                  </div>
                   {d.runs.map((r) => (!match(r) ? (
                     // A run the search did not find: a thin bar, still a way to it.
                     <Link key={r.id} href={`/run?id=${r.id}`} className="run-tile dim" aria-label={t('{km} {unit}, not found by the search', { km: kmOf(r.distance), unit: distanceUnit() })} title={`${kmOf(r.distance)} ${distanceUnit()}`} />
@@ -329,6 +396,7 @@ function Calendar({ weeks, match, searching, loadUnit, fresh }: { weeks: LogWeek
                       {(r.title || r.workoutType) && <span className="run-tile-tag">{r.title ?? r.workoutType}</span>}
                     </Link>
                   )))}
+                  {measures && (measures.get(d.date) ?? []).map((x) => <MeasureChip key={`${x.kind}:${x.metric ?? ''}`} m={x} catalog={catalog} onOpen={() => onDay(d.date)} />)}
                 </div>
               ))}
               <div className="cal-total">

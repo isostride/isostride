@@ -639,8 +639,6 @@ table.stats-grid td, table.stats-grid th { padding-top: 6px; padding-bottom: 6px
 .zone-edit { display: flex; gap: 8px; align-items: center; }
 .zone-edit > input { flex: 1; min-width: 0; padding: 6px 9px; }
 .zone-edit input[aria-invalid='true'] { border-color: var(--err); }
-.zone-max { display: flex; gap: 6px; align-items: center; }
-.zone-max input { width: 72px; padding: 6px 8px; }
 .zone-chips { display: flex; gap: 4px; flex-wrap: wrap; }
 .zone-chip { font: 12px var(--mono); padding: 2px 7px; border-radius: 6px; color: var(--text); white-space: nowrap; }
 .zone-chip b { font-family: var(--font); margin-right: 2px; }
@@ -2291,7 +2289,6 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
   .display-row:has(> .segmented) { flex-direction: column; align-items: stretch; gap: 10px; }
   .display-row > .segmented { align-self: flex-start; flex-wrap: nowrap; }
   .zone-edit > input { flex: 1 1 100%; }
-  .zone-max input { width: 92px; }
 
   /* The Data folder's figures two to a line. */
   .folder-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2653,3 +2650,72 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 
 /* The laps' switch of what a bar is: a lap's mean or its end. */
 .run-laps .laps-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-right: 14px; }
+
+/* The day a change of the runner's values applies from (components/AppliesFrom), beside Save. */
+
+.zone-out { display: grid; gap: 6px; }
+
+/* A measurement shown in Settings: its value today, since when it holds, the way to measure it again. */
+.form-row-measured { gap: 12px; flex-wrap: wrap; }
+.measured-value { font-size: 15px; font-weight: 600; }
+.measured-since { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.measured-badge { padding: 2px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); white-space: nowrap; }
+.log-callout { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 16px; margin: 12px 18px 4px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.form-card .log-callout { margin: 14px 22px 2px; }
+.log-callout-icon { flex: none; color: var(--accent); }
+.log-callout-text { display: grid; gap: 2px; flex: 1 1 260px; min-width: 0; line-height: 1.45; }
+.log-callout-text strong { font-size: 13.5px; }
+.zone-row .measured-since { align-self: center; }
+
+/* The runner's measurements in the Log (app/measures/Measures): chips in a day, the day's dialog. */
+.measure-chip { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text-2); font: inherit; font-size: 11px; cursor: pointer; text-align: left; }
+.measure-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.measure-chip:hover { border-color: var(--accent); }
+.measure-chip:focus-visible, .measure-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.measure-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.cal-day-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 20px; }
+.measure-add { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; opacity: 0; transition: opacity 0.12s, background 0.12s, color 0.12s; }
+.cal-day:hover .measure-add, .measure-add:focus-visible { opacity: 1; }
+.measure-add:hover { color: var(--accent); background: var(--accent-soft); }
+@media (hover: none) { .measure-add { opacity: 0.55; } }
+.measure-toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.measure-toggle input { accent-color: var(--accent); }
+.measure-dialog { width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-float); padding: 18px 20px; display: grid; gap: 8px; }
+.measure-head { display: flex; align-items: flex-start; gap: 10px; }
+.measure-head h2 { margin: 0 0 2px; font-size: 17px; letter-spacing: -0.01em; }
+.measure-head p { margin: 0; }
+.measure-head .spacer { flex: 1; }
+.measure-dialog h3 { margin: 10px 0 0; font-size: 11px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.measure-dialog > p { margin: 0; }
+.measure-entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.measure-entries li { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.measure-entries li > .measure-dot { margin-top: 5px; }
+.measure-entry-text { display: grid; gap: 1px; flex: 1; min-width: 0; font-size: 13px; }
+.measure-entry-actions { display: flex; gap: 4px; }
+.measure-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 6px; }
+.measure-tiles-group { grid-column: 1 / -1; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.measure-tile { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; row-gap: 1px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.12s, background 0.12s; }
+.measure-tile:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.measure-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.measure-tile.on { border-color: var(--accent); background: var(--accent-soft); }
+.measure-tile-name { font-size: 13px; font-weight: 550; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.measure-tile-now { grid-column: 2; font-size: 12px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.measure-pick { margin: 6px 0 0; }
+.measure-add-entry { display: grid; gap: 10px; }
+.measure-form { display: grid; gap: 10px; flex: 1; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.measure-form-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.measure-form-head .measure-dot { align-self: center; }
+.measure-form-head strong { font-size: 14px; }
+.measure-of { align-self: start; flex-wrap: wrap; }
+.measure-value-row { display: flex; align-items: stretch; gap: 6px; }
+.measure-value { position: relative; flex: 1; min-width: 0; display: flex; }
+.measure-value .input { width: 100%; padding: 9px 64px 9px 12px; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.measure-value.wide .input { font-size: 15px; padding-right: 44px; }
+.measure-unit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; pointer-events: none; }
+.measure-step { min-width: 40px; font-size: 18px; line-height: 1; }
+.measure-hint { min-height: 22px; display: flex; align-items: center; }
+.measure-form-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.measure-form-actions { justify-content: flex-end; }
+.measure-form .input.sm { padding: 5px 9px; font-size: 13px; }
+.measure-note { flex: 1; min-width: 160px; }
+.measure-form .input[aria-invalid='true'] { border-color: var(--err); }

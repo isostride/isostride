@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
-import { runInWorker, useLocale, useOpenFolder } from '@/lib/client';
-import { distanceUnit, msg, number, t, toPace } from '@/lib/i18n';
+import { useLocale, useOpenFolder } from '@/lib/client';
+import { msg, number, t, toPace } from '@/lib/i18n';
 import { AboutCard, DisplayCard, LanguageCard } from './DeviceCards';
 import { METRICS_CHANGED, useMetrics, eager, useTabInView } from '@/components';
 import { metricInfo, minSec } from '@/lib/kernel';
@@ -17,7 +17,8 @@ const GearTags = eager(() => import('./GearTags').then((m) => m.GearTags), () =>
 const ModelsCard = eager(() => import('./ModelsCard').then((m) => m.ModelsCard));
 /** What the screens show (the figures of a run's head): loaded with their tab. */
 const ScreensCard = eager(() => import('./ScreensCard').then((m) => m.ScreensCard), () => <div className="card muted small" style={{ padding: 18 }}>{t('Loading…')}</div>);
-import { DEFAULT_ZONES, zoneMetricsOf, formatBoundaries, parseBoundaries, readSettings, writeSettings, zoneRanges, zoneTint, zonesFromMaxHr, type ZoneMetric } from '@/lib/settings';
+import { LogCallout, MeasuredSince } from '../measures/Measures';
+import { DEFAULT_ZONES, VALUES_CHANGED, zoneMetricsOf, formatBoundaries, isLogZone, parseBoundaries, readSettings, writeSettings, zoneRanges, zoneTint, type SettingsFile, type ZoneMetric } from '@/lib/settings';
 
 /** The values of the models (heart rates, thresholds, time constants): loaded with the Models tab. */
 const PerformanceCard = eager(() => import('../performance/PerformanceCard').then((m) => m.PerformanceCard));
@@ -122,17 +123,21 @@ const WORDS = { higher: msg('Higher is better'), lower: msg('Lower is better'), 
  * in user/settings.json: for each, its zones (coloured on the run chart; saved with Save) and which way
  * is better (requirement "Metric direction set by the runner": the app's own for the metrics it knows,
  * none for the others until the runner sets it; saved at once). Verdicts word a change as better or
- * worse only in a direction known or set.
+ * worse only in a direction known or set. Only the zones the same at any fitness are typed here (cadence,
+ * the running form); those that change with it (heart rate, pace, power: LOG_ZONE_METRICS) are
+ * measurements in the Log, shown here as they are today with a link there.
  */
 function MetricsCard() {
-  const { folder, handle } = useOpenFolder();
+  const { folder } = useOpenFolder();
   // Every metric of the folder's runs (requirement "Every metric offered everywhere").
-  const { catalog, blockKeys } = useMetrics();
-  const ZONE_METRICS = zoneMetricsOf(catalog);
+  const { catalog, blockKeys, ready } = useMetrics();
+  const ALL = zoneMetricsOf(catalog);
+  /** the metrics whose zones are typed here */
+  const ZONE_METRICS = ALL.filter((m) => !isLogZone(m.key));
   /** the rows: the metrics with zones in their order, then those compared only */
-  const rows = [...ZONE_METRICS.map((m) => m.key), ...blockKeys.filter((k) => !ZONE_METRICS.some((m) => m.key === k))];
+  const rows = [...ALL.map((m) => m.key), ...blockKeys.filter((k) => !ALL.some((m) => m.key === k))];
+  /** by metric: its boundaries as typed */
   const [texts, setTexts] = useState<Record<string, string>>({});
-  const [maxHr, setMaxHr] = useState('');
   /** the state of the saving, as a key shown with t() */
   const [status, setStatus] = useState<string | null>(null);
   /** no settings saved yet: the default zones apply */
@@ -141,23 +146,31 @@ function MetricsCard() {
   const [dirs, setDirs] = useState<Record<string, 'higher' | 'lower'>>({});
   /** what is saved, to tell a change not saved yet (only then are there Save and Cancel) and to go back to */
   const [base, setBase] = useState<{ texts: Record<string, string>; dirs: Record<string, 'higher' | 'lower'> } | null>(null);
-  const textsOf = (zones: Record<string, number[]>) => Object.fromEntries([...new Set([...ZONE_METRICS.map((m) => m.key), ...Object.keys(zones)])].map((k) => [k, formatBoundaries(k, zones[k] ?? [])]));
-  const fill = (zones: Record<string, number[]>) => setTexts(textsOf(zones));
+  /** the settings as read: the zones of the Log's metrics today */
+  const [settings, setSettings] = useState<SettingsFile | null>(null);
+  /** a change in the Log, or of the model: read again */
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const again = () => setVersion((v) => v + 1);
+    window.addEventListener(VALUES_CHANGED, again);
+    return () => window.removeEventListener(VALUES_CHANGED, again);
+  }, []);
 
+  const textsOf = (s: SettingsFile) => Object.fromEntries(Object.entries(s.zones).filter(([k]) => !isLogZone(k)).map(([k, b]) => [k, formatBoundaries(k, b)]));
   // Filled once the settings and the folder's metrics are both read, and drawn only then, whole: its
   // note on the defaults, its rows and its Save do not come one after the other (layout shift 0).
-  const known = useMetrics();
   useEffect(() => {
-    if (!known.ready) return;
+    if (!ready) return;
     readSettings(folder).then((s) => {
-      const zoneTexts = textsOf(s.zones);
+      const typed = textsOf(s);
       const d = { ...(s.directions ?? {}) } as Record<string, 'higher' | 'lower'>;
-      setTexts(zoneTexts); setDirs(d); setBase({ texts: zoneTexts, dirs: d }); setDefaults(!!s.defaults);
+      setTexts(typed); setDirs(d); setBase({ texts: typed, dirs: d }); setDefaults(!!s.defaults); setSettings(s);
     });
-  }, [folder, known.ready]);
-  const zonesOf = (z: Record<string, string>) => JSON.stringify(Object.fromEntries(ZONE_METRICS.map((m) => [m.key, z[m.key] ?? ''])));
+  }, [folder, ready, version]);
+  const zonesKey = (z: Record<string, string>) => JSON.stringify(ZONE_METRICS.map((x) => (z[x.key] ?? '').trim()));
   const dirsOf = (d: Record<string, string>) => JSON.stringify(Object.entries(d).sort());
-  const dirty = base !== null && (zonesOf(texts) !== zonesOf(base.texts) || dirsOf(dirs) !== dirsOf(base.dirs));
+  const zonesTouched = base !== null && zonesKey(texts) !== zonesKey(base.texts);
+  const dirty = base !== null && (zonesTouched || dirsOf(dirs) !== dirsOf(base.dirs));
   /** the changes not saved left: the table as saved */
   const discard = () => { if (base) { setTexts(base.texts); setDirs(base.dirs); setStatus(null); } };
 
@@ -167,49 +180,54 @@ function MetricsCard() {
   const save = async () => {
     if (invalid.length) return;
     const before = await readSettings(folder);
-    // The zones of metrics this folder does not hold stay as they were.
-    const kept = before.defaults ? {} : before.zones;
+    // The zones of metrics this folder does not hold stay as they were; those of the Log as they are today
+    // (the defaults included, once the runner saves their own).
+    const kept = Object.fromEntries(Object.entries(before.zones).filter(([k]) => !before.defaults || isLogZone(k)));
     // The default zones, untouched, are not saved as the runner's own with a direction alone (the checks of
     // the models then took them for set).
-    const zonesTouched = base === null || JSON.stringify(texts) !== JSON.stringify(base.texts);
     const leaveDefaults = !!before.defaults && !zonesTouched;
-    await writeSettings(folder, { schemaVersion: 1, ...(leaveDefaults ? {} : { zones: { ...kept, ...Object.fromEntries(ZONE_METRICS.map((m) => [m.key, parsed[m.key] ?? []])) } }), performance: before.performance, directions: dirs });
+    const zones = leaveDefaults ? undefined : { ...kept, ...(parsed as Record<string, number[]>) };
+    await writeSettings(folder, { schemaVersion: 1, ...(zones ? { zones } : {}), performance: before.performance, directions: dirs });
     if (!leaveDefaults) setDefaults(false);
     const directionsChanged = base !== null && dirsOf(dirs) !== dirsOf(base.dirs);
-    setBase({ texts, dirs });
+    const after = await readSettings(folder);
+    const typed = textsOf(after);
+    setSettings(after); setTexts(typed); setBase({ texts: typed, dirs });
     if (directionsChanged) window.dispatchEvent(new Event(METRICS_CHANGED));
-    // Edwards' TRIMP counts the heart rate zones: the loads follow them.
-    if (before.performance.load === 'trimpEdwards') { setStatus(msg('Recomputing the loads…')); await runInWorker('context', handle); }
+    if (zonesTouched) window.dispatchEvent(new Event(VALUES_CHANGED));
     setStatus(msg('Saved'));
   };
-  const max = Number(maxHr);
   /** Which way is better chosen: kept with the zones until Save. */
   const choose = (key: string, choice: 'app' | 'higher' | 'lower') => {
     setDirs((d) => { const next = { ...d }; if (choice === 'app') delete next[key]; else next[key] = choice; return next; });
     setStatus(null);
   };
+  const fillDefaults = () => {
+    setTexts((z) => ({ ...z, ...Object.fromEntries(Object.entries(DEFAULT_ZONES).filter(([k]) => !isLogZone(k)).map(([k, b]) => [k, formatBoundaries(k, b)])) }));
+    setStatus(null);
+  };
 
-  if (base === null) return null;
+  if (base === null || settings === null) return null;
   return (
     <section className="card settings-zones" aria-label={t('Metrics')}>
       <div className="settings-head">
         <div>
           <h2>{t('Metrics')}</h2>
-          <p className="muted small">{t('Every metric your files hold, with its unit as the file gives it. Its zones: the boundaries between them, separated by commas, Z1 the easiest, pace as m:ss per {unit}; the ', { unit: distanceUnit() })}<Link href="/">{t('run chart')}</Link>{t(' colours them. Which way is better: Compare words a change as better or worse only where this is known; otherwise it says only higher or lower.')}</p>
+          <p className="muted small">{t('Every metric your files hold, with its unit as the file gives it. Its zones: the boundaries between them, separated by commas, Z1 the easiest; the ')}<Link href="/">{t('run chart')}</Link>{t(' colours them. Which way is better: Compare words a change as better or worse only where this is known; otherwise it says only higher or lower.')}</p>
         </div>
         <span className="spacer" />
         {status && <span className="muted small" role="status">{t(status)}</span>}
-        <button className="btn" onClick={() => { fill(DEFAULT_ZONES); setStatus(null); }}>{t('Default zones')}</button>
+        <button className="btn" onClick={fillDefaults}>{t('Default zones')}</button>
         {dirty && <button className="btn" onClick={discard}>{t('Cancel')}</button>}
         {dirty && <button className="btn primary" disabled={invalid.length > 0} onClick={save}>{t('Save')}</button>}
       </div>
-      {defaults && <div className="zone-defaults small">{t('These are the default zones, for trying the app: heart rate at 60–90 % of a maximum of 190 bpm, and common pace and cadence zones. Change them to yours and save.')}</div>}
+      <LogCallout text={t('Heart rate, pace, power, effort pace and efficiency zones change with fitness: each is a measurement holding from its day, every run coloured by the zones of its own day. Shown here as they are today.')} />
+      {defaults && <div className="zone-defaults small">{t('These are the default zones, for trying the app: common cadence and running form zones. Change them to yours and save.')}</div>}
       <div className="zone-rows">
         <div className="zone-row zone-head muted small" aria-hidden="true"><span>{t('Metric')}</span><span>{t('Zones')}</span><span /><span>{t('Which way is better')}</span></div>
         {rows.map((key) => {
           const info = metricInfo(key, catalog);
-          const m = ZONE_METRICS.find((z) => z.key === key);
-          const b = m ? parsed[m.key] : undefined;
+          const m = ALL.find((z) => z.key === key);
           const own = info.direction;
           const direction = blockKeys.includes(key) && (
             <select className="select small" aria-label={t('Which way is better for {metric}', { metric: t(info.name) })} value={dirs[key] ?? 'app'} onChange={(e) => choose(key, e.target.value as 'app' | 'higher' | 'lower')}>
@@ -227,22 +245,29 @@ function MetricsCard() {
               <div className="zone-direction">{direction}</div>
             </div>
           );
+          if (isLogZone(m.key)) {
+            // Zones that change with fitness: as they are today, set in the Log.
+            const now = settings.zones[m.key] ?? [];
+            return (
+              <div key={m.key} className="zone-row">
+                <span className="zone-name">{name}</span>
+                <MeasuredSince settings={settings} kind="zones" metric={m.key} catalog={catalog} />
+                <div className="zone-out">{now.length ? <ZoneChips m={m} boundaries={now} /> : <span className="muted small">{t('No zones')}</span>}</div>
+                <div className="zone-direction">{direction}</div>
+              </div>
+            );
+          }
+          const b = parsed[m.key];
           return (
             <div key={m.key} className="zone-row">
               <label className="zone-name" htmlFor={`z-${m.key}`}>{name}</label>
               <div className="zone-edit">
-                <input id={`z-${m.key}`} className="input" value={texts[m.key] ?? ''} placeholder={m.pace ? t('e.g. 6:00, 5:20, 4:50, 4:20') : m.key === 'heartRate' ? t('e.g. 120, 140, 155, 170') : t('no zones')}
-                  aria-invalid={b === null} onChange={(e) => edit(m.key, e.target.value)} />
-                {m.key === 'heartRate' && (
-                  <span className="zone-max">
-                    <input className="input" inputMode="numeric" aria-label={t('Max heart rate')} placeholder={t('max HR')} value={maxHr} onChange={(e) => setMaxHr(e.target.value)} />
-                    <button className="btn sm" disabled={!(max > 100 && max < 250)} onClick={() => edit(m.key, formatBoundaries(m.key, zonesFromMaxHr(max)))}>{t('Fill from max HR')}</button>
-                  </span>
-                )}
+                <input id={`z-${m.key}`} className="input" value={texts[m.key] ?? ''} aria-invalid={b === null}
+                  placeholder={m.pace ? t('e.g. 6:00, 5:20, 4:50, 4:20') : t('no zones')} onChange={(e) => edit(m.key, e.target.value)} />
               </div>
               <div className="zone-out">
                 {b === null ? <span className="zone-err small">{m.pace ? t('Write each boundary as m:ss, e.g. 5:30.') : t('Write each boundary as a number.')}</span>
-                  : b!.length ? <ZoneChips m={m} boundaries={b!} /> : <span className="muted small">{t('No zones')}</span>}
+                  : b.length ? <ZoneChips m={m} boundaries={b} /> : <span className="muted small">{t('No zones')}</span>}
               </div>
               <div className="zone-direction">{direction}</div>
             </div>

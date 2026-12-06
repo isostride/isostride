@@ -23,7 +23,7 @@ const PREV = 'strideprism.prevPage';
 
 /** The screens a back link can name, by path: keys of their names, shown through t(). */
 export const SCREEN_NAMES: Record<string, string> = {
-  '/': msg('Runs'), '/dashboard': msg('Dashboard'), '/segments': msg('Segments'), '/compare': msg('Compare'), '/performance': msg('Performance'), '/settings': msg('Settings'),
+  '/': msg('Log'), '/dashboard': msg('Dashboard'), '/segments': msg('Segments'), '/compare': msg('Compare'), '/performance': msg('Performance'), '/settings': msg('Settings'),
 };
 
 const pathOf = (url: string) => url.split('?')[0] || '/';
@@ -51,7 +51,7 @@ export function backTarget(store: TrailStore): { href: string; label: string; vi
     const href = store.getItem(BACK);
     if (href && SCREEN_NAMES[pathOf(href)]) return { href, label: SCREEN_NAMES[pathOf(href)], viaHistory: store.getItem(PREV) === href };
   } catch { /* no storage */ }
-  return { href: '/', label: msg('Runs'), viaHistory: false };
+  return { href: '/', label: msg('Log'), viaHistory: false };
 }
 
 /** What the back link returns to: its link, its name (a key of the texts), the run it is when one, and how many steps back in the history. */

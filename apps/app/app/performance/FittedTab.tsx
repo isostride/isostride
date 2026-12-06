@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { number, t } from '@/lib/i18n';
 import type { RunsIndex } from '@/lib/kernel';
 import { BANISTER_MIN_POINTS, BANISTER_MIN_SPAN, autoMaxHr, fitBanister, performancesFor, type Criterion, type FormDay, type LoadSummary } from '@/lib/load';
-import type { PerformanceSettings } from '@/lib/settings';
+import type { PerformanceSettings, ValuesAt } from '@/lib/settings';
 import { TimeChart } from './TimeChart';
 
 const time = (d: string) => new Date(`${d}T12:00:00`).getTime();
@@ -16,9 +16,10 @@ const range = ([low, high]: [number, number]) => t('{low}–{high} d fit as well
  * time constants that best turn the daily loads into the performances of the criterion chosen (a
  * view each), how well they do, and the projection of a rest from today.
  */
-export function FittedTab({ criterion, runs, summaries, performance, days, today }: { criterion: Criterion; runs: RunsIndex['runs']; summaries: Record<string, LoadSummary>; performance: PerformanceSettings; days: FormDay[]; today: string }) {
+export function FittedTab({ criterion, runs, summaries, performance, days, today, at }: { criterion: Criterion; runs: RunsIndex['runs']; summaries: Record<string, LoadSummary>; performance: PerformanceSettings; days: FormDay[]; today: string; at?: ValuesAt }) {
   const maxHr = performance.maxHr ?? autoMaxHr(Object.values(summaries));
-  const perfs = useMemo(() => performancesFor(criterion, runs, summaries, performance.restHr, maxHr, today), [criterion, runs, summaries, today, maxHr, performance.restHr]);
+  // The performances by the heart rates that applied on each run's day (lib/settings/measurements).
+  const perfs = useMemo(() => performancesFor(criterion, runs, summaries, performance.restHr, maxHr, today, at && ((s) => { const v = at(s); return { restHr: v.restHr, maxHr: v.maxHr }; })), [criterion, runs, summaries, today, maxHr, performance.restHr, at]);
   const fit = useMemo(() => fitBanister(days.map((d) => ({ date: d.date, load: d.load })), perfs), [days, perfs]);
   if (!fit) return <div className="card empty">{t('No fit yet: it needs {points} performances or more over {span} days or more ({n} now), and gains that come out positive.', { points: BANISTER_MIN_POINTS, span: BANISTER_MIN_SPAN, n: number(perfs.length) })}</div>;
   const measured = new Map(perfs.map((p) => [p.date, p.value]));

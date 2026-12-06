@@ -16,12 +16,16 @@ describe('Site in plain statements', () => {
     // The heading says what it is; the sections, in their order.
     expect(en.hero.h1).toBe('IsoStride is an open platform for analysing your running training.');
     expect(home).toContain('<span className="wordmark">IsoStride</span>');
-    expect([en.why.h2, en.local.h2, en.metrics.h2, en.models.h2, en.open.h2, en.start.h2]).toEqual(['Why it exists', 'Local and open source', 'Analysis of metrics', 'Performance models', 'An open platform', 'Getting started']);
-    // Why: training logs with limited analysis, few open tools; no replacement for a log.
+    expect([en.why.h2, en.local.h2, en.metrics.h2, en.models.h2, en.log.h2, en.open.h2, en.start.h2]).toEqual(['Why it exists', 'Local and open source', 'Analysis of metrics', 'Performance models', 'Training log', 'An open platform', 'Getting started']);
+    // Why: training logs with limited analysis, few open tools; analysis first, a log beside it (no plan, no feed).
     expect(text).toMatch(/Most running apps are training logs\./);
     expect(text).toMatch(/Their tools for analysing and comparing the data are limited\./);
     expect(text).toMatch(/Open tools of this kind for running are hard to find\./);
-    expect(text).toMatch(/It does not replace your training log\./);
+    expect(text).toMatch(/IsoStride starts from the other end\./);
+    expect(text).toMatch(/The log is there too, because the analysis needs it\./);
+    expect(text).toMatch(/There is no training plan, no feed, no sharing\./);
+    // The log: each value holds from the day measured, an old run computed by those of its day.
+    expect(text).toMatch(/Measuring today does not rewrite last year\./);
     // Local and open: no server, no account, nothing uploaded.
     expect(text).toMatch(/There is no server and no account\./);
     expect(text).toMatch(/never uploaded/);
@@ -36,7 +40,7 @@ describe('Site in plain statements', () => {
     expect(en.heroShot.caption).not.toMatch(/made-up|critical speed of about/);
     expect(CONTENT.pl.heroShot.caption).not.toMatch(/fikcyjn|zmyślon/);
     expect(text).not.toMatch(/critical speed of about/);
-    const shots = ['dashboard', ...en.metrics.shots.map(([name]) => name), ...en.models.shots.map(([name]) => name)];
+    const shots = ['dashboard', ...en.metrics.shots.map(([name]) => name), ...en.models.shots.map(([name]) => name), ...en.log.shots.map(([name]) => name)];
     expect(shots.length).toBeGreaterThanOrEqual(5);
     for (const s of shots) expect(fs.existsSync(path.join(SITE, 'public/shots', `${s}.webp`)), s).toBe(true);
     // The demo (the runner's request of 26 Nov 2026: "chce na stronie umiesicc opcje demo"): one button under the
@@ -54,12 +58,12 @@ describe('Site in plain statements', () => {
   it('Site says the same in Polish', () => {
     // Requirement "Site in English and Polish": the same page, as many sections, rows and pictures, each text in Polish.
     const pl = CONTENT.pl;
-    const shape = (c: typeof en) => [c.nav.length, c.why.paragraphs.length, c.local.qa.length, c.metrics.rows.length, c.metrics.shots.map(([n]) => n), c.models.rows.length, c.models.shots.map(([n]) => n), c.open.rows.length, c.start.steps.length];
+    const shape = (c: typeof en) => [c.nav.length, c.why.paragraphs.length, c.local.qa.length, c.metrics.rows.length, c.metrics.shots.map(([n]) => n), c.models.rows.length, c.models.shots.map(([n]) => n), c.log.rows.length, c.log.shots.map(([n]) => n), c.open.rows.length, c.start.steps.length];
     expect(shape(pl)).toEqual(shape(en));
     expect(pl.hero.h1).toBe('IsoStride: otwarta platforma do analizy treningu biegowego.');
-    expect([pl.why.h2, pl.local.h2, pl.metrics.h2, pl.models.h2, pl.open.h2, pl.start.h2]).toEqual(['Dlaczego IsoStride', 'Dane zostają u Ciebie', 'Analiza metryk', 'Modele wydolności', 'Otwarty kod, otwarta platforma', 'Jak zacząć']);
+    expect([pl.why.h2, pl.local.h2, pl.metrics.h2, pl.models.h2, pl.log.h2, pl.open.h2, pl.start.h2]).toEqual(['Dlaczego IsoStride', 'Dane zostają u Ciebie', 'Analiza metryk', 'Modele wydolności', 'Dziennik treningowy', 'Otwarty kod, otwarta platforma', 'Jak zacząć']);
     // Its screenshots are of the app in Polish, each there (apps/site/public/shots/pl).
-    for (const s of ['dashboard', ...pl.metrics.shots.map(([n]) => n), ...pl.models.shots.map(([n]) => n)]) expect(fs.existsSync(path.join(SITE, 'public/shots/pl', `${s}.webp`)), s).toBe(true);
+    for (const s of ['dashboard', ...pl.metrics.shots.map(([n]) => n), ...pl.models.shots.map(([n]) => n), ...pl.log.shots.map(([n]) => n)]) expect(fs.existsSync(path.join(SITE, 'public/shots/pl', `${s}.webp`)), s).toBe(true);
     // No English sentence left in the Polish page.
     const plText = all(pl);
     for (const sentence of ['There is no server', 'training logs', 'Getting started', 'Open full size']) expect(plText).not.toContain(sentence);

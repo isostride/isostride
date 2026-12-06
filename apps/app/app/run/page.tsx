@@ -11,7 +11,7 @@ import { PATHS, readJson, readRunFile, markRunsSeen } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
 import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, workLaps, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
 import { date, duration, km, pace, time } from '@/lib/format';
-import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
+import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
 import { runMetric, runMetricsOf, secondsInRanges, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
 
 /** Pin to the Dashboard, in the board's corner: loaded after the screen, as the budget wants. */
@@ -108,12 +108,12 @@ function RunPage() {
   useEffect(() => { if (id) markRunsSeen(folder, [id]).catch(() => undefined); }, [folder, id]);
   // The back link (requirement "Back to the previous screen"): what was shown before the run, as the back
   // arrow goes, from the browser's history; without its Navigation API, the screen the tab remembers.
-  const [back, setBack] = useState<{ href: string; label: string; run?: string | null; steps: number }>({ href: '/', label: msg('Runs'), steps: 0 });
+  const [back, setBack] = useState<{ href: string; label: string; run?: string | null; steps: number }>({ href: '/', label: msg('Log'), steps: 0 });
   useEffect(() => {
     const nav = (window as unknown as { navigation?: { currentEntry: { index: number } | null; entries: () => { url: string | null }[] } }).navigation;
     const path = (u: string | null) => { if (!u) return ''; const a = new URL(u); return a.origin === location.origin ? a.pathname + a.search : ''; };
     const prev = nav?.currentEntry ? previousPage(nav.entries().map((e) => path(e.url)), nav.currentEntry.index) : null;
-    if (prev || nav) { setBack(prev ?? { href: '/', label: msg('Runs'), steps: 0 }); return; }
+    if (prev || nav) { setBack(prev ?? { href: '/', label: msg('Log'), steps: 0 }); return; }
     const kept = backTarget(window.sessionStorage);
     setBack({ href: kept.href, label: kept.label, steps: kept.viaHistory ? 1 : 0 });
   }, [id]);
@@ -368,8 +368,9 @@ function RunPage() {
   useEffect(() => {
     readRunFile(folder, id).then(setRun).catch(() => setRun(null));
     Promise.all([readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex)]).then(([s, idx]) => {
-      setZones(s.zones);
       const row = idx?.runs.find((r) => r.id === id);
+      // The zones that applied on the run's day (lib/settings/measurements), not those of today.
+      setZones(row ? valuesAtOf(s)(row.startTime).zones : s.zones);
       setTitle(row?.title ?? null);
       setTagged({ workoutType: row?.workoutType ?? null, techniqueCue: row?.techniqueCue ?? null, tags: Object.values(row?.tags ?? {}), note: row?.note ?? null });
       const model = LOAD_MODELS.find((m) => m.key === s.performance.load)!;

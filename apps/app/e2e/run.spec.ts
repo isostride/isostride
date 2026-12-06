@@ -537,22 +537,21 @@ test.describe('Run chart', () => {
     await setChart(page, 'Time');
     await expect(chart.locator('.run-tick').first()).toHaveText(/^\d+:\d\d$/);
 
-    // Zones (scenario "Zones set and coloured"): heart rate zones from a maximum of 190 bpm in the
-    // settings, kept in the folder; back on the run, its band striped by them, the tooltip names the zone.
+    // Zones (scenario "Zones set and coloured"): the zones the same at any fitness typed in Settings, kept
+    // in the folder; those that change with it (heart rate, pace) are measurements in the Log, shown in
+    // Settings as they are today. Back on the run, its band striped by them, the tooltip names the zone.
     // With no settings saved, the default zones stripe heart rate and pace (cadence is off by now).
     for (const m of ['heartRate', 'speed']) await expect(chart.locator(`.zone-stripe[data-metric="${m}"]`).first()).toBeVisible();
     await nav(page, 'Settings');
     await page.getByRole('tab', { name: 'Metrics' }).click();
     await expect(page.getByText(/^These are the default zones/)).toBeVisible();
-    await expect(page.getByRole('textbox', { name: /^Pace/ })).toHaveValue('6:00, 5:15, 4:45, 4:15');
-    await page.getByRole('textbox', { name: /^Heart rate/ }).fill('');
-    await page.getByLabel('Max heart rate').fill('190');
-    await page.getByRole('button', { name: 'Fill from max HR' }).click();
-    await expect(page.getByRole('textbox', { name: /^Heart rate/ })).toHaveValue('114, 133, 152, 171');
+    await expect(page.getByRole('textbox', { name: /^Heart rate/ })).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: /^Pace/ })).toHaveCount(0);
     await expect(page.getByLabel('Heart rate zones').locator('.zone-chip')).toHaveText(['Z1 < 114', 'Z2 114–133', 'Z3 133–152', 'Z4 152–171', 'Z5 ≥ 171']);
-    await page.getByRole('textbox', { name: /^Pace/ }).fill('5:30, fast');
+    await expect(page.getByRole('link', { name: 'New measurement: Heart rate zones' })).toHaveAttribute('href', /^\/\?day=\d{4}-\d\d-\d\d&add=zones%3AheartRate$/);
+    await expect(page.getByRole('complementary', { name: 'Measured in the Log' }).getByRole('link', { name: 'Add a measurement' })).toBeVisible();
+    await page.getByRole('textbox', { name: /^Cadence/ }).fill('170, fast');
     await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
-    await page.getByRole('textbox', { name: /^Pace/ }).fill('');
     await page.getByRole('textbox', { name: /^Cadence/ }).fill('');
     // The running form's defaults too (ground contact and vertical oscillation, the bands of Garmin's running dynamics).
     await expect(page.getByRole('textbox', { name: /^Ground contact time/ })).toHaveValue('218, 249, 278, 309');
@@ -561,12 +560,11 @@ test.describe('Run chart', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText(/^These are the default zones/)).toHaveCount(0);
     await expect(page.getByRole('status')).toHaveText('Saved');
-    // Only the zones entered are kept (the file also holds the performance model).
-    expect(JSON.parse(await readText(page, '.isostride/user/settings.json')).zones).toEqual({ heartRate: [114, 133, 152, 171] });
+    // Only the zones entered are kept, with those of the Log as they were (the file also holds the performance model).
+    expect(JSON.parse(await readText(page, '.isostride/user/settings.json')).zones).toEqual({ heartRate: [114, 133, 152, 171], speed: [360, 315, 285, 255] });
     await page.goBack();
     await chart.waitFor();
     await expect(chart.locator('.zone-stripe[data-metric="heartRate"]').first()).toBeVisible();
-    await expect(chart.locator('.zone-stripe[data-metric="speed"]')).toHaveCount(0);
     // Green to red: Z1 green, through yellow and orange, Z5 red ("chce aby byly od czerwongo do zielonego").
     const fills = await chart.locator('.zone-stripe[data-metric="heartRate"]').evaluateAll((gs) => gs.map((g) => [g.getAttribute('data-zone'), g.querySelector('rect')!.getAttribute('fill')]));
     expect(fills.length).toBeGreaterThan(1);
@@ -598,7 +596,7 @@ test.describe('Run chart', () => {
     await sameView();
     // Opened again from the list, with nothing but its id in the link: afresh, no selection, lap or scale
     // from before ("przy otwarciu runa ... chce abys wyczyscil poprzednie parametry"); the chart's settings stay.
-    await nav(page, 'Runs');
+    await nav(page, 'Log');
     await showList(page);
     await page.locator('tr.row').first().click();
     await chart.waitFor();
@@ -635,10 +633,10 @@ test.describe('Run chart', () => {
     expect(await colours()).toBeGreaterThanOrEqual(3);
     await expect(big.getByLabel('Heart rate of the run')).toContainText(/Lowest\d+ bpm/);
     await by.getByRole('radio', { name: 'Pace', exact: true }).click();
+    // Pace keeps its zones (they are the Log's, not cleared in Settings): they may be chosen; this run's colours shown.
+    await expect(big.getByRole('radio', { name: 'Zones from Settings' })).toBeEnabled();
+    await big.getByRole('radio', { name: 'This run' }).click();
     await expect(big.getByRole('list', { name: 'Colours of pace' }).getByRole('listitem').first()).toHaveText(/^\d:\d\d \/km – \d:\d\d \/km\s*\d+ %$/);
-    // Pace has no zones in Settings by now (cleared above): its colours are this run's, the zones not to be chosen.
-    await expect(big.getByRole('radio', { name: 'Zones from Settings' })).toBeDisabled();
-    await expect(big.getByText('Pace has no zones in Settings.')).toBeVisible();
     // Green slow, red fast: the first row of the legend (red) is the fastest pace.
     const strongest = (await big.getByRole('list', { name: 'Colours of pace' }).getByRole('listitem').first().textContent())!;
     const lightest = (await big.getByRole('list', { name: 'Colours of pace' }).getByRole('listitem').last().textContent())!;
@@ -724,7 +722,7 @@ test.describe('Back to the previous screen', () => {
     // From Runs: back to Runs.
     await showList(page);
     await page.locator('tr.row').nth(0).click();
-    await expect(page.getByRole('link', { name: '← Runs' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '← Log' })).toBeVisible();
     const a = page.url();
     // A run by its id: the screen adds its view to the link a moment after it opens, so the whole link is no match.
     const runOf = (url: string) => new RegExp(`[?&]id=${new URL(url).searchParams.get('id')}(&|$)`);
@@ -735,7 +733,7 @@ test.describe('Back to the previous screen', () => {
     await expect(toRun).toBeVisible();
     await toRun.click();
     await expect(page).toHaveURL(runOf(a));
-    await expect(page.getByRole('link', { name: '← Runs' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '← Log' })).toBeVisible();
     // From the Dashboard: back to the Dashboard, not to Runs.
     await page.locator('.sidebar').getByRole('link', { name: /Dashboard$/ }).click();
     await expect(page).toHaveURL(/\/dashboard/);

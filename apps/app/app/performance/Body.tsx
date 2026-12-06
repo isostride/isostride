@@ -8,7 +8,7 @@ import { PATHS, readJson } from '@/lib/fs';
 import { t } from '@/lib/i18n';
 import type { RunsIndex } from '@/lib/kernel';
 import { formSeries, onLoad, performanceReport, summariesCurrent, type LoadSummary, type ModelKey, type ModelReport } from '@/lib/load';
-import { CURVE_MODELS, LOAD_MODELS, readSettings, type SettingsFile } from '@/lib/settings';
+import { CURVE_MODELS, LOAD_MODELS, readSettings, valuesAtOf, type SettingsFile } from '@/lib/settings';
 import { PinButton } from '../dashboard/PinButton';
 import { WhyBar } from './Assumptions';
 import { EfficiencyTab } from './EfficiencyTab';
@@ -70,14 +70,16 @@ export function Body({ tab: asked, view, embedded = false }: { tab: Tab; view: s
 
   const today = localDay(new Date());
   const days = useMemo(() => (data ? formSeries(data.runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), data.settings.performance, today) : []), [data, today]);
-  const report = useMemo(() => (data ? performanceReport({
+  // The values that applied on each run's day (lib/settings/measurements): the runner's heart rates and zones as they changed.
+  const at = useMemo(() => (data ? valuesAtOf(data.settings) : null), [data]);
+  const report = useMemo(() => (data && at ? performanceReport({
     rows: data.runs, summaries: data.summaries, performance: data.settings.performance,
-    hrZones: data.settings.zones.heartRate ?? [], zonesOwn: !data.settings.defaults, days, today,
-  }) : null), [data, days, today, locale]);
+    hrZones: data.settings.zones.heartRate ?? [], zonesOwn: !data.settings.defaults, days, today, at,
+  }) : null), [data, at, days, today, locale]);
   const by = useMemo(() => (report ? Object.fromEntries(report.models.map((m) => [m.key, m])) as Record<ModelKey, ModelReport> : null), [report]);
 
   if (failed && !data) return <ReadError onRetry={() => { setFailed(false); setAgain((n) => n + 1); }} />;
-  if (!data || !report || !by) {
+  if (!data || !report || !by || !at) {
     return <div className="card chart muted small" style={{ padding: 18 }} role="status">{preparing ? t('Preparing the summaries of your runs, once…') : t('Reading the runs…')}</div>;
   }
   const curveName = t(CURVE_MODELS.find((m) => m.key === data.settings.performance.curve)!.name);
@@ -95,17 +97,17 @@ export function Body({ tab: asked, view, embedded = false }: { tab: Tab; view: s
     switch (`${tab}/${shown.key}`) {
       case 'load/form': return <FormTab runs={runs} />;
       case 'load/weekly': return <LoadTab days={days} unit={unit} />;
-      case 'load/intensity': return <IntensityTab runs={runs} summaries={summaries} hrZones={hrZones} maxHr={report.now.maxHr} today={today} />;
+      case 'load/intensity': return <IntensityTab runs={runs} summaries={summaries} hrZones={hrZones} maxHr={report.now.maxHr} today={today} at={at} />;
       case 'capacity/efforts': return <EffortsTab now={report.now} runs={runs} model={settings.performance.curve} />;
       case 'capacity/critical': return <CriticalTab runs={runs} summaries={summaries} today={today} />;
       case 'capacity/predictions': return <PredictionsTab runs={runs} summaries={summaries} today={today} model={settings.performance.curve} />;
-      case 'aerobic/efficiency': return <EfficiencyTab part="ef" runs={runs} summaries={summaries} maxHr={report.now.maxHr} today={today} />;
-      case 'aerobic/decoupling': return <EfficiencyTab part="decoupling" runs={runs} summaries={summaries} maxHr={report.now.maxHr} today={today} />;
-      case 'aerobic/vo2': return <Vo2Tab runs={runs} summaries={summaries} performance={settings.performance} today={today} />;
+      case 'aerobic/efficiency': return <EfficiencyTab part="ef" runs={runs} summaries={summaries} maxHr={report.now.maxHr} today={today} at={at} />;
+      case 'aerobic/decoupling': return <EfficiencyTab part="decoupling" runs={runs} summaries={summaries} maxHr={report.now.maxHr} today={today} at={at} />;
+      case 'aerobic/vo2': return <Vo2Tab runs={runs} summaries={summaries} performance={settings.performance} today={today} at={at} measured={settings.measurements} />;
       case 'whatif/curve': return <CurveWhatIfView now={report.now} runs={runs} summaries={summaries} model={settings.performance.curve} />;
       case 'whatif/load': return <LoadWhatIfView runs={runs} summaries={summaries} performance={settings.performance} unit={unit} today={today} />;
-      case 'response/hr': return <FittedTab criterion="hr" runs={runs} summaries={summaries} performance={settings.performance} days={days} today={today} />;
-      default: return <FittedTab criterion="vdot" runs={runs} summaries={summaries} performance={settings.performance} days={days} today={today} />;
+      case 'response/hr': return <FittedTab criterion="hr" runs={runs} summaries={summaries} performance={settings.performance} days={days} today={today} at={at} />;
+      default: return <FittedTab criterion="vdot" runs={runs} summaries={summaries} performance={settings.performance} days={days} today={today} at={at} />;
     }
   })();
   if (embedded) return content;

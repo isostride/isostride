@@ -21,7 +21,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       await page.emulateMedia({ colorScheme: scheme });
       if (scheme === 'light') await setUpWithBlock(page);
       else await page.reload();
-      for (const screen of ['Dashboard', 'Runs', 'Compare', 'Performance', 'Settings']) {
+      for (const screen of ['Dashboard', 'Log', 'Compare', 'Performance', 'Settings']) {
         await nav(page, screen);
         await page.getByRole('heading', { level: 1, name: screen }).waitFor();
         await page.waitForTimeout(200);
@@ -89,7 +89,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       await page.getByRole('dialog', { name: 'New segment' }).locator('.preview-count', { hasText: /efforts? in/ }).waitFor({ timeout: 30_000 });
       found.push(...(await serious(page, `Segment editor (${scheme})`)));
       await page.keyboard.press('Escape');
-      await nav(page, 'Runs');
+      await nav(page, 'Log');
       await openRun(page);
       await page.getByRole('img', { name: /^Run metrics · / }).waitFor();
       found.push(...(await serious(page, `Run (${scheme})`)));

@@ -180,9 +180,9 @@ test.describe('Every block on one screen', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(first.getByText('COROS test')).toBeVisible();
 
-    // Blocks, after Runs in the menu: the runner's blocks, and the one editor of a new one.
+    // Blocks, after the Log in the menu: the runner's blocks, and the one editor of a new one.
     const items = page.locator('.sidebar nav a');
-    await expect(items.nth(1)).toContainText('Runs');
+    await expect(items.nth(1)).toContainText('Log');
     await expect(items.nth(2)).toContainText('Segments');
     await nav(page, 'Segments');
     await expect(page.getByRole('heading', { name: 'Segments', level: 1 })).toBeVisible();
@@ -261,7 +261,7 @@ test.describe('Every block on one screen', () => {
     const segName = (await table.getByRole('row').nth(1).getByRole('cell').first().evaluate((td) => td.firstChild?.textContent ?? '')).trim();
     await expect(page.locator('.sidebar nav').getByRole('link').first()).toHaveAccessibleName('Dashboard');
     // Any run pinned from the corner of its chart ("Pin na kazdej karcie-widgecie"), with the metrics it shows.
-    await nav(page, 'Runs');
+    await nav(page, 'Log');
     await openRun(page, 0);
     const pinRun = page.locator('.run-board').getByRole('button', { name: 'Pin COROS test to the dashboard' });
     await pinRun.click();

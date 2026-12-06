@@ -77,7 +77,7 @@ const ICONS = {
 
 const NAV = [
   { href: '/dashboard', label: msg('Dashboard'), ico: ICONS.dashboard },
-  { href: '/', label: msg('Runs'), ico: ICONS.runs },
+  { href: '/', label: msg('Log'), ico: ICONS.runs },
   { href: '/segments', label: msg('Segments'), ico: ICONS.blocks },
   { href: '/compare', label: msg('Compare'), ico: ICONS.analysis },
   { href: '/performance', label: msg('Performance'), ico: ICONS.performance },

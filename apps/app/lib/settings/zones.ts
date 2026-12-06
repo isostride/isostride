@@ -2,6 +2,7 @@ import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
 import { isPace, metricInfo, type Direction, type MetricInfo, minSec } from '@/lib/kernel';
 import { DEFAULT_PERFORMANCE, parsePerformance, type PerformanceSettings } from './performance';
 import { fromPace, toPace } from '@/lib/i18n';
+import { parseMeasurements, withLatest, type MeasurementsPart } from './measurements';
 
 /**
  * The zones of the runner's metrics ("w settingsach chce podawac zakresy"): the boundaries between
@@ -37,7 +38,7 @@ export function zoneMetricsOf(catalog: readonly MetricInfo[]): ZoneMetric[] {
 
 const PACES = { has: (metric: string) => isPace(metric) };
 
-export interface SettingsFile {
+export interface SettingsFile extends MeasurementsPart {
   schemaVersion: 1;
   /** by metric key: the boundaries between its zones, from Z1 up */
   zones: Record<string, number[]>;
@@ -155,14 +156,21 @@ export async function readSettings(folder: DataFolder): Promise<SettingsFile> {
   const file = await readJson<Partial<SettingsFile>>(folder, PATHS.settings);
   // No file, or one that holds only the performance model: the default zones apply.
   const directions = parseDirections(file?.directions);
-  if (file === null || file.zones === undefined) return { schemaVersion: 1, zones: structuredClone(DEFAULT_ZONES), performance: file ? parsePerformance(file.performance) : { ...DEFAULT_PERFORMANCE }, directions, defaults: true };
+  // The current values are those of the latest measurements (lib/settings/measurements).
+  if (file === null || file.zones === undefined) return withLatest<SettingsFile>({ schemaVersion: 1, zones: structuredClone(DEFAULT_ZONES), performance: file ? parsePerformance(file.performance) : { ...DEFAULT_PERFORMANCE }, directions, defaults: true, ...measurementsOf(file) });
   const zones: Record<string, number[]> = {};
   for (const [k, v] of Object.entries(file?.zones ?? {})) {
     if (!Array.isArray(v)) continue;
     const b = sortBoundaries(k, v.map(Number));
     if (b.length) zones[k] = b;
   }
-  return { schemaVersion: 1, zones, performance: parsePerformance(file.performance), directions };
+  return withLatest<SettingsFile>({ schemaVersion: 1, zones, performance: parsePerformance(file.performance), directions, ...measurementsOf(file) });
+}
+
+/** The measurements and changes a file holds (lib/settings/measurements), when it holds any. */
+function measurementsOf(file: Partial<SettingsFile> | null): MeasurementsPart {
+  const measurements = parseMeasurements(file?.measurements, sortBoundaries);
+  return measurements.length ? { measurements } : {};
 }
 
 /** The directions the runner set: only higher or lower, by metric key. */
@@ -171,11 +179,16 @@ function parseDirections(v: unknown): Record<string, 'higher' | 'lower'> {
   return Object.fromEntries(Object.entries(v).filter(([, d]) => d === 'higher' || d === 'lower')) as Record<string, 'higher' | 'lower'>;
 }
 
-/** Writes the settings; without `zones` the file holds no zones of the runner's, and the defaults go on applying. */
+/**
+ * Writes the settings; without `zones` the file holds no zones of the runner's, and the defaults go on applying.
+ * The measurements are written as given; not named, they stay as they are in the file.
+ */
 export async function writeSettings(folder: DataFolder, file: Omit<SettingsFile, 'performance' | 'zones'> & { zones?: Record<string, number[]>; performance?: PerformanceSettings }): Promise<void> {
-  // The directions kept as they are when the caller does not give them (the zones or the model saved alone).
-  const directions = parseDirections(file.directions ?? (await readJson<Partial<SettingsFile>>(folder, PATHS.settings))?.directions);
+  // The directions and the measurements kept as they are when the caller does not give them (the zones or the model saved alone).
+  const was = file.directions === undefined || file.measurements === undefined ? await readJson<Partial<SettingsFile>>(folder, PATHS.settings) : null;
+  const directions = parseDirections(file.directions ?? was?.directions);
+  const measurements = measurementsOf(file.measurements !== undefined ? file : was);
   // Metrics with no zones are dropped, so the file holds only what the runner entered.
   const zones = file.zones && Object.fromEntries(Object.entries(file.zones).map(([k, v]) => [k, sortBoundaries(k, v)] as const).filter(([, v]) => v.length));
-  await writeJson(folder, PATHS.settings, { schemaVersion: 1, ...(zones ? { zones } : {}), performance: parsePerformance(file.performance), ...(Object.keys(directions).length ? { directions } : {}) });
+  await writeJson(folder, PATHS.settings, { schemaVersion: 1, ...(zones ? { zones } : {}), performance: parsePerformance(file.performance), ...(Object.keys(directions).length ? { directions } : {}), ...measurements });
 }

@@ -25,6 +25,8 @@ export interface Words {
   notes: Record<number, string>;
   gear: { daily(n: number): string; tempo(n: number): string; race: string; strap: string };
   blocks: { tenMinutes: string; kilometres: string; easy: string; long: string };
+  /** the notes of the measurements of the runner's values (lib/settings/measurements) */
+  measured: { restMorning: string; maxTest: string; lab: string };
   /** the saved analyses: each a name and what it is for (its description) */
   analyses: Record<'kilometres' | 'shoes' | 'easy' | 'paceHr' | 'long', { name: string; about: string }>;
 }
@@ -62,6 +64,7 @@ export const WORDS: Record<DemoLang, Words> = {
       paceHr: { name: 'Easy runs: pace against heart rate', about: 'How fast the easy runs went at each heart rate, every run a point: the line moves up as fitness grows.' },
       long: { name: 'Long runs: pace and heart rate', about: 'Where the long runs spent their time, pace against heart rate: the darker a cell, the more efforts in it.' },
     },
+    measured: { restMorning: 'Mean of a week of mornings, lying down', maxTest: 'Hill test: 3 × 3 min, the last all out', lab: 'Lab test on a treadmill' },
   },
   pl: {
     types: { easy: 'spokojny', long: 'długi', tempo: 'tempo', intervals: 'interwały', hills: 'podbiegi', race: 'zawody', test: 'test' },
@@ -95,5 +98,6 @@ export const WORDS: Record<DemoLang, Words> = {
       paceHr: { name: 'Spokojne biegi: tempo a tętno', about: 'Jak szybko szły spokojne biegi przy każdym tętnie, każdy bieg to punkt: linia idzie w górę wraz z formą.' },
       long: { name: 'Długie biegi: tempo i tętno', about: 'Gdzie długie biegi spędzały czas, tempo względem tętna: im ciemniejsza komórka, tym więcej w niej wysiłków.' },
     },
+    measured: { restMorning: 'Średnia z tygodnia poranków, na leżąco', maxTest: 'Test pod górę: 3 × 3 min, ostatni na maksa', lab: 'Test w laboratorium na bieżni' },
   },
 };

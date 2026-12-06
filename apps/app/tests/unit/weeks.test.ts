@@ -23,6 +23,9 @@ describe('Calendar of runs by week', () => {
     expect(weeks[1]).toMatchObject({ count: 0, distance: 0, heartRate: null, current: false });
     expect(weeks[3].days[6]).toMatchObject({ date: '2026-10-18' });
     expect(weeks[3].days[6].runs).toHaveLength(1);
+    // Back to a measurement older than every run (the Log's measurements); a later one changes nothing.
+    expect(weeksOf(runs, '2026-11-05', '2026-10-01').at(-1)!.start).toBe('2026-09-28');
+    expect(weeksOf(runs, '2026-11-05', '2026-11-01').at(-1)!.start).toBe('2026-10-12');
     // Grouped by the month of their Thursday: the week of 26 October (Thursday 29) stays in October;
     // a month's totals are its runs'.
     expect(isoWeek('2026-11-02')).toBe(45);

@@ -1,5 +1,5 @@
 import { CS_RANGE, estimateCurve, type CurveMetric } from '@/lib/curve';
-import { LOAD_MODELS, zoneOf, type PerformanceSettings } from '@/lib/settings';
+import { LOAD_MODELS, zoneOf, type PerformanceSettings, type ValuesAt } from '@/lib/settings';
 import { median as medianOf } from '@/lib/stats';
 import type { LoadSummary } from './summary';
 
@@ -141,21 +141,25 @@ export function criticalByRun(rows: LoadRow[], summaries: Record<string, LoadSum
 }
 
 /** The load of every run with a summary, by the model and parameters given. */
-export function runLoads(rows: LoadRow[], summaries: Record<string, LoadSummary>, p: PerformanceSettings, hrZones: number[]): Record<string, RunLoad> {
+export function runLoads(rows: LoadRow[], summaries: Record<string, LoadSummary>, p: PerformanceSettings, hrZones: number[], at?: ValuesAt): Record<string, RunLoad> {
   const have = rows.filter((r) => summaries[r.id]);
-  const maxHr = p.maxHr ?? autoMaxHr(have.map((r) => summaries[r.id]));
-  const critical = p.load === 'rtss' && p.thresholdPace === null ? criticalByRun(have, summaries, 'speed')
-    : p.load === 'powerTss' && p.thresholdPower === null ? criticalByRun(have, summaries, 'power') : {};
+  const auto = autoMaxHr(have.map((r) => summaries[r.id]));
+  // Each run by the values that applied on its day (lib/settings/measurements); without periods, the settings' own.
+  const valuesOf = at ?? (() => ({ restHr: p.restHr, maxHr: p.maxHr, thresholdPace: p.thresholdPace, thresholdPower: p.thresholdPower, zones: { heartRate: hrZones } }));
+  const critical = p.load === 'rtss' && (at || p.thresholdPace === null) ? criticalByRun(have, summaries, 'speed')
+    : p.load === 'powerTss' && (at || p.thresholdPower === null) ? criticalByRun(have, summaries, 'power') : {};
   const raw = new Map<string, { load: number | null; threshold: number | null }>();
   for (const r of have) {
     const s = summaries[r.id];
-    if (p.load === 'trimpBanister') raw.set(r.id, { load: maxHr === null ? null : banisterTrimp(s, p.restHr, maxHr, p.sex), threshold: null });
-    else if (p.load === 'trimpEdwards') raw.set(r.id, { load: edwardsTrimp(s, hrZones, maxHr), threshold: null });
+    const v = valuesOf(r.startTime);
+    const maxHr = v.maxHr ?? auto;
+    if (p.load === 'trimpBanister') raw.set(r.id, { load: maxHr === null ? null : banisterTrimp(s, v.restHr, maxHr, p.sex), threshold: null });
+    else if (p.load === 'trimpEdwards') raw.set(r.id, { load: edwardsTrimp(s, v.zones.heartRate ?? hrZones, maxHr), threshold: null });
     else if (p.load === 'rtss') {
-      const threshold = p.thresholdPace !== null ? 1000 / p.thresholdPace : critical[r.id] ?? null;
+      const threshold = v.thresholdPace !== null ? 1000 / v.thresholdPace : critical[r.id] ?? null;
       raw.set(r.id, { load: stressScore(s.duration, s.normSpeed, threshold), threshold });
     } else {
-      const threshold = p.thresholdPower ?? critical[r.id] ?? null;
+      const threshold = v.thresholdPower ?? critical[r.id] ?? null;
       raw.set(r.id, { load: stressScore(s.duration, s.normPower, threshold), threshold });
     }
   }

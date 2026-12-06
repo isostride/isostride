@@ -137,7 +137,7 @@ export interface ZoneWeek {
 }
 
 /** Each week's time in each heart rate zone, from the seconds at each heart rate of its runs. */
-export function zonesByWeek(rows: LoadRow[], summaries: Record<string, LoadSummary>, hrZones: number[]): ZoneWeek[] {
+export function zonesByWeek(rows: LoadRow[], summaries: Record<string, LoadSummary>, hrZones: number[], zonesOf?: (startTime: string) => number[]): ZoneWeek[] {
   const n = hrZones.length + 1;
   const by = new Map<string, number[]>();
   for (const r of rows) {
@@ -145,7 +145,9 @@ export function zonesByWeek(rows: LoadRow[], summaries: Record<string, LoadSumma
     if (!s || !s.hr.length) continue;
     const w = weekOf(dayOf(r.startTime));
     const sec = by.get(w) ?? by.set(w, Array(n).fill(0)).get(w)!;
-    s.hr.forEach((v, k) => { sec[zoneOf('heartRate', hrZones, s.hrFrom + k)] += v; });
+    // A run's own zones (those that applied on its day); a zone past the current count goes to the last.
+    const z = zonesOf?.(r.startTime) ?? hrZones;
+    s.hr.forEach((v, k) => { sec[Math.min(n - 1, zoneOf('heartRate', z, s.hrFrom + k))] += v; });
   }
   return [...by].sort(([a], [b]) => a.localeCompare(b)).map(([start, seconds]) => ({ start, seconds: seconds.map((v) => Math.round(v)) }));
 }
@@ -165,9 +167,10 @@ export const SEILER_SHARES: [number, number] = [0.82, 0.87];
 export const LOW_REFERENCE = 0.9;
 
 /** Each week's seconds at low, moderate and high intensity (Seiler's zones of `maxHr`); none without a maximum. */
-export function seilerByWeek(rows: LoadRow[], summaries: Record<string, LoadSummary>, maxHr: number | null): ZoneWeek[] {
+export function seilerByWeek(rows: LoadRow[], summaries: Record<string, LoadSummary>, maxHr: number | null, maxHrOf?: (startTime: string) => number | null): ZoneWeek[] {
   if (!maxHr) return [];
-  return zonesByWeek(rows, summaries, SEILER_SHARES.map((f) => f * maxHr));
+  const shares = (m: number) => SEILER_SHARES.map((f) => f * m);
+  return zonesByWeek(rows, summaries, shares(maxHr), maxHrOf && ((startTime) => shares(maxHrOf(startTime) ?? maxHr)));
 }
 
 /** The shares of low, moderate and high intensity over weeks of Seiler's three zones (seilerByWeek). */
@@ -201,11 +204,12 @@ export const EF_TREND_DAYS = 28;
  * the intensity distribution reads low intensity; the zones of Settings, by default 60–90 % of 190 bpm,
  * left few runs easy); none without a maximum.
  */
-export function efficiencyRuns(rows: LoadRow[], summaries: Record<string, LoadSummary>, maxHr: number | null): EfficiencyRun[] {
-  const easyMax = maxHr ? SEILER_SHARES[0] * maxHr : -Infinity;
+export function efficiencyRuns(rows: LoadRow[], summaries: Record<string, LoadSummary>, maxHr: number | null, maxHrOf?: (startTime: string) => number | null): EfficiencyRun[] {
+  const easyMaxOf = (m: number | null) => (m ? SEILER_SHARES[0] * m : -Infinity);
   return rows.flatMap((r) => {
     const s = summaries[r.id];
     if (!s || s.ef === null || s.avgHr === null) return [];
+    const easyMax = easyMaxOf(maxHrOf ? maxHrOf(r.startTime) ?? maxHr : maxHr);
     return [{ runId: r.id, startTime: r.startTime, ef: s.ef, decoupling: s.moving >= DECOUPLING_MIN ? s.decoupling : null, easy: s.avgHr < easyMax, moving: s.moving }];
   }).sort((a, b) => a.startTime.localeCompare(b.startTime));
 }

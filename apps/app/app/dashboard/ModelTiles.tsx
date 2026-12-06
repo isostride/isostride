@@ -8,7 +8,7 @@ import { PATHS, readJson, type DataFolder } from '@/lib/fs';
 import { t } from '@/lib/i18n';
 import type { RunsIndex } from '@/lib/kernel';
 import { formSeries, performanceReport, type LoadSummary, type ModelKey } from '@/lib/load';
-import { readSettings, type SettingsFile } from '@/lib/settings';
+import { readSettings, valuesAtOf, type SettingsFile } from '@/lib/settings';
 import { TrustChip } from '../performance/Assumptions';
 import { saysNow } from '../performance/OverviewTab';
 import { performanceHref } from '../performance/structure';
@@ -40,7 +40,7 @@ export function ModelTiles({ folder, models, render }: {
     if (!data) return null;
     const today = localDay(new Date());
     const days = formSeries(data.runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), data.settings.performance, today);
-    return performanceReport({ rows: data.runs, summaries: data.summaries, performance: data.settings.performance, hrZones: data.settings.zones.heartRate ?? [], zonesOwn: !data.settings.defaults, days, today });
+    return performanceReport({ rows: data.runs, summaries: data.summaries, performance: data.settings.performance, hrZones: data.settings.zones.heartRate ?? [], zonesOwn: !data.settings.defaults, days, today, at: valuesAtOf(data.settings) });
     // locale: the report's texts are built in the language in use.
   }, [data, locale]);
 

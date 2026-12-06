@@ -17,8 +17,8 @@ test.describe('Denormalized index files', () => {
     expect(new Set(instances.map((i: any) => i.context.run.shoes))).toEqual(new Set(['Shoes May', 'Shoes June']));
 
     // Analysis of a block and its efforts split by shoes (the A/B comparison, series in Distribution) read the index files, no run file.
-    await nav(page, 'Runs');
-    await page.getByRole('heading', { level: 1, name: 'Runs' }).waitFor();
+    await nav(page, 'Log');
+    await page.getByRole('heading', { level: 1, name: 'Log' }).waitFor();
     await page.evaluate(() => { (window as any).__opened.length = 0; });
     await nav(page, 'Compare');
     await addFromPicker(page, /^1\.6 km northeast/);

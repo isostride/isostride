@@ -11,15 +11,15 @@ export const DASHBOARD: Dictionary = {
   'Settings sections': 'Sekcje ustawień',
   'Opening Settings…': 'Otwieram ustawienia…',
   // Settings › Metrics: the zones and which way is better.
-  'Every metric your files hold, with its unit as the file gives it. Its zones: the boundaries between them, separated by commas, Z1 the easiest, pace as m:ss per {unit}; the ':
-    'Każda metryka z twoich plików, z jednostką podaną w pliku. Jej strefy: granice między nimi, rozdzielone przecinkami, Z1 najłatwiejsza, tempo jako m:ss na {unit}; strefy koloruje ',
+  'Every metric your files hold, with its unit as the file gives it. Its zones: the boundaries between them, separated by commas, Z1 the easiest; the ':
+    'Każda metryka z twoich plików, z jednostką podaną w pliku. Jej strefy: granice między nimi, rozdzielone przecinkami, Z1 najłatwiejsza; strefy koloruje ',
   'run chart': 'wykres biegu',
   ' colours them. Which way is better: Compare words a change as better or worse only where this is known; otherwise it says only higher or lower.':
     '. Który kierunek jest lepszy: ekran Porównaj nazywa zmianę lepszą lub gorszą tylko tam, gdzie to wiadomo; inaczej mówi tylko, że wartość wzrosła lub spadła.',
   'Default zones': 'Domyślne strefy',
   Saved: 'Zapisano',
-  'These are the default zones, for trying the app: heart rate at 60–90 % of a maximum of 190 bpm, and common pace and cadence zones. Change them to yours and save.':
-    'To domyślne strefy, do wypróbowania aplikacji: tętno na 60–90 % maksimum 190 bpm oraz typowe strefy tempa i kadencji. Zmień je na swoje i zapisz.',
+  'These are the default zones, for trying the app: common cadence and running form zones. Change them to yours and save.':
+    'To domyślne strefy, do wypróbowania aplikacji: typowe strefy kadencji i techniki biegu. Zmień je na swoje i zapisz.',
   Metric: 'Metryka',
   'Which way is better': 'Który kierunek jest lepszy',
   'Which way is better for {metric}': 'Który kierunek jest lepszy: {metric}',
@@ -33,9 +33,6 @@ export const DASHBOARD: Dictionary = {
   'no zones': 'brak stref',
   'e.g. 6:00, 5:20, 4:50, 4:20': 'np. 6:00, 5:20, 4:50, 4:20',
   'e.g. 120, 140, 155, 170': 'np. 120, 140, 155, 170',
-  'Max heart rate': 'Tętno maksymalne',
-  'max HR': 'maks. HR',
-  'Fill from max HR': 'Wypełnij z maks. HR',
   'Write each boundary as m:ss, e.g. 5:30.': 'Wpisz każdą granicę jako m:ss, np. 5:30.',
   'Write each boundary as a number.': 'Wpisz każdą granicę jako liczbę.',
   // Settings › Gears.

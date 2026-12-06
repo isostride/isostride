@@ -27,10 +27,14 @@ async function language(page: Page, lang: string) {
   await page.waitForTimeout(5000);
 }
 
-/** The whole window, as the runner sees it; in Polish, the screen put in Polish for it, then back. */
-async function shot(page: Page, name: string) {
+/**
+ * The whole window, as the runner sees it; in Polish, the screen put in Polish for it, then back. `after`
+ * settles the screen once it is in the language of the shot (a reload): what to scroll to, what to wait for.
+ */
+async function shot(page: Page, name: string, after?: () => Promise<void>) {
   if (LANG !== 'en') await language(page, LANG);
   await page.evaluate(() => window.scrollTo(0, 0));
+  await after?.();
   await page.mouse.move(700, 895);
   await page.waitForTimeout(1500);
   await fs.mkdir(OUT, { recursive: true });
@@ -57,8 +61,37 @@ test('site shots', async ({ page }) => {
   await page.waitForTimeout(6000);
   await shot(page, 'dashboard');
 
-  await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
-  await page.getByRole('heading', { name: 'Runs' }).waitFor();
+  // The Log: the calendar at the lab test's week, its measurements (VO2max, the threshold heart rates) between the runs;
+  // then that day opened, with the form of a new VO2max.
+  await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
+  await page.getByRole('heading', { name: 'Log' }).waitFor();
+  await page.locator('.measure-chip').first().waitFor({ timeout: 60_000 });
+  const lab = await page.evaluate(() => {
+    const chip = [...document.querySelectorAll('.measure-chip')].find((c) => /^VO2max 54/.test(c.textContent ?? ''));
+    const day = chip?.closest('.cal-day');
+    const row = day?.closest('[data-week]') as HTMLElement | null;
+    if (!day || !row) return null;
+    const index = [...row.querySelectorAll('.cal-day')].indexOf(day);
+    const d = new Date(`${row.dataset.week}T12:00:00`);
+    d.setDate(d.getDate() + index);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return { week: row.dataset.week!, day: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` };
+  });
+  if (!lab) throw new Error('no lab test in the demo');
+  const atWeek = async () => {
+    await page.locator('.measure-chip').first().waitFor({ timeout: 60_000 });
+    await page.evaluate((w) => document.querySelector(`[data-week="${w}"]`)?.scrollIntoView({ block: 'center' }), lab.week);
+    await page.waitForTimeout(800);
+  };
+  await atWeek();
+  await shot(page, 'log', atWeek);
+  await page.goto(`/?day=${lab.day}&add=vo2max`);
+  const dialogUp = async () => { await page.getByRole('dialog').waitFor({ timeout: 60_000 }); await page.getByRole('form', { name: /VO2max/ }).waitFor(); await page.waitForTimeout(800); };
+  await dialogUp();
+  await shot(page, 'measure', dialogUp);
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+
   await showList(page);
   // A session of 1 km repetitions (not the short one of a race week).
   await page.locator('tr.row', { hasText: /[4-9] × 1 km/ }).first().click();

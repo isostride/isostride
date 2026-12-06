@@ -1206,6 +1206,22 @@
     ] },
     { "element": "1e2a9289-25e2-4ade-afa8-126c4dafbea1", "name": "HR drift of an uneven stretch", "tests": [
       "apps/app/tests/unit/range.test.ts › Trend of a selection › HR drift of an uneven stretch says little"
+    ] },
+    { "element": "13e77e10-4544-4a68-bbe0-c53d87cd3b43", "name": "A value holds from its day", "tests": [
+      "tests/unit/measurements.test.ts"
+    ] },
+    { "element": "e559f5ff-9278-46be-9e8e-123afbc32ce3", "name": "Wizard writes the first measurements", "tests": [
+      "e2e/import.spec.ts › Import FIT files › Import new FIT files"
+    ] },
+    { "element": "69ec1a28-50a1-4df0-a789-85d35fb5518d", "name": "Settings point to the Log", "tests": [
+      "e2e/performance.spec.ts › Performance model › Load model set and form drawn",
+      "e2e/run.spec.ts › Run chart › Metrics laid over one chart, zoomed in and out"
+    ] },
+    { "element": "a047686b-2984-482f-98fe-f6cb2eef5025", "name": "Site has a training log section", "tests": [
+      "tests/unit/site.test.ts"
+    ] },
+    { "element": "9a06c6a6-bd6e-4394-8ac0-e9b7cec00fec", "name": "Measurement added in the Log", "tests": [
+      "e2e/log.spec.ts"
     ] }
   ]
 }
