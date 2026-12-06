@@ -79,11 +79,11 @@ describe('Minimum block length', () => {
   });
 
   it('Very short block, no result', () => {
-    // 45 s: rejected for every metric.
+    // 10 s: rejected for every metric.
     const run = syntheticRun(1500, () => ({ speed: PACE_5_00 }));
-    const inst = buildInstance(steadyDef(), run, rowFor(run), 720, 765);
+    const inst = buildInstance(steadyDef(), run, rowFor(run), 720, 730);
     expect(inst.status).toBe('rejected');
-    expect(inst.reasons).toContain('effort 45 s, minimum 60 s');
+    expect(inst.reasons).toContain('effort 10 s, minimum 15 s');
   });
 });
 

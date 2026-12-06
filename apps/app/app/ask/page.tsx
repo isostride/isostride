@@ -17,7 +17,7 @@ function AskRedirect() {
     const window = (p.get('window') ?? '').match(/^(\d+)([sm])$/);
     const shape: RuleShape = p.get('kind') === 'best' && window ? { type: 'fastest', kind: window[2] === 's' ? 'time' : 'distance', target: Number(window[1]) } : { type: 'run' };
     const rule = ruleOf(shape);
-    rule.runs = { ...rule.runs, dateFrom: p.get('from') || null, dateTo: p.get('to') || null, workoutTypes: p.get('tag') ? [p.get('tag')!] : [], shoes: p.get('shoes') ? [p.get('shoes')!] : [], title: p.get('title') ?? '' };
+    rule.runs = { ...rule.runs, dateFrom: p.get('from') || null, dateTo: p.get('to') || null, by: { ...(p.get('tag') ? { workoutType: { in: [p.get('tag')!] } } : {}), ...(p.get('shoes') ? { shoes: { in: [p.get('shoes')!] } } : {}), ...(p.get('title') ? { title: { contains: p.get('title')! } } : {}) } };
     if (STATS.includes(p.get('stat') as Stat)) rule.stat = p.get('stat') as Stat;
     const q = new URLSearchParams({ items: `q:${encodeRule(rule)}:0` });
     if (shape.type === 'run' && p.get('metric')) q.set('m', p.get('metric')!);

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GroupDistribution, GroupHeatmap, OverTimeChart, RunRelation, SLOT_COLORS, useMetrics, type ChartKind, type DistBand, type Marker, type OverTimeGroup, type RelationGroup } from '@/components';
 import type { BlockInstance, BlockMetric } from '@/lib/blocks';
-import { AGGREGATES, OTHER, aggregate, binWidthOf, contextFieldsOf, contextValue, fieldLabel, fieldValue, seriesByValue, trendOf, type Aggregate, type ContextField, type SeriesEffort, type SeriesPoint } from '@/lib/compare';
+import { AGGREGATES, BELOW, OTHER, aggregate, binWidthOf, contextFieldsOf, cutOf, fieldKey, fieldLabel, fieldValue, isRange, parseRange, rangeText, seriesByValue, splitName, splitOf, trendOf, type Aggregate, type ContextField, type RunRows, type SeriesEffort, type SeriesPoint } from '@/lib/compare';
 import { useOpenFolder } from '@/lib/client';
 import { readRunTags, tagKindsOf } from '@/lib/gear';
 import { DEFAULT_HEAT, SCREENS_CHANGED, readScreens, readSettings, type HeatScale } from '@/lib/settings';
@@ -48,7 +48,7 @@ export type SeriesBy = 'item' | ContextField;
  * view aggregated, up to 6 series and the rest "other"): the items, or each value of a field of the context of one segment's
  * efforts (shoes, sensor, watch, tags); each effort, each run, each week or each month a point, its metrics' means.
  */
-export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kind, seriesBy, onSeriesBy, seriesItem, onSeriesItem, by, onBy, bins, onBins, onSwap, evened, onEvened, effortsOf, instanceOf, markers, domain, join, fit, computing }: {
+export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kind, seriesBy, onSeriesBy, seriesItem, onSeriesItem, cut, onCut, runs, by, onBy, bins, onBins, onSwap, evened, onEvened, effortsOf, instanceOf, markers, domain, join, fit, computing }: {
   items: ViewItem[];
   /** the metrics of Over time, a chart each */
   metrics: BlockMetric[];
@@ -61,6 +61,11 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
   /** the segment whose efforts a field makes series of */
   seriesItem: string | null;
   onSeriesItem: (id: string) => void;
+  /** where a dimension of numbers splits the efforts in two; at the runs' median when null */
+  cut: number | null;
+  onCut: (v: number | null) => void;
+  /** the runs' rows of the index: their dimensions as they are now, the Log's values of their day with them */
+  runs?: RunRows;
   by: Aggregate;
   onBy: (a: Aggregate) => void;
   /** the distribution's bins (its resolution); by the number of efforts when null */
@@ -126,24 +131,30 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
   const segments = items.filter((i) => i.defId !== null);
   const segment = segments.find((i) => i.id === seriesItem) ?? segments[0];
   const segmentEfforts = useMemo(() => (segment ? effortsOf(segment) : []), [segment, effortsOf]);
-  const fields = useMemo(() => {
-    const inst = segmentEfforts.flatMap((e) => { const i = instanceOf(e.id); return i ? [i] : []; });
-    return contextFieldsOf(inst).filter((f) => new Set(inst.map((i) => fieldValue(f, i)).filter(Boolean)).size >= 2);
-  }, [segmentEfforts, instanceOf]);
-  const field = seriesBy !== 'item' && fields.includes(seriesBy) ? seriesBy : null;
+  const segmentInstances = useMemo(() => segmentEfforts.flatMap((e) => { const i = instanceOf(e.id); return i ? [i] : []; }), [segmentEfforts, instanceOf]);
+  // Every dimension of the registry (ADR "OLAP over flat facts") its efforts hold two values of or more.
+  const fields = useMemo(() => contextFieldsOf(segmentInstances, runs).filter((f) => new Set(segmentInstances.map((i) => fieldValue(f, i, runs)).filter((v) => v !== null && v !== '')).size >= 2), [segmentInstances, runs]);
+  const field = seriesBy !== 'item' && fields.includes(fieldKey(seriesBy)) ? fieldKey(seriesBy) : null;
+  // A dimension of numbers splits in two (the runner's "czy moge porownac a i b w zaleznosci od wagi"): at the cut given, else the median.
+  const range = !!field && isRange(field);
+  const median = useMemo(() => (field && range ? cutOf(field, segmentInstances, runs) : null), [field, range, segmentInstances, runs]);
+  const at = range ? cut ?? median : null;
 
   /** The metrics the view shown takes: Over time's charts, or its axes. */
   const used = useMemo(() => (kind === 'time' ? metrics : kind === 'dist' ? [axes.dx, axes.dy] : [axes.rx, axes.ry]).filter((k): k is string => !!k), [kind, metrics, axes.dx, axes.dy, axes.rx, axes.ry]);
   /** The series: each its key, name, colour, shape and points (gathered as asked). */
   const series = useMemo(() => {
     const raw: { key: string; label: string; efforts: SeriesEffort[]; color?: string; shape?: OverTimeGroup['shape'] }[] = field
-      ? seriesByValue(segmentEfforts, (e) => { const i = instanceOf(e.id); return i ? fieldValue(field, i) : null; }).map((s) => ({ key: s.key, label: s.key === OTHER ? t('other') : s.key ? contextValue(s.key) : t('not set'), efforts: s.efforts }))
+      ? seriesByValue(segmentEfforts, (e) => { const i = instanceOf(e.id); return i ? splitOf(field, i, at, runs) : null; })
+        // The side below the cut first, whichever holds more: its colour stays as the cut moves.
+        .sort((a, b) => (range ? +(b.key === BELOW) - +(a.key === BELOW) : 0))
+        .map((s) => ({ key: s.key, label: s.key === OTHER ? t('other') : s.key ? splitName(field, s.key, at, kindNames) : t('not set'), efforts: s.efforts }))
       : items.map((i) => ({ key: i.id, label: i.label, efforts: effortsOf(i), color: i.color, shape: i.shape }));
     // A distribution's values each effort (its choice the histogram's resolution, the runner's "nie zastepuje wartosci ... ale
     // rozdzielczosc histogramu"); the other views' points as gathered.
     const gather: Aggregate = kind === 'dist' ? 'effort' : by;
     return raw.map((s, k) => ({ ...s, color: s.color ?? COLORS[k % COLORS.length], shape: s.shape ?? SHAPES[k % SHAPES.length], points: aggregate(s.efforts, used, gather) }));
-  }, [field, segmentEfforts, instanceOf, items, effortsOf, used, by, kind]);
+  }, [field, range, at, runs, kindNames, segmentEfforts, instanceOf, items, effortsOf, used, by, kind]);
   const shown = series.filter((s) => !hidden.has(s.key));
   const pointName = (k: number) => (by === 'effort' || kind === 'dist' ? tn(k, '{n} effort', '{n} efforts') : by === 'run' ? tn(k, '{n} run', '{n} runs') : by === 'week' ? tn(k, '{n} week', '{n} weeks') : tn(k, '{n} month', '{n} months'));
 
@@ -194,6 +205,12 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
             <select className="select small" value={segment?.id} onChange={(e) => onSeriesItem(e.target.value)}>
               {segments.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
             </select>
+          </label>
+        )}
+        {range && field && (
+          <label className="compare-pick">{t('split at')}
+            <input key={field} className="input small cut" aria-label={t('Split at')} size={6} placeholder={median === null ? '' : rangeText(field, median)}
+              defaultValue={cut === null ? '' : rangeText(field, cut).split(' ')[0]} onChange={(e) => { setHidden(new Set()); onCut(parseRange(field, e.target.value)); }} />
           </label>
         )}
         {/* Which colour is which, each series hidden or shown by a click (the most 6, the rest "other"). */}

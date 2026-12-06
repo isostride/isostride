@@ -2,6 +2,7 @@
 
 import { msg } from '@/lib/i18n';
 import { CONTEXT_METRICS } from '@/lib/kernel';
+import type { Predicate } from './dimensions';
 import type { ProfileKey } from './profile';
 
 export type BlockType = 'route' | 'structure' | 'steady' | 'effort' | 'tag' | 'pattern' | 'rule' | 'profile';
@@ -13,24 +14,18 @@ export type BlockType = 'route' | 'structure' | 'steady' | 'effort' | 'tag' | 'p
  * a segment must meet, how many per run, and the statistic its metrics are read by.
  */
 
-/** Which runs a rule draws from; an empty criterion is not checked. Dates as YYYY-MM-DD (local). */
+/**
+ * Which runs a rule draws from (the slice of the cube, ADR "OLAP over flat facts"): a period, a layout of
+ * laps, and a predicate on each dimension of the run it checks (lib/blocks/dimensions), by the dimension's
+ * key: "workoutType", "shoes", "title", "tag:<kind id>", "measured:weight", "weekday" … An empty one is not
+ * checked. Dates as YYYY-MM-DD (local).
+ */
 export interface RunFilter {
   dateFrom: string | null;
   dateTo: string | null;
-  /** the run's title contains this text (case-insensitive) */
-  title: string;
-  workoutTypes: string[];
-  techniqueCues: string[];
-  /** the values of the runner's own kinds of tag the runs must have, by kind id (an empty list: not checked) */
-  tags?: Record<string, string[]>;
-  shoes: string[];
-  heartRateSources: string[];
-  devices: string[];
-  /** laps recorded in the run */
-  lapsMin: number | null;
-  lapsMax: number | null;
   /** runs of a layout of laps, identical or similar; left out or null for any */
   layout?: LayoutFilter | null;
+  by: Record<string, Predicate>;
 }
 
 /**
@@ -46,6 +41,11 @@ export type RuleShape =
   | { type: 'lap'; /** only the laps set up as this length (a workout's element), within the share */ planned?: { kind: 'time' | 'distance'; target: number; tolerance: number } }
   | { type: 'fastest'; kind: 'time' | 'distance'; /** s or m */ target: number; /** only when it was run as an effort */ effort?: boolean }
   | { type: 'steady'; /** s */ minDuration: number }
+  /**
+   * a part of every run by its position in it (the runner's "wymiar biegu (czasowy, dystansowy) ... na tej podstawie moge wybrac
+   * segment"): from a time or a distance from its start to another, or to its end; a run that does not reach it has none
+   */
+  | { type: 'span'; kind: 'time' | 'distance'; /** s or m from the run's start */ from: number; /** s or m; null: to the run's end */ to: number | null }
   | { type: 'main' }
   | { type: 'pattern'; laps: PatternLap[]; tolerance: number; /** the runs of the same laps (identical, as when left out) or of the same reps in any layout (similar) */ match?: LayoutMatch }
   | { type: 'route'; track: RefPoint[]; length: number; heading: number }
@@ -67,32 +67,44 @@ export interface LayoutFilter {
 export const REFERENCE_SHAPES = ['main', 'pattern', 'route', 'profile'] as const;
 
 /**
- * What a segment must meet to be an instance; null = not checked. Pace in s/km, distance in m,
- * duration in s. "On average" over the segment; "always" in each of its 10 s windows.
+ * What a segment must meet to be an effort: a condition on each measure it is asked of (a range checked on an
+ * aggregation of the measure over the segment), where in the run it lies, and how it starts.
  */
 export interface Conditions {
-  paceMin: number | null;
-  paceMax: number | null;
-  hrMin: number | null;
-  hrMax: number | null;
-  distanceMin: number | null;
-  distanceMax: number | null;
-  durationMin: number | null;
-  durationMax: number | null;
-  alwaysHrMin: number | null;
-  alwaysHrMax: number | null;
-  alwaysPaceMin: number | null;
-  alwaysPaceMax: number | null;
-  /**
-   * any metric of the runs, on average within [metricMin, metricMax] (requirement "Every metric offered
-   * everywhere"), in the unit compare shows it (a pace in s/km); null for none
-   */
-  metric?: string | null;
-  metricMin?: number | null;
-  metricMax?: number | null;
+  measures: MeasureCondition[];
+  /** where in the run the segment lies (a dimension of the segment): within these s, and these m, from the run's start */
+  inRunTime?: Bounds;
+  inRunDistance?: Bounds;
   /** how the segment starts: right after a stop, on the move, or either */
   start: BlockStart;
 }
+
+/** A range with either end open. */
+export interface Bounds {
+  min: number | null;
+  max: number | null;
+}
+
+/**
+ * How a condition reads its measure over the segment: by a statistic (the average over the moving samples; the
+ * median, minimum or maximum over the 10 s windows with movement), in every 10 s window with movement ("HR never
+ * below 160"), or as the segment's total (its distance, its duration).
+ */
+export type Check = Stat | 'every' | 'total';
+
+/**
+ * A condition on a measure of the segment: any metric of the runs (a pace in s/km), or its distance (m) and
+ * duration (s), within [min, max] by the check; an end left null is open, both null checks nothing.
+ */
+export interface MeasureCondition {
+  metric: string;
+  on: Check;
+  min: number | null;
+  max: number | null;
+}
+
+/** The measures of the segment that are totals, not metrics of a moment. */
+export const TOTALS: readonly string[] = ['distance', 'duration'];
 
 /** The fastest qualifying segment of each run, or every one. */
 export type Pick = 'best' | 'all';
@@ -113,6 +125,8 @@ export interface Rule {
   conditions: Conditions;
   pick: Pick;
   stat: Stat;
+  /** a measure aggregated otherwise than by stat (the runner's "opcji jak agregowac measures"), by its key */
+  stats?: Record<string, Stat>;
 }
 
 export interface RefPoint {
@@ -191,7 +205,7 @@ export const DEFAULT_TOLERANCES: Tolerances = {
 export const RULE_TOLERANCES: Tolerances = { ...DEFAULT_TOLERANCES, paceMin: null, paceMax: null, gradeMax: 1, cvMax: 1, effortBeforeMax: null };
 
 /** Minimum block length: shorter fragments are rejected for every metric (one decision per run). */
-export const MIN_SECONDS = { block: 60 } as const;
+export const MIN_SECONDS = { block: 15 } as const;
 
 export interface BlockDefinition {
   id: string;

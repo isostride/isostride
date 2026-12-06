@@ -1,7 +1,7 @@
 import { msg, number, t } from '@/lib/i18n';
 import { profileSegmentName, routeSegmentName } from './definitions';
 import { effortName, patternName, tagName } from './logical';
-import { asRule, ruleName, shapeName } from './rule';
+import { asRule, boundsOn, ruleName, shapeName } from './rule';
 import { structureName } from './structure';
 import type { BlockParams, Recommendation, Rule, Tolerances } from './types';
 import { SAVED_WORDS, SHOWN_WORDS, routeName, type Words } from './words';
@@ -13,16 +13,19 @@ import { SAVED_WORDS, SHOWN_WORDS, routeName, type Words } from './words';
  */
 
 /** The names the app gives a segment of a rule, in the words given; the same order in every language. */
+/** The workout types a rule draws its runs from. */
+const typesOf = (r: Rule): string[] => { const p = r.runs.by.workoutType; return p && 'in' in p ? p.in : []; };
+
 function madeNames(r: Rule, w: Words): string[] {
   const s = r.shape;
   const out = [ruleName(r, w), shapeName(s, w)];
   if (s.type === 'route') {
-    const c = r.conditions;
-    out.push(routeName(s.length, s.heading, w), routeSegmentName(s.length, s.heading, c.paceMin !== null && c.paceMax !== null ? { paceMin: c.paceMin, paceMax: c.paceMax } : null, w));
+    const band = boundsOn(r.conditions, 'speed', 'avg');
+    out.push(routeName(s.length, s.heading, w), routeSegmentName(s.length, s.heading, band.min !== null && band.max !== null ? { paceMin: band.min, paceMax: band.max } : null, w));
   }
   if (s.type === 'lap' && s.planned) out.push(structureName(s.planned.kind, s.planned.target, w));
   if (s.type === 'fastest') out.push(effortName(s.kind, s.target, w));
-  if (s.type === 'main' && r.runs.workoutTypes.length === 1) out.push(tagName(r.runs.workoutTypes[0], w));
+  if (s.type === 'main' && typesOf(r).length === 1) out.push(tagName(typesOf(r)[0], w));
   if (s.type === 'pattern') out.push(patternName(s.laps, w));
   if (s.type === 'profile') out.push(profileSegmentName(s.key, w));
   return out;
@@ -48,7 +51,7 @@ export function basisOf(r: { params: BlockParams; tolerances: Tolerances; runs: 
     s.type === 'route' ? w.tn(r.runs, 'route passed {passes} times in {n} run', 'route passed {passes} times in {n} runs', { passes: w.num(r.instances) })
     : s.type === 'lap' ? w.tn(r.runs, 'lap found in {n} workout', 'lap found in {n} workouts')
     : s.type === 'fastest' ? w.tn(r.runs, 'effort found in {n} run, on any route', 'effort found in {n} runs, on any route')
-    : s.type === 'main' ? w.tn(r.runs, '{n} run tagged {type}', '{n} runs tagged {type}', { type: rule.runs.workoutTypes[0] ?? '' })
+    : s.type === 'main' ? w.tn(r.runs, '{n} run tagged {type}', '{n} runs tagged {type}', { type: typesOf(rule)[0] ?? '' })
     : s.type === 'pattern' ? w.tn(r.runs, 'lap pattern found in {n} run, on any route', 'lap pattern found in {n} runs, on any route')
     : null;
   if (found === null) return r.basis ?? '';

@@ -1,4 +1,5 @@
 import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
+import { dayOfTime } from '@/lib/kernel';
 
 export type GearType = 'shoes' | 'hrSensor';
 
@@ -25,11 +26,8 @@ export async function writeGear(folder: DataFolder, gear: Gear[]): Promise<void>
   await writeJson(folder, PATHS.gear, { gear } satisfies GearFile);
 }
 
-/** The local calendar day of an ISO time, YYYY-MM-DD. */
-export function dayOf(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+/** The local calendar day of an ISO time, YYYY-MM-DD (lib/kernel's). */
+export const dayOf = dayOfTime;
 
 /** The gear of a type whose date range of use covers the day; the most recently started when ranges overlap. */
 export function gearOn(gear: Gear[], type: GearType, day: string): Gear | null {

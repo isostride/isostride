@@ -4,6 +4,7 @@ import { instancesOf } from '@/lib/detection';
 import { PATHS, readJson } from '@/lib/fs';
 import { readRunTags, writeGear, writeRunTags } from '@/lib/gear';
 import type { RunsIndex } from '@/lib/kernel';
+import { writeSettings } from '@/lib/settings';
 import { bumpStamp, cached, dataStamp, importFolder, refreshBlocks, refreshContext } from '@/lib/pipeline';
 import { FILES, makeDataFolder, recordMeasure } from '../support/fixtures';
 import type { NodeFolder } from '../support/nodeFolder';
@@ -69,12 +70,31 @@ describe('Computed once and cached', () => {
 
     // A kept rule filtering by shoes: a change of shoes can change its segments, so detection runs.
     const [def] = await readDefinitions(folder);
-    await writeDefinitions(folder, [{ ...def, params: { ...def.params, runs: { ...(def.params as { runs: object }).runs, shoes: ['Shoes T'] } } as typeof def.params }]);
+    await writeDefinitions(folder, [{ ...def, params: { ...def.params, runs: { ...(def.params as { runs: { by: object } }).runs, by: { shoes: { in: ['Shoes T'] } } } } as unknown as typeof def.params }]);
     await refreshBlocks(folder);
     expect((await instances()).length).toBe(0);
     await writeGear(folder, [{ id: 't', name: 'Shoes T', type: 'shoes', from: '2026-01-01', to: null }]);
     expect(await refreshContext(folder)).toBe('detected');
     expect((await instances()).length).toBe(3);
+  });
+
+  it('A rule by a value of the Log follows the Log', async () => {
+    // The runner's "czy moge porownac a i b w zaleznosci od wagi": the runs of 25 and 27 May and of 9 Nov; a kept segment of the runs at 71 kg or less.
+    const folder = await makeDataFolder([FILES.pace3, FILES.pace4First, FILES.pace4]);
+    await importFolder(folder);
+    const light = ruleOf({ type: 'run' });
+    light.runs.by = { 'measured:weight': { min: null, max: 71 } };
+    await writeDefinitions(folder, [definitionFromRule('Light', light)]);
+    await refreshBlocks(folder);
+    const instances = async () => (await readJson<BlockInstancesFile>(folder, PATHS.blockInstances))!.instances;
+    // No weight in the Log: no run is taken.
+    expect((await instances()).length).toBe(0);
+    // 72 kg from May, 70 kg from July: the context changed in what the rule reads, so detection runs, and takes the run of November.
+    await writeSettings(folder, { schemaVersion: 1, measurements: [{ day: '2026-05-01', kind: 'weight', value: 72 }, { day: '2026-07-01', kind: 'weight', value: 70 }] });
+    expect(await refreshContext(folder)).toBe('detected');
+    expect((await instances()).map((i) => i.runId)).toEqual(['20261109-190552']);
+    // The Log unchanged: the context is written into the instances, no detection.
+    expect(await refreshContext(folder)).toBe('rejoined');
   });
 
   it('Kept results stand when a change does not touch them', async () => {

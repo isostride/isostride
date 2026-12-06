@@ -2719,3 +2719,135 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .measure-form .input.sm { padding: 5px 9px; font-size: 13px; }
 .measure-note { flex: 1; min-width: 160px; }
 .measure-form .input[aria-invalid='true'] { border-color: var(--err); }
+
+/* The segment editor on one screen (the runner's "uprosc mi to tworzenie segmentu", "segment - to jest poprostu agregacja na
+   poziomie olapa"): its level, its filter and its aggregation, a section each, the count and the name above Save. */
+.builder.olap { display: flex; flex-direction: column; gap: 4px; }
+.builder.olap .builder-section { padding: 0 0 10px; border-bottom: 1px solid var(--line); }
+.builder.olap .builder-title { margin: 10px 0 6px; }
+.builder.olap .field.check.every { margin-top: 2px; }
+.builder.olap .builder-result { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 8px; }
+.builder.olap .builder-result .preview { flex: 1 1 260px; margin: 0; padding: 8px 12px; }
+.builder.olap .builder-result .field.stacked { flex: 2 1 320px; margin: 0; }
+/* The fields of the cube as chips (the runner's "tak" to a pivot table's field list as chips): only what is set shows, as a chip
+   that opens its choice below; the fields to add by their names under them. */
+.olap-chips .chip-line, .olap-fields .chip-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.chip-head { min-width: 64px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.olap-chips .chip { padding: 0; gap: 0; background: var(--accent-soft); color: var(--text); font-size: 13px; line-height: 26px; }
+.olap-chips .chip.unset { background: var(--surface-2); color: var(--muted); }
+.olap-chips .chip-body:focus-visible, .olap-chips .chip-remove:focus-visible { outline: none; }
+.olap-chips .chip:focus-within:has(:focus-visible) { box-shadow: 0 0 0 2px var(--accent); }
+.olap-chips .chip.open { box-shadow: 0 0 0 2px var(--accent); }
+.olap-chips .chip-body { padding: 0 4px 0 12px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.olap-chips .chip-body:only-child { padding-right: 12px; }
+.olap-chips .chip-remove { padding: 0 10px 0 4px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+.olap-chips .chip-remove:hover { color: var(--text); }
+.chip-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 8px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.chip-panel .field { margin: 0; }
+.olap-fields .input[type='search'] { width: 200px; }
+/* A row a group: its name in a column of its own, its fields wrapping beside it. */
+.field-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 10px 0 6px; }
+.field-kind { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--muted); }
+.field-group { display: contents; }
+.field-group-name { padding-top: 3px; font-size: 12px; color: var(--muted); }
+.field-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.field-chips.wide { grid-column: 1 / -1; }
+@media (max-width: 560px) { .field-list { grid-template-columns: minmax(0, 1fr); } }
+.field-chip { padding: 2px 10px; border: 1px dashed var(--line); border-radius: 999px; background: none; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; }
+.field-chip:hover { border-color: var(--accent); color: var(--text); }
+.field-chip.on { border-style: solid; border-color: var(--accent); color: var(--accent); }
+/* The editor's three questions, numbered (the runner's "kroki sie powielaja i wykluczaja ... popraw go"): what a segment is, which
+   runs, which of the segments found; a condition is added from one list under its section, and shows once, as its chip. */
+.builder.olap .builder-title { display: flex; align-items: baseline; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
+.step-no { flex: none; align-self: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; line-height: 20px; text-align: center; }
+.step-hint { font-size: 12px; font-weight: 400; color: var(--muted); }
+.field-chip.add { border-style: solid; color: var(--accent); line-height: 20px; }
+.chip-panel.add-menu { align-items: stretch; }
+/* The editor keeps its place and its size while a condition opens, a list unfolds or the count changes ("popup skacze co chwile po
+   kliknieciu"): a fixed height, what does not fit scrolls inside, the count, the name and Save stay at the bottom. */
+.edit-dialog.block-dialog { height: min(780px, calc(100dvh - 32px)); }
+.block-dialog .edit-body { flex: 1; display: flex; flex-direction: column; scrollbar-gutter: stable; }
+.block-dialog .builder.olap { flex: 1 0 auto; }
+@media (max-width: 720px) { .edit-dialog.block-dialog { height: calc(100dvh - 16px); } }
+/* The editor's look ("nowoczesniejszy UI"): the three steps down a rail, the level as cards, a condition's choice a card of its
+   own, and one bar at the bottom with the count, the name and the buttons. */
+.builder.olap { gap: 0; }
+.builder.olap .builder-section { position: relative; padding: 0 0 22px 40px; border-bottom: 0; }
+.builder.olap .builder-section::before { content: ''; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--line); }
+.builder.olap .builder-title { margin: 0 0 10px; min-height: 28px; align-items: center; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.builder.olap .step-no { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--grad, var(--accent)); color: var(--on-accent); font-size: 13px; font-weight: 650; line-height: 28px; box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--accent) 70%, transparent); }
+.builder.olap .step-hint { font-size: 12.5px; }
+.builder.olap .builder-section > .field { justify-content: flex-start; gap: 14px; padding: 10px 0 0; border-bottom: 0; }
+.builder.olap .builder-section > .field > span:first-child { flex: none; min-width: 120px; color: var(--muted); font-size: 12.5px; }
+.builder.olap .builder-section > .field.check > span { min-width: 0; color: var(--text); }
+.builder.olap .field.picks .metric-picker { justify-content: flex-start; flex: 1; }
+.level-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.level-card { display: flex; flex-direction: column; gap: 3px; min-height: 56px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.12s, background 0.12s, box-shadow 0.12s, transform 0.12s; }
+.level-card:hover:not(:disabled) { border-color: var(--line-strong); transform: translateY(-1px); box-shadow: var(--shadow); }
+.level-card:disabled { opacity: 0.45; cursor: not-allowed; }
+.level-card.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+.level-name { font-size: 13.5px; font-weight: 600; }
+.segmented button:disabled { opacity: 0.38; cursor: not-allowed; }
+.level-card { flex-direction: row; align-items: center; gap: 12px; }
+.level-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.level-glyph { position: relative; flex: none; width: 44px; height: 28px; border-radius: 8px; background: var(--surface-2); }
+.level-glyph::before { content: ''; position: absolute; left: 7px; right: 7px; top: 12px; height: 4px; border-radius: 2px; background: var(--line-strong); }
+.level-glyph i { position: absolute; top: 11px; height: 6px; border-radius: 3px; background: var(--muted); }
+.level-glyph.run i { left: 7px; right: 7px; }
+.level-glyph.part i { left: 18px; width: 12px; }
+.level-card.on .level-glyph { background: var(--surface); }
+.level-card.on .level-glyph i { background: var(--accent); }
+.length-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; }
+.length-row .segmented { margin-right: 6px; }
+.length-row .pill { cursor: pointer; }
+.field .range.length-own { margin-left: 6px; padding-left: 12px; border-left: 1px solid var(--line); }
+.field .range.length-own input { width: 60px; }
+.chip-panel .select.small { max-width: 160px; }
+.chip-panel { gap: 10px 14px; }
+.chip-panel .field .range input { width: 64px; }
+@media (max-width: 720px) {
+  .builder.olap .builder-section > .field { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .field .range.length-own { margin-left: 0; padding-left: 0; border-left: 0; }
+}
+.chip-panel > .btn { align-self: center; height: 30px; }
+.builder.olap .builder-section > .field .select.small, .builder.olap .builder-section > .field .segmented { box-shadow: none; }
+.segmented button.wanted { color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.reps-ask { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; }
+.level-card.on .level-name { color: var(--accent); }
+.level-hint { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
+.olap-chips .chip-line { gap: 8px; margin: 0; }
+.olap-chips .chip { line-height: 30px; font-size: 13px; font-weight: 500; }
+.field-chip { padding: 0 12px; border: 0; background: var(--surface-2); color: var(--text); font-size: 12.5px; line-height: 28px; transition: background 0.12s, color 0.12s; }
+.field-chip:hover { background: var(--accent-soft); color: var(--accent); }
+.field-chip.add { border: 1px dashed var(--line-strong); background: none; color: var(--accent); font-weight: 550; line-height: 28px; }
+.field-chip.add:hover, .field-chip.add.on { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+.chip-panel { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.chip-panel .field { padding: 0; border-bottom: 0; gap: 10px; }
+.chip-panel .field > span:first-child { color: var(--muted); font-size: 12.5px; }
+.chip-panel > .btn { margin-left: auto; }
+.chip-panel .olap-row { display: contents; }
+.chip-panel.add-menu { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.chip-panel.add-menu .field-list { gap: 8px 16px; }
+.chip-panel.add-menu .field-group-name { padding-top: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.segment-conditions { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 14px; align-items: start; padding-top: 12px; }
+.segment-conditions-head { padding-top: 7px; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 720px) { .segment-conditions { grid-template-columns: minmax(0, 1fr); } }
+.block-dialog .builder-foot { position: sticky; bottom: -20px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: auto -20px -20px; padding: 12px 20px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); }
+.block-dialog .builder-foot .builder-actions { position: static; margin: 0 0 0 auto; padding: 0; border: 0; background: none; }
+.builder-foot .preview { position: relative; flex: none; margin: 0; padding: 0; background: none; }
+.builder-foot .preview-count { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; list-style: none; white-space: nowrap; }
+.builder-foot .preview-count::-webkit-details-marker { display: none; }
+.builder-foot .preview-count::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.builder-foot .preview-count.ok::before { background: var(--ok); }
+.builder-foot .preview-count.none::before { background: var(--err); }
+.builder-foot .preview-count.busy::before { background: var(--accent); animation: count-pulse 0.9s ease-in-out infinite; }
+@keyframes count-pulse { 50% { opacity: 0.25; } }
+.builder-foot .preview-list { position: absolute; left: 0; bottom: calc(100% + 10px); width: min(420px, 80vw); max-height: 280px; overflow: auto; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-float); }
+.foot-name { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-width: 0; font-size: 12.5px; color: var(--muted); }
+.foot-name input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; }
+@media (max-width: 720px) {
+  .block-dialog .builder-foot { bottom: -18px; margin: auto -16px -18px; padding: 10px 16px; }
+  .builder.olap .builder-section { padding-left: 34px; }
+}
+.chip-panel.add-menu .input[type='search'] { width: 200px; }
+.chip-panel.add-menu .field-list { margin: 4px 0; }

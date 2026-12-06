@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { REASONS, SHOWN_WORDS, basisOf, reasonText, ruleName, ruleOf, shownName, type RuleShape } from '@/lib/blocks';
+import { conditionsFromStored, filterFromStored, REASONS, SHOWN_WORDS, basisOf, reasonText, ruleName, ruleOf, shownName, type RuleShape } from '@/lib/blocks';
 import { IMPORT_REASONS, importReason, readReason } from '@/lib/fs';
 import { dateText, loadLocale, number, setLocale, t, tn } from '@/lib/i18n';
 import { formSeries, performanceReport, type BestOfLength, type LoadSummary } from '@/lib/load';
@@ -42,8 +42,8 @@ describe('Shown in Polish', () => {
   it('Segment names shown in the language chosen', () => {
     for (const shape of SHAPES) {
       const rule = ruleOf(shape);
-      rule.runs = { ...rule.runs, dateFrom: '2026-03-01', title: 'COROS' };
-      rule.conditions = { ...rule.conditions, paceMin: 240, paceMax: 300, hrMin: 160 };
+      rule.runs = filterFromStored({ dateFrom: '2026-03-01', title: 'COROS' });
+      rule.conditions = conditionsFromStored({ paceMin: 240, paceMax: 300, hrMin: 160 });
       // Saved in English, as before.
       const saved = ruleName(rule);
       setLocale('pl');

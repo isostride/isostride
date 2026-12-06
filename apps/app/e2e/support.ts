@@ -322,16 +322,14 @@ export async function goToStep(scope: Locator, title: string): Promise<void> {
   await expect(scope.locator('.wizard-steps button[aria-current="step"] .wizard-title')).toHaveText(title);
 }
 
-/** In the segment editor: adds a filter of the runs or a condition by its name, on its step. */
+/** In the segment editor: adds a condition by its name, from the list of its section: Runs (a filter of the runs) or Segment (a condition of the segment). */
 export async function addField(scope: Locator, kind: 'filter' | 'condition', name: string): Promise<void> {
-  // Both kinds on the step Further conditions, the run's and the segment's in one list.
-  void kind;
-  await goToStep(scope, 'Further conditions');
-  await scope.getByLabel('+ Add a condition', { exact: true }).selectOption({ label: name });
+  const section = scope.getByRole('region', { name: kind === 'filter' ? 'Runs' : 'Segment', exact: true });
+  await section.getByRole('button', { name: '+ Add a condition', exact: true }).click();
+  await section.getByRole('group', { name: /conditions to add$/ }).getByRole('button', { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\d+)?$`) }).click();
 }
 
-/** In the segment editor: saves it, on the wizard's last step. */
+/** In the segment editor: saves it. */
 export async function saveSegment(scope: Locator): Promise<void> {
-  await goToStep(scope, 'Name and save');
   await scope.getByRole('button', { name: 'Save', exact: true }).click();
 }

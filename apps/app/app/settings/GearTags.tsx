@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useOpenFolder, runInWorker } from '@/lib/client';
 import { BUILT_IN_KINDS, addKind, newKindId, suggestionsIn, newGearId, readGear, removeKind, renameKind, renameKindValue, tagKindsOf, withKindValues, writeGear, type Gear, type GearType, readRunTags, writeRunTags, type RunTagsFile, type TagKindInfo } from '@/lib/gear';
-import { readDefinitions, renameInDefinitions, writeDefinitions } from '@/lib/blocks';
+import { TAG, isSet, readDefinitions, renameInDefinitions, writeDefinitions } from '@/lib/blocks';
 import { PATHS, readJson } from '@/lib/fs';
 import { EditButton, EditDialog, notify, useConfirm } from '@/components';
 import { locale, msg, number, t, tn } from '@/lib/i18n';
@@ -182,7 +182,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     if (!tags || k.builtIn) return;
     const runs = (index?.runs ?? []).filter((r) => r.tags?.[k.id]).length;
     const defs = await readDefinitions(folder);
-    const using = defs.filter((d) => d.params.type === 'rule' && (d.params.runs.tags?.[k.id]?.length ?? 0) > 0);
+    const using = defs.filter((d) => d.params.type === 'rule' && isSet(d.params.runs.by[TAG + k.id]));
     const message = [
       t('“{name}” and its values go from your tags.', { name: kindName(k) }),
       runs ? tn(runs, 'The {n} run tagged with it loses it.', 'The {n} runs tagged with it lose it.') : t('No run is tagged with it.'),
@@ -191,10 +191,10 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     setKindEdit(null);
     if (!(await confirm({ title: t('Delete this tag type?'), message, confirm: t('Delete'), danger: true }))) return;
     if (using.length) await writeDefinitions(folder, defs.map((d) => {
-      if (d.params.type !== 'rule' || !d.params.runs.tags?.[k.id]) return d;
-      const rest = { ...d.params.runs.tags };
-      delete rest[k.id];
-      return { ...d, params: { ...d.params, runs: { ...d.params.runs, tags: rest } } };
+      if (d.params.type !== 'rule' || !d.params.runs.by[TAG + k.id]) return d;
+      const rest = { ...d.params.runs.by };
+      delete rest[TAG + k.id];
+      return { ...d, params: { ...d.params, runs: { ...d.params.runs, by: rest } } };
     }));
     await saveTags((f) => removeKind(f, k.id));
     setSaved(t('Deleted {name}', { name: kindName(k) }));

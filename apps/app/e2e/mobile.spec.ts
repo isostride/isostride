@@ -144,7 +144,8 @@ test.describe('Layout that fits a phone', () => {
     await nav(page, 'Segments');
     await page.getByRole('button', { name: 'New segment' }).click();
     const rule = page.getByRole('dialog');
-    // The editor a wizard: the period on its first step, the runs.
+    // The editor a wizard: the period on the step of the runs.
+    await goToStep(rule, 'Runs');
     await rule.getByRole('group', { name: 'Period', exact: true }).waitFor();
     const period = (await rule.getByRole('group', { name: 'Period', exact: true }).boundingBox())!;
     expect((await rule.locator('.wizard-body').getByText('Period', { exact: true }).boundingBox())!.y).toBeLessThan(period.y);

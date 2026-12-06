@@ -4,7 +4,8 @@
     "lib/fs",
     "lib/geo",
     "lib/i18n",
-    "lib/kernel"
+    "lib/kernel",
+    "lib/settings"
   ],
   "runs": "both"
 }

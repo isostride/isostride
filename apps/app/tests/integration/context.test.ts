@@ -1,11 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { computeDayStates, contextFor, joinContext } from '@/lib/context';
+import { computeDayStates, contextFor, joinContext, measuredOn } from '@/lib/context';
 import { readGear, writeGear, type Gear, readRunTags, writeRunTags } from '@/lib/gear';
 import { PATHS, readJson } from '@/lib/fs';
 import { importFolder } from '@/lib/pipeline';
 import { type RunIndexRow, type RunsIndex } from '@/lib/kernel';
+import { DEFAULT_PERFORMANCE, logLacking, writeSettings, type Measurement, type SettingsFile } from '@/lib/settings';
 import { FILES, makeDataFolder } from '../support/fixtures';
 
 const row = (startTime: string, id = startTime.slice(0, 10)): RunIndexRow => ({
@@ -31,6 +32,34 @@ describe('Gear register', () => {
     await writeGear(folder, [armBand]);
     await writeGear(folder, (await readGear(folder)).map((g) => (g.id === 'hr' ? { ...g, from: '2026-10-12' } : g)));
     expect((await readGear(folder))[0].from).toBe('2026-10-12');
+  });
+});
+
+describe('The Log joined to the runs', () => {
+  it('The values the Log holds on a day, by kind', () => {
+    // What a rule chooses runs by (the runner's "czy moge porownac a i b w zaleznosci od wagi"): only the kinds entered, each as it held that day.
+    const log: Measurement[] = [{ day: '2026-05-10', kind: 'weight', value: 72 }, { day: '2026-06-01', kind: 'weight', value: 70 }, { day: '2026-05-10', kind: 'maxHr', value: null }, { day: '2026-05-20', kind: 'restHr', value: 48 }];
+    const s = (measurements: Measurement[]): SettingsFile => ({ schemaVersion: 1, zones: {}, performance: DEFAULT_PERFORMANCE, measurements });
+    expect(measuredOn(s(log), '2026-05-20')).toEqual({ weight: 72, restHr: 48 });
+    expect(measuredOn(s(log), '2026-06-01')).toEqual({ weight: 70, restHr: 48 });
+    // Before the first entry, the first holds; a value left to the runs is no value; the settings' own values are no entries.
+    expect(measuredOn(s(log), '2026-01-01')).toEqual({ weight: 72, restHr: 48 });
+    expect(measuredOn(s([]), '2026-05-20')).toEqual({});
+  });
+
+  it('The values of the day of each run', async () => {
+    // As the shoes of the day: the value that held on the run's day (the run of 9 Nov), by kind; a kind never entered is left out.
+    const folder = await makeDataFolder([FILES.pace4]);
+    await importFolder(folder);
+    expect((await readJson<RunsIndex>(folder, PATHS.runsIndex))!.runs[0].measured).toBeUndefined();
+    const rows = async () => (await readJson<RunsIndex>(folder, PATHS.runsIndex))!.runs;
+    expect(await logLacking(folder, await rows())).toBe(false);
+    await writeSettings(folder, { schemaVersion: 1, measurements: [{ day: '2026-11-01', kind: 'weight', value: 72 }, { day: '2026-11-10', kind: 'weight', value: 70 }, { day: '2026-11-09', kind: 'restHr', value: 48 }] });
+    // An index written before the Log's values were joined: the app joins them again as it opens.
+    expect(await logLacking(folder, await rows())).toBe(true);
+    await joinContext(folder);
+    expect((await rows())[0].measured).toEqual({ weight: 72, restHr: 48 });
+    expect(await logLacking(folder, await rows())).toBe(false);
   });
 });
 

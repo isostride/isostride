@@ -1573,6 +1573,12 @@
     "targetId": "a694fdc9-58ad-462b-a996-c49812b6da79"
   },
   {
+    "id": "24e7dac9-56aa-4d51-ad6f-e5656b286012",
+    "relationType": "verifies",
+    "sourceId": "88f576d0-28f0-4f9d-8001-fa18f013ba63",
+    "targetId": "ab65ae92-265c-41aa-95ca-8594cc63a559"
+  },
+  {
     "id": "24eada63-742c-4eae-ab3c-2a75493b0ab7",
     "relationType": "satisfies",
     "sourceId": "244fc1c2-dda7-40cd-ab1e-27a047cccdc1",
@@ -2399,6 +2405,12 @@
     "targetId": "5c74f072-bc1e-432a-b153-61e4dd5f1f64"
   },
   {
+    "id": "3a026f01-c4b7-48cc-a498-731004845eed",
+    "relationType": "traces-to",
+    "sourceId": "ab65ae92-265c-41aa-95ca-8594cc63a559",
+    "targetId": "dffd54a0-dfde-45e6-8287-ba84321014ae"
+  },
+  {
     "id": "3abbd467-363f-472d-a929-5896fbf97e7b",
     "relationType": "satisfies",
     "sourceId": "dcc9c750-4930-43ec-b29a-96d8cc3419e7",
@@ -2421,6 +2433,12 @@
     "relationType": "verifies",
     "sourceId": "acb761e9-0316-41ae-bd9c-b06d49ea35da",
     "targetId": "8c0a0d30-4eae-411d-bd58-74d5cc17059c"
+  },
+  {
+    "id": "3b6a7559-0c04-4bf1-bcbe-3df47fc499b8",
+    "relationType": "satisfies",
+    "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
+    "targetId": "f255b943-a25d-4573-bade-2c89f8619615"
   },
   {
     "id": "3c5ae950-ec8a-4198-a2ac-f7d85b46964e",
@@ -2947,6 +2965,13 @@
     "targetId": "45572cbe-87cb-4089-ae6d-83edb67bb724"
   },
   {
+    "id": "487a057a-e8a6-48f5-83ad-9131bbd15ccc",
+    "quote": "pomysl - a gdyby tak potrktowac dane jako struktura olap ? measures i dimensions ... co by to ozbaczalo na strukture danych?\nok pokaz jestetr wymiarow\nok uwazasz ze star schema bedzie lepsza?\nolap czy star schema?\nok ... stworz model olap ....",
+    "relationType": "derives",
+    "sourceId": "f255b943-a25d-4573-bade-2c89f8619615",
+    "targetId": "99702808-1201-40fd-b748-2e02652c4ce5"
+  },
+  {
     "id": "48c23ebe-0a36-4bee-bf05-16b29241d8e6",
     "quote": "czy jak zaimportowalem folder i dodam nowy pojedynczy trening do niego to automatycznie bedzie zalazodwany\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
     "relationType": "derives",
@@ -3113,6 +3138,12 @@
     "relationType": "part-of",
     "sourceId": "26cc095b-c47f-45bc-a2d5-e9927468dfb8",
     "targetId": "2f223517-a575-43e4-bac5-c331d15faa41"
+  },
+  {
+    "id": "4ca6bd6e-fedb-4af7-b5e9-7a45ed60810e",
+    "relationType": "verifies",
+    "sourceId": "43fb0674-4458-4e4b-a329-3c1734eec4dd",
+    "targetId": "ab65ae92-265c-41aa-95ca-8594cc63a559"
   },
   {
     "id": "4ca90cd8-994d-4628-b017-7043a0e90207",
@@ -3324,6 +3355,12 @@
     "relationType": "satisfies",
     "sourceId": "cbb5fc4a-220e-4316-97b6-63afe40c8cc8",
     "targetId": "60e86846-3529-4650-bb51-62d720d3242f"
+  },
+  {
+    "id": "558d7a50-63c2-491e-ab8e-c86eed96701d",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "f255b943-a25d-4573-bade-2c89f8619615"
   },
   {
     "id": "559a8b63-50a6-4418-982b-2caa38d1c437",
@@ -4417,6 +4454,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "72ec456d-5557-416b-bf77-d062105f81f2",
+    "relationType": "traces-to",
+    "sourceId": "f255b943-a25d-4573-bade-2c89f8619615",
+    "targetId": "dffd54a0-dfde-45e6-8287-ba84321014ae"
+  },
+  {
     "id": "72f3b91a-9c07-44e5-8934-49b94669866a",
     "relationType": "constrains",
     "sourceId": "f23e5655-c7f1-4d0b-b3ab-37e6c42af5ba",
@@ -5043,6 +5086,12 @@
     "relationType": "derives",
     "sourceId": "b277147e-4dc1-40fe-8a58-9004d82b2740",
     "targetId": "599b3f04-be13-49e5-bcba-032b2680a58e"
+  },
+  {
+    "id": "82da5da3-4521-4631-b37c-98997c61c3e2",
+    "relationType": "satisfies",
+    "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
+    "targetId": "ab65ae92-265c-41aa-95ca-8594cc63a559"
   },
   {
     "id": "82e915b6-46de-480f-836a-e41bb641fcbd",
@@ -5750,6 +5799,12 @@
     "targetId": "e6d75f58-bc3e-4c9c-b845-c6282fc4848d"
   },
   {
+    "id": "948f971a-0466-4631-893b-6cdcb5d229db",
+    "relationType": "constrains",
+    "sourceId": "dffd54a0-dfde-45e6-8287-ba84321014ae",
+    "targetId": "af580e00-9fde-4182-89d8-479d71707a14"
+  },
+  {
     "id": "9499b30c-4ef3-491c-9f20-56d7e413caf1",
     "quote": "The code in this element must stay easy to understand, test and change as it grows and as people come and go. That needs parts with clear boundaries: a change to one part should not ripple through the others, each part should be testable on its own, and the rules about what may depend on what should hold because the build checks them, not because everyone remembers them. The checks below share one layout: each part lives in src/modules/<name> with its published API in src/modules/<name>/index.ts and its declarations in src/modules/<name>/module.json; shared code, where allowed, lives in src/shared-kernel; the rules are in .dependency-cruiser.cjs and run as `npm run check:deps` (depcruise src --config .dependency-cruiser.cjs); known violations, where frozen, are in .dependency-cruiser-known-violations.json.",
     "relationType": "derives",
@@ -6313,6 +6368,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "a58dce78-752a-43f4-8fc4-0303ec1f316f",
+    "relationType": "verifies",
+    "sourceId": "2608a7b3-6601-4b84-8987-cace8a69d9db",
+    "targetId": "f255b943-a25d-4573-bade-2c89f8619615"
+  },
+  {
     "id": "a59f1b82-6a74-4a42-b525-8dfb74e5bf2d",
     "quote": "Ile czasu mogą zajmować ekrany analizy\n≤3 s",
     "relationType": "derives",
@@ -6857,6 +6918,13 @@
     "relationType": "derives",
     "sourceId": "7b3e4237-0133-4605-9a4b-c44539577d82",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "description": "joins the Log's values of each run's day into its row (measuredOn), as the gear of the day",
+    "id": "b31e9923-6a86-439c-b8e0-43c20cc7677d",
+    "relationType": "satisfies",
+    "sourceId": "84b558e0-d87c-4134-8479-f01b164bcd47",
+    "targetId": "ab65ae92-265c-41aa-95ca-8594cc63a559"
   },
   {
     "id": "b328f85c-de19-4911-a5fb-699c4bdb4879",
@@ -7943,6 +8011,12 @@
     "relationType": "derives",
     "sourceId": "a4b5c657-99ae-490c-89ba-79da8f76da5e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "cfb97b9d-90e6-4671-9184-bdb247af241b",
+    "relationType": "verifies",
+    "sourceId": "09e4abf7-2042-4294-b7a3-9ed51dbbfb1f",
+    "targetId": "ab65ae92-265c-41aa-95ca-8594cc63a559"
   },
   {
     "id": "cfecc28b-f73e-481f-816a-119c16947449",
@@ -9396,6 +9470,12 @@
     "targetId": "3569f747-de49-4feb-a212-3644eee53446"
   },
   {
+    "id": "f4d03514-ddd1-44db-b07e-b6e2a3c5e858",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "ab65ae92-265c-41aa-95ca-8594cc63a559"
+  },
+  {
     "id": "f55be4c1-8c80-4caf-9dd4-46b3739df6e7",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -9788,6 +9868,13 @@
     "relationType": "verifies",
     "sourceId": "c21bb240-ba44-4e8c-9e34-28b5722a4b13",
     "targetId": "e994cb73-b961-4a9d-8334-de1cd8a785e4"
+  },
+  {
+    "id": "fe3e8ce8-7d3e-4f95-952d-b49f8d310d92",
+    "quote": "czy moge pornwac a i b w zaleznosci od wagi ?\ndodaj filtr\nCo proponuję dobudować: w filtrze biegów definicji warunek „wartość z Dziennika w dniu biegu\", nie tylko waga, lecz każdy pomiar: waga 70–72 kg, tętno spoczynkowe ≤ 50, próg tempa itd\nnie ma tej grupy",
+    "relationType": "derives",
+    "sourceId": "ab65ae92-265c-41aa-95ca-8594cc63a559",
+    "targetId": "99702808-1201-40fd-b748-2e02652c4ce5"
   },
   {
     "id": "fe712e01-7028-42cd-ba7c-3ea9c0c41891",

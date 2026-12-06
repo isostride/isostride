@@ -2,6 +2,7 @@
 export * from './detect';
 export * from './instance';
 export * from './logical';
+export * from './match';
 export * from './pipeline';
 export * from './recommend';
 export * from './routeMatch';

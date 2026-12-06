@@ -3,7 +3,8 @@ import { resample, type TrackPoint } from '@/lib/geo';
 import { type IndexedRun, type RunFile, type RunsIndex, ALGORITHM_VERSION } from '@/lib/kernel';
 import { detectRouteSegments, type RouteSegment } from './segments';
 import { findPasses } from './routeMatch';
-import { RECOMMENDATIONS_PATH, SAVED_WORDS, asRule, basisOf, fromRecommendation, matchesRunFilter, readDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type Recommendation } from '@/lib/blocks';
+import { RECOMMENDATIONS_PATH, SAVED_WORDS, asRule, basisOf, fromRecommendation, predicates, readDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type ContextField, type Recommendation } from '@/lib/blocks';
+import { matchesRunFilter, runKeyParts } from './match';
 import { detectInstances } from './detect';
 import { MIN_ROUTE_INSTANCES, MIN_STRUCTURE_WORKOUTS, factsOf, passPaces, recommend, type RunFacts } from './recommend';
 
@@ -53,24 +54,14 @@ function fingerprint(text: string): string {
 
 /** A run as detection reads it: its id and the fields a rule's filter or a suggestion looks at. */
 // The runner's own kinds of tag only when a run has one: the keys of runs without stay as they were.
-const runKey = (r: IndexedRun) => fingerprint(JSON.stringify([r.id, r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps, ...(r.tags ? [r.tags] : [])]));
+const runKey = (r: IndexedRun) => fingerprint(JSON.stringify([r.id, r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps, ...(r.tags ? [r.tags] : []), ...(r.measured ? [r.measured] : [])]));
 /**
- * A run as one block reads it: its id (its figures do not change) and the fields the block's filter
- * looks at, only those (a suggestion filters by none but a workout type: new shoes leave its counts).
+ * A run as one block reads it: its id (its figures do not change) and the values of the dimensions the
+ * block's filter checks, only those (lib/blocks/dimensions; a suggestion filters by none but a workout
+ * type: new shoes leave its counts).
  */
 function runKeyFor(def: BlockDefinition, r: IndexedRun): string {
-  const f = asRule(def.params, def.tolerances).runs;
-  return fingerprint(JSON.stringify([
-    r.id,
-    f.title.trim() ? r.title ?? null : 0,
-    f.workoutTypes.length ? r.workoutType ?? null : 0,
-    f.techniqueCues.length ? r.techniqueCue ?? null : 0,
-    ...Object.entries(f.tags ?? {}).filter(([, list]) => list.length).map(([kind]) => r.tags?.[kind] ?? null),
-    f.shoes.length ? r.shoes ?? null : 0,
-    f.heartRateSources.length ? r.heartRateSource ?? null : 0,
-    f.devices.length ? r.device : 0,
-    f.lapsMin !== null || f.lapsMax !== null ? r.laps : 0,
-  ]));
+  return fingerprint(JSON.stringify([r.id, ...runKeyParts(asRule(def.params, def.tolerances).runs, r)]));
 }
 
 /** A block as detection reads it: what it selects and how. */
@@ -286,9 +277,9 @@ export async function instancesOf(folder: DataFolder, defs: BlockDefinition[], o
   return out;
 }
 
-/** The context fields of a run that detection reads: a rule's run filter, a tag block, the suggestions. */
-export type DetectionField = 'title' | 'workoutType' | 'techniqueCue' | 'shoes' | 'heartRateSource' | 'tags';
-export const DETECTION_FIELDS: DetectionField[] = ['title', 'workoutType', 'techniqueCue', 'shoes', 'heartRateSource', 'tags'];
+/** The context fields of a run that detection reads: a rule's run filter (the Log's values of the day among them), a tag block, the suggestions. */
+export type DetectionField = ContextField;
+export const DETECTION_FIELDS: DetectionField[] = ['title', 'workoutType', 'techniqueCue', 'shoes', 'heartRateSource', 'tags', 'measured', 'form'];
 
 /** The detection fields whose value changed in some run between two versions of the index. */
 export function changedFields(before: IndexedRun[], after: IndexedRun[]): Set<DetectionField> {
@@ -296,7 +287,7 @@ export function changedFields(before: IndexedRun[], after: IndexedRun[]): Set<De
   const out = new Set<DetectionField>();
   for (const r of after) {
     const o = old.get(r.id);
-    const value = (x: IndexedRun, f: DetectionField) => (f === 'tags' ? JSON.stringify(x.tags ?? null) : x[f] ?? null);
+    const value = (x: IndexedRun, f: DetectionField) => (f === 'tags' || f === 'measured' ? JSON.stringify(x[f] ?? null) : x[f] ?? null);
     for (const f of DETECTION_FIELDS) if (!o || value(o, f) !== value(r, f)) out.add(f);
   }
   if (before.some((r) => !after.some((a) => a.id === r.id))) DETECTION_FIELDS.forEach((f) => out.add(f));
@@ -309,13 +300,8 @@ export function changedFields(before: IndexedRun[], after: IndexedRun[]): Set<De
  */
 export function needsDetection(defs: BlockDefinition[], changed: Set<DetectionField>): boolean {
   if (changed.has('workoutType')) return true;
-  return defs.some((d) => {
-    if (d.status !== 'active' || d.params.type !== 'rule') return false;
-    const f = d.params.runs;
-    return (changed.has('title') && f.title.trim() !== '') || (changed.has('techniqueCue') && f.techniqueCues.length > 0)
-      || (changed.has('tags') && Object.values(f.tags ?? {}).some((list) => list.length > 0))
-      || (changed.has('shoes') && f.shoes.length > 0) || (changed.has('heartRateSource') && f.heartRateSources.length > 0);
-  });
+  // A kept rule checking a dimension whose field changed (lib/blocks/dimensions).
+  return defs.some((d) => d.status === 'active' && d.params.type === 'rule' && predicates(d.params.runs).some(([dim]) => !!dim.field && changed.has(dim.field)));
 }
 
 /**

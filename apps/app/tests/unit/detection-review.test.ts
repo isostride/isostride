@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fastestOver, isAutoLapRun, ruleOf, stretchSubject, type RefPoint } from '@/lib/blocks';
-import { buildInstance, detectRouteSegments, findPasses, ruleSegments } from '@/lib/detection';
+import { definitionFromRule, fastestOver, isAutoLapRun, ruleName, ruleOf, type MeasureCondition, type RefPoint, type Rule } from '@/lib/blocks';
+import { buildInstance, detectInstances, detectRouteSegments, findPasses, ruleSegments, stretchSubject } from '@/lib/detection';
 import type { TrackPoint } from '@/lib/geo';
 import { pauseGap, type RunFile } from '@/lib/kernel';
 import { rowFor, steadyDef, syntheticRun } from '../support/synthetic';
@@ -62,13 +62,77 @@ describe('Detection reviewed', () => {
     const fastest = ruleOf({ type: 'fastest', kind: 'time', target: 300 });
     expect(ruleSegments(fastest, run, rowFor(run))[0].from).toBe(300);
     // "Fastest 5 min · Power 310–330 W": the second stretch (the power was not looked at, and the first came back).
-    const withPower = { ...fastest, conditions: { ...fastest.conditions, metric: 'power', metricMin: 310, metricMax: 330 } };
+    const withPower = { ...fastest, conditions: { ...fastest.conditions, measures: [{ metric: 'power', on: 'avg' as const, min: 310, max: 330 }] } };
     expect(ruleSegments(withPower, run, rowFor(run))[0].from).toBe(800);
     // The main effort of a run without laps starts on the move: asked for a standing start, it is none.
     const main = ruleOf({ type: 'main' });
     expect(ruleSegments(main, run, rowFor(run))).toHaveLength(1);
     expect(ruleSegments({ ...main, conditions: { ...main.conditions, start: 'standing' } }, run, rowFor(run))).toHaveLength(0);
     expect(ruleSegments({ ...main, conditions: { ...main.conditions, start: 'flying' } }, run, rowFor(run))).toHaveLength(1);
+  });
+
+  it('Segment conditions on any metric', () => {
+    // 5 minutes at 5 m/s, 400 W and 180 spm; later 5 minutes at 4.5 m/s, 320 W and 170 spm with 20 s at 150 spm; the rest
+    // at 3 m/s, 250 W and 160 spm.
+    const run = syntheticRun(1500, (x) => (x >= 300 && x < 600 ? { speed: 5, power: 400, cadence: 180 } : x >= 800 && x < 1100 ? { speed: 4.5, power: 320, cadence: x >= 900 && x < 920 ? 150 : 170 } : { speed: 3, power: 250, cadence: 160 }));
+    const fastest = ruleOf({ type: 'fastest', kind: 'time', target: 300 });
+    const by = (measures: MeasureCondition[], r = fastest) => ruleSegments({ ...r, conditions: { ...r.conditions, measures } }, run, rowFor(run));
+    // On average, as the one other metric of before: the second stretch.
+    expect(by([{ metric: 'power', on: 'avg', min: 310, max: 330 }])[0].from).toBe(800);
+    // Several at once, one of them in every 10 s window: the first stretch keeps its cadence, the second does not.
+    expect(by([{ metric: 'power', on: 'avg', min: 300, max: null }, { metric: 'cadence', on: 'every', min: 165, max: null }])[0].from).toBe(300);
+    expect(by([{ metric: 'power', on: 'avg', min: 310, max: 330 }, { metric: 'cadence', on: 'every', min: 165, max: null }])).toEqual([]);
+    // A whole run by its mean power: 294 W.
+    const whole = ruleOf({ type: 'run' });
+    expect(by([{ metric: 'power', on: 'avg', min: 280, max: null }], whole)).toHaveLength(1);
+    expect(by([{ metric: 'power', on: 'avg', min: 300, max: null }], whole)).toHaveLength(0);
+    // A condition with no bound checks nothing.
+    expect(by([{ metric: 'power', on: 'every', min: null, max: null }], whole)).toHaveLength(1);
+    // Named in the rule: on average as before, in every window with "always".
+    const name = ruleName({ ...fastest, conditions: { ...fastest.conditions, measures: [{ metric: 'power', on: 'avg', min: 310, max: 330 }, { metric: 'cadence', on: 'every', min: 165, max: null }] } });
+    expect(name).toMatch(/^Fastest 5 min · Power 310–330 W · Cadence always from 165/);
+  });
+
+  it('Segments by their position in the run', () => {
+    // 25 minutes at 4 m/s (240 m a minute, 6 km in all), the 1 km from minute 15 at 5 m/s.
+    const run = syntheticRun(1500, (x) => ({ speed: x >= 900 && x < 1100 ? 5 : 4 }));
+    const span = (kind: 'time' | 'distance', from: number, to: number | null) => ruleSegments(ruleOf({ type: 'span', kind, from, to }), run, rowFor(run));
+    // A part of the run by time, by distance, to its end; none when the run stops short of it.
+    expect(span('time', 600, 1200)).toEqual([{ from: 600, to: 1200 }]);
+    expect(span('distance', 1000, 2000)).toEqual([{ from: 250, to: 500 }]);
+    expect(span('time', 1200, null)[0].from).toBe(1200);
+    expect(span('time', 1200, 1800)).toEqual([]);
+    expect(span('distance', 5000, 8000)).toEqual([]);
+    // The fastest 1 km, placed: anywhere it is the fast one; asked within the first 10 minutes, or the first 2 km, an earlier one.
+    const fastest = ruleOf({ type: 'fastest', kind: 'distance', target: 1000 });
+    const placed = (c: Partial<Rule['conditions']>) => ruleSegments({ ...fastest, conditions: { ...fastest.conditions, ...c } }, run, rowFor(run));
+    expect(placed({})[0].from).toBe(900);
+    expect(placed({ inRunTime: { min: null, max: 600 } })[0].to).toBeLessThanOrEqual(600);
+    expect(placed({ inRunDistance: { min: null, max: 2000 } })[0].to).toBeLessThanOrEqual(500);
+    expect(placed({ inRunTime: { min: 1200, max: null } })[0].from).toBeGreaterThanOrEqual(1200);
+    // In words, as its name.
+    expect(ruleName(ruleOf({ type: 'span', kind: 'time', from: 600, to: 1200 }))).toBe('10–20 min into the run');
+    expect(ruleName(ruleOf({ type: 'span', kind: 'distance', from: 5000, to: null }))).toBe('from 5 km into the run');
+    expect(ruleName({ ...fastest, conditions: { ...fastest.conditions, inRunTime: { min: null, max: 600 } } })).toBe('Fastest 1 km · to 10 min into the run');
+  });
+
+  it('Each measure aggregated its own way', () => {
+    // Whole runs: 20 minutes at 250 W with one 10 s burst of 600 W, heart rate from 120 to 160.
+    const run = syntheticRun(1200, (x) => ({ speed: 4, power: x >= 600 && x < 610 ? 600 : 250, heartRate: 120 + (40 * x) / 1200 }));
+    const whole = ruleOf({ type: 'run' });
+    const by = (measures: MeasureCondition[]) => ruleSegments({ ...whole, conditions: { ...whole.conditions, measures } }, run, rowFor(run));
+    // The range checked on the aggregation chosen: the average power is under 300 W, its maximum over 500 W.
+    expect(by([{ metric: 'power', on: 'avg', min: 500, max: null }])).toHaveLength(0);
+    expect(by([{ metric: 'power', on: 'max', min: 500, max: null }])).toHaveLength(1);
+    expect(by([{ metric: 'heartRate', on: 'min', min: null, max: 125 }])).toHaveLength(1);
+    expect(by([{ metric: 'heartRate', on: 'median', min: 150, max: null }])).toHaveLength(0);
+    // The values of the effort: the power by its maximum, the heart rate by the rule's average.
+    const def = definitionFromRule('', { ...whole, stats: { power: 'max' } });
+    const [i] = detectInstances(def, run, rowFor(run), []);
+    expect(i.metrics.power).toBe(600);
+    expect(i.metrics.heartRate!).toBeCloseTo(140, 0);
+    expect(ruleName({ ...whole, stats: { power: 'max' }, conditions: { ...whole.conditions, measures: [{ metric: 'heartRate', on: 'max', min: 150, max: null }] } }))
+      .toBe('Runs · Heart rate maximum from 150 bpm · Power: maximum');
   });
 
   it('A path of 4 km run every time gives route segments', () => {

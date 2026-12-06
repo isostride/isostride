@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { EMPTY_CONDITIONS, SAVED_WORDS, SHOWN_WORDS, effortName, profileSegmentName, routeName, ruleName, ruleOf, shapeName, type ProfileKey } from '@/lib/blocks';
+import { conditionsFromStored, EMPTY_CONDITIONS, SAVED_WORDS, SHOWN_WORDS, effortName, profileSegmentName, routeName, ruleName, ruleOf, shapeName, type ProfileKey } from '@/lib/blocks';
 import { distance, km, pace } from '@/lib/format';
 import { distanceText, elevationText, elevationUnit, fromElevation, fromPace, isUnits, onLocale, paceUnit, setUnits, shownKey, toElevation, toPace, units } from '@/lib/i18n';
 import { formatBoundaries, parseBoundaries } from '@/lib/settings';
@@ -78,12 +78,12 @@ describe('Units chosen', () => {
   });
 
   it('words the conditions of a rule in the units: pace, a pace metric, another metric, pace always', () => {
-    const rule = (c: Partial<typeof EMPTY_CONDITIONS>) => ({ ...ruleOf({ type: 'run' }), conditions: { ...EMPTY_CONDITIONS, ...c } });
-    const paced = rule({ distanceMin: 5000, paceMin: 300, paceMax: 330, alwaysPaceMax: 330, metric: 'speed', metricMin: 300, metricMax: 330 });
-    const hr = rule({ metric: 'heartRate', metricMin: 150, metricMax: null });
-    expect(ruleName(paced, SAVED_WORDS)).toBe('Runs · from 5 km · 5:00–5:30 /km · Pace 5:00–5:30 /km · pace always to 5:30 /km');
-    expect(ruleName(hr, SAVED_WORDS)).toBe('Runs · Heart rate from 150 bpm');
+    const rule = (c: Parameters<typeof conditionsFromStored>[0]) => ({ ...ruleOf({ type: 'run' }), conditions: conditionsFromStored(c) });
+    const paced = rule({ distanceMin: 5000, paceMin: 300, paceMax: 330, alwaysPaceMax: 330, measures: [{ metric: 'speed', min: 300, max: 330, stat: 'median' }] });
+    const hr = rule({ measures: [{ metric: 'heartRate', min: 150, max: null, stat: 'max' }] });
+    expect(ruleName(paced, SAVED_WORDS)).toBe('Runs · from 5 km · 5:00–5:30 /km · Pace median 5:00–5:30 /km · pace always to 5:30 /km');
+    expect(ruleName(hr, SAVED_WORDS)).toBe('Runs · Heart rate maximum from 150 bpm');
     setUnits('imperial');
-    expect(ruleName(paced, SHOWN_WORDS)).toBe('Runs · from 3.11 mi · 8:03–8:51 /mi · Pace 8:03–8:51 /mi · pace always to 8:51 /mi');
+    expect(ruleName(paced, SHOWN_WORDS)).toBe('Runs · from 3.11 mi · 8:03–8:51 /mi · Pace median 8:03–8:51 /mi · pace always to 8:51 /mi');
   });
 });

@@ -15,11 +15,11 @@ test.describe('Analysis workspace', () => {
     await page.getByRole('button', { name: '+ Add segment or run' }).click();
     await page.getByRole('dialog', { name: 'Add segment or run' }).getByRole('link', { name: 'New segment…' }).click();
     const dialog = page.getByRole('dialog', { name: 'New segment' });
-    // Its first step the period, the segment the third.
-    await dialog.getByLabel('From', { exact: true }).fill('2026-03-01');
-    await goToStep(dialog, 'Segment');
+    // Its first step the segment, the period on the runs' step.
     await dialog.getByRole('radio', { name: 'Whole run' }).click();
     await dialog.getByRole('radio', { name: 'maximum' }).click();
+    await goToStep(dialog, 'Runs');
+    await dialog.getByLabel('From', { exact: true }).fill('2026-03-01');
     await expect(dialog.locator('.preview-count')).toContainText('12 efforts in 12 runs', { timeout: 30_000 });
     await saveSegment(dialog);
     await expect(page.getByRole('region', { name: 'Segments', exact: true }).getByRole('row', { name: /^Runs · since 2026-03-01 · maximum/ })).toBeVisible({ timeout: 30_000 });

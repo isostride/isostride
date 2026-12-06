@@ -1,40 +1,100 @@
 import { fitWithCovariate, mean, sd, linearFit } from '@/lib/stats';
-import { reasonText, type BlockInstance, type BlockMetric } from '@/lib/blocks';
-import { msg, t } from '@/lib/i18n';
-import { isPace, metricInfo, secondsPerKm, type MetricInfo } from '@/lib/kernel';
+import { TAG, contextValue, dimensionOf, dimensionsWith, reasonText, type BlockInstance, type BlockMetric } from '@/lib/blocks';
+import { fromPace, number, paceUnit, t, toPace } from '@/lib/i18n';
+import { isPace, metricInfo, minSec, secondsPerKm, type IndexedRun, type MetricInfo } from '@/lib/kernel';
 
 /** A metric's name, from the catalog of metrics (ADR "Metrics from the file"), in the language in use. */
 export const metricLabel = (metric: BlockMetric, catalog?: readonly MetricInfo[] | null): string => t(metricInfo(metric, catalog).name);
 
 
-/** Context fields a trend can be filtered by and an A/B comparison split by (labels shown through t()). */
-export const CONTEXT_FIELDS = {
-  shoes: { label: msg('Shoes'), get: (i: BlockInstance) => i.context.run.shoes },
-  heartRateSource: { label: msg('Heart rate sensor'), get: (i: BlockInstance) => i.context.run.heartRateSource },
-  device: { label: msg('Watch'), get: (i: BlockInstance) => i.context.run.device },
-  workoutType: { label: msg('Workout type'), get: (i: BlockInstance) => i.context.run.workoutType },
-  techniqueCue: { label: msg('Form focus'), get: (i: BlockInstance) => i.context.run.techniqueCue },
-} as const;
-type BaseField = keyof typeof CONTEXT_FIELDS;
-/** A field of the context: one of the app's, or one of the runner's own kinds of tag ("tags.<kind id>"). */
-export type ContextField = BaseField | `tags.${string}`;
+/**
+ * What a split of the efforts goes by (the series of Compare, the two groups of an A/B comparison, a filter): a dimension of the
+ * registry (ADR "OLAP over flat facts": "shoes", "tag:<kind id>", "measured:weight", "weekday" …). The "tags.<kind id>" of the
+ * links of before reads as "tag:<kind id>".
+ */
+export type ContextField = string;
+export const fieldKey = (f: string): string => (f.startsWith('tags.') ? TAG + f.slice(5) : f);
+const dimOf = (f: string) => dimensionOf(fieldKey(f));
 
-/** An instance's value of a field of its context. */
-export function fieldValue(field: ContextField, i: BlockInstance): string | null {
-  return field.startsWith('tags.') ? i.context.run.tags?.[field.slice(5)] ?? null : CONTEXT_FIELDS[field as BaseField].get(i);
+/** The runs' rows of the index, by id. */
+export type RunRows = ReadonlyMap<string, IndexedRun>;
+
+/**
+ * An effort's run as its row of the index (the context as it is now, the Log's values of its day with it), or, with no row at
+ * hand, the copy of the context the effort was detected with.
+ */
+export function rowOf(i: BlockInstance, runs?: RunRows): IndexedRun {
+  return runs?.get(i.runId) ?? ({ id: i.runId, startTime: i.runStart, ...i.context.run, temperature: i.context.day?.temperature, form: i.context.day?.form } as unknown as IndexedRun);
 }
 
-/** The fields an A/B comparison can split by: the app's, then the runner's kinds of tag some instance has. */
-export function contextFieldsOf(instances: BlockInstance[]): ContextField[] {
-  const kinds = [...new Set(instances.flatMap((i) => Object.keys(i.context.run.tags ?? {})))];
-  // i18n-ignore: a key of a kind of tag, not a text
-  return [...(Object.keys(CONTEXT_FIELDS) as BaseField[]), ...kinds.map((k) => `tags.${k}` as const)];
+/** An effort's value of a dimension; null when its run has none. */
+export function fieldValue(field: ContextField, i: BlockInstance, runs?: RunRows): string | number | null {
+  return dimOf(field)?.of(rowOf(i, runs)) ?? null;
 }
 
-/** A field's name: the app's (shown with t()), a built-in kind or one of the runner's by the names given (by kind id). */
+/** The dimensions a split can go by: the registry's but what is no dimension (the title, the count of laps, a threshold), with the runner's kinds of tag the runs have. */
+export function contextFieldsOf(instances: BlockInstance[], runs?: RunRows): ContextField[] {
+  const kinds = [...new Set(instances.flatMap((i) => Object.keys(rowOf(i, runs).tags ?? {})))];
+  return dimensionsWith(kinds).filter((d) => !d.filterOnly).map((d) => d.key);
+}
+
+/** A dimension's name: the app's (shown with t()), a kind of tag by the names given (by kind id). */
 export function fieldLabel(field: ContextField, names: Record<string, string> = {}): string {
-  if (field.startsWith('tags.')) return names[field.slice(5)] ?? t('Tag');
-  return names[field] ?? t(CONTEXT_FIELDS[field as BaseField].label);
+  const d = dimOf(field);
+  if (!d) return field;
+  return d.key.startsWith(TAG) ? names[d.name] ?? t('Tag') : names[d.key] ?? t(d.name);
+}
+
+/** True for a dimension of numbers (the Log's values, the hour, the temperature): split in two at a cut, below it and from it on. */
+export const isRange = (field: ContextField): boolean => dimOf(field)?.kind === 'range';
+
+/** The two sides of a cut, as series' keys. */
+export const BELOW = '<';
+export const FROM = '≥';
+
+/**
+ * Where a range splits by default: the runs' median value (each run once; of an even count the upper one), so its two sides
+ * hold about as many runs and the cut is a value one of them had.
+ */
+export function cutOf(field: ContextField, instances: BlockInstance[], runs?: RunRows): number | null {
+  const byRun = new Map(instances.map((i) => [i.runId, fieldValue(field, i, runs)]));
+  const vs = [...byRun.values()].filter((v): v is number => typeof v === 'number').sort((a, b) => a - b);
+  return vs.length ? vs[vs.length >> 1] : null;
+}
+
+/** An effort's series under a split: its value of a dimension of members, its side of the cut of a range; null with none. */
+export function splitOf(field: ContextField, i: BlockInstance, cut: number | null, runs?: RunRows): string | null {
+  const v = fieldValue(field, i, runs);
+  if (typeof v !== 'number') return v;
+  return cut === null ? null : v < cut ? BELOW : FROM;
+}
+
+/** A value of a range in the units chosen: a pace as m:ss, else a number (to a tenth) with its unit. */
+export function rangeText(field: ContextField, v: number): string {
+  const d = dimOf(field);
+  const u = d?.pace ? paceUnit() : d?.unit?.() ?? '';
+  return `${d?.pace ? minSec(toPace(v)) : number(+v.toFixed(1))}${u ? ` ${u}` : ''}`;
+}
+
+/** A value of a range read back from what the runner typed (m:ss for a pace, a comma or a point); null when it does not read. */
+export function parseRange(field: ContextField, text: string): number | null {
+  if (!text.trim()) return null;
+  if (dimOf(field)?.pace) {
+    const [m, s] = text.split(':').map(Number);
+    return Number.isFinite(m) ? fromPace(m * 60 + (s || 0)) : null;
+  }
+  const n = Number(text.replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+
+/** A series' name under a split: a side of the cut ("Weight under 71.2 kg"), a member in words, or the value. */
+export function splitName(field: ContextField, key: string, cut: number | null, names: Record<string, string> = {}): string {
+  const d = dimOf(field);
+  if ((key === BELOW || key === FROM) && cut !== null && d?.kind === 'range') {
+    const words = { name: fieldLabel(field, names), value: rangeText(field, cut) };
+    return key === BELOW ? t('{name} under {value}', words) : t('{name} {value} or more', words);
+  }
+  return d?.member ? t(d.member(key)) : contextValue(key);
 }
 
 export { contextValue } from '@/lib/blocks';

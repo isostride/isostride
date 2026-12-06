@@ -1225,6 +1225,18 @@
     ] },
     { "element": "50b18f87-79cf-4172-8949-fc7204602c44", "name": "Physiology shows measured and model values", "tests": [
       "e2e/log.spec.ts › Measurements in the Log › Measurement added in the Log"
+    ] },
+    { "element": "43fb0674-4458-4e4b-a329-3c1734eec4dd", "name": "Runs chosen by a value of the Log on their day", "tests": [
+      "apps/app/e2e/block-definition.spec.ts › Every block on one screen › Runs chosen by a value of the Log on their day"
+    ] },
+    { "element": "09e4abf7-2042-4294-b7a3-9ed51dbbfb1f", "name": "A rule by a value of the Log follows the Log", "tests": [
+      "apps/app/tests/integration/cache.test.ts › Computed once and cached › A rule by a value of the Log follows the Log"
+    ] },
+    { "element": "88f576d0-28f0-4f9d-8001-fa18f013ba63", "name": "Rule conditions on the Log's values", "tests": [
+      "apps/app/tests/unit/rule.test.ts › Blocks defined in Analysis › Runs chosen by a value of the Log on their day"
+    ] },
+    { "element": "2608a7b3-6601-4b84-8987-cace8a69d9db", "name": "Dimensions from one registry", "tests": [
+      "apps/app/tests/unit/rule.test.ts › Blocks defined in Analysis › Dimensions from one registry"
     ] }
   ]
 }

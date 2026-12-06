@@ -2,7 +2,8 @@ import fs from 'node:fs/promises';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type BlockInstance, type BlockInstancesFile, type Recommendation } from '@/lib/blocks';
 import { runBlocks } from '@/lib/detection';
-import { abCsv, byField, computeAb, interleaved, hash } from '@/lib/compare';
+import { BELOW, FROM, abCsv, byField, computeAb, contextFieldsOf, cutOf, fieldValue, interleaved, hash, isRange, parseRange, splitName, splitOf } from '@/lib/compare';
+import type { IndexedRun } from '@/lib/kernel';
 import { rng } from '@/lib/stats';
 import { PATHS, readJson } from '@/lib/fs';
 import { importFolder } from '@/lib/pipeline';
@@ -75,5 +76,36 @@ describe('Export to CSV', () => {
     expect(head).toContain('difference,raw_difference,ci_low,ci_high,noise,verdict');
     expect(row).toContain('Shoes A,8,8,250.000,Shoes B,8,8,244.000,-6.000');
     expect(row).toContain(',change,');
+  });
+});
+
+describe('Split by any dimension', () => {
+  it('A split of the efforts by a value of the Log on their day, at the median or at a cut', () => {
+    // Six runs, their weight that day from the index's rows (the efforts' copy of the context has none).
+    const d = days('2026-09-07', 6);
+    const weights = [70.4, 72.1, 70.8, 71.6, 71.2, 72.5];
+    const all = d.map((day) => inst(day));
+    const runs = new Map(d.map((day, k) => [`run-${day}`, { id: `run-${day}`, startTime: `${day}T07:00:00.000Z`, measured: { weight: weights[k] } } as unknown as IndexedRun]));
+    expect(contextFieldsOf(all, runs)).toContain('measured:weight');
+    expect(contextFieldsOf(all, runs)).not.toContain('title');
+    expect(isRange('measured:weight')).toBe(true);
+    expect(isRange('shoes')).toBe(false);
+    expect(fieldValue('measured:weight', all[1], runs)).toBe(72.1);
+    // Without the rows, the copy of the context: no weight there.
+    expect(fieldValue('measured:weight', all[1])).toBeNull();
+    // The median of six runs, the upper one: three on each side.
+    const cut = cutOf('measured:weight', all, runs);
+    expect(cut).toBe(71.6);
+    const sides = all.map((i) => splitOf('measured:weight', i, cut, runs));
+    expect(sides.filter((s) => s === BELOW)).toHaveLength(3);
+    expect(sides.filter((s) => s === FROM)).toHaveLength(3);
+    expect(all.map((i) => splitOf('measured:weight', i, 71, runs))).toEqual([BELOW, FROM, BELOW, FROM, FROM, FROM]);
+    expect(splitName('measured:weight', BELOW, 71.6)).toBe('Body weight under 71.6 kg');
+    expect(splitName('measured:weight', FROM, 71.6)).toBe('Body weight 71.6 kg or more');
+    expect(parseRange('measured:weight', '71,5')).toBe(71.5);
+    // A member of the registry's own list in words; a value of the run's context as it is.
+    expect(splitOf('weekday', all[0], null)).toBe('1');
+    expect(splitName('weekday', '1', null)).toBe('Monday');
+    expect(splitOf('shoes', all[0], null)).toBe('Shoes A');
   });
 });
