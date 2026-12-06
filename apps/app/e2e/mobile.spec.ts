@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test, type Page } from '@playwright/test';
-import { addFromPicker, compareView, fakeFolderPicker, fitFiles, nav, putFitFiles, recordMeasure, goToStep } from './support';
+import { addFromPicker, compareView, fakeFolderPicker, fitFiles, nav, putFitFiles, recordMeasure } from './support';
 
 // A phone: its width, a touch screen (requirement "Layout that fits a phone").
 test.use({ ...devices['Pixel 7'] });
@@ -144,11 +144,10 @@ test.describe('Layout that fits a phone', () => {
     await nav(page, 'Segments');
     await page.getByRole('button', { name: 'New segment' }).click();
     const rule = page.getByRole('dialog');
-    // The editor a wizard: the period on the step of the runs.
-    await goToStep(rule, 'Runs');
-    await rule.getByRole('group', { name: 'Period', exact: true }).waitFor();
-    const period = (await rule.getByRole('group', { name: 'Period', exact: true }).boundingBox())!;
-    expect((await rule.locator('.wizard-body').getByText('Period', { exact: true }).boundingBox())!.y).toBeLessThan(period.y);
+    // On the phone each field's name over its choices: which part of the run, then its choices under it.
+    const parts = rule.getByRole('radiogroup', { name: 'Which part' });
+    await parts.waitFor();
+    expect((await rule.getByText('Which part', { exact: true }).boundingBox())!.y).toBeLessThan((await parts.boundingBox())!.y);
     await check('Segments · new segment', true);
     await page.keyboard.press('Escape');
 

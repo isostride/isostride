@@ -233,6 +233,7 @@ export const SEGMENTS: Dictionary = {
   'a stretch of a length, a lap or the reps': 'odcinek o danej długości, okrążenie albo serie',
   'Which part': 'Która część',
   'Choose…': 'Wybierz…',
+  'any, with {reps}': 'dowolny, z {reps}',
   'A length': 'Odcinek o długości',
   'From–to': 'Od–do',
   'The reps: choose a layout of laps for the runs in step 1 first.': 'Serie: wybierz układ okrążeń w kroku 1 (Biegi) – otworzyłem go powyżej.',

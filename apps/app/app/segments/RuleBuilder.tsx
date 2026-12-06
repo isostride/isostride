@@ -348,7 +348,8 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
   const chipText = (k: string): string => {
     const name = chipName(k);
     if (k === 'period') return `${name}: ${preset === 'all' ? '…' : preset ? t(PRESET_LABEL[preset]) : f.dateFrom || f.dateTo ? `${f.dateFrom ? date(f.dateFrom) : '…'} – ${f.dateTo ? date(f.dateTo) : '…'}` : '…'}`;
-    if (k === 'layout') return runsLayout ? `${name}: ${patternName(runsLayout.laps, SHOWN_WORDS)}` : `${name}: …`;
+    // The same reps in any layout said as such, not as the layout the reps were taken from.
+    if (k === 'layout') return runsLayout ? `${name}: ${runsLayout.match === 'similar' ? t('any, with {reps}', { reps: repsName(runsLayout.laps, SHOWN_WORDS) }) : patternName(runsLayout.laps, SHOWN_WORDS)}` : `${name}: …`;
     if (k === 'start') return `${name}: ${c.start === 'standing' ? t('standing (right after a stop)') : c.start === 'flying' ? t('flying (on the move)') : '…'}`;
     if (BOUNDED[k]) { const b = boundsOf(c, k); const fm = placeFormat(k); return `${name} ${rangeWords(b.min, b.max, fm.show, fm.unit)}`; }
     if (isMeasureKey(k)) {

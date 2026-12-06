@@ -315,21 +315,17 @@ export async function headGap(table: Locator): Promise<number> {
   });
 }
 
-/** In the segment editor, a wizard: opens a step by its name (Period, Run layout, Segment, Further conditions, Name and save). */
-export async function goToStep(scope: Locator, title: string): Promise<void> {
-  const exact = new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
-  await scope.locator('.wizard-steps button').filter({ has: scope.page().locator('.wizard-title', { hasText: exact }) }).click();
-  await expect(scope.locator('.wizard-steps button[aria-current="step"] .wizard-title')).toHaveText(title);
-}
-
-/** In the segment editor: adds a condition by its name, from the list of its section: Runs (a filter of the runs) or Segment (a condition of the segment). */
+/**
+ * In the segment editor (two steps: Runs, then Segment, each with its conditions): adds a condition by its name from the list of
+ * its step, a filter of the runs or a condition of the segment. Its choice opens under the chips.
+ */
 export async function addField(scope: Locator, kind: 'filter' | 'condition', name: string): Promise<void> {
   const section = scope.getByRole('region', { name: kind === 'filter' ? 'Runs' : 'Segment', exact: true });
   await section.getByRole('button', { name: '+ Add a condition', exact: true }).click();
   await section.getByRole('group', { name: /conditions to add$/ }).getByRole('button', { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\d+)?$`) }).click();
 }
 
-/** In the segment editor: saves it. */
+/** In the segment editor: saves it (Save at its foot, with the count and the name). */
 export async function saveSegment(scope: Locator): Promise<void> {
   await scope.getByRole('button', { name: 'Save', exact: true }).click();
 }

@@ -2813,7 +2813,9 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .builder.olap .builder-section > .field .select.small, .builder.olap .builder-section > .field .segmented { box-shadow: none; }
 .segmented button.wanted { color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .reps-ask { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; }
-.level-card.on .level-name { color: var(--accent); }
+/* Chosen, the card says so by its border and its glyph; its words keep the text's contrast on the tinted ground. */
+.level-card.on .level-name { color: var(--text); }
+.level-card.on .level-hint { color: var(--text-2); }
 .level-hint { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
 .olap-chips .chip-line { gap: 8px; margin: 0; }
 .olap-chips .chip { line-height: 30px; font-size: 13px; font-weight: 500; }

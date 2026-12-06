@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addFromPicker, chooseMetrics, goToStep, saveSegment, fitFiles, importAll, nav, openWithFolder } from './support';
+import { addField, addFromPicker, chooseMetrics, saveSegment, fitFiles, importAll, nav, openWithFolder } from './support';
 
 test.describe('Analysis workspace', () => {
   test('Rule blocks compared, ranked and curved', async ({ page }) => {
@@ -15,11 +15,12 @@ test.describe('Analysis workspace', () => {
     await page.getByRole('button', { name: '+ Add segment or run' }).click();
     await page.getByRole('dialog', { name: 'Add segment or run' }).getByRole('link', { name: 'New segment…' }).click();
     const dialog = page.getByRole('dialog', { name: 'New segment' });
-    // Its first step the segment, the period on the runs' step.
-    await dialog.getByRole('radio', { name: 'Whole run' }).click();
-    await dialog.getByRole('radio', { name: 'maximum' }).click();
-    await goToStep(dialog, 'Runs');
+    // The runs first (the dates, a condition of the runs), then the segment: the whole run, each measure by its maximum.
+    await addField(dialog, 'filter', 'Date');
+    await dialog.getByRole('combobox', { name: 'Date' }).selectOption('custom');
     await dialog.getByLabel('From', { exact: true }).fill('2026-03-01');
+    await dialog.getByRole('radio', { name: 'Whole run' }).click();
+    await dialog.getByLabel('Value of each measure').selectOption('max');
     await expect(dialog.locator('.preview-count')).toContainText('12 efforts in 12 runs', { timeout: 30_000 });
     await saveSegment(dialog);
     await expect(page.getByRole('region', { name: 'Segments', exact: true }).getByRole('row', { name: /^Runs · since 2026-03-01 · maximum/ })).toBeVisible({ timeout: 30_000 });
