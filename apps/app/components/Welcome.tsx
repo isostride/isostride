@@ -31,6 +31,7 @@ export function Welcome() {
             <li>{t("Your runs from your watch's FIT files")}</li>
             <li>{t('Segments and efforts compared over time')}</li>
             <li>{t('Models that say how far to trust them')}</li>
+            <li>{t('A log of your runs and measurements, each run analysed with the values of its day')}</li>
           </ul>
           {state.status !== 'unsupported' && <p className="note">🔒 {t('Your data never leaves this computer.')}</p>}
         </aside>

@@ -23,8 +23,8 @@ test.describe('Demo', () => {
     await expect(page).toHaveURL(/\/dashboard$/);
     // The earlier history comes in behind the app; when it is all there, two years of runs.
     await expect(bar.getByRole('status')).toHaveCount(0, { timeout: 240_000 });
-    await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
-    await page.getByRole('heading', { name: 'Runs' }).waitFor();
+    await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
+    await page.getByRole('heading', { name: 'Log' }).waitFor();
     const all = page.getByRole('region', { name: 'Weeks at a glance' });
     await expect(all).toContainText(/5\d\d runs|6\d\d runs/, { timeout: 30_000 });
     // The runner the demo shows: a critical pace of about 3:15 /km, as the app fits it to the bests.
@@ -47,7 +47,7 @@ test.describe('Demo', () => {
     await expect(page.getByRole('complementary', { name: 'Demo data' })).toBeVisible({ timeout: 120_000 });
     // In every tab of this browser until it is left: the Runs screen opened afresh is the demo's.
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Runs' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: 'Log' })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('complementary', { name: 'Demo data' })).toBeVisible();
     // Settings on the demo ("czemu w demo ciagle integracja z corosem dziala?", "czy w demo w settings .. jakies opcje nie
     // powinny byc wyszarzone"): COROS off, said why; no folder to change.

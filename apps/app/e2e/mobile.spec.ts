@@ -76,12 +76,12 @@ test.describe('Layout that fits a phone', () => {
     // The runs imported, the rest left as it is.
     await page.getByRole('button', { name: 'Skip setup' }).click();
     await page.waitForURL(/\/dashboard$/);
-    await nav(page, 'Runs');
-    await page.getByRole('heading', { name: 'Runs' }).waitFor();
+    await nav(page, 'Log');
+    await page.getByRole('heading', { name: 'Log' }).waitFor();
 
     // The screens are a tab bar floating at the bottom of the screen, each tab large enough for a finger; a slim bar at the top.
     const tabs = page.getByRole('navigation', { name: 'Screens' });
-    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Runs', 'Segments', 'Compare', 'Performance', 'Settings']);
+    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Segments', 'Compare', 'Performance', 'Settings']);
     // On a phone the menu is a bar of its screens: no facts under them, no week.
     await expect(page.locator('.nav-sub').first()).toBeHidden();
     const bar = (await tabs.boundingBox())!;
@@ -119,12 +119,12 @@ test.describe('Layout that fits a phone', () => {
     await page.getByRole('tab', { name: 'Look & feel', exact: true }).click();
     await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Dark' }).click();
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(29, 31, 35)');
-    await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
+    await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
     await check('Runs · dark', true);
     await page.locator('.sidebar').getByRole('link', { name: /Settings$/ }).click();
     await page.getByRole('tab', { name: 'Look & feel', exact: true }).click();
     await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Light' }).click();
-    await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
+    await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
 
     // A run: the chart, the map, the laps and the statistics one under another; the chart menu takes the screen, over the bars.
     await page.locator('.run-tile:not(.dim)').first().click();

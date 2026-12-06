@@ -18,6 +18,7 @@ export const SETUP: Dictionary = {
   "Your runs from your watch's FIT files": 'Twoje biegi z plików FIT twojego zegarka',
   'Segments and efforts compared over time': 'Segmenty i wysiłki porównane w czasie',
   'Models that say how far to trust them': 'Modele, które mówią, na ile można im ufać',
+  'A log of your runs and measurements, each run analysed with the values of its day': 'Dziennik biegów i pomiarów: każdy bieg analizowany wartościami ze swojego dnia',
   'Your data never leaves this computer.': 'Twoje dane nigdy nie opuszczają tego komputera.',
   'Open this page over https.': 'Otwórz tę stronę przez https.',
   'Browsers give a page access to a folder only over https (or on localhost); this address is plain http.': 'Przeglądarki dają stronie dostęp do folderu tylko przez https (albo na localhost); ten adres to zwykłe http.',
@@ -158,7 +159,7 @@ export const SETUP: Dictionary = {
   // The search (components/CommandPalette).
   Actions: 'Akcje',
   'What matters to you, at a glance': 'To, co dla ciebie ważne, w skrócie',
-  'Calendar and list of your runs': 'Kalendarz i lista twoich biegów',
+  'Calendar and list of your runs and measurements': 'Kalendarz i lista twoich biegów i pomiarów',
   'Every segment, its efforts, new ones': 'Każdy segment, jego wysiłki, nowe segmenty',
   'Trends, efforts, A/B and curves': 'Trendy, wysiłki, A/B i krzywe',
   'The map of the models': 'Mapa modeli',

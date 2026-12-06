@@ -74,14 +74,14 @@ test.describe('App in English and Polish', () => {
     }
     // The language switched in the wizard's Display step: the wizard and the menu at once, the step kept.
     const nav = page.getByRole('navigation').first();
-    await expect(nav).toContainText('Biegi');
+    await expect(nav).toContainText('Dziennik');
     await page.getByRole('radio', { name: 'English' }).click();
     await expect(html).toHaveAttribute('lang', 'en');
-    await expect(nav).toContainText('Runs');
+    await expect(nav).toContainText('Log');
     await expect(card.locator('.setup-device')).toBeVisible();
     await expect(card).toContainText('Language');
     await page.getByRole('radio', { name: 'Polski' }).click();
-    await expect(nav).toContainText('Biegi');
+    await expect(nav).toContainText('Dziennik');
     await expect(card).toContainText('Język');
     await next.click();
     await check('Setup · Done');
@@ -95,9 +95,9 @@ test.describe('App in English and Polish', () => {
     await page.getByRole('radio', { name: 'English' }).click();
     await page.reload();
     await expect(html).toHaveAttribute('lang', 'en');
-    await expect(page.locator('.sidebar .nav a[href="/"]')).toContainText('Runs');
+    await expect(page.locator('.sidebar .nav a[href="/"]')).toContainText('Log');
     await page.getByRole('radio', { name: 'Polski' }).click();
-    await expect(page.locator('.sidebar .nav a[href="/"]')).toContainText('Biegi');
+    await expect(page.locator('.sidebar .nav a[href="/"]')).toContainText('Dziennik');
     for (const tab of ['data', 'models', 'metrics', 'gears', 'tags', 'screens', 'display', 'language', 'about']) {
       await page.goto(`/settings?tab=${tab}`);
       await check(`Settings · ${tab}`);
@@ -106,7 +106,7 @@ test.describe('App in English and Polish', () => {
     // The screens: no English the dictionary translates; distances with a decimal comma, dates in Polish.
     await page.locator('.sidebar .nav a[href="/"]').click();
     await page.locator('.cal-week').first().waitFor();
-    await check('Runs');
+    await check('Log');
     await expect(page.locator('.calendar')).toContainText(/(listopad|październik) 2026/i);
     await page.locator('.run-tile:not(.dim)').first().click();
     await page.locator('.sel-figures').waitFor();

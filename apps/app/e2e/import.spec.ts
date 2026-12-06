@@ -66,6 +66,9 @@ test.describe('Pick data folder', () => {
     expect(saved.performance).toMatchObject({ load: 'rtss', restHr: 52, maxHr: 188, thresholdPace: 250, confirmed: true });
     expect(JSON.parse(await readText(page, '.isostride/user/gear.json')).gear).toMatchObject([{ name: 'Test shoes', type: 'shoes', to: null }]);
     expect(saved.zones.heartRate).toEqual([113, 132, 150, 169]);
+    // What was typed is the runner's first measurements in the Log, all on the day of the first run.
+    expect(saved.measurements.map((m: { kind: string; metric?: string; value: unknown }) => [m.kind, m.metric ?? '', m.value])).toEqual(expect.arrayContaining([['restHr', '', 52], ['maxHr', '', 188], ['thresholdPace', '', 250], ['zones', 'heartRate', [113, 132, 150, 169]]]));
+    expect(new Set(saved.measurements.map((m: { day: string }) => m.day)).size).toBe(1);
     expect(JSON.parse(await readText(page, '.isostride/user/setup.json')).state).toBe('done');
     // From Settings at any time, filled with what is saved; Skip leaves it as it is.
     await page.locator('.sidebar').getByRole('link', { name: /Settings$/ }).click();
@@ -92,7 +95,7 @@ test.describe('Reopen same folder', () => {
     await openWithFolder(page, await fitFiles(1));
     // A later launch: the remembered folder opens once access is confirmed (here, at once).
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Runs' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Log' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Choose data folder' })).toHaveCount(0);
     await expect(page.locator('.sidebar .brand')).toHaveAttribute('aria-haspopup', 'dialog');
     // A folder set up before the wizard came (its settings saved, the wizard never gone through): it opens once there too.
@@ -159,7 +162,7 @@ test.describe('Non-blocking processing', () => {
     expect(Date.now() - t0).toBeLessThan(2000);
     // The import finished in the background.
     await expect(async () => {
-      await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
+      await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
       await expect(page.locator('.run-tile')).toHaveCount(40, { timeout: 2000 });
     }).toPass({ timeout: 60_000 });
   });
@@ -173,7 +176,7 @@ test.describe('New runs imported by themselves', () => {
     const notice = page.locator('.toast-region .toast');
     // The folder chosen: all its files imported by themselves, said so; the first import marks nothing New.
     await expect(notice).toContainText('Imported 4 new runs from the folder.', { timeout: 60_000 });
-    await expect(notice.locator('.added-runs li')).toHaveText([/./, /./, /./, 'and 1 more in Runs']);
+    await expect(notice.locator('.added-runs li')).toHaveText([/./, /./, /./, 'and 1 more in the Log']);
     // A notice goes by itself after a few seconds, or at once by its ×.
     await notice.getByRole('button', { name: 'Close' }).click();
     await expect(notice).toHaveCount(0);

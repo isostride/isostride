@@ -105,6 +105,22 @@ export function Home({ lang }: { lang: Lang }) {
           </div>
         </section>
 
+        <section id="log" className="section">
+          <h2>{c.log.h2}</h2>
+          <p className="lead small intro">{c.log.lead}</p>
+          <dl className="rows">
+            {c.log.rows.map(([title, text]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="shots">
+            {c.log.shots.map(([name, alt, caption]) => <Shot key={name} name={name} dir={SHOTS[lang]} wide alt={alt} open={c.openFull}>{caption}</Shot>)}
+          </div>
+        </section>
+
         <section id="open" className="section">
           <h2>{c.open.h2}</h2>
           <div className="prose">

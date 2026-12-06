@@ -31,7 +31,7 @@ export function AddedRuns({ folder, ids }: { folder: DataFolder; ids: string[] }
           <Link href={`/run?id=${r.id}`}><b>{date(r.startTime)}</b> {time(r.startTime)} · <span className="tnum">{km(r.distance)} {distanceUnit()}</span></Link>
         </li>
       ))}
-      {more > 0 && <li><Link href="/">{tn(more, 'and {n} more in Runs', 'and {n} more in Runs')}</Link></li>}
+      {more > 0 && <li><Link href="/">{tn(more, 'and {n} more in the Log', 'and {n} more in the Log')}</Link></li>}
     </ul>
   );
 }

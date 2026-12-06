@@ -48,9 +48,10 @@ export function mondayOf(day: string): string {
 
 /**
  * The weeks from the one holding the latest run (or `today`, if later) back to the one holding
- * the first, newest first, the weeks with no run kept, so that a gap shows.
+ * the first, newest first, the weeks with no run kept, so that a gap shows. `since`: a day the weeks
+ * reach back to at least (the Log's first measurement, before every run).
  */
-export function weeksOf(runs: IndexedRun[], today: string = ymd(new Date())): LogWeek[] {
+export function weeksOf(runs: IndexedRun[], today: string = ymd(new Date()), since?: string): LogWeek[] {
   if (!runs.length) return [];
   const byDay = new Map<string, IndexedRun[]>();
   for (const r of runs) {
@@ -60,7 +61,7 @@ export function weeksOf(runs: IndexedRun[], today: string = ymd(new Date())): Lo
   const days = [...byDay.keys()].sort();
   const thisWeek = mondayOf(today);
   const last = mondayOf(days[days.length - 1]);
-  const first = mondayOf(days[0]);
+  const first = mondayOf(since && since < days[0] ? since : days[0]);
   const weeks: LogWeek[] = [];
   for (let start = thisWeek > last ? thisWeek : last; start >= first; start = addDays(start, -7)) {
     const ds = Array.from({ length: 7 }, (_, i) => { const date = addDays(start, i); return { date, runs: byDay.get(date) ?? [] }; });

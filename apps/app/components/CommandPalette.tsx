@@ -108,7 +108,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
       const fixed: (Item & { hint: string })[] = [
         // The six screens first: with nothing typed, only they show.
         { group: 'Screens', glyph: 'performance', label: msg('Dashboard'), hint: msg('What matters to you, at a glance'), run: go('/dashboard') },
-        { group: 'Screens', glyph: 'runs', label: msg('Runs'), hint: msg('Calendar and list of your runs'), run: go('/') },
+        { group: 'Screens', glyph: 'runs', label: msg('Log'), hint: msg('Calendar and list of your runs and measurements'), run: go('/') },
         { group: 'Screens', glyph: 'block', label: msg('Segments'), hint: msg('Every segment, its efforts, new ones'), run: go('/segments') },
         { group: 'Screens', glyph: 'analysis', label: msg('Compare'), hint: msg('Trends, efforts, A/B and curves'), run: go('/compare') },
         { group: 'Screens', glyph: 'performance', label: msg('Performance'), hint: msg('The map of the models'), run: go('/performance') },

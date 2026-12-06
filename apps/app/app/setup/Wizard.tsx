@@ -9,7 +9,7 @@ import { dateText, distanceUnit, fromPace, msg, number, paceUnit, t, tn, toPace 
 import { dayOf, newGearId, readGear, writeGear, type Gear, type GearType } from '@/lib/gear';
 import type { RunsIndex } from '@/lib/kernel';
 import { autoMaxHr, criticalByRun, summariesCurrent, type LoadSummary } from '@/lib/load';
-import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@/lib/settings';
+import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, byDay, isLogZone, today, withMeasurement, type Measurement, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@/lib/settings';
 import { LoadModelChoice } from '../performance/LoadModelPicker';
 import { DisplayCard, LanguageCard, RunChartCard } from '../settings/DeviceCards';
 import { LibraryPicker, SetupSteps, useMetrics } from '@/components';
@@ -157,7 +157,22 @@ export function Wizard() {
     const s = await readSettings(folder);
     // The zones as shown; the defaults left as they were are not saved as the runner's own.
     const z = zonesDefault ? undefined : Object.fromEntries(ALL.map((k) => [k, parsedZones[k] ?? []]));
-    await writeSettings(folder, { schemaVersion: 1, ...(z ? { zones: z } : {}), performance: parsePerformance({ ...s.performance, load: p.load, sex: p.sex, restHr: rest ?? s.performance.restHr, maxHr: max, thresholdPace: tPace ?? null, thresholdPower: tPower, fitnessDays: fitness, fatigueDays: fatigue, confirmed: true }) });
+    const performance = parsePerformance({ ...s.performance, load: p.load, sex: p.sex, restHr: rest ?? s.performance.restHr, maxHr: max, thresholdPace: tPace ?? null, thresholdPower: tPower, fitnessDays: fitness, fatigueDays: fatigue, confirmed: true });
+    // The first setup: what is typed here is the runner's first measurements, on the day of the first run (the Log then holds every
+    // value the runs are computed by; lib/settings/measurements), the zones that change with fitness among them. Run again, a value
+    // changed holds from today; the runs before keep the earlier. Only the zones changed here: zones as shares of a measurement stay so.
+    const zonesChangedHere = z && Object.fromEntries(Object.entries(z).filter(([k]) => (zones[k] ?? '').trim() !== (savedZones.texts[k] ?? '').trim()));
+    const first: Measurement[] = [
+      { day: firstDay, kind: 'restHr', value: performance.restHr },
+      ...(['maxHr', 'thresholdPace', 'thresholdPower'] as const).filter((k) => performance[k] !== null).map((k): Measurement => ({ day: firstDay, kind: k, value: performance[k] })),
+      ...Object.entries(z ?? {}).filter(([k, b]) => isLogZone(k) && b.length).map(([k, b]): Measurement => ({ day: firstDay, kind: 'zones', metric: k, value: b })),
+    ];
+    const changed: Measurement[] = !s.measurements?.length ? [] : [
+      ...(['restHr', 'maxHr', 'thresholdPace', 'thresholdPower'] as const).filter((k) => performance[k] !== s.performance[k]).map((k): Measurement => ({ day: today(), kind: k, value: performance[k] })),
+      ...Object.entries(zonesChangedHere ?? {}).filter(([k]) => isLogZone(k)).map(([k, b]): Measurement => ({ day: today(), kind: 'zones', metric: k, value: b })),
+    ];
+    const measurements = s.measurements?.length ? changed.reduce(withMeasurement, s.measurements) : byDay(first);
+    await writeSettings(folder, { schemaVersion: 1, ...(z ? { zones: z } : {}), performance, measurements });
     if (JSON.stringify(gear) !== gearSaved) await writeGear(folder, gear);
     if (have?.runs.length) { setSaving(t('Recomputing the loads…')); await runInWorker('context', handle); }
     await writeSetup(folder, 'done');

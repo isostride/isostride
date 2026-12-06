@@ -1,7 +1,7 @@
 import { PATHS, readJson, writeJson, type DataFolder, readRunFile } from '@/lib/fs';
 import { type RunFile, type RunIndexRow, type RunsIndex, ALGORITHM_VERSION, type RunContext } from '@/lib/kernel';
 import { LOAD_SUMMARY_VERSION, formSeries, runLoads, summariesCurrent, summarizeLoad, type LoadSummary, type RunLoad } from '@/lib/load';
-import { readSettings } from '@/lib/settings';
+import { readSettings, valuesAtOf } from '@/lib/settings';
 import { computeDayStates, type DayState } from './dayState';
 import { dayOf, gearOn, readGear, type Gear, readRunTags, type RunTagsFile } from '@/lib/gear';
 
@@ -70,7 +70,8 @@ export async function joinContext(folder: DataFolder): Promise<RunsIndex | null>
   if (!index) return null;
   const [gear, tags, settings] = await Promise.all([readGear(folder), readRunTags(folder), readSettings(folder)]);
   const summaries = await loadSummaries(folder, index.runs);
-  const loads = runLoads(index.runs, summaries, settings.performance, settings.zones.heartRate ?? []);
+  // Each run by the values that applied on its day (lib/settings/measurements).
+  const loads = runLoads(index.runs, summaries, settings.performance, settings.zones.heartRate ?? [], valuesAtOf(settings));
   const withLoad = index.runs.map((r) => ({ startTime: r.startTime, duration: r.duration, load: loads[r.id]?.load ?? null }));
   const forms = Object.fromEntries(formSeries(withLoad.map((r) => ({ startTime: r.startTime, load: r.load ?? r.duration / 60 })), settings.performance).map((d) => [d.date, Math.round(d.form)]));
   const days = computeDayStates(withLoad, [], forms);

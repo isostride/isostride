@@ -54,10 +54,12 @@ export function hrVo2max(s: LoadSummary, restHr: number, maxHr: number): number 
 }
 
 /** The heart rate estimate of each run that qualifies, in date order. */
-export function hrVo2Runs(rows: LoadRow[], summaries: Record<string, LoadSummary>, restHr: number, maxHr: number): { runId: string; startTime: string; vo2max: number }[] {
+export function hrVo2Runs(rows: LoadRow[], summaries: Record<string, LoadSummary>, restHr: number, maxHr: number, hrOf?: (startTime: string) => { restHr: number; maxHr: number | null }): { runId: string; startTime: string; vo2max: number }[] {
   return rows.flatMap((r) => {
     const s = summaries[r.id];
-    const v = s ? hrVo2max(s, restHr, maxHr) : null;
+    // The heart rates that applied on the run's day (lib/settings/measurements), the maximum left to the runs falling back on `maxHr`.
+    const h = hrOf?.(r.startTime);
+    const v = s ? hrVo2max(s, h?.restHr ?? restHr, h?.maxHr ?? maxHr) : null;
     return v === null ? [] : [{ runId: r.id, startTime: r.startTime, vo2max: v }];
   }).sort((a, b) => a.startTime.localeCompare(b.startTime));
 }
@@ -108,10 +110,10 @@ export function effortVdots(rows: LoadRow[], summaries: Record<string, LoadSumma
 
 /** What the fitted model takes for a performance: VO2max from heart rate, a mean per day; or the VDOT of the day's all-out efforts. */
 export type Criterion = 'hr' | 'vdot';
-export function performancesFor(criterion: Criterion, rows: LoadRow[], summaries: Record<string, LoadSummary>, restHr: number, maxHr: number | null, today: string): { date: string; value: number }[] {
+export function performancesFor(criterion: Criterion, rows: LoadRow[], summaries: Record<string, LoadSummary>, restHr: number, maxHr: number | null, today: string, hrOf?: (startTime: string) => { restHr: number; maxHr: number | null }): { date: string; value: number }[] {
   if (criterion === 'vdot') return effortVdots(rows, summaries, maxHr).filter((p) => p.date <= today);
   if (!maxHr) return [];
   const by = new Map<string, number[]>();
-  for (const r of hrVo2Runs(rows, summaries, restHr, maxHr)) { const d = dayOf(r.startTime); (by.get(d) ?? by.set(d, []).get(d)!).push(r.vo2max); }
+  for (const r of hrVo2Runs(rows, summaries, restHr, maxHr, hrOf)) { const d = dayOf(r.startTime); (by.get(d) ?? by.set(d, []).get(d)!).push(r.vo2max); }
   return [...by].map(([date, vs]) => ({ date, value: vs.reduce((s, v) => s + v, 0) / vs.length }));
 }

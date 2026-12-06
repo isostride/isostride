@@ -249,6 +249,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "0860f2f0-d0ff-40b7-bb08-6f20e5c3b80f",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "84e60a9e-2172-4e84-81a2-9c85a500db0d"
+  },
+  {
     "id": "0876bb51-316d-4330-b304-c7138da84e46",
     "quote": "runs entirely in the browser\nThere is no server and no database, and the data never leaves the computer.\nlocally on their own computer",
     "relationType": "derives",
@@ -638,6 +644,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "10a740ae-7ce4-48c1-a748-9e7d2b34f8b9",
+    "quote": "usun kalendarz z settings\nw modelu w settings jest ciagle tetno spoczynkowe i maksymalne ... to tez powinien byc pomiar\ninformacja ze dodaj do dziennika powinna byc lepiej wyswietlana nie tyko prosty tekst\nusun z setting modelu - to nie ma sensu",
+    "relationType": "derives",
+    "sourceId": "84e60a9e-2172-4e84-81a2-9c85a500db0d",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
+  },
+  {
     "id": "10fe8ed2-b8b7-43c6-8fc7-ba4bbe657146",
     "relationType": "lifecycle-of",
     "sourceId": "dfa7465c-ebda-482a-a4d9-ef5a4e2dca48",
@@ -922,6 +935,13 @@
     "targetId": "8e01d6f8-adf0-46be-8b36-9c17029cd39c"
   },
   {
+    "id": "1747d64a-c34c-49ff-9af2-76d0d06b0b91",
+    "quote": "teraz isostride to nie tylko platforma analiztyczne ... troche jest z dziennika ... przegladnij strony itp i zaktualizj ... dalej nacisk jest na analityke ale log tez jest\na screenshoty ? staret sa ... teksty po porlsku i aneiglsku na stronie wygladaja sztucznie ...\nza duzo tekstu mam na mysli tekst na stronie nad przyciskiem demo",
+    "relationType": "derives",
+    "sourceId": "46457428-4cce-44d6-9d89-b95f84507ac3",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
+  },
+  {
     "id": "17504a37-ca84-4f15-85ec-803ac30302a3",
     "relationType": "satisfies",
     "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
@@ -1057,6 +1077,12 @@
     "relationType": "implements",
     "sourceId": "e33c968e-d259-4fcd-92de-9dc619ba5771",
     "targetId": "f1caed16-5140-4c23-8191-35d22546562a"
+  },
+  {
+    "id": "19a6ff53-b940-485f-96f1-db03bdce9746",
+    "relationType": "verifies",
+    "sourceId": "13e77e10-4544-4a68-bbe0-c53d87cd3b43",
+    "targetId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882"
   },
   {
     "id": "19b9e840-9fd4-4238-b598-897859a19c44",
@@ -1211,6 +1237,12 @@
     "targetId": "4c3ad656-ed99-4be7-991c-f998441a50f0"
   },
   {
+    "id": "1db79791-709c-4eb9-9a8d-4166a4b02dbf",
+    "relationType": "verifies",
+    "sourceId": "a5594f9e-b2dd-4555-9cfe-84de48874542",
+    "targetId": "5b873d31-96b4-406a-8f53-503bb1466f42"
+  },
+  {
     "id": "1dba07c2-ba16-4604-873d-ebba652aca31",
     "relationType": "verifies",
     "sourceId": "fe13f8a6-fa61-4433-8bc0-aecb959409a4",
@@ -1221,6 +1253,12 @@
     "relationType": "illustrates",
     "sourceId": "a58faa23-2592-4664-90ca-6b1c0143af21",
     "targetId": "4af56562-2cf3-4808-a6a5-5cd7d3dd13fd"
+  },
+  {
+    "id": "1dff7efe-df00-4f79-9b0a-70968919f372",
+    "relationType": "verifies",
+    "sourceId": "69ec1a28-50a1-4df0-a789-85d35fb5518d",
+    "targetId": "5b873d31-96b4-406a-8f53-503bb1466f42"
   },
   {
     "id": "1e49d885-8476-4c69-a9a0-67145349e933",
@@ -1788,6 +1826,12 @@
     "relationType": "verifies",
     "sourceId": "d72ff93a-47b3-4b30-937d-abc0d5f8fe77",
     "targetId": "fbf51618-db00-4dd1-aec6-aa5cb4d17b84"
+  },
+  {
+    "id": "2b9eaee8-d3e6-473b-b98c-d84797e560dc",
+    "relationType": "verifies",
+    "sourceId": "9a06c6a6-bd6e-4394-8ac0-e9b7cec00fec",
+    "targetId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382"
   },
   {
     "id": "2bf98086-6573-405c-8907-81a6aa417d78",
@@ -3237,6 +3281,12 @@
     "targetId": "ce8f2aa2-16a5-4870-852e-e42d0650c315"
   },
   {
+    "id": "54399d67-354a-43b4-a250-72b0dcd5ccec",
+    "relationType": "satisfies",
+    "sourceId": "49354ed3-2ed2-4462-b304-0688c5ddb16c",
+    "targetId": "5b873d31-96b4-406a-8f53-503bb1466f42"
+  },
+  {
     "id": "54ad1de7-1ba1-44ed-8125-3dd8def0a342",
     "relationType": "implements",
     "sourceId": "9e732c9a-bfd3-4ba6-bfd2-55845c245cea",
@@ -3581,6 +3631,12 @@
     "relationType": "illustrates",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
     "targetId": "8e01d6f8-adf0-46be-8b36-9c17029cd39c"
+  },
+  {
+    "id": "5e95a4ef-ba47-4437-8dc7-4284372dac03",
+    "relationType": "satisfies",
+    "sourceId": "244fc1c2-dda7-40cd-ab1e-27a047cccdc1",
+    "targetId": "dc376765-30bc-40ce-95cb-ee18043b1064"
   },
   {
     "id": "5f20c50e-1864-49e4-b155-18cf2d330a20",
@@ -3995,6 +4051,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "69c06d93-91cb-4c40-a134-97606dddef1c",
+    "relationType": "verifies",
+    "sourceId": "8c6f9230-8468-4d75-8316-7e9e9c1eaa42",
+    "targetId": "84e60a9e-2172-4e84-81a2-9c85a500db0d"
+  },
+  {
     "id": "6a35fc8d-715c-412d-9484-25116acc65a0",
     "relationType": "verifies",
     "sourceId": "12c280f2-b83b-49fd-a069-3637f956a990",
@@ -4361,6 +4423,12 @@
     "targetId": "e6909b1e-ea15-4395-b4e5-0ecdb64eef5b"
   },
   {
+    "id": "73bb7987-c0cd-4b12-85e4-dd89cf81dad8",
+    "relationType": "verifies",
+    "sourceId": "69ec1a28-50a1-4df0-a789-85d35fb5518d",
+    "targetId": "84e60a9e-2172-4e84-81a2-9c85a500db0d"
+  },
+  {
     "id": "73c484da-22e4-4d80-a739-9944d8d7e21b",
     "relationType": "verifies",
     "sourceId": "457c8016-90e8-4e54-b595-90b2639a7b21",
@@ -4676,6 +4744,12 @@
     "targetId": "ed99d490-0c6d-4566-9ae9-32b21b831c7b"
   },
   {
+    "id": "7cbc239c-48ea-483c-92e2-4aca492f57c5",
+    "relationType": "satisfies",
+    "sourceId": "2632e603-65fd-4661-b830-d128d7f98975",
+    "targetId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382"
+  },
+  {
     "id": "7ccf42ba-ddc8-4250-99ea-46dcb9efa42b",
     "quote": "za male jest",
     "relationType": "derives",
@@ -4732,6 +4806,12 @@
     "relationType": "satisfies",
     "sourceId": "dfa7465c-ebda-482a-a4d9-ef5a4e2dca48",
     "targetId": "318c99a5-6ed7-45ae-98f1-d7daa3f364c2"
+  },
+  {
+    "id": "7dbf77a9-04d9-4a89-b93a-3788b2ddf044",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382"
   },
   {
     "id": "7e619ccc-3210-411a-a1a0-0c1b3eacc80e",
@@ -4939,10 +5019,23 @@
     "targetId": "599b3f04-be13-49e5-bcba-032b2680a58e"
   },
   {
+    "id": "82e915b6-46de-480f-836a-e41bb641fcbd",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "dc376765-30bc-40ce-95cb-ee18043b1064"
+  },
+  {
     "id": "82fd0f2b-e555-4224-8a0e-4dfac051c22a",
     "relationType": "implements",
     "sourceId": "a6fde2be-ed0c-4697-a89e-fbb1224474c1",
     "targetId": "62453160-130b-4517-ae25-023829dea55e"
+  },
+  {
+    "id": "830c1f55-38da-401f-b941-6c98e4dadbc8",
+    "quote": "ok przemodeluj ... chce troche inny widok ... kalendarz ... z zaznaczonymi pomiarami/zmianami ... kazdy mode usuna, dodac ... zaproponuj dobry model\nok mysle nad innym rozwiazaniem, zmienic tab runs w callendar i tam dac mozliwos dodawania pomiarow ... bo juz biegi sa a biegi to tez przeciez pomiar\nok popraacuj nad UX - menu do wyboru co mierzycm i podaniu wartosci\nto nie ma sensu\nw dzienniku ten + nie wyglada ladnie",
+    "relationType": "derives",
+    "sourceId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
   },
   {
     "id": "83151dc3-e684-4279-986d-5dd05ca82165",
@@ -5429,6 +5522,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "8ef18eca-94c1-4327-85de-d3ad4cd193b1",
+    "relationType": "verifies",
+    "sourceId": "e559f5ff-9278-46be-9e8e-123afbc32ce3",
+    "targetId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882"
+  },
+  {
     "id": "8f6f6b37-169b-4963-b334-e2155f0480a4",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -5568,6 +5667,12 @@
     "relationType": "navigates-to",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
     "targetId": "3326b1ec-d31e-42a2-8e92-81f30f7ec6ef"
+  },
+  {
+    "id": "9338b60b-9423-43ed-9f6f-9aa582f98094",
+    "relationType": "satisfies",
+    "sourceId": "c72b5772-c80f-4e76-95de-c7ed8a022f88",
+    "targetId": "46457428-4cce-44d6-9d89-b95f84507ac3"
   },
   {
     "id": "934f3db3-d679-4a14-a67b-84f408d36c60",
@@ -6291,6 +6396,12 @@
     "relationType": "verifies",
     "sourceId": "037de745-04bd-4b60-9d11-f93c1a24b544",
     "targetId": "55f8995a-5776-49c9-a7cd-021da33a7793"
+  },
+  {
+    "id": "a8c14baa-3f0e-42b7-927e-8260b52c1bba",
+    "relationType": "verifies",
+    "sourceId": "a047686b-2984-482f-98fe-f6cb2eef5025",
+    "targetId": "46457428-4cce-44d6-9d89-b95f84507ac3"
   },
   {
     "id": "a9124800-5c63-403a-a1ac-eeed3a785410",
@@ -7147,6 +7258,12 @@
     "targetId": "35cf3a74-f6aa-4e4e-9d29-09e491acb525"
   },
   {
+    "id": "bdadab70-38be-4da3-b991-71da3222f6ee",
+    "relationType": "verifies",
+    "sourceId": "9a06c6a6-bd6e-4394-8ac0-e9b7cec00fec",
+    "targetId": "5b873d31-96b4-406a-8f53-503bb1466f42"
+  },
+  {
     "id": "bdbccff9-32c0-4ff1-b94e-ecc81e012f7a",
     "quote": "w saved comparisison daj mozliwosc wyszarzania widokow ktore nie maja sensu\ndla danej analizy\"",
     "relationType": "derives",
@@ -7324,6 +7441,12 @@
     "relationType": "constrains",
     "sourceId": "849939df-4bd6-415e-b844-a5d5a27b1425",
     "targetId": "a694fdc9-58ad-462b-a996-c49812b6da79"
+  },
+  {
+    "id": "c2c670b7-b501-4671-8ce5-d0eca2bef4fe",
+    "relationType": "satisfies",
+    "sourceId": "340e82f0-6223-4f6f-85eb-5418fff8ddec",
+    "targetId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882"
   },
   {
     "actions": "created by CandidateFound",
@@ -7629,6 +7752,13 @@
     "targetId": "54829c19-12cb-49a0-bc4e-f0d306131dfe"
   },
   {
+    "description": "the wizard's first save, the measurements written from the Log",
+    "id": "cc710d92-c990-4475-bbf9-5b80ec8325a8",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882"
+  },
+  {
     "id": "cc973599-ea38-4839-a5de-0bc2874e7f53",
     "quote": "F11. Trend: a series of instances of one definition over time, for a chosen metric, filtered by context fields.\nInstances of one definition over time, noise threshold, gear changes as vertical lines",
     "relationType": "derives",
@@ -7826,6 +7956,13 @@
     "targetId": "b216608f-bffe-457b-9a77-8a87ae614c9d"
   },
   {
+    "id": "d0fb7d8d-7f17-4573-b554-6531ee812894",
+    "quote": "jak zmienie dzisiaj to wszystko sie zmieni historycznie ? to prawda?\nok dodaktowo chce miec mozliwosc podgladu jak sie parametry zmienialy w czasie\ndaj mozliwosc modyfikania historycznych danych\ndodaj do pomiarow vo2max - LT threshold .... itp\nczy demo jest kompatybilne z nowym spoosbem liczenia stref i meryk?",
+    "relationType": "derives",
+    "sourceId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
+  },
+  {
     "id": "d169953c-74e5-46b9-b65c-59a13808b90f",
     "relationType": "satisfies",
     "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
@@ -7886,6 +8023,12 @@
     "relationType": "derives",
     "sourceId": "f60ff802-5abe-4c23-938f-d547bc115fad",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "d2b58424-096d-4559-ae81-3e46adecb153",
+    "relationType": "verifies",
+    "sourceId": "9a06c6a6-bd6e-4394-8ac0-e9b7cec00fec",
+    "targetId": "dc376765-30bc-40ce-95cb-ee18043b1064"
   },
   {
     "id": "d2cbef74-5f2b-44ce-847d-5e5795a3e242",
@@ -8596,10 +8739,23 @@
     "targetId": "839d8289-93cd-4d39-9e0b-4c96b2d659f9"
   },
   {
+    "id": "e62b0565-9c0f-4ef1-b9c3-94c12490d623",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "5b873d31-96b4-406a-8f53-503bb1466f42"
+  },
+  {
     "id": "e64c19ec-9df4-47e9-997f-0b1db34466cb",
     "relationType": "satisfies",
     "sourceId": "ca29b4d4-2e21-4bd0-8a7d-dedef3dab8b4",
     "targetId": "b0289efc-ad5a-46b3-b57d-9abbb703ae9a"
+  },
+  {
+    "id": "e6749863-b997-4631-b43c-5edbc34b3258",
+    "quote": "czy zmienic zakladke z runs na inna ? mam na mysli nazwe\nok uzyj log",
+    "relationType": "derives",
+    "sourceId": "dc376765-30bc-40ce-95cb-ee18043b1064",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
   },
   {
     "id": "e6d91950-480d-4faf-9af6-4826e30066ef",
@@ -8866,6 +9022,12 @@
     "targetId": "c6d5b5bc-63e5-4e1d-b3e0-9f4b74617881"
   },
   {
+    "id": "ecce7d0e-e856-4e3b-ae43-88eba11aff4b",
+    "relationType": "satisfies",
+    "sourceId": "1ed2f843-cc40-4a84-ba19-256544fbc4a6",
+    "targetId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882"
+  },
+  {
     "id": "ece875ff-bde8-4b5f-b825-0973a207bbbc",
     "relationType": "implements",
     "sourceId": "e2fddc4a-181d-426e-ac56-3fec9f7fd88f",
@@ -9102,6 +9264,13 @@
     "targetId": "398fc27a-5680-40ee-a73f-6d2fba9f980f"
   },
   {
+    "id": "f3003d23-8223-43c4-9c3c-c12c70d905da",
+    "quote": "polacz strefy metryk z pomiarami\n(zones both as entries and as shares of a measurement) \"Oba\"\nok jesli teraz w logu mozna ustawic strefy to chce je usunac z metryk z settings ... zostaw tylko te ktore sa standardowe - czas kontaktu z podlozem itp .. czyli obiektywne niezaleznie od formy",
+    "relationType": "derives",
+    "sourceId": "5b873d31-96b4-406a-8f53-503bb1466f42",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
+  },
+  {
     "id": "f3659cd9-890b-49fe-8fe2-7b1ee264f25b",
     "relationType": "traces-to",
     "sourceId": "782e1f6e-9b72-449b-84ad-0c5ee7af58df",
@@ -9144,6 +9313,12 @@
     "relationType": "derives",
     "sourceId": "2b61dfcd-5b1d-4162-be5d-353933843c37",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "f41f5a99-1965-4099-8986-15864ccac2f6",
+    "relationType": "satisfies",
+    "sourceId": "49354ed3-2ed2-4462-b304-0688c5ddb16c",
+    "targetId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882"
   },
   {
     "id": "f424dd4d-5e36-4a1d-99cf-b9798b938429",

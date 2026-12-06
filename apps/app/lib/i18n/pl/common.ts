@@ -4,6 +4,7 @@ import type { Dictionary } from '../i18n';
 export const COMMON: Dictionary = {
   Dashboard: 'Pulpit',
   Runs: 'Biegi',
+  Log: 'Dziennik',
   Segments: 'Segmenty',
   Compare: 'Porównaj',
   Performance: 'Wydolność',
@@ -13,7 +14,7 @@ export const COMMON: Dictionary = {
   Back: 'Wstecz',
   Forward: 'Dalej',
   'Version {version}': 'Wersja {version}',
-  'An open platform for analysing your running training': 'Otwarta platforma do analizy treningu biegowego',
+  'An open platform for analysing your running training, with a training log': 'Otwarta platforma do analizy treningu biegowego, z dziennikiem treningowym',
   'Version {version}, commit {commit}': 'Wersja {version}, commit {commit}',
   'Search runs, segments, screens (⌘K)': 'Szukaj biegów, segmentów, ekranów (⌘K)',
   'Search…': 'Szukaj…',

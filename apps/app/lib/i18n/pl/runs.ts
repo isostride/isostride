@@ -342,7 +342,7 @@ export const RUNS: Dictionary = {
   'Done: you can close this window and go back to IsoStride.': 'Gotowe: możesz zamknąć to okno i wrócić do IsoStride.',
   // The runs an import added: named in its notice, marked New on the Runs screen.
   'Runs added': 'Dodane biegi',
-  'and {n} more in Runs': { one: 'i {n} kolejny w Biegach', few: 'i {n} kolejne w Biegach', many: 'i {n} kolejnych w Biegach', other: 'i {n} kolejnego w Biegach' },
+  'and {n} more in the Log': { one: 'i {n} kolejny w Dzienniku', few: 'i {n} kolejne w Dzienniku', many: 'i {n} kolejnych w Dzienniku', other: 'i {n} kolejnego w Dzienniku' },
   New: 'Nowy',
   '{n} runs added since you last looked; each stays marked until you open it, a week at most.': { one: '{n} bieg dodany od twojej ostatniej wizyty; zostaje oznaczony, dopóki go nie otworzysz, najdłużej tydzień.', few: '{n} biegi dodane od twojej ostatniej wizyty; każdy zostaje oznaczony, dopóki go nie otworzysz, najdłużej tydzień.', many: '{n} biegów dodanych od twojej ostatniej wizyty; każdy zostaje oznaczony, dopóki go nie otworzysz, najdłużej tydzień.', other: '{n} biegu dodanego od twojej ostatniej wizyty; zostaje oznaczony, dopóki go nie otworzysz, najdłużej tydzień.' },
   'Mark as seen': 'Oznacz jako obejrzane',

@@ -115,7 +115,7 @@ test.describe('Analysis workspace', () => {
     await save.getByRole('button', { name: 'Save analysis' }).click();
     await expect(page).toHaveURL(/[?&]a=an-/);
     await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
-    await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
+    await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
     await page.locator('.sidebar').getByRole('link', { name: /Compare$/ }).click();
     // Empty, an analysis saved: the list of them, no tabs.
     await expect(tabs).toHaveCount(0);
@@ -146,7 +146,7 @@ test.describe('Analysis workspace', () => {
     await expect(tabs.getByRole('tab', { name: 'Distribution' })).toHaveAttribute('aria-selected', 'true');
 
     // A saved analysis deleted from its editor in the list of the empty screen, once confirmed in the app.
-    await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
+    await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
     await page.locator('.sidebar').getByRole('link', { name: /Compare$/ }).click();
     await saved.getByRole('button', { name: 'Edit Spring check' }).click();
     await page.getByRole('dialog', { name: 'Edit Spring check' }).getByRole('button', { name: 'Delete' }).click();

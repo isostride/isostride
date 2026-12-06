@@ -10,7 +10,7 @@ describe('Back to the previous screen', () => {
   it('Back link chosen from the trail', () => {
     // No screen before: back to Runs.
     const s = store();
-    expect(backTarget(s)).toEqual({ href: '/', label: 'Runs', viaHistory: false });
+    expect(backTarget(s)).toEqual({ href: '/', label: 'Log', viaHistory: false });
     // Runs, then Compare whose link changes as it is used, then a run: back to Compare as it was left, through the history.
     recordAddress(s, '/', null);
     recordAddress(s, '/compare', '/');
@@ -26,14 +26,14 @@ describe('Back to the previous screen', () => {
     // From the calendar with a search: back to it, named Runs.
     recordAddress(s, '/?q=tempo', '/run?id=r2');
     recordAddress(s, '/run?id=r3', '/?q=tempo');
-    expect(backTarget(s)).toEqual({ href: '/?q=tempo', label: 'Runs', viaHistory: true });
+    expect(backTarget(s)).toEqual({ href: '/?q=tempo', label: 'Log', viaHistory: true });
     // A screen that only redirects is not a place to go back to.
     recordAddress(s, '/blocks', '/run?id=r3');
     expect(backTarget(s).href).toBe('/?q=tempo');
     // Storage that fails: back to Runs.
     const broken: TrailStore = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
     recordAddress(broken, '/compare', null);
-    expect(backTarget(broken)).toEqual({ href: '/', label: 'Runs', viaHistory: false });
+    expect(backTarget(broken)).toEqual({ href: '/', label: 'Log', viaHistory: false });
   });
 
   it('Back to what was shown before, from the history', () => {

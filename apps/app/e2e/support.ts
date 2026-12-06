@@ -144,7 +144,7 @@ export async function chooseFolder(page: Page): Promise<void> {
   await page.waitForURL(/\/setup$/);
   await page.getByRole('button', { name: 'Skip setup' }).click();
   await page.waitForURL(/\/dashboard$/);
-  await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
+  await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
 }
 
 /** Opens the app with the fake picker, picks the folder and returns once the Runs screen shows. */
@@ -153,7 +153,7 @@ export async function openWithFolder(page: Page, files: string[]): Promise<void>
   await page.goto('/');
   await putFitFiles(page, files);
   await chooseFolder(page);
-  await page.getByRole('heading', { name: 'Runs' }).waitFor();
+  await page.getByRole('heading', { name: 'Log' }).waitFor();
 }
 
 /** Opens the Data tab, the first of Settings: the folder, what it holds, its logs and the integrations. */
@@ -180,8 +180,8 @@ export async function importDone(page: Page): Promise<void> {
 /** Waits until the folder is imported (it imports by itself), then returns to Runs. */
 export async function importAll(page: Page): Promise<void> {
   await importDone(page);
-  await page.locator('.sidebar').getByRole('link', { name: /Runs$/ }).click();
-  await page.getByRole('heading', { name: 'Runs' }).waitFor();
+  await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
+  await page.getByRole('heading', { name: 'Log' }).waitFor();
 }
 
 /**
@@ -282,7 +282,7 @@ export async function setUpWithBlock(page: Page, { files = fitFiles(30, '2026-05
   await putFitFiles(page, await files);
   await putText(page, '.isostride/user/gear.json', JSON.stringify(gear));
   await chooseFolder(page);
-  await page.getByRole('heading', { name: 'Runs' }).waitFor();
+  await page.getByRole('heading', { name: 'Log' }).waitFor();
   await importAll(page);
   await nav(page, 'Compare');
   await clearAnalysis(page);

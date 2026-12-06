@@ -1,7 +1,7 @@
 import { CURVE_DURATIONS } from '@/lib/curve';
 import { duration as fmtDuration, pace as fmtPace } from '@/lib/format';
 import { msg, number, paceUnit, t, tn } from '@/lib/i18n';
-import { LOAD_MODELS, type PerformanceSettings } from '@/lib/settings';
+import { LOAD_MODELS, type PerformanceSettings, type ValuesAt } from '@/lib/settings';
 import { BANISTER_MIN_POINTS, BANISTER_MIN_SPAN, TAU1_RANGE, TAU2_RANGE, fitBanister, type BanisterFit } from './banister';
 import { ALLOUT_MEAN, bestEfforts, effortEvidence, type BestEffort, type EffortEvidence } from './efforts';
 import type { FormDay } from './form';
@@ -108,6 +108,8 @@ export interface ReportInput {
   /** the daily series of load, fitness, fatigue and form up to today */
   days: FormDay[];
   today: string;
+  /** the values that applied on a run's day (lib/settings/measurements); absent: the settings' own for every run */
+  at?: ValuesAt;
 }
 
 /** The thresholds of the checks (model's choices), named where a check states them. */
@@ -199,10 +201,13 @@ const graded = (v: number, [good, fair]: [number, number]): CheckStatus => (v >=
 export function performanceReport(input: ReportInput): { now: PerformanceNow; models: ModelReport[] } {
   // The runner's thresholds over the defaults (Settings, Models).
   const T = thresholdsOf(input.performance.thresholds);
-  const { rows, summaries, performance: p, hrZones, zonesOwn, days, today } = input;
+  const { rows, summaries, performance: p, hrZones, zonesOwn, days, today, at } = input;
   const have = rows.filter((r) => summaries[r.id]);
   const model = LOAD_MODELS.find((m) => m.key === p.load)!;
   const maxHr = p.maxHr ?? autoMaxHr(have.map((r) => summaries[r.id]));
+  // The heart rates of a run's day, where the runner's changed over time; the maximum left to the runs is the one found.
+  const hrOf = at && ((startTime: string) => { const v = at(startTime); return { restHr: v.restHr, maxHr: v.maxHr ?? maxHr }; });
+  const maxHrOf = hrOf && ((startTime: string) => hrOf(startTime).maxHr);
   const end = new Date(`${today}T23:59:59`).getTime();
   const inWindow = have.filter((r) => { const at = Date.parse(r.startTime); return at > end - MARKER_DAYS * DAY && at <= end; });
 
@@ -217,16 +222,16 @@ export function performanceReport(input: ReportInput): { now: PerformanceNow; mo
   const powerCurve = bestEfforts(have, summaries, 'power', maxHr, today, MARKER_DAYS, CURVE_DURATIONS);
   const evidence = effortEvidence(efforts, today);
   const powerEvidence = effortEvidence(powerEfforts, today);
-  const effRuns = efficiencyRuns(have, summaries, maxHr);
+  const effRuns = efficiencyRuns(have, summaries, maxHr, maxHrOf);
   const eff = efficiencyNow(effRuns, today);
-  const perRun = maxHr ? hrVo2Runs(have, summaries, p.restHr, maxHr) : [];
+  const perRun = maxHr ? hrVo2Runs(have, summaries, p.restHr, maxHr, hrOf) : [];
   const vo2 = hrVo2Now(perRun, today);
   const uth = maxHr ? uthVo2max(p.restHr, maxHr) : null;
-  const shares = intensityShares(weeksUpTo(seilerByWeek(have, summaries, maxHr), today, 12));
+  const shares = intensityShares(weeksUpTo(seilerByWeek(have, summaries, maxHr, maxHrOf), today, 12));
   const loadWeeks = weeklyLoad(days);
   const loads = days.map((d) => ({ date: d.date, load: d.load }));
   const fitted = {
-    hr: fitBanister(loads, performancesFor('hr', have, summaries, p.restHr, maxHr, today)),
+    hr: fitBanister(loads, performancesFor('hr', have, summaries, p.restHr, maxHr, today, hrOf)),
     vdot: fitBanister(loads, performancesFor('vdot', have, summaries, p.restHr, maxHr, today)),
   };
   const ranges = markerRanges(have, summaries, today, p.curve);

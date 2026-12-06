@@ -11,7 +11,7 @@ test.describe('Previous workout of a layout', () => {
     await expect(page.getByRole('link', { name: 'Compare this run' })).toBeVisible();
     await expect(page.getByRole('link', { name: /^Compare with the previous/ })).toHaveCount(0);
     await page.goBack();
-    await page.getByRole('heading', { name: 'Runs' }).waitFor();
+    await page.getByRole('heading', { name: 'Log' }).waitFor();
     // The workout of that day: its link opens Compare, Over time, on the reps of every run of its layout.
     await openRun(page, 1);
     await page.getByRole('link', { name: 'Compare with the previous 5 min + 25 min + 2 × 3 min' }).click();

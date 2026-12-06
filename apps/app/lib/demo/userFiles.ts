@@ -11,7 +11,7 @@ import { WORDS, type DemoLang } from './words';
  */
 
 /** The version of the demo's data: a folder made by another is made again. */
-export const DEMO_VERSION = 3;
+export const DEMO_VERSION = 4;
 /** A demo opened again this many days after it was made is made again, ending today; before that, the days since are added to it. */
 export const DEMO_KEPT_DAYS = 56;
 
@@ -101,6 +101,28 @@ export function demoUserFiles(anchor: number, lang: DemoLang, now: Date): Record
       schemaVersion: 1,
       zones: { heartRate: [114, 133, 152, 171], speed: [252, 222, 207, 193], cadence: [165, 175, 185], power: [258, 291, 323, 371], groundContactTime: [200, 215, 230, 245], verticalOscillation: [78, 84, 90, 96] },
       performance: { load: 'trimpBanister', curve: 'riegel', restHr: HR_REST, maxHr: HR_MAX, sex: 'male', thresholdPace: null, thresholdPower: null, fitnessDays: 42, fatigueDays: 7, confirmed: true, thresholds: {} },
+      // The runner's measurements and changes (lib/settings/measurements): the resting heart rate falling with the form, the maximum
+      // from a test, the zones set anew a year in; the latest of each give the values above.
+      measurements: [
+        { day: isoDay(firstDay(anchor)), kind: 'restHr', value: HR_REST + 5 },
+        { day: isoDay(firstDay(anchor)), kind: 'zones', metric: 'heartRate', value: [112, 130, 149, 168] },
+        { day: isoDay(firstDay(anchor)), kind: 'zones', metric: 'speed', value: [258, 228, 212, 198] },
+        { day: isoDay(firstDay(anchor)), kind: 'zones', metric: 'power', value: [258, 291, 323, 371] },
+        { day: isoDay(mondayOf(26, anchor) + 5), kind: 'restHr', value: HR_REST + 3, note: w.measured.restMorning },
+        { day: isoDay(mondayOf(40, anchor) + 2), kind: 'maxHr', value: HR_MAX, note: w.measured.maxTest },
+        // A lab test: the VO2max and the heart rates of the thresholds; the weight now and then.
+        { day: isoDay(mondayOf(44, anchor) + 1), kind: 'vo2max', value: 54.5, note: w.measured.lab },
+        { day: isoDay(mondayOf(44, anchor) + 1), kind: 'lthr', value: HR_MAX - 17, note: w.measured.lab },
+        { day: isoDay(mondayOf(44, anchor) + 1), kind: 'aerobicHr', value: HR_MAX - 38, note: w.measured.lab },
+        { day: isoDay(firstDay(anchor)), kind: 'weight', value: 72.4 },
+        { day: isoDay(mondayOf(60, anchor) + 6), kind: 'weight', value: 70.8 },
+        { day: isoDay(mondayOf(92, anchor) + 1), kind: 'vo2max', value: 57, note: w.measured.lab },
+        // From then on the heart rate zones as shares of the maximum (60/70/80/90 %): with the maximum of 190, 114, 133, 152, 171.
+        { day: isoDay(mondayOf(52, anchor)), kind: 'zones', metric: 'heartRate', value: { of: 'maxHr', shares: [60, 70, 80, 90] } },
+        { day: isoDay(mondayOf(52, anchor)), kind: 'zones', metric: 'speed', value: [252, 222, 207, 193] },
+        { day: isoDay(mondayOf(78, anchor) + 5), kind: 'restHr', value: HR_REST + 1, note: w.measured.restMorning },
+        { day: isoDay(mondayOf(STORY_WEEKS - 6, anchor) + 5), kind: 'restHr', value: HR_REST, note: w.measured.restMorning },
+      ],
     },
     'block-definitions.json': { definitions: [
       block('b-demo-10min', w.blocks.tenMinutes, { type: 'fastest', kind: 'time', target: 600, effort: true }, { pick: 'best', tolerances: { hrSkip: 300 } }),

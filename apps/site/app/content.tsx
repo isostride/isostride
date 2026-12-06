@@ -42,6 +42,8 @@ export interface Content {
   };
   metrics: { h2: string; lead: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
   models: { h2: string; lead: string; what: string; method: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
+  /** the training log beside the analysis ("isostride to nie tylko platforma analityczna ... troche jest z dziennika ... dalej nacisk jest na analityke ale log tez jest") */
+  log: { h2: string; lead: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
   open: {
     h2: string; lead: string; rows: [string, ReactNode][];
     invite: { h3: string; text: string; idea: string; pr: string };
@@ -66,11 +68,11 @@ const MODEL_ROWS_EN: [string, string][] = [
 export const CONTENT: Record<Lang, Content> = {
   en: {
     title: 'IsoStride · an open platform for analysing your running training',
-    description: 'IsoStride is an open platform for analysing your running training: the metrics in the FIT files of your watch and performance models, open source so you can add your own. It runs in your browser: no account, no cloud, your data stays on your computer.',
+    description: 'IsoStride analyses your running: every metric in the FIT files from your watch, performance models from the literature, and a log of your runs and measurements. Open source, in your browser, with no account and no cloud: your data stays on your computer.',
     ogAlt: 'The Dashboard of IsoStride, on demo data',
     home: 'IsoStride, home',
     sections: 'Sections',
-    nav: [['why', 'Why'], ['local', 'Local and open source'], ['metrics', 'Metrics'], ['models', 'Models'], ['open', 'Open platform']],
+    nav: [['why', 'Why'], ['local', 'Local and open source'], ['metrics', 'Metrics'], ['models', 'Models'], ['log', 'Training log'], ['open', 'Open platform']],
     openApp: 'Open the app',
     demo: {
       cta: 'Try the demo',
@@ -81,7 +83,7 @@ export const CONTENT: Record<Lang, Content> = {
     other: { name: 'Polski', short: 'PL' },
     hero: {
       h1: 'IsoStride is an open platform for analysing your running training.',
-      lead: 'It reads the FIT files your watch exports and analyses their metrics in your browser. It is open source, so you can add your own models and analyses. There is no account and no cloud: the files, and everything computed from them, stay on your computer: in a folder on your disk, or, in Safari and Firefox, in the browser itself.',
+      lead: 'It reads the FIT files from your watch and analyses them in your browser: every metric, the same segment over months, models of your fitness, with a log of your runs and measurements. No account, no cloud: your data stays on your computer.',
       facts: <>Free, MIT licence · {GH} · Chrome, Edge, Opera, Safari or Firefox on a computer</>,
     },
     heroShot: {
@@ -94,8 +96,8 @@ export const CONTENT: Record<Lang, Content> = {
       paragraphs: [
         'Most running apps are training logs. They record what you did: the calendar, the weekly totals, the plan. Their tools for analysing and comparing the data are limited.',
         'The tools that go deeper are mostly closed services: you upload your runs, you cannot see how a figure is computed, and you cannot add a model of your own. Open tools of this kind for running are hard to find.',
-        'IsoStride is built for that part only. You can look at any metric in the file, follow the same segment across months, compare one group of efforts with another, and run the performance models on your own history, with the code open and the data on your disk.',
-        'It does not replace your training log. It does not plan training and has no feed or sharing. Keep your log where it is, and bring your runs in as FIT files: exported by hand, or fetched from your COROS account.',
+        'IsoStride starts from the other end. You can look at any metric in the file, follow the same segment across months, compare one group of efforts with another, and run the performance models on your own history, with the code open and the data on your disk.',
+        'The log is there too, because the analysis needs it. Your runs sit in a calendar, and next to them what you measure of yourself: resting heart rate, thresholds, a VO2max from the lab. A value counts from the day you measured it, so an old run is still analysed with what was true back then. There is no training plan, no feed, no sharing. Runs come in as FIT files, exported by hand or fetched from your COROS account.',
       ],
     },
     local: {
@@ -145,6 +147,20 @@ export const CONTENT: Record<Lang, Content> = {
         ['whatif', 'The Performance screen, What if: the pace curve now and with a 20-minute effort that did not happen, and what the models say before and after.', 'What if: an effort that did not happen, and what it would change in the curve, the predictions and VDOT.'],
       ],
     },
+    log: {
+      h2: 'Training log',
+      lead: 'Analysis comes first; the log is what it rests on. Whatever a run’s models and zones use was measured on some day, and it holds until you measure it again.',
+      rows: [
+        ['Calendar', 'Runs week by week, with each week’s distance, time and load. A list you can search, sort and tag with workout type, shoes and notes.'],
+        ['Measurements', 'Resting and maximum heart rate, lactate and aerobic threshold heart rates, threshold pace, critical power, VO2max from a lab or a field test, body weight. Each on the day you measured it, with a note on how.'],
+        ['Zones that move with you', 'Heart rate, pace and power zones are measurements too: fixed boundaries, or a percentage of your maximum heart rate, heart rate reserve, LTHR, threshold pace or critical power, so they shift when those do. Zones that do not depend on fitness, such as cadence or ground contact time, you set once.'],
+        ['History stays intact', 'An old run is computed with the values from its own day: its load, its zones, its VO2max. Measuring today does not rewrite last year.'],
+      ],
+      shots: [
+        ['log', 'The Log of IsoStride: a calendar of weeks, a run a tile, and between the runs the measurements on their days: a resting heart rate, a lab test with VO2max and the threshold heart rates.', 'The Log: runs and measurements in one calendar.'],
+        ['measure', 'A day of the Log opened: the lab test measured that day, the tiles of what can be measured, each with the value held that day, and the form of a new VO2max.', 'A day in the Log: what was measured, and a new measurement.'],
+      ],
+    },
     open: {
       h2: 'An open platform',
       lead: 'IsoStride is meant to be built on. The code is open, and the models and analyses are ordinary TypeScript modules with tests, not a closed engine. If a model you use is missing, or you want to analyse your data in a way the app does not, you can add it.',
@@ -173,11 +189,11 @@ export const CONTENT: Record<Lang, Content> = {
 
   pl: {
     title: 'IsoStride · otwarta platforma do analizy treningu biegowego',
-    description: 'IsoStride to otwarta platforma do analizy treningu biegowego. Wczytuje pliki FIT z zegarka, pokazuje wszystkie zapisane w nich metryki i liczy modele wydolności. Kod jest otwarty, więc możesz dopisać własne. Działa w przeglądarce: bez konta i bez chmury, dane zostają u Ciebie.',
+    description: 'IsoStride analizuje Twoje bieganie: każdą metrykę z plików FIT z zegarka, modele wydolności z literatury, a do tego prowadzi dziennik biegów i pomiarów. Otwarty kod, działa w przeglądarce, bez konta i bez chmury: dane zostają na Twoim komputerze.',
     ogAlt: 'Pulpit IsoStride na danych demonstracyjnych',
     home: 'IsoStride, strona główna',
     sections: 'Sekcje',
-    nav: [['why', 'Dlaczego'], ['local', 'Dane u Ciebie'], ['metrics', 'Metryki'], ['models', 'Modele'], ['open', 'Otwarty kod']],
+    nav: [['why', 'Dlaczego'], ['local', 'Dane u Ciebie'], ['metrics', 'Metryki'], ['models', 'Modele'], ['log', 'Dziennik'], ['open', 'Otwarty kod']],
     openApp: 'Otwórz aplikację',
     demo: {
       cta: 'Wypróbuj demo',
@@ -188,7 +204,7 @@ export const CONTENT: Record<Lang, Content> = {
     other: { name: 'English', short: 'EN' },
     hero: {
       h1: 'IsoStride: otwarta platforma do analizy treningu biegowego.',
-      lead: 'Wskazujesz pliki FIT wyeksportowane z zegarka, a IsoStride analizuje je w przeglądarce. Kod jest otwarty, więc możesz dodać własne modele i analizy. Nie zakładasz konta i nic nie trafia do chmury: pliki i wszystkie wyniki zostają na Twoim komputerze: w folderze na dysku albo, w Safari i Firefoksie, w samej przeglądarce.',
+      lead: 'Czyta pliki FIT z zegarka i analizuje je w przeglądarce: każdą metrykę, ten sam odcinek na przestrzeni miesięcy, modele Twojej wydolności, z dziennikiem biegów i pomiarów. Bez konta i bez chmury: dane zostają na Twoim komputerze.',
       facts: <>Bezpłatnie, licencja MIT · {GH_PL} · Chrome, Edge, Opera, Safari lub Firefox na komputerze</>,
     },
     heroShot: {
@@ -201,8 +217,8 @@ export const CONTENT: Record<Lang, Content> = {
       paragraphs: [
         'Większość aplikacji biegowych to dzienniki treningowe. Zapisują, co zrobiłeś: kalendarz, kilometry w tygodniu, plan. Z samymi danymi niewiele jednak pozwalają zrobić.',
         'Narzędzia do głębszej analizy to zwykle zamknięte serwisy. Wysyłasz do nich swoje biegi, nie wiesz, jak liczone są wyniki, i nie dodasz własnego modelu. Otwartych narzędzi tego typu dla biegaczy właściwie nie ma.',
-        'IsoStride zajmuje się wyłącznie analizą. Obejrzysz w nim każdą metrykę zapisaną w pliku, prześledzisz ten sam odcinek na przestrzeni miesięcy, porównasz jedną grupę wysiłków z inną i policzysz modele wydolności na własnej historii. Kod jest otwarty, a dane zostają na Twoim dysku.',
-        'To nie jest zamiennik dziennika treningowego. IsoStride nie planuje treningów i nie ma części społecznościowej. Prowadź dziennik tam, gdzie zawsze. Biegi trafiają do IsoStride jako pliki FIT: eksportujesz je sam albo aplikacja pobiera je z Twojego konta COROS.',
+        'IsoStride zaczyna od drugiej strony. Obejrzysz w nim każdą metrykę zapisaną w pliku, prześledzisz ten sam odcinek na przestrzeni miesięcy, porównasz jedną grupę wysiłków z inną i policzysz modele wydolności na własnej historii. Kod jest otwarty, a dane zostają na Twoim dysku.',
+        'Dziennik też jest, bo analiza go potrzebuje. Biegi masz w kalendarzu, a obok nich to, co mierzysz u siebie: tętno spoczynkowe, progi, VO2max z laboratorium. Wartość liczy się od dnia pomiaru, więc stary bieg nadal jest analizowany tym, co było prawdą wtedy. Nie ma planu treningowego, feedu ani udostępniania. Biegi trafiają tu jako pliki FIT: wyeksportowane ręcznie albo pobrane z konta COROS.',
       ],
     },
     local: {
@@ -261,6 +277,20 @@ export const CONTENT: Record<Lang, Content> = {
         ['form', 'Ekran Wydolność: dzienne obciążenie, sprawność, zmęczenie i forma w czasie.', 'Sprawność, zmęczenie i forma liczone z obciążenia każdego biegu.'],
         ['curve', 'Ekran Wydolność: krzywa tempa z ostatnich 90 dni, najlepszy wynik każdej długości na niej i dopasowany do nich model.', 'Krzywa Twoich najlepszych wyników, dopasowana jako ich obwiednia modelem wybranym w Ustawieniach.'],
         ['whatif', 'Ekran Wydolność, Co jeśli: krzywa tempa teraz i z 20-minutowym wysiłkiem, którego nie było, oraz co modele mówią przed i po.', 'Co jeśli: wysiłek, którego nie było, i co zmieniłby w krzywej, prognozach i VDOT.'],
+      ],
+    },
+    log: {
+      h2: 'Dziennik treningowy',
+      lead: 'Najpierw analiza; dziennik to jej podstawa. To, z czego korzystają modele i strefy biegu, zostało zmierzone któregoś dnia i obowiązuje do następnego pomiaru.',
+      rows: [
+        ['Kalendarz', 'Biegi tydzień po tygodniu, z dystansem, czasem i obciążeniem każdego tygodnia. Lista, którą przeszukasz, posortujesz i opiszesz: typ treningu, buty, notatki.'],
+        ['Pomiary', 'Tętno spoczynkowe i maksymalne, tętno progu mleczanowego i tlenowego, tempo progowe, moc krytyczna, VO2max z laboratorium albo testu w terenie, masa ciała. Każdy z datą pomiaru i notatką, jak go zrobiono.'],
+        ['Strefy, które zmieniają się razem z Tobą', 'Strefy tętna, tempa i mocy to też pomiary: stałe granice albo procent tętna maksymalnego, rezerwy tętna, LTHR, tempa progowego czy mocy krytycznej, więc przesuwają się razem z nimi. Strefy niezależne od formy, jak kadencja czy czas kontaktu z podłożem, ustawiasz raz.'],
+        ['Historia zostaje nietknięta', 'Stary bieg jest liczony wartościami ze swojego dnia: jego obciążeniem, strefami, VO2max. Dzisiejszy pomiar nie przepisuje zeszłego roku.'],
+      ],
+      shots: [
+        ['log', 'Dziennik IsoStride: kalendarz tygodni, bieg jako kafelek, a między biegami pomiary w swoich dniach: tętno spoczynkowe, test laboratoryjny z VO2max i tętnami progowymi.', 'Dziennik: biegi i pomiary w jednym kalendarzu.'],
+        ['measure', 'Otwarty dzień w Dzienniku: pomiary z testu laboratoryjnego z tego dnia, kafelki z tym, co można zmierzyć, każdy z wartością z tego dnia, i formularz nowego pomiaru VO2max.', 'Dzień w Dzienniku: co zmierzono, i nowy pomiar.'],
       ],
     },
     open: {

@@ -12,7 +12,7 @@ test.describe('Performance model', () => {
 
     // The navigation: Runs, Analysis, Performance, Settings; where the data are, over Settings, is no screen.
     const screens = page.locator('.sidebar nav a.nav-item');
-    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Runs', 'Segments', 'Compare', 'Performance', 'Settings']);
+    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Segments', 'Compare', 'Performance', 'Settings']);
     // Under each screen a line of facts, read from the data (requirement "Side menu with the data"); no week's running.
     await expect(screens.nth(1)).toHaveAccessibleDescription(/^\d+ runs · last \w{3} \d+|^\d+ runs · last \d+ \w{3}/);
     await expect(screens.nth(2)).toHaveAccessibleDescription(/^\d+ kept/);
@@ -225,8 +225,11 @@ test.describe('Performance model', () => {
     await expect(page).toHaveURL(/\/settings\?tab=models/);
     const card = page.getByRole('region', { name: 'Performance model' });
     await expect(card.getByRole('button', { name: 'Save and recompute' })).toHaveCount(0);
-    await expect(card.getByLabel('Maximum heart rate')).toHaveAttribute('placeholder', /^auto: \d{3}$/);
-    await expect(card.getByLabel('Critical power')).toHaveAttribute('placeholder', /^auto: \d+$/);
+    // The heart rates and thresholds are measurements of the Log: shown as they are today, with the way there.
+    await expect(card.getByRole('group', { name: 'Maximum heart rate' })).toContainText(/auto: \d{3} bpm/);
+    await expect(card.getByRole('group', { name: 'Critical power', includeHidden: true })).toContainText(/auto: \d+ W/);
+    await expect(card.getByRole('link', { name: 'New measurement: Resting heart rate' })).toHaveAttribute('href', /^\/\?day=\d{4}-\d\d-\d\d&add=restHr$/);
+    await expect(card.getByRole('textbox', { name: 'Maximum heart rate' })).toHaveCount(0);
     // Banister TRIMP until chosen otherwise, each choice saying what it needs and how much of it the runs have;
     // Power TSS against the critical power of the curve, saved, the loads recomputed.
     const models = card.getByRole('radiogroup', { name: 'Load model' });
@@ -235,10 +238,10 @@ test.describe('Performance model', () => {
     await expect(models.getByRole('radio', { name: /Power TSS/ })).toContainText(/Needs power: \d+ of \d+ runs/);
     // A choice and a value changed, then Cancel: both as saved.
     await models.getByRole('radio', { name: /Power TSS/ }).click();
-    await card.getByLabel('Maximum heart rate').fill('188');
+    await card.getByLabel('Fitness (CTL) time constant').fill('50');
     await card.getByRole('button', { name: 'Cancel' }).click();
     await expect(models.getByRole('radio', { name: /Banister TRIMP/ })).toHaveAttribute('aria-checked', 'true');
-    await expect(card.getByLabel('Maximum heart rate')).toHaveValue('');
+    await expect(card.getByLabel('Fitness (CTL) time constant')).toHaveValue('42');
     await expect(card.getByRole('button', { name: 'Save and recompute' })).toHaveCount(0);
     await models.getByRole('radio', { name: /Power TSS/ }).click();
     await card.getByRole('button', { name: 'Save and recompute' }).click();
@@ -259,7 +262,7 @@ test.describe('Performance model', () => {
     await page.keyboard.press('Escape');
 
     // Runs: each run's load in TSS in the list, each week's in the calendar.
-    await nav(page, 'Runs');
+    await nav(page, 'Log');
     await page.getByRole('radio', { name: 'Calendar' }).click();
     await expect(page.locator('.cal-load').first()).toHaveText(/^\d+ TSS$/);
     await showList(page);
