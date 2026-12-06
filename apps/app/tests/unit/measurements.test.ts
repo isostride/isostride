@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { runLoads, type LoadSummary } from '@/lib/load';
 import {
-  DEFAULT_PERFORMANCE, addDays, measurementsAfterSave, resolveRule, zoneDefNow, readSettings, valuesAtOf, valuesOn, withLatest, withMeasurement, withoutMeasurement, writeSettings,
+  DEFAULT_PERFORMANCE, addDays, resolveRule, readSettings, valuesAtOf, valuesOn, withLatest, withMeasurement, withoutMeasurement, writeSettings,
   type Measurement, type PerformanceSettings, type RunnerValues, type SettingsFile,
 } from '@/lib/settings';
 import { NodeFolder } from '../support/nodeFolder';
@@ -64,32 +64,6 @@ describe('Values of the runner by measurement', () => {
     expect(withoutMeasurement(ms, a)).toHaveLength(3);
   });
 
-  it('A value changed in Settings: an entry on the day it applies from', () => {
-    // The first change of a value: what it was holds from the first run, the new value from its day.
-    const first = measurementsAfterSave(settings(), values({ restHr: 55 }), '2026-12-01', '2025-03-02');
-    expect(first).toEqual([{ day: '2025-03-02', kind: 'restHr', value: 60 }, { day: '2026-12-01', kind: 'restHr', value: 55 }]);
-    // The defaults, never the runner's (a model never saved, zones never saved): no entry, the new value holds on every day;
-    // zones as shares of a measurement, which the settings cannot hold, an entry from the first run.
-    expect(measurementsAfterSave(settings({ confirmed: false }), values({ restHr: 55 }), '2026-12-01', '2025-03-02')).toEqual([]);
-    expect(measurementsAfterSave({ ...settings(), defaults: true }, { zones: { heartRate: [] } }, '2026-12-01', '2025-03-02')).toEqual([]);
-    expect(measurementsAfterSave({ ...settings(), defaults: true }, { zones: { heartRate: { of: 'maxHr', shares: [60, 70] } } }, '2026-12-01', '2025-03-02')).toEqual([{ day: '2025-03-02', kind: 'zones', metric: 'heartRate', value: { of: 'maxHr', shares: [60, 70] } }]);
-    // No run before the day: nothing to keep.
-    expect(measurementsAfterSave(settings(), values({ restHr: 55 }), '2026-12-01', null)).toEqual([{ day: '2026-12-01', kind: 'restHr', value: 55 }]);
-    // A value with entries: one more. Values that did not change: none.
-    const s = settings({}, first);
-    expect(measurementsAfterSave(s, values({ restHr: 53 }), '2027-01-10', '2025-03-02').map((m) => m.value)).toEqual([60, 55, 53]);
-    expect(measurementsAfterSave(s, values({ restHr: 55 }), '2027-01-10', '2025-03-02')).toEqual(first);
-    // Zones of a metric changed: their entries; the maximum left to the runs: an entry of null.
-    const z = measurementsAfterSave(settings(), values({ maxHr: null, zones: { heartRate: [121, 141, 161, 176] } }), '2026-12-01', '2025-03-02');
-    expect(z.filter((m) => m.day === '2026-12-01')).toEqual([{ day: '2026-12-01', kind: 'maxHr', value: null }, { day: '2026-12-01', kind: 'zones', metric: 'heartRate', value: [121, 141, 161, 176] }]);
-    // Every run: the value's entries dropped, the settings' value then holds throughout.
-    expect(measurementsAfterSave(s, values({ restHr: 50 }), 'start', '2025-03-02')).toEqual([]);
-    // A day before a later entry: that one stays current.
-    const back = settings({}, measurementsAfterSave(s, values({ restHr: 57 }), '2026-06-01', '2025-03-02'));
-    expect(back.performance.restHr).toBe(55);
-    expect(valuesOn(back, '2026-07-01').restHr).toBe(57);
-  });
-
   it('Zones as shares of a measurement follow it day by day', () => {
     // The heart rate zones at 60/70/80/90 % of the maximum, the maximum measured anew in June ("polacz strefy metryk z pomiarami").
     const s = settings({}, [
@@ -104,18 +78,11 @@ describe('Values of the runner by measurement', () => {
     // The current zones those of today's measurements; pace zones the slowest first, as Friel's from the threshold pace.
     expect(s.zones.heartRate).toEqual([114, 133, 152, 171]);
     expect(s.zones.speed).toEqual([348, 308, 286, 267]);
-    expect(zoneDefNow(s, 'heartRate')).toEqual({ of: 'maxHr', shares: [60, 70, 80, 90] });
     // Of the heart rate reserve (Karvonen): the resting heart rate and 60 % of the reserve above it.
     expect(resolveRule({ of: 'hrReserve', shares: [60, 80] }, { restHr: 50, maxHr: 190, thresholdPace: null, thresholdPower: null })).toEqual([134, 162]);
     expect(resolveRule({ of: 'thresholdPower', shares: [80, 100] }, { restHr: 50, maxHr: 190, thresholdPace: null, thresholdPower: 300 })).toEqual([240, 300]);
     // Without the measurement: none from the rule, the zones as they are now on that day.
     expect(resolveRule({ of: 'thresholdPower', shares: [80] }, { restHr: 50, maxHr: 190, thresholdPace: null, thresholdPower: null })).toBeNull();
-    // A rule saved for every run: one entry on the first run's day (the settings hold only boundaries).
-    const rule = { of: 'maxHr' as const, shares: [60, 70, 80, 90] };
-    expect(measurementsAfterSave(settings(), { zones: { heartRate: rule } }, 'start', '2025-03-02')).toEqual([{ day: '2025-03-02', kind: 'zones', metric: 'heartRate', value: rule }]);
-    // The same rule again: no change; the resting heart rate alone saved: the zones' entries untouched.
-    expect(measurementsAfterSave(s, { zones: { heartRate: rule } }, '2026-12-01', '2025-03-02')).toHaveLength(5);
-    expect(measurementsAfterSave(s, { restHr: 55 }, '2026-12-01', '2025-03-02').filter((m) => m.kind === 'zones')).toEqual(s.measurements!.filter((m) => m.kind === 'zones'));
   });
 
   it('The log kept in settings.json; entries that do not read are left out', async () => {

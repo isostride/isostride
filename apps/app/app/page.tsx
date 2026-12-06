@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { CellBar, EditButton, Expandable, ReadError, columnPath, useMetrics, useWidth, WithExpandedHeight } from '@/components';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -15,7 +16,10 @@ import { NO_SEARCH, isSearching, isoWeek, localDay, matchesSearch, mondayOf, mon
 import type { IndexedRun } from '@/lib/kernel';
 import { LOAD_MODELS, readSettings, today as todayOf, type Measurement } from '@/lib/settings';
 import type { MetricInfo } from '@/lib/kernel';
-import { MeasureChip, MeasureDay, useMeasurements, useSaveMeasurements } from './measures/Measures';
+import { MeasureChip, useMeasurements, useSaveMeasurements } from './measures/Measures';
+
+// The day's dialog, loaded when a day is opened: the Log's screen stays within its budget of scripts.
+const MeasureDay = dynamic(() => import('./measures/MeasureDay').then((m) => m.MeasureDay), { ssr: false });
 
 /** Whether the Log's calendar shows the measurements, remembered in the browser. */
 // i18n-ignore

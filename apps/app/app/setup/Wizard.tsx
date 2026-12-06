@@ -9,7 +9,7 @@ import { dateText, distanceUnit, fromPace, msg, number, paceUnit, t, tn, toPace 
 import { dayOf, newGearId, readGear, writeGear, type Gear, type GearType } from '@/lib/gear';
 import type { RunsIndex } from '@/lib/kernel';
 import { autoMaxHr, criticalByRun, summariesCurrent, type LoadSummary } from '@/lib/load';
-import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, byDay, isLogZone, measurementsAfterSave, today, type Measurement, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@/lib/settings';
+import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, byDay, isLogZone, today, withMeasurement, type Measurement, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@/lib/settings';
 import { LoadModelChoice } from '../performance/LoadModelPicker';
 import { DisplayCard, LanguageCard, RunChartCard } from '../settings/DeviceCards';
 import { LibraryPicker, SetupSteps, useMetrics } from '@/components';
@@ -167,9 +167,11 @@ export function Wizard() {
       ...(['maxHr', 'thresholdPace', 'thresholdPower'] as const).filter((k) => performance[k] !== null).map((k): Measurement => ({ day: firstDay, kind: k, value: performance[k] })),
       ...Object.entries(z ?? {}).filter(([k, b]) => isLogZone(k) && b.length).map(([k, b]): Measurement => ({ day: firstDay, kind: 'zones', metric: k, value: b })),
     ];
-    const measurements = s.measurements?.length
-      ? measurementsAfterSave(s, { restHr: performance.restHr, maxHr: performance.maxHr, thresholdPace: performance.thresholdPace, thresholdPower: performance.thresholdPower, zones: zonesChangedHere }, today(), have?.runs.length ? firstDay : null)
-      : byDay(first);
+    const changed: Measurement[] = !s.measurements?.length ? [] : [
+      ...(['restHr', 'maxHr', 'thresholdPace', 'thresholdPower'] as const).filter((k) => performance[k] !== s.performance[k]).map((k): Measurement => ({ day: today(), kind: k, value: performance[k] })),
+      ...Object.entries(zonesChangedHere ?? {}).filter(([k]) => isLogZone(k)).map(([k, b]): Measurement => ({ day: today(), kind: 'zones', metric: k, value: b })),
+    ];
+    const measurements = s.measurements?.length ? changed.reduce(withMeasurement, s.measurements) : byDay(first);
     await writeSettings(folder, { schemaVersion: 1, ...(z ? { zones: z } : {}), performance, measurements });
     if (JSON.stringify(gear) !== gearSaved) await writeGear(folder, gear);
     if (have?.runs.length) { setSaving(t('Recomputing the loads…')); await runInWorker('context', handle); }

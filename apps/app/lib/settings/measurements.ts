@@ -19,11 +19,8 @@ import { PERFORMANCE_RANGES, type PerformanceSettings } from './performance';
  * the zones of a metric.
  */
 export type MeasureKind = 'restHr' | 'maxHr' | 'lthr' | 'aerobicHr' | 'thresholdPace' | 'thresholdPower' | 'vo2max' | 'weight' | 'zones';
-export const MEASURE_KINDS: MeasureKind[] = ['restHr', 'maxHr', 'lthr', 'aerobicHr', 'thresholdPace', 'thresholdPower', 'vo2max', 'weight', 'zones'];
 /** The values the models rest on, kept in the performance settings too (their latest, by readSettings). */
 export const MODEL_KINDS = ['restHr', 'maxHr', 'thresholdPace', 'thresholdPower'] as const;
-/** The values measured beside them: none until the runner measures one. */
-export const OTHER_KINDS = ['lthr', 'aerobicHr', 'vo2max', 'weight'] as const;
 /** A value an entry may leave to the runs (null): the maximum heart rate, the thresholds. */
 export const FROM_RUNS: readonly MeasureKind[] = ['maxHr', 'thresholdPace', 'thresholdPower'];
 /** The range a measured value may lie in: bpm, s/km, W, ml/kg/min, kg. */
@@ -165,7 +162,7 @@ export function parseMeasurements(v: unknown, sortZones: (metric: string, values
   for (const raw of v as unknown[]) {
     if (!raw || typeof raw !== 'object') continue;
     const o = raw as Record<string, unknown>;
-    if (typeof o.day !== 'string' || !DAY_RE.test(o.day) || !MEASURE_KINDS.includes(o.kind as MeasureKind)) continue;
+    if (typeof o.day !== 'string' || !DAY_RE.test(o.day) || typeof o.kind !== 'string' || (o.kind !== 'zones' && !(o.kind in MEASURE_RANGES))) continue;
     const kind = o.kind as MeasureKind;
     let value: Measurement['value'];
     let metric: string | undefined;
@@ -253,58 +250,3 @@ export function withLatest<T extends Settings>(s: T): T {
 export const withMeasurement = (ms: Measurement[], m: Measurement): Measurement[] => byDay([...ms.filter((x) => !sameEntry(x, m)), m]);
 /** The entries without one. */
 export const withoutMeasurement = (ms: Measurement[], m: Measurement): Measurement[] => ms.filter((x) => !sameEntry(x, m));
-
-/** The definition of a metric's zones now: the latest entry's, else the settings' boundaries. */
-export function zoneDefNow(s: Settings, metric: string): ZoneDef {
-  const last = seriesOf(s.measurements ?? [], `zones:${metric}`).at(-1);
-  return last ? (last.value as ZoneDef) : s.zones[metric] ?? [];
-}
-
-/** What a save in Settings changes: the values given; those left out stay as they are. */
-export interface ValueChanges {
-  restHr?: number;
-  maxHr?: number | null;
-  thresholdPace?: number | null;
-  thresholdPower?: number | null;
-  /** by metric: its zones, boundaries or shares of a measurement */
-  zones?: Record<string, ZoneDef>;
-}
-
-/**
- * The entries after values changed in Settings are saved to hold from `appliesFrom`. A value with no entry
- * yet keeps what it was for the runs before the day: an entry of the old value on the first run's day
- * (unless it was a default, never the runner's: then the new value holds on every day, with no entry).
- * 'start': on every day, the value's entries dropped and the settings' value then holding throughout;
- * zones as shares of a measurement, which the settings cannot hold, one entry on the first run's day.
- */
-export function measurementsAfterSave(before: Settings, next: ValueChanges, appliesFrom: string | 'start', firstRunDay: string | null): Measurement[] {
-  let ms = before.measurements ?? [];
-  const day = appliesFrom === 'start' ? firstRunDay ?? today() : appliesFrom;
-  const changed: { now: Measurement; was: Measurement }[] = [];
-  for (const k of ['restHr', 'maxHr', 'thresholdPace', 'thresholdPower'] as const) {
-    const v = next[k];
-    if (v !== undefined && v !== before.performance[k]) changed.push({ now: { day, kind: k, value: v }, was: { day, kind: k, value: before.performance[k] } });
-  }
-  for (const [metric, def] of Object.entries(next.zones ?? {})) {
-    const old = zoneDefNow(before, metric);
-    if (JSON.stringify(old) !== JSON.stringify(def)) changed.push({ now: { day, kind: 'zones', metric, value: def }, was: { day, kind: 'zones', metric, value: before.zones[metric] ?? [] } });
-  }
-  for (const { now, was } of changed) {
-    const key = seriesKey(now);
-    if (appliesFrom === 'start') {
-      ms = ms.filter((m) => seriesKey(m) !== key);
-      if (isRule(now.value)) ms = withMeasurement(ms, now);
-      continue;
-    }
-    // The defaults (zones never saved, a model never confirmed) were not the runner's: nothing of them is kept, and a value
-    // with no entry yet holds on every day, as the settings' own (shares of a measurement, which the settings cannot hold, an entry).
-    const fromDefaults = now.kind === 'zones' ? !!before.defaults : !before.performance.confirmed;
-    if (!seriesOf(ms, key).length && fromDefaults) {
-      if (isRule(now.value)) ms = withMeasurement(ms, { ...now, day: firstRunDay ?? now.day });
-      continue;
-    }
-    if (!seriesOf(ms, key).length && firstRunDay && firstRunDay < appliesFrom) ms = withMeasurement(ms, { ...was, day: firstRunDay });
-    ms = withMeasurement(ms, now);
-  }
-  return byDay(ms);
-}
