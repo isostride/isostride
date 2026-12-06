@@ -15,6 +15,10 @@ export interface TimeSeries {
   stack?: string;
   /** a dot drawn hollow: a value of lesser weight (e.g. a run that was not easy) */
   hollow?: (number | null)[] | boolean[];
+  /** a line: the points marked with a dot (the entries of a measured value, the line holding between them) */
+  marks?: boolean[];
+  /** a line drawn dashed: a value a model gives, beside one measured */
+  dashed?: boolean;
 }
 
 const M = { l: 56, r: 16, t: 14, b: 24 };
@@ -31,7 +35,7 @@ const GAP = 2;
  * and its last value at its end, dots wear a surface ring; under the pointer the column in view
  * stays full and the rest recede.
  */
-export function TimeChart({ label, times, series, format, tick = format, height = 200, invert = false, zero = false, guide, band, note }: {
+export function TimeChart({ label, times, series, format, tick = format, height = 200, invert = false, zero = false, guide, band, note, onPick }: {
   label: string;
   /** the time of each point, ms */
   times: number[];
@@ -50,6 +54,8 @@ export function TimeChart({ label, times, series, format, tick = format, height 
   /** a shaded reference band */
   band?: [number, number];
   note?: string;
+  /** the point under the pointer clicked, by its index in `times` */
+  onPick?: (i: number) => void;
 }) {
   const [box, width] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
@@ -105,7 +111,7 @@ export function TimeChart({ label, times, series, format, tick = format, height 
   return (
     <div ref={box} className="time-chart" style={{ position: 'relative' }}>
       {series.length > 1 && <div className="chart-legend">{series.map((s) => <Key key={s.key} kind={s.kind === 'line' ? 'line' : 'dot'} color={s.color} label={s.label} />)}</div>}
-      <svg width={width} height={H} role="img" aria-label={label} onMouseMove={move} onMouseLeave={() => setHover(null)} style={{ display: 'block' }}>
+      <svg width={width} height={H} role="img" aria-label={label} onMouseMove={move} onMouseLeave={() => setHover(null)} onClick={() => { if (hover !== null) onPick?.(hover); }} style={{ display: 'block', cursor: onPick ? 'pointer' : undefined }}>
         {lone && <defs><WashGradient id={washId} color={lone.color} top={plotTop} base={plotBottom} /></defs>}
         {band && <rect x={M.l} width={width - M.l - M.r} y={Math.min(y(band[0]), y(band[1]))} height={Math.abs(y(band[0]) - y(band[1]))} rx={4} fill="var(--band)" />}
         {ticks.map((v) => (
@@ -159,8 +165,10 @@ export function TimeChart({ label, times, series, format, tick = format, height 
         })()}
         {lines.map((s) => {
           const pts = pointsOf(s);
-          return pts.length > 1 ? <polyline key={s.key} className={`tc-line tc-${s.key}`} points={pts.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' ')} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /> : null;
+          return pts.length > 1 ? <polyline key={s.key} className={`tc-line tc-${s.key}`} points={pts.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' ')} fill="none" stroke={s.color} strokeWidth="2" strokeDasharray={s.dashed ? '5 4' : undefined} strokeLinejoin="round" strokeLinecap="round" /> : null;
         })}
+        {lines.filter((s) => s.marks).map((s) => s.values.map((v, i) => (v === null || !s.marks![i] ? null
+          : <circle key={`${s.key}m${i}`} className={`tc-mark tc-${s.key}`} cx={x(times[i])} cy={y(v)} r={4.5} fill={s.color} stroke="var(--surface)" strokeWidth="2" opacity={recede(i)} />)))}
         {series.filter((s) => s.kind === 'dots').map((s) => s.values.map((v, i) => {
           if (v === null) return null;
           const hollow = Array.isArray(s.hollow) && s.hollow[i];

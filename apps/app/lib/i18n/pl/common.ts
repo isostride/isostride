@@ -7,7 +7,7 @@ export const COMMON: Dictionary = {
   Log: 'Dziennik',
   Segments: 'Segmenty',
   Compare: 'Porównaj',
-  Performance: 'Wydolność',
+  Fitness: 'Kondycja',
   Settings: 'Ustawienia',
   Screens: 'Ekrany',
   History: 'Historia',

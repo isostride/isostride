@@ -9,7 +9,7 @@ import type { ModelGroup, ModelKey } from '@/lib/load';
  * an evidence keeps its colon in every language (the map of the models shows the part after it).
  */
 /** What if is no group of models: it feeds those of Capacity and Load with what did not happen. */
-export type Tab = 'overview' | ModelGroup | 'whatif';
+export type Tab = 'overview' | ModelGroup | 'measured' | 'whatif';
 
 export interface View {
   key: string;
@@ -45,6 +45,16 @@ export const TABS: { key: Tab; name: string; /** the evidence a group's models r
     key: 'response', name: msg('Response'), evidence: msg('how load turns into performance: from your loads and a measure of performance'), views: [
       { key: 'hr', name: msg('On VO2max from heart rate'), models: ['fittedHr'] },
       { key: 'vdot', name: msg('On VDOT'), models: ['fittedVdot'] },
+    ],
+  },
+  {
+    // The runner's question of 6 Dec 2026: "gdzie najlepiej dac mozliwosc wgladu jak dane typu waga itp sie zmienialy
+    // w czasie?", answered with a tab here, beside the other kinds of evidence: "ok daj w performance jako pomiary".
+    // "Pomiary" misled once a model's values stood beside the measured ones ("nazwa pomiary jest mylaca"): "Fizjologia".
+    key: 'measured', name: msg('Physiology'), evidence: msg('what you are: measured in the Log, or as the models read it from your runs'), views: [
+      { key: 'hr', name: msg('Heart rate'), models: [] },
+      { key: 'thresholds', name: msg('Thresholds'), models: [] },
+      { key: 'body', name: msg('Body'), models: [] },
     ],
   },
   {

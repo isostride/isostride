@@ -135,16 +135,16 @@ export const CONTENT: Record<Lang, Content> = {
       ],
     },
     models: {
-      h2: 'Performance models',
+      h2: 'Fitness models',
       lead: 'The models are published ones, not IsoStride’s own. Each one names its method, shows the inputs it used, and says which of its assumptions your data meets and which it does not.',
       what: 'What',
       method: 'Method',
       rows: MODEL_ROWS_EN,
       shots: [
-        ['critical', 'The Performance screen: critical speed and critical power over five months, fitted to the best efforts.', 'Critical speed and D′, critical power and W′, fitted to the best efforts of the last 90 days.'],
-        ['form', 'The Performance screen: daily load, fitness, fatigue and form over time.', 'Fitness, fatigue and form from the load of every run.'],
-        ['curve', 'The Performance screen: the pace curve of the last 90 days, the best of each length on it and the model fitted to them.', 'The curve of your bests, fitted as their envelope by the model chosen in Settings.'],
-        ['whatif', 'The Performance screen, What if: the pace curve now and with a 20-minute effort that did not happen, and what the models say before and after.', 'What if: an effort that did not happen, and what it would change in the curve, the predictions and VDOT.'],
+        ['critical', 'The Fitness screen: critical speed and critical power over five months, fitted to the best efforts.', 'Critical speed and D′, critical power and W′, fitted to the best efforts of the last 90 days.'],
+        ['form', 'The Fitness screen: daily load, fitness, fatigue and form over time.', 'Fitness, fatigue and form from the load of every run.'],
+        ['curve', 'The Fitness screen: the pace curve of the last 90 days, the best of each length on it and the model fitted to them.', 'The curve of your bests, fitted as their envelope by the model chosen in Settings.'],
+        ['whatif', 'The Fitness screen, What if: the pace curve now and with a 20-minute effort that did not happen, and what the models say before and after.', 'What if: an effort that did not happen, and what it would change in the curve, the predictions and VDOT.'],
       ],
     },
     log: {
@@ -256,7 +256,7 @@ export const CONTENT: Record<Lang, Content> = {
       ],
     },
     models: {
-      h2: 'Modele wydolności',
+      h2: 'Modele kondycji',
       lead: 'IsoStride nie wymyśla własnych wzorów, tylko korzysta z modeli opisanych w literaturze. Każdy podaje swoją metodę, pokazuje, z jakich danych korzysta, i mówi wprost, które założenia Twoje dane spełniają, a które nie.',
       what: 'Co liczy',
       method: 'Metoda',
@@ -273,10 +273,10 @@ export const CONTENT: Record<Lang, Content> = {
         ['Wydolność tlenowa', 'Współczynnik efektywności i dryf tętna względem tempa (decoupling)'],
       ],
       shots: [
-        ['critical', 'Ekran Wydolność: prędkość i moc krytyczna na przestrzeni pięciu miesięcy, dopasowane do najlepszych wysiłków.', 'Prędkość krytyczna i D′ oraz moc krytyczna i W′, dopasowane do najlepszych wysiłków z ostatnich 90 dni.'],
-        ['form', 'Ekran Wydolność: dzienne obciążenie, sprawność, zmęczenie i forma w czasie.', 'Sprawność, zmęczenie i forma liczone z obciążenia każdego biegu.'],
-        ['curve', 'Ekran Wydolność: krzywa tempa z ostatnich 90 dni, najlepszy wynik każdej długości na niej i dopasowany do nich model.', 'Krzywa Twoich najlepszych wyników, dopasowana jako ich obwiednia modelem wybranym w Ustawieniach.'],
-        ['whatif', 'Ekran Wydolność, Co jeśli: krzywa tempa teraz i z 20-minutowym wysiłkiem, którego nie było, oraz co modele mówią przed i po.', 'Co jeśli: wysiłek, którego nie było, i co zmieniłby w krzywej, prognozach i VDOT.'],
+        ['critical', 'Ekran Kondycja: prędkość i moc krytyczna na przestrzeni pięciu miesięcy, dopasowane do najlepszych wysiłków.', 'Prędkość krytyczna i D′ oraz moc krytyczna i W′, dopasowane do najlepszych wysiłków z ostatnich 90 dni.'],
+        ['form', 'Ekran Kondycja: dzienne obciążenie, sprawność, zmęczenie i forma w czasie.', 'Sprawność, zmęczenie i forma liczone z obciążenia każdego biegu.'],
+        ['curve', 'Ekran Kondycja: krzywa tempa z ostatnich 90 dni, najlepszy wynik każdej długości na niej i dopasowany do nich model.', 'Krzywa Twoich najlepszych wyników, dopasowana jako ich obwiednia modelem wybranym w Ustawieniach.'],
+        ['whatif', 'Ekran Kondycja, Co jeśli: krzywa tempa teraz i z 20-minutowym wysiłkiem, którego nie było, oraz co modele mówią przed i po.', 'Co jeśli: wysiłek, którego nie było, i co zmieniłby w krzywej, prognozach i VDOT.'],
       ],
     },
     log: {
@@ -297,7 +297,7 @@ export const CONTENT: Record<Lang, Content> = {
       h2: 'Otwarty kod, otwarta platforma',
       lead: 'IsoStride jest pomyślane jako baza do rozbudowy. Kod jest otwarty, a modele i analizy to zwykłe moduły w TypeScripcie z testami, nie zamknięta czarna skrzynka. Brakuje modelu, z którego korzystasz, albo chcesz spojrzeć na dane po swojemu? Możesz to dopisać.',
       rows: [
-        ['Własny model', <>Modele wydolności są w <code>apps/app/lib/load</code> i <code>lib/curve</code>. Nowy dodaje się tak samo: opisuje swoje dane wejściowe i założenia, a na ekranie Wydolność dostaje własny widok.</>],
+        ['Własny model', <>Modele wydolności są w <code>apps/app/lib/load</code> i <code>lib/curve</code>. Nowy dodaje się tak samo: opisuje swoje dane wejściowe i założenia, a na ekranie Kondycja dostaje własny widok.</>],
         ['Własna analiza', <>Serie, trendy i statystyka są w <code>lib/compare</code> i <code>lib/stats</code>, a reguły wyszukujące segmenty w <code>lib/blocks</code> i <code>lib/detection</code>.</>],
         ['Własne metryki', 'Tu nie trzeba nic pisać: każde pole liczbowe z pliku FIT, także z aplikacji na zegarku, samo staje się metryką.'],
       ],

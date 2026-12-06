@@ -11,7 +11,7 @@ import { TABS, performanceHref, type Tab } from './structure';
 const Body = eager(() => import('./Body').then((m) => m.Body), () => <div className="card chart muted small" style={{ padding: 18 }}>{t('Loading…')}</div>);
 
 export default function PerformancePageWrapper() {
-  return <Suspense fallback={<div className="page"><div className="page-head"><h1>{t('Performance')}</h1></div></div>}><PerformancePage /></Suspense>;
+  return <Suspense fallback={<div className="page"><div className="page-head"><h1>{t('Fitness')}</h1></div></div>}><PerformancePage /></Suspense>;
 }
 
 /**
@@ -36,10 +36,10 @@ function PerformancePage() {
       <div className="page-head">
         <div>
           <div className="eyebrow">{t('What your runs say about you, and what each number rests on')}</div>
-          <h1>{t('Performance')}</h1>
+          <h1>{t('Fitness')}</h1>
         </div>
       </div>
-      <div ref={tabsRow} className="tabs page-tabs" role="tablist" aria-label={t('Performance sections')}>
+      <div ref={tabsRow} className="tabs page-tabs" role="tablist" aria-label={t('Fitness sections')}>
         {TABS.map((tb) => (
           <button key={tb.key} type="button" role="tab" id={`tab-${tb.key}`} aria-controls={tab === tb.key ? `panel-${tb.key}` : undefined} aria-selected={tab === tb.key} className={tab === tb.key ? 'on' : ''} onClick={() => router.replace(performanceHref(tb.key))}>{t(tb.name)}</button>
         ))}

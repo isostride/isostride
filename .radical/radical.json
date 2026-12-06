@@ -1222,6 +1222,9 @@
     ] },
     { "element": "9a06c6a6-bd6e-4394-8ac0-e9b7cec00fec", "name": "Measurement added in the Log", "tests": [
       "e2e/log.spec.ts"
+    ] },
+    { "element": "50b18f87-79cf-4172-8949-fc7204602c44", "name": "Physiology shows measured and model values", "tests": [
+      "e2e/log.spec.ts › Measurements in the Log › Measurement added in the Log"
     ] }
   ]
 }

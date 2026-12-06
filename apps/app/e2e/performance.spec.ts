@@ -12,7 +12,7 @@ test.describe('Performance model', () => {
 
     // The navigation: Runs, Analysis, Performance, Settings; where the data are, over Settings, is no screen.
     const screens = page.locator('.sidebar nav a.nav-item');
-    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Segments', 'Compare', 'Performance', 'Settings']);
+    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Segments', 'Compare', 'Fitness', 'Settings']);
     // Under each screen a line of facts, read from the data (requirement "Side menu with the data"); no week's running.
     await expect(screens.nth(1)).toHaveAccessibleDescription(/^\d+ runs · last \w{3} \d+|^\d+ runs · last \d+ \w{3}/);
     await expect(screens.nth(2)).toHaveAccessibleDescription(/^\d+ kept/);
@@ -169,10 +169,10 @@ test.describe('Performance model', () => {
     await expect(page).toHaveURL(/\/settings$/);
 
     // Performance is laid out by the evidence its models rest on: an overview, a tab per group, the settings.
-    await nav(page, 'Performance');
-    const tabs = page.getByRole('tablist', { name: 'Performance sections' });
+    await nav(page, 'Fitness');
+    const tabs = page.getByRole('tablist', { name: 'Fitness sections' });
     // No Model tab ("mam wrazenie ze wszystkie modele sa pomieszane"): the load model is chosen at the top of Load, its values set in Settings › Models.
-    await expect(tabs.getByRole('tab')).toHaveText(['Overview', 'Load', 'Capacity', 'Aerobic', 'Response', 'What if']);
+    await expect(tabs.getByRole('tab')).toHaveText(['Overview', 'Load', 'Capacity', 'Aerobic', 'Response', 'Physiology', 'What if']);
     await expect(tabs.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
     await expect(page).toHaveURL(/\/performance$/);
     // The overview is the map of the models: each with its name, what it says now, its trust and a "Why?"; no list repeats it.
@@ -251,7 +251,7 @@ test.describe('Performance model', () => {
     expect(saved.performance).toMatchObject({ load: 'powerTss', confirmed: true });
     expect(saved.zones).toBeUndefined();
     // On Load, a line names the model in use and leads to Settings.
-    await nav(page, 'Performance');
+    await nav(page, 'Fitness');
     await tabs.getByRole('tab', { name: 'Load' }).click();
     await expect(page.getByRole('note', { name: 'Load model in use' })).toContainText('Load by Power TSS');
     // Beside it, the load's trust, the model not named again ("czy one sie nie duplikuja"); its "Why?" says what it now rests on: the critical power, and through it the best efforts.
@@ -275,7 +275,7 @@ test.describe('Performance model', () => {
     await expect(page.locator('.sel-figures [data-figure="form"]')).toContainText(/form that morning[+−-]?\d+/);
 
     // From here on the views are drawn from the runs' summaries: no run file is opened.
-    await nav(page, 'Performance');
+    await nav(page, 'Fitness');
     await expect(rows).toHaveCount(17, { timeout: 60_000 });
     await page.evaluate(() => { (window as any).__opened.length = 0; });
 
@@ -454,7 +454,7 @@ test.describe('Performance model', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openWithFolder(page, await fitFiles(30, '2026-08-20'));
     await importAll(page);
-    await nav(page, 'Performance');
+    await nav(page, 'Fitness');
     // Above the list, the map: a lane per kind of evidence, the response between the load and the performance it links,
     // columns from what is measured to what is fitted; every model a link wearing its trust.
     const map = page.getByRole('region', { name: 'Map of the models' });

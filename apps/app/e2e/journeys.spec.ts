@@ -67,13 +67,13 @@ test.describe('Journeys', () => {
     await page.getByRole('alertdialog', { name: 'Recompute everything?' }).getByRole('button', { name: 'Recompute' }).click();
     await expect(page.getByText(/^Recomputed \d+ runs/)).toBeVisible({ timeout: 60_000 });
     // Back and forward through the screens seen.
-    await nav(page, 'Performance');
-    await expect(page.getByRole('heading', { name: 'Performance', exact: true })).toBeVisible();
+    await nav(page, 'Fitness');
+    await expect(page.getByRole('heading', { name: 'Fitness', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByLabel('What the folder holds')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Forward' })).toBeEnabled();
     await page.getByRole('button', { name: 'Forward' }).click();
-    await expect(page.getByRole('heading', { name: 'Performance', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Fitness', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Forward' })).toBeDisabled();
     await page.getByRole('button', { name: 'Back' }).click();
 

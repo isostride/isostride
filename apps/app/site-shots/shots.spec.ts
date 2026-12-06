@@ -131,7 +131,7 @@ test('site shots', async ({ page }) => {
 
   for (const [tab, view] of [['load', 'form'], ['capacity', 'critical']]) {
     await page.goto(tab === 'overview' ? '/performance' : `/performance?tab=${tab}&view=${view}`);
-    await page.getByRole('heading', { name: 'Performance' }).waitFor({ timeout: 60_000 });
+    await page.getByRole('heading', { name: 'Fitness' }).waitFor({ timeout: 60_000 });
     await page.waitForTimeout(5000);
     if (view === 'critical') console.log(view + ':', ((await page.locator('.perf-widget').innerText().catch(() => '')) ?? '').replace(/\s+/g, ' ').slice(0, 300));
     await shot(page, view || 'performance');
@@ -139,7 +139,7 @@ test('site shots', async ({ page }) => {
 
   // The curve of the 90 days, by the model in use, with the bests on it.
   await page.goto('/performance?tab=capacity&view=efforts');
-  await page.getByRole('heading', { name: 'Performance' }).waitFor({ timeout: 60_000 });
+  await page.getByRole('heading', { name: 'Fitness' }).waitFor({ timeout: 60_000 });
   await page.locator('.chart-note[data-model]').first().waitFor({ timeout: 60_000 });
   await page.waitForTimeout(3000);
   await shot(page, 'curve');

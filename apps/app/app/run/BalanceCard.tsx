@@ -66,7 +66,7 @@ function BalanceCard({ run, folder }: { run: RunFile; folder: DataFolder }) {
     return out;
   }, [run, speed, power]);
   if (!loaded) return <p className="muted small" role="status">{t('Reading the critical speed of the 90 days before this run…')}</p>;
-  if (!lines.length) return <p className="chart-note">{t('No critical speed for this run yet: it takes bests of 2–20 minutes within 90 days that show all-out short efforts (Performance, Capacity).')}</p>;
+  if (!lines.length) return <p className="chart-note">{t('No critical speed for this run yet: it takes bests of 2–20 minutes within 90 days that show all-out short efforts (Fitness, Capacity).')}</p>;
 
   // Where the thresholds come from: the 90 days before the run, held from older bests, or the first one after it.
   const froms = [speed, power].filter((c): c is CriticalAt => c !== null).map((c) => c.from);

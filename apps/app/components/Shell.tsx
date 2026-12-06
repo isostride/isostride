@@ -80,7 +80,7 @@ const NAV = [
   { href: '/', label: msg('Log'), ico: ICONS.runs },
   { href: '/segments', label: msg('Segments'), ico: ICONS.blocks },
   { href: '/compare', label: msg('Compare'), ico: ICONS.analysis },
-  { href: '/performance', label: msg('Performance'), ico: ICONS.performance },
+  { href: '/performance', label: msg('Fitness'), ico: ICONS.performance },
   // At the bottom of the side menu ("na sam dol przenies settings").
   { href: '/settings', label: msg('Settings'), ico: ICONS.settings, end: true },
 ];
