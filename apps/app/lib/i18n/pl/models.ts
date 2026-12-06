@@ -5,7 +5,7 @@ export const MODELS: Dictionary = {
   'Lactate threshold heart rate': 'Tętno progu mleczanowego',
   'Aerobic threshold heart rate': 'Tętno progu tlenowego',
   'Body weight': 'Masa ciała',
-  'Fitness and body': 'Wydolność i ciało',
+  'Fitness and body': 'Kondycja i ciało',
   '% of LTHR': '% tętna progowego (LTHR)',
   LTHR: 'LTHR',
   'LT1 HR': 'HR LT1',
@@ -169,10 +169,10 @@ export const MODELS: Dictionary = {
   'Changes with the load model: {model}': 'Zmienia się wraz z modelem obciążenia: {model}',
 
   // The thresholds of the checks (Settings › Models).
-  'Saved · Performance judges by these now': 'Zapisano · Wydolność ocenia teraz według nich',
+  'Saved · Fitness judges by these now': 'Zapisano · Kondycja ocenia teraz według nich',
   'Thresholds of the checks': 'Progi sprawdzeń',
-  'The thresholds by which every "Why?" of Performance judges a model\'s assumptions: holds, in doubt or not. Empty: the default, beside each. Kept in your data folder.':
-    'Progi, według których każde „Dlaczego?” w Wydolności ocenia założenia modelu: spełnione, wątpliwe albo nie. Puste: wartość domyślna, podana obok. Zapisane w twoim folderze danych.',
+  'The thresholds by which every "Why?" of Fitness judges a model\'s assumptions: holds, in doubt or not. Empty: the default, beside each. Kept in your data folder.':
+    'Progi, według których każde „Dlaczego?” w Kondycji ocenia założenia modelu: spełnione, wątpliwe albo nie. Puste: wartość domyślna, podana obok. Zapisane w twoim folderze danych.',
   Defaults: 'Domyślne',
   'Out of range: {fields}.': 'Poza zakresem: {fields}.',
   'default {value} {unit}': 'domyślnie {value} {unit}',

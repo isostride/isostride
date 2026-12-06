@@ -136,7 +136,7 @@ export function PerformanceCard({ onSaved, onReady }: { onSaved?: () => void; on
       <div className="form-card-head">
         <div>
           <h2>{t('Performance model')}</h2>
-          <p className="muted small">{t('How the load of a run is counted, and the values the models rest on. The load model changes the views of Load and Response in')} <Link href="/performance?tab=load">{t('Performance')}</Link>{t(', marked by its name; Capacity and Aerobic do not depend on it.')}</p>
+          <p className="muted small">{t('How the load of a run is counted, and the values the models rest on. The load model changes the views of Load and Response in')} <Link href="/performance?tab=load">{t('Fitness')}</Link>{t(', marked by its name; Capacity and Aerobic do not depend on it.')}</p>
         </div>
         <span className="spacer" />
         {status && <span className="muted small" role="status">{status}</span>}

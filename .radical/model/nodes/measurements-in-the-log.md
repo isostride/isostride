@@ -32,3 +32,13 @@ A: "za duzo tekstu mam na mysli tekst na stronie nad przyciskiem demo"
 A: "czy demo jest kompatybilne z nowym spoosbem liczenia stref i meryk?"
 A: (no requirement) "wypchnij pr"
 A: (no requirement) "i zmerguj go jak juz przejdzie"
+A: (6 Dec 2026, after the merge) "gdzie najlepiej dac mozliwosc wglodu jak dane typu waga itp sie zmienialy w czasie?"
+Q: The model proposed a tab of the Performance screen beside Load, Capacity, Aerobic and Response (a fifth kind of evidence: what you measured of yourself), with views of the heart rates, the thresholds and the body, each value a step line with its entries marked, pinnable to the Dashboard; or, simpler, a third view of the Log.
+A: "ok daj w performance jako pomiary"
+A: "jesli chdozi o progi ... to wysweitkl ale zaznacz ze jest zmierzone albo wydedukowane z modelu ... np lactate threshold"
+A: "ok ale nazwa pomiary jest mylaca terz jak to nazwac?"
+Q: The model proposed "Physiology" (Polish "Fizjologia"), with "Runner" and "Parameters" as alternatives.
+A: "fizjologia  jest ok"
+A: "a cala kategoria peformance tez jest mylajac ... moze wszystkie zmienic na fizjology a ta zakladke dac jako metrics?"
+Q: The model advised against both: "Metrics" means the values of a run throughout the app (Settings › Metrics, Compare), and physiology covers one tab, not the load, the predictions or What if; it proposed keeping Performance (Wydolność), or "Fitness" (Polish "Kondycja") as the one umbrella that does not collide with another name of the app.
+A: "Fitness" / „Kondycja"

@@ -226,7 +226,7 @@ export function LoadWhatIfView({ runs, summaries, performance, unit, today }: { 
         </div>
         <div className="table-scroll">
           <table className="data whatif-table" aria-label={t('The weeks of the scenario')}>
-            <thead><tr><th>{t('Week')}</th><th className="num">{t('Share')}</th><th className="num">{t('Load')}</th><th className="num">{t('Fitness')}</th><th className="num">{t('Form after it')}</th><th className="num">{t('Acute:chronic')}</th><th className="num">{t('Ramp')}</th><th /></tr></thead>
+            <thead><tr><th>{t('Week')}</th><th className="num">{t('Share')}</th><th className="num">{t('Load')}</th><th className="num">{t('Fitness (CTL)')}</th><th className="num">{t('Form after it')}</th><th className="num">{t('Acute:chronic')}</th><th className="num">{t('Ramp')}</th><th /></tr></thead>
             <tbody>
               <tr className="muted"><td>{t('Today')}</td><td /><td /><td className="num tnum">{r.today ? number(Math.round(r.today.fitness)) : '–'}</td><td className="num tnum">{r.today ? signed(r.today.fitness - r.today.fatigue) : '–'}</td><td className="num tnum">{r.today?.acwr == null ? '–' : number(r.today.acwr, 2)}</td><td /><td /></tr>
               {r.weeks.map((w, i) => (

@@ -18,6 +18,7 @@ import { FormTab } from './FormTab';
 import { IntensityTab } from './IntensityTab';
 import { LoadTab } from './LoadTab';
 import { CriticalTab, PredictionsTab } from './MarkersTab';
+import { MeasuredTab } from './MeasuredTab';
 import { OverviewTab } from './OverviewTab';
 import { TABS, type Tab } from './structure';
 import { Vo2Tab } from './Vo2Tab';
@@ -104,6 +105,9 @@ export function Body({ tab: asked, view, embedded = false }: { tab: Tab; view: s
       case 'aerobic/efficiency': return <EfficiencyTab part="ef" runs={runs} summaries={summaries} maxHr={report.now.maxHr} today={today} at={at} />;
       case 'aerobic/decoupling': return <EfficiencyTab part="decoupling" runs={runs} summaries={summaries} maxHr={report.now.maxHr} today={today} at={at} />;
       case 'aerobic/vo2': return <Vo2Tab runs={runs} summaries={summaries} performance={settings.performance} today={today} at={at} measured={settings.measurements} />;
+      case 'measured/hr': return <MeasuredTab part="hr" runs={runs} summaries={summaries} settings={settings} today={today} at={at} />;
+      case 'measured/thresholds': return <MeasuredTab part="thresholds" runs={runs} summaries={summaries} settings={settings} today={today} at={at} />;
+      case 'measured/body': return <MeasuredTab part="body" runs={runs} summaries={summaries} settings={settings} today={today} at={at} />;
       case 'whatif/curve': return <CurveWhatIfView now={report.now} runs={runs} summaries={summaries} model={settings.performance.curve} />;
       case 'whatif/load': return <LoadWhatIfView runs={runs} summaries={summaries} performance={settings.performance} unit={unit} today={today} />;
       case 'response/hr': return <FittedTab criterion="hr" runs={runs} summaries={summaries} performance={settings.performance} days={days} today={today} at={at} />;
@@ -115,11 +119,13 @@ export function Body({ tab: asked, view, embedded = false }: { tab: Tab; view: s
   // to the data folder, so it stays the English one (the keys), whatever the language in use.
   /** the load model named in the line above the view: its checks do not name it again */
   const loadNoted = tab === 'load' || tab === 'response' || `${tab}/${shown.key}` === 'whatif/load';
+  const curveNoted = ['capacity/efforts', 'capacity/predictions', 'whatif/curve'].includes(`${tab}/${shown.key}`);
   return (
     <>
-      {/* The model in use at the left, the models' checks at the right, on one line (the runner's "w tej samej linii"). */}
-      <div className="view-notes">
-        {(['capacity/efforts', 'capacity/predictions', 'whatif/curve'].includes(`${tab}/${shown.key}`)) && (
+      {/* The model in use at the left, the models' checks at the right, on one line (the runner's "w tej samej linii");
+          nothing over a view of no model (the measurements). */}
+      {(shown.models.length > 0 || loadNoted || curveNoted) && <div className="view-notes">
+        {curveNoted && (
           // Short, as the load's (the runner's "mozesz mi je skrocic"): what it says in full when pointed at.
           <p className="load-using muted small" role="note" aria-label={t('Curve model in use')} title={t('The curve of your bests and the predicted times come from {model}.', { model: curveName })}>
             {t('Curve by')} <span className="by-load">{curveName}</span> · <Link href="/settings?tab=models">{t('Change it in Settings →')}</Link>
@@ -132,8 +138,8 @@ export function Body({ tab: asked, view, embedded = false }: { tab: Tab; view: s
             {t('Load by')} <span className="by-load">{byLoad.name}</span> · <Link href="/settings?tab=models">{t('Change it in Settings →')}</Link>
           </p>
         )}
-        <WhyBar key={`${tab}/${shown.key}`} models={shown.models} by={by} byLoad={loadNoted ? undefined : byLoad} />
-      </div>
+        {shown.models.length > 0 && <WhyBar key={`${tab}/${shown.key}`} models={shown.models} by={by} byLoad={loadNoted ? undefined : byLoad} />}
+      </div>}
       <Expandable className="pin-host perf-widget" title={`${t(TABS.find((tb) => tb.key === tab)!.name)} · ${t(shown.name)}`}>
         {/* A scenario lives in the link, so it is no widget of the Dashboard. */}
         {tab !== 'whatif' && <PinButton folder={folder} kind="perf" target={`${tab}/${shown.key}`} name={`${TABS.find((tb) => tb.key === tab)!.name} · ${shown.name}`} />}

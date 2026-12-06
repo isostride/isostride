@@ -157,8 +157,8 @@ test.describe('Non-blocking processing', () => {
     await expect(page.getByText(/^Importing · \d+ \/ /)).toBeVisible();
     // While the worker imports, another screen opens at once.
     const t0 = Date.now();
-    await page.locator('.sidebar').getByRole('link', { name: /Performance$/ }).click();
-    await expect(page.getByRole('heading', { name: 'Performance', exact: true })).toBeVisible();
+    await page.locator('.sidebar').getByRole('link', { name: /Fitness$/ }).click();
+    await expect(page.getByRole('heading', { name: 'Fitness', exact: true })).toBeVisible();
     expect(Date.now() - t0).toBeLessThan(2000);
     // The import finished in the background.
     await expect(async () => {

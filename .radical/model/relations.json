@@ -1437,6 +1437,12 @@
     "targetId": "599b3f04-be13-49e5-bcba-032b2680a58e"
   },
   {
+    "id": "2230643f-255c-42da-9b31-cc3552277b56",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "3cdc4ca5-0120-45fe-a400-25308f120395"
+  },
+  {
     "cardinality": "many",
     "description": "the runs that pass the segment",
     "id": "22aed7d0-4916-4e1d-a0cf-fc916556029f",
@@ -2120,6 +2126,13 @@
     "targetId": "2b61dfcd-5b1d-4162-be5d-353933843c37"
   },
   {
+    "id": "339a0d20-1258-4789-8be1-d300613f230e",
+    "quote": "gdzie najlepiej dac mozliwosc wglodu jak dane typu waga itp sie zmienialy w czasie?\nok daj w performance jako pomiary\njesli chdozi o progi ... to wysweitkl ale zaznacz ze jest zmierzone albo wydedukowane z modelu ... np lactate threshold\nok ale nazwa pomiary jest mylaca terz jak to nazwac?\nfizjologia  jest ok",
+    "relationType": "derives",
+    "sourceId": "3cdc4ca5-0120-45fe-a400-25308f120395",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
+  },
+  {
     "id": "33b3e066-08d4-4d17-afc4-c2a4ea78a75c",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -2612,6 +2625,13 @@
     "relationType": "satisfies",
     "sourceId": "244fc1c2-dda7-40cd-ab1e-27a047cccdc1",
     "targetId": "2bdfee86-5b8d-4650-a0b1-f547bf6df2f4"
+  },
+  {
+    "id": "412dbba6-5319-454e-b88e-3b1d9b62c0aa",
+    "quote": "a cala kategoria peformance tez jest mylajac ... moze wszystkie zmienic na fizjology a ta zakladke dac jako metrics?\nFitness\" / „Kondycja",
+    "relationType": "derives",
+    "sourceId": "eb1f0fcc-9d2d-4c0b-9bba-b2e5974ed29c",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
   },
   {
     "id": "4141078e-0fed-4aaf-8f24-67508c535372",
@@ -4036,6 +4056,12 @@
     "relationType": "derives",
     "sourceId": "edf14cec-c720-4d6e-b09b-f2ad6d867283",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "69492057-25e5-41f2-a06a-9981f9043010",
+    "relationType": "satisfies",
+    "sourceId": "340e82f0-6223-4f6f-85eb-5418fff8ddec",
+    "targetId": "3cdc4ca5-0120-45fe-a400-25308f120395"
   },
   {
     "id": "694a559f-d5e4-4e8a-9f58-507244513f3b",
@@ -6518,6 +6544,12 @@
     "targetId": "b4b221e2-9bf4-4166-b055-d255f8e0b444"
   },
   {
+    "id": "ab6d59c4-8cf0-48e7-a4d4-4cd0ec8dda06",
+    "relationType": "verifies",
+    "sourceId": "50b18f87-79cf-4172-8949-fc7204602c44",
+    "targetId": "3cdc4ca5-0120-45fe-a400-25308f120395"
+  },
+  {
     "id": "ab726e4e-8b0c-47e0-b048-f6ece38f3ef1",
     "relationType": "illustrates",
     "sourceId": "3326b1ec-d31e-42a2-8e92-81f30f7ec6ef",
@@ -8737,6 +8769,12 @@
     "relationType": "implements",
     "sourceId": "d7d1886c-0eda-4086-931c-fe3a0b2be1d9",
     "targetId": "839d8289-93cd-4d39-9e0b-4c96b2d659f9"
+  },
+  {
+    "id": "e621d036-6194-4781-8d13-27d9937168f8",
+    "relationType": "verifies",
+    "sourceId": "50b18f87-79cf-4172-8949-fc7204602c44",
+    "targetId": "70862baf-3a94-4a8b-a51a-590bb1cfa605"
   },
   {
     "id": "e62b0565-9c0f-4ef1-b9c3-94c12490d623",

@@ -16,7 +16,7 @@ const shown = (v: number, scale: number) => number(Math.round(v * scale * 100) /
  * The thresholds of the models' checks, set by the runner (the runner's "tak" to "Chcesz, żeby te
  * progi (np. 80 % biegów z pasem) dało się ustawiać w Settings?"; requirement "Thresholds of the
  * models"): each in its unit, its default beside it, empty for the default; saved in the data folder
- * with the performance model, so every "Why?" of Performance judges by them.
+ * with the performance model, so every "Why?" of Fitness judges by them.
  */
 export function ModelsCard() {
   const { folder } = useOpenFolder();
@@ -58,7 +58,7 @@ export function ModelsCard() {
     await writeSettings(folder, { schemaVersion: 1, ...(s.defaults ? {} : { zones: s.zones }), performance: { ...s.performance, thresholds } });
     setSaved(key(texts));
     setBase(texts);
-    setStatus(t('Saved · Performance judges by these now'));
+    setStatus(t('Saved · Fitness judges by these now'));
   };
 
   return (
@@ -66,7 +66,7 @@ export function ModelsCard() {
       <div className="form-card-head">
         <div>
           <h2>{t('Thresholds of the checks')}</h2>
-          <p className="muted small">{t(`The thresholds by which every "Why?" of Performance judges a model's assumptions: holds, in doubt or not. Empty: the default, beside each. Kept in your data folder.`)}</p>
+          <p className="muted small">{t(`The thresholds by which every "Why?" of Fitness judges a model's assumptions: holds, in doubt or not. Empty: the default, beside each. Kept in your data folder.`)}</p>
         </div>
         <span className="spacer" />
         {Object.values(texts).some((v) => v.trim()) && <button type="button" className="btn" onClick={() => { setTexts({}); setStatus(null); }}>{t('Defaults')}</button>}

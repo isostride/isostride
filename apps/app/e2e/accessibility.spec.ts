@@ -21,7 +21,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       await page.emulateMedia({ colorScheme: scheme });
       if (scheme === 'light') await setUpWithBlock(page);
       else await page.reload();
-      for (const screen of ['Dashboard', 'Log', 'Compare', 'Performance', 'Settings']) {
+      for (const screen of ['Dashboard', 'Log', 'Compare', 'Fitness', 'Settings']) {
         await nav(page, screen);
         await page.getByRole('heading', { level: 1, name: screen }).waitFor();
         await page.waitForTimeout(200);
@@ -47,13 +47,13 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       await page.getByRole('img', { name: / against / }).first().waitFor();
       found.push(...(await serious(page, `Compare · Relation (${scheme})`)));
       // Performance: its overview, every view of every group, and the settings.
-      await nav(page, 'Performance');
+      await nav(page, 'Fitness');
       await page.locator('.map-node[data-model]').first().waitFor({ timeout: 60_000 });
-      found.push(...(await serious(page, `Performance · Overview (${scheme})`)));
+      found.push(...(await serious(page, `Fitness · Overview (${scheme})`)));
       // With a model's "Why?" open: its assumptions, what it rests on, how to read it.
       await page.locator('.map-node[data-model="efforts"]').getByRole('button', { name: /^Why\?/ }).click();
       await page.getByRole('region', { name: /^Why:/ }).waitFor();
-      found.push(...(await serious(page, `Performance · Why (${scheme})`)));
+      found.push(...(await serious(page, `Fitness · Why (${scheme})`)));
       await page.keyboard.press('Escape');
       for (const [tab, views] of [['Load', ['Form', 'Weekly load', 'Intensity']], ['Capacity', ['Best efforts', 'Critical speed and power', 'Predictions and VDOT']], ['Aerobic', ['Efficiency', 'Decoupling', 'VO2max from heart rate']], ['Response', ['On VO2max from heart rate', 'On VDOT']], ['What if', ['An effort', 'Weeks of load']]] as const) {
         await page.getByRole('tab', { name: tab, exact: true }).click();
@@ -61,7 +61,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
           await page.getByRole('radio', { name: view, exact: true }).click();
           await page.getByRole('group', { name: 'How far to trust this' }).waitFor();
           await page.waitForTimeout(200);
-          found.push(...(await serious(page, `Performance · ${tab} · ${view} (${scheme})`)));
+          found.push(...(await serious(page, `Fitness · ${tab} · ${view} (${scheme})`)));
         }
       }
       await nav(page, 'Settings');

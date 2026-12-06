@@ -16,7 +16,7 @@ describe('Site in plain statements', () => {
     // The heading says what it is; the sections, in their order.
     expect(en.hero.h1).toBe('IsoStride is an open platform for analysing your running training.');
     expect(home).toContain('<span className="wordmark">IsoStride</span>');
-    expect([en.why.h2, en.local.h2, en.metrics.h2, en.models.h2, en.log.h2, en.open.h2, en.start.h2]).toEqual(['Why it exists', 'Local and open source', 'Analysis of metrics', 'Performance models', 'Training log', 'An open platform', 'Getting started']);
+    expect([en.why.h2, en.local.h2, en.metrics.h2, en.models.h2, en.log.h2, en.open.h2, en.start.h2]).toEqual(['Why it exists', 'Local and open source', 'Analysis of metrics', 'Fitness models', 'Training log', 'An open platform', 'Getting started']);
     // Why: training logs with limited analysis, few open tools; analysis first, a log beside it (no plan, no feed).
     expect(text).toMatch(/Most running apps are training logs\./);
     expect(text).toMatch(/Their tools for analysing and comparing the data are limited\./);
@@ -61,7 +61,7 @@ describe('Site in plain statements', () => {
     const shape = (c: typeof en) => [c.nav.length, c.why.paragraphs.length, c.local.qa.length, c.metrics.rows.length, c.metrics.shots.map(([n]) => n), c.models.rows.length, c.models.shots.map(([n]) => n), c.log.rows.length, c.log.shots.map(([n]) => n), c.open.rows.length, c.start.steps.length];
     expect(shape(pl)).toEqual(shape(en));
     expect(pl.hero.h1).toBe('IsoStride: otwarta platforma do analizy treningu biegowego.');
-    expect([pl.why.h2, pl.local.h2, pl.metrics.h2, pl.models.h2, pl.log.h2, pl.open.h2, pl.start.h2]).toEqual(['Dlaczego IsoStride', 'Dane zostają u Ciebie', 'Analiza metryk', 'Modele wydolności', 'Dziennik treningowy', 'Otwarty kod, otwarta platforma', 'Jak zacząć']);
+    expect([pl.why.h2, pl.local.h2, pl.metrics.h2, pl.models.h2, pl.log.h2, pl.open.h2, pl.start.h2]).toEqual(['Dlaczego IsoStride', 'Dane zostają u Ciebie', 'Analiza metryk', 'Modele kondycji', 'Dziennik treningowy', 'Otwarty kod, otwarta platforma', 'Jak zacząć']);
     // Its screenshots are of the app in Polish, each there (apps/site/public/shots/pl).
     for (const s of ['dashboard', ...pl.metrics.shots.map(([n]) => n), ...pl.models.shots.map(([n]) => n), ...pl.log.shots.map(([n]) => n)]) expect(fs.existsSync(path.join(SITE, 'public/shots/pl', `${s}.webp`)), s).toBe(true);
     // No English sentence left in the Polish page.

@@ -111,7 +111,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
         { group: 'Screens', glyph: 'runs', label: msg('Log'), hint: msg('Calendar and list of your runs and measurements'), run: go('/') },
         { group: 'Screens', glyph: 'block', label: msg('Segments'), hint: msg('Every segment, its efforts, new ones'), run: go('/segments') },
         { group: 'Screens', glyph: 'analysis', label: msg('Compare'), hint: msg('Trends, efforts, A/B and curves'), run: go('/compare') },
-        { group: 'Screens', glyph: 'performance', label: msg('Performance'), hint: msg('The map of the models'), run: go('/performance') },
+        { group: 'Screens', glyph: 'performance', label: msg('Fitness'), hint: msg('The map of the models'), run: go('/performance') },
         { group: 'Screens', glyph: 'settings', label: msg('Settings'), hint: msg('Zones, gear, tags, display'), run: go('/settings') },
         { group: 'Screens', glyph: 'import', label: msg('Data'), hint: msg('The folder, recompute, another folder, integrations'), run: go('/settings') },
         { group: 'Screens', glyph: 'ab', label: msg('A/B comparison'), hint: msg('Compare'), run: go('/compare') },

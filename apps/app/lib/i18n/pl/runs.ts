@@ -374,5 +374,5 @@ export const RUNS: Dictionary = {
   'D′ balance': 'Bilans D′',
   'How much of the reserve above your critical speed (D′) is left through the run': 'Ile rezerwy ponad twoją prędkością krytyczną (D′) zostaje w trakcie biegu',
   'Reading the critical speed of the 90 days before this run…': 'Wczytuję prędkość krytyczną z 90 dni przed tym biegiem…',
-  'No critical speed for this run yet: it takes bests of 2–20 minutes within 90 days that show all-out short efforts (Performance, Capacity).': 'Brak prędkości krytycznej dla tego biegu: potrzeba najlepszych wyników 2–20 minut z 90 dni, pokazujących krótkie wysiłki na maksa (Wydolność, Możliwości).',
+  'No critical speed for this run yet: it takes bests of 2–20 minutes within 90 days that show all-out short efforts (Fitness, Capacity).': 'Brak prędkości krytycznej dla tego biegu: potrzeba najlepszych wyników 2–20 minut z 90 dni, pokazujących krótkie wysiłki na maksa (Kondycja, Możliwości).',
 };

@@ -283,7 +283,7 @@ test.describe('Every block on one screen', () => {
     await page.getByLabel('Tile', { exact: true }).selectOption({ label: 'A segment' });
     await page.getByLabel('Which').selectOption({ label: segName });
     await page.getByRole('button', { name: 'Add', exact: true }).click();
-    await page.getByLabel('Tile', { exact: true }).selectOption({ label: 'A model of Performance' });
+    await page.getByLabel('Tile', { exact: true }).selectOption({ label: 'A model of Fitness' });
     await page.getByLabel('Which').selectOption({ label: 'VO2max as VDOT' });
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Move Last run up' }).click();

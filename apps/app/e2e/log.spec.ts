@@ -81,5 +81,27 @@ test.describe('Measurements in the Log', () => {
     await expect(rest).toContainText('59 bpm');
     await expect(rest).toContainText('since Nov 9, 2026');
     await expect(page.getByRole('group', { name: 'Maximum heart rate' })).toContainText('190 bpm');
+
+    // Performance › Physiology: the values measured over time, beside the other kinds of evidence ("ok daj w performance
+    // jako pomiary"): the heart rates as lines that hold from entry to entry, the value now and since when; a view with
+    // nothing measured leads to the Log.
+    await nav(page, 'Fitness');
+    await page.getByRole('tab', { name: 'Physiology' }).click();
+    const measured = page.getByRole('region', { name: 'Physiology' });
+    const now = measured.getByLabel('Measured now');
+    await expect(now).toContainText('Resting heart rate59 bpmmeasured · since Nov 9, 2026');
+    await expect(now).toContainText('Maximum heart rate190 bpmmeasured · since Nov 9, 2026');
+    // A value not measured is the model's, and said so ("zaznacz ze jest zmierzone albo wydedukowane z modelu"): the lactate thresholds as Seiler's shares of the maximum.
+    await expect(now.locator('[data-origin="model"]')).toHaveText(['Lactate threshold heart rate165 bpmfrom the model87 % of your maximum heart rate (Seiler)', 'Aerobic threshold heart rate156 bpmfrom the model82 % of your maximum heart rate (Seiler)']);
+    await expect(measured.getByRole('img', { name: 'Heart rates over time' })).toBeVisible();
+    await measured.getByRole('radio', { name: 'Thresholds' }).click();
+    await expect(measured.getByLabel('Measured now').locator('[data-origin="measured"]')).toHaveCount(0);
+    await expect(measured.getByLabel('Measured now').locator('[data-origin="model"]').first()).toContainText('from the model');
+    await expect(measured.getByRole('img', { name: 'Lactate thresholds over time' })).toBeVisible();
+    // Body: no weight measured, and VO2max as the heart rate model gives it, dashed.
+    await measured.getByRole('radio', { name: 'Body' }).click();
+    await expect(measured.getByLabel('Measured now').locator('[data-origin="model"]')).toHaveText([/^VO2max\d+\.\d ml\/kg\/minfrom the modelVO2max from heart rate · 28-day median$/]);
+    await expect(measured.getByRole('img', { name: 'VO2max over time' })).toBeVisible();
+    await expect(measured.locator('polyline.tc-line.tc-vo2hr')).toHaveAttribute('stroke-dasharray', '5 4');
   });
 });

@@ -165,7 +165,7 @@ export function DashboardPage() {
             return frame(tile.id, perfKnown(tile.ref) ? perfName(tile.ref) : tile.name ?? perfName(tile.ref), (
               <div className="dash-perf">
                 <PerformanceView tab={tab as Tab} view={view} embedded />
-                <Link className="row-open" href={performanceHref(tab, view)}>{t('Performance →')}</Link>
+                <Link className="row-open" href={performanceHref(tab, view)}>{t('Fitness →')}</Link>
               </div>
             ), true);
           }
@@ -361,7 +361,7 @@ function perfName(ref: string, shown = true): string {
   const tr = (s: string) => (shown ? t(s) : s);
   const found = TABS.find((x) => x.key === tab);
   const viewName = found?.views.find((v) => v.key === view)?.name;
-  return `${found ? tr(found.name) : tr('Performance')} · ${viewName ? tr(viewName) : view}`;
+  return `${found ? tr(found.name) : tr('Fitness')} · ${viewName ? tr(viewName) : view}`;
 }
 /** Whether Performance still has the view of a tile ("load/form"). */
 const perfKnown = (ref: string) => { const [tab, view] = ref.split('/'); return !!TABS.find((x) => x.key === tab)?.views.some((v) => v.key === view); };
@@ -460,7 +460,7 @@ function FormTile({ runs, fitnessDays, fatigueDays }: { runs: IndexedRun[]; fitn
       <div className="dash-hero">
         <p className="dash-hero-value"><b>{signed(now.form)}</b> {t('form')}</p>
         <dl className="dash-stats">
-          <div><dt>{t('Fitness')}</dt><dd className="tnum">{number(Math.round(now.fitness))} <Change value={Math.round(now.fitness) - Math.round(before.fitness)} /></dd></div>
+          <div><dt>{t('Fitness (CTL)')}</dt><dd className="tnum">{number(Math.round(now.fitness))} <Change value={Math.round(now.fitness) - Math.round(before.fitness)} /></dd></div>
           <div><dt>{t('Fatigue')}</dt><dd className="tnum">{number(Math.round(now.fatigue))} <Change value={Math.round(now.fatigue) - Math.round(before.fatigue)} /></dd></div>
         </dl>
       </div>
@@ -490,7 +490,7 @@ function FormTile({ runs, fitnessDays, fatigueDays }: { runs: IndexedRun[]; fitn
           </div>
         )}
       </div>
-      <Link className="row-open" href="/performance?tab=load&view=form">{t('Performance →')}</Link>
+      <Link className="row-open" href="/performance?tab=load&view=form">{t('Fitness →')}</Link>
     </div>
   );
 }

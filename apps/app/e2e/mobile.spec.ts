@@ -81,7 +81,7 @@ test.describe('Layout that fits a phone', () => {
 
     // The screens are a tab bar floating at the bottom of the screen, each tab large enough for a finger; a slim bar at the top.
     const tabs = page.getByRole('navigation', { name: 'Screens' });
-    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Segments', 'Compare', 'Performance', 'Settings']);
+    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Segments', 'Compare', 'Fitness', 'Settings']);
     // On a phone the menu is a bar of its screens: no facts under them, no week.
     await expect(page.locator('.nav-sub').first()).toBeHidden();
     const bar = (await tabs.boundingBox())!;
@@ -171,20 +171,20 @@ test.describe('Layout that fits a phone', () => {
     await page.keyboard.press('Escape');
 
     // Performance: the overview, every view, a "Why?" open.
-    await nav(page, 'Performance');
+    await nav(page, 'Fitness');
     await page.locator('.map-node[data-model]').first().waitFor({ timeout: 60_000 });
     // The map of the models reads down the screen: every model's card the width of the map.
     const cards = await page.locator('.map-node[data-model]').evaluateAll((ns) => ns.map((n) => Math.round(n.getBoundingClientRect().width)));
     expect(new Set(cards).size).toBe(1);
     await page.locator('.map-node[data-model="efforts"]').getByRole('button', { name: /^Why\?/ }).click();
-    await check('Performance · Overview', true);
+    await check('Fitness · Overview', true);
     await page.keyboard.press('Escape');
     for (const [tab, views] of [['Load', ['Form', 'Weekly load', 'Intensity']], ['Capacity', ['Best efforts', 'Critical speed and power', 'Predictions and VDOT']], ['Aerobic', ['Efficiency', 'Decoupling', 'VO2max from heart rate']], ['Response', ['On VO2max from heart rate', 'On VDOT']], ['What if', ['An effort', 'Weeks of load']]] as const) {
       await page.getByRole('tab', { name: tab, exact: true }).click();
       for (const view of views) {
         await page.getByRole('radio', { name: view, exact: true }).click();
         await page.getByRole('group', { name: 'How far to trust this' }).waitFor();
-        await check(`Performance · ${tab} · ${view}`);
+        await check(`Fitness · ${tab} · ${view}`);
       }
     }
 
