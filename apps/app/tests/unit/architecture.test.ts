@@ -96,6 +96,17 @@ function codeFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? codeFiles(path.join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(dir, e.name)] : []));
 }
 
+/** The lines of the app's own code, the registry left out, read from the disk once (as the parts above). */
+let codeLines: { file: string; line: string; at: number }[] = [];
+beforeAll(() => {
+  const registry = path.join(ROOT, 'lib/blocks/dimensions.ts');
+  codeLines = ['app', 'components', 'lib', 'workers']
+    .filter((dir) => fs.existsSync(path.join(ROOT, dir)))
+    .flatMap((dir) => codeFiles(path.join(ROOT, dir)))
+    .filter((file) => file !== registry)
+    .flatMap((file) => fs.readFileSync(file, 'utf8').split('\n').map((line, i) => ({ file: path.relative(ROOT, file), line, at: i + 1 })));
+});
+
 /**
  * ADR "OLAP over flat facts": the dimensions a rule chooses its runs by are read and written through one
  * registry (lib/blocks/dimensions), so a new dimension is one entry. A filter's predicate reached by its
@@ -104,18 +115,8 @@ function codeFiles(dir: string): string[] {
  */
 describe('Dimensions from one registry', () => {
   it('No dimension read outside the registry', async () => {
-    const registry = path.join(ROOT, 'lib/blocks/dimensions.ts');
     const direct = [/[\w)\]]\??\.by\??\.(?!entries\b|values\b|keys\b)[A-Za-z_$]/, /[\w)\]]\??\.by\??\.?\[\s*['"`]/, /\bby:\s*\{\s*['"`]?[\w:$-]+['"`]?\??:\s*\{\s*(in|min|max|contains)\b/];
-    const found: string[] = [];
-    for (const dir of ['app', 'components', 'lib', 'workers']) {
-      if (!fs.existsSync(path.join(ROOT, dir))) continue;
-      for (const file of codeFiles(path.join(ROOT, dir))) {
-        if (file === registry) continue;
-        fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-          if (direct.some((re) => re.test(line))) found.push(`${path.relative(ROOT, file)}:${i + 1}: ${line.trim()}`);
-        });
-      }
-    }
+    const found = codeLines.filter(({ line }) => direct.some((re) => re.test(line))).map(({ file, line, at }) => `${file}:${at}: ${line.trim()}`);
     await recordMeasure('dimensionsOutsideRegistry', found.length);
     expect(found).toEqual([]);
   });
