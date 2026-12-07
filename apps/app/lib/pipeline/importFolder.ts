@@ -5,6 +5,7 @@ import { PATHS, markRunsNew, readJson, readManifest, writeManifest, type DataFol
 import type { IndexedRun, RunsIndex } from '@/lib/kernel';
 import { bumpStamp } from './cache';
 import { importRuns, type ImportOptions, type ImportReport } from '@/lib/ingest';
+import { readSettings } from '@/lib/settings';
 
 /**
  * The whole import (spec data flow steps 1–5): new FIT files become runs, then the
@@ -12,7 +13,8 @@ import { importRuns, type ImportOptions, type ImportReport } from '@/lib/ingest'
  */
 export async function importFolder(folder: DataFolder, opts: ImportOptions = {}): Promise<ImportReport> {
   const before = (await readJson<RunsIndex>(folder, PATHS.runsIndex))?.runs.length ?? 0;
-  const report = await importRuns(folder, opts);
+  // The foot pod's correction as set in Settings (requirement "Foot pod correction in Settings").
+  const report = await importRuns(folder, { podCorrection: (await readSettings(folder)).podCorrection === true, ...opts });
   // The runs added to a folder that held runs before are new to the runner (requirement "New runs
   // marked new"); at the first import every run would be.
   if (before > 0) await markRunsNew(folder, addedRuns(report));

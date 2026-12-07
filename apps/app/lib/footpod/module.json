@@ -1,0 +1,9 @@
+{
+  "$comment": "Parts this part may import, each through its index (ADR \"Declared dependencies only\"); runs: main thread, worker or both.",
+  "uses": [
+    "lib/geo",
+    "lib/kernel",
+    "lib/stats"
+  ],
+  "runs": "both"
+}

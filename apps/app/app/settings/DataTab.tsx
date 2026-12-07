@@ -9,6 +9,7 @@ import { dateText, number, t, tn } from '@/lib/i18n';
 import { ALGORITHM_VERSION, type RunsIndex } from '@/lib/kernel';
 import type { CorosConnection } from '@/lib/coros';
 import { COROS_KEY, CorosCard } from './CorosCard';
+import { FootpodCard } from './FootpodCard';
 
 /** A job of the screen and of the import by itself, whose progress and outcome it shows. */
 type Job = 'import' | 'recompute';
@@ -81,8 +82,8 @@ export function DataTab() {
   }, [read]);
 
   const [confirmDialog, confirm] = useConfirm();
-  const run = useCallback(async (kind: Job) => {
-    if (kind === 'recompute' && !(await confirm({ title: t('Recompute everything?'), message: t('All derived data are rebuilt from the FIT files. Your gear, tags and segments stay as they are.'), confirm: t('Recompute') }))) return;
+  const run = useCallback(async (kind: Job, ask = true) => {
+    if (kind === 'recompute' && ask && !(await confirm({ title: t('Recompute everything?'), message: t('All derived data are rebuilt from the FIT files. Your gear, tags and segments stay as they are.'), confirm: t('Recompute') }))) return;
     // What it did, as a notice at the bottom right (components/notify), as an import's.
     try {
       const done = await runInWorker(kind, handle);
@@ -188,6 +189,9 @@ export function DataTab() {
           </section>
         </details>
       </section>
+
+      {/* The foot pod's accuracy and its correction, which rebuilds the runs (requirement "Foot pod correction in Settings"). */}
+      <FootpodCard busy={busy} rebuild={async () => { await run('recompute', false); await read(); }} />
 
       {/* The sources the runs can come from besides the folder itself ("w data ... wyszczegolni sekcje integracje ... i tam daj coros"). */}
       <section className="integrations" aria-labelledby="integrations-title">

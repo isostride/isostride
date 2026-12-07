@@ -82,6 +82,8 @@ export const PATHS = {
   blocksCache: '.isostride/derived/blocks-cache.json',
   /** every metric the folder's runs hold, with its name and unit (ADR "Metrics from the file") */
   metrics: '.isostride/derived/metrics.json',
+  /** what each run's straight GPS stretches say of its foot pod, and whether the runs were corrected by it (lib/footpod) */
+  footpod: '.isostride/derived/footpod.json',
   segments: '.isostride/derived/segments.json',
   blockInstances: '.isostride/derived/block-instances.json',
   dayState: '.isostride/derived/day-state.json',

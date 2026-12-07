@@ -1766,6 +1766,12 @@
     "targetId": "66c08f28-2ad0-47c0-be7c-2854c56e3145"
   },
   {
+    "id": "2a4f4ad3-d4ff-489a-8884-7e748987fe21",
+    "relationType": "satisfies",
+    "sourceId": "56760cbc-efdb-4b29-a8d7-8d31e99d6377",
+    "targetId": "7eecea5b-36f5-4a79-9cf2-deede6425659"
+  },
+  {
     "id": "2a807440-ba27-44f5-92ea-b0aac47b819b",
     "relationType": "presented-by",
     "sourceId": "22c09ac4-050d-4fe3-b0e2-eedd9b8a51a3",
@@ -1850,6 +1856,12 @@
     "relationType": "constrains",
     "sourceId": "a5a56b28-2ba1-46be-8b29-9d87439949a9",
     "targetId": "a694fdc9-58ad-462b-a996-c49812b6da79"
+  },
+  {
+    "id": "2c07abb1-c88e-4147-9813-0c8935b7a32c",
+    "relationType": "verifies",
+    "sourceId": "72baf9cc-bd5f-400d-8814-289583c53228",
+    "targetId": "1816d998-5225-4744-b25c-3d99e28a52d0"
   },
   {
     "id": "2c242439-04ca-4d8d-94aa-8dd744e0e949",
@@ -2091,6 +2103,13 @@
     "relationType": "verifies",
     "sourceId": "3828b443-8b56-40b5-b1d9-11cc7e92ba6b",
     "targetId": "c9bfc538-85b3-4df2-8fa4-cf33ae76f68d"
+  },
+  {
+    "id": "31ea0720-65c3-4a78-b284-3556784f459c",
+    "quote": "czy inne metryki tez sa zalezne ? dlugosc kroku ?",
+    "relationType": "derives",
+    "sourceId": "2ee3504e-ad1a-42f2-98f9-985b99467d46",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "32085fb0-17bd-480f-8ab3-4fc695c15c61",
@@ -3152,6 +3171,13 @@
     "targetId": "a2084606-fba4-4417-b655-ea825c6a19fb"
   },
   {
+    "id": "4cac6582-9602-4646-9afd-8c2df6a2e7e0",
+    "quote": "straszna inforamacje ... okazuje sie ze stryd zawyza a z niego mam predkosc, dystans i inne metryki .... chce abys oprcowal algorytm ktory ocenia dokladnosc stryda w kontkesicie kazdego biegu i daje mozliwosc w settings aby przeliczac wszystkie metryki wzgledem pooprawnych danych",
+    "relationType": "derives",
+    "sourceId": "2ee3504e-ad1a-42f2-98f9-985b99467d46",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
+  },
+  {
     "id": "4ce58e5a-dac8-40ad-ae23-d2b1a91d6d06",
     "quote": "albo zamiast expand daj ikonke full screen",
     "relationType": "derives",
@@ -3684,6 +3710,12 @@
     "targetId": "84a81738-ab66-4624-bec0-3b893f7e7939"
   },
   {
+    "id": "5dc4a757-7888-4079-8351-6abfeb2c3fb7",
+    "relationType": "satisfies",
+    "sourceId": "56760cbc-efdb-4b29-a8d7-8d31e99d6377",
+    "targetId": "2ee3504e-ad1a-42f2-98f9-985b99467d46"
+  },
+  {
     "id": "5e127702-23cc-447e-ad3b-886b0a619909",
     "relationType": "illustrates",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
@@ -4124,6 +4156,12 @@
     "relationType": "verifies",
     "sourceId": "12c280f2-b83b-49fd-a069-3637f956a990",
     "targetId": "f266c9f7-6a1e-4cb1-85d6-66de049e38e4"
+  },
+  {
+    "id": "6a869d6c-8f33-47a7-a73f-f0624d4f6b5a",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "2ee3504e-ad1a-42f2-98f9-985b99467d46"
   },
   {
     "id": "6ac2fe62-d87f-4394-9dff-775880d1d6e1",
@@ -5133,6 +5171,12 @@
     "targetId": "45572cbe-87cb-4089-ae6d-83edb67bb724"
   },
   {
+    "id": "8346ead2-c636-410c-9f08-f391030945a0",
+    "relationType": "verifies",
+    "sourceId": "e8f4a267-89f0-4ee0-ad1c-6a1ea6a519c3",
+    "targetId": "7eecea5b-36f5-4a79-9cf2-deede6425659"
+  },
+  {
     "id": "83a782e5-a712-4898-88e1-5d0d5d4c0a7c",
     "relationType": "illustrates",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
@@ -5149,6 +5193,12 @@
     "relationType": "illustrates",
     "sourceId": "c6d5b5bc-63e5-4e1d-b3e0-9f4b74617881",
     "targetId": "398fc27a-5680-40ee-a73f-6d2fba9f980f"
+  },
+  {
+    "id": "8440a6c4-94f0-4c22-9b43-cd25fbb524a6",
+    "relationType": "implements",
+    "sourceId": "96a77bac-c304-4b2d-a1c5-44582ecc8c12",
+    "targetId": "f9e297e2-91fa-46cb-baa9-e11d16cf07ad"
   },
   {
     "id": "8446471a-f8ac-48fb-85fc-2454016abe4d",
@@ -5878,6 +5928,13 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "d7bcb3de-7535-41db-a527-7363f721026a"
+  },
+  {
+    "id": "9763e3a3-1e50-47f6-8d00-ae88e3be7240",
+    "quote": "chce abys oprcowal algorytm ktory ocenia dokladnosc stryda w kontkesicie kazdego biegu\nGPS zegarka (Rekomendowane)\nZależna od tempa (Rekomendowane)",
+    "relationType": "derives",
+    "sourceId": "7eecea5b-36f5-4a79-9cf2-deede6425659",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "977c1b90-53a3-49a5-bd4d-b2ea342b5622",
@@ -6656,6 +6713,12 @@
     "targetId": "0e952c97-92a0-4037-846e-9154619a2261"
   },
   {
+    "id": "acc358fb-3d04-47ef-8f89-0cce582fe24c",
+    "relationType": "verifies",
+    "sourceId": "9ec40e0e-0d75-463b-9ae7-40d4255c1703",
+    "targetId": "2ee3504e-ad1a-42f2-98f9-985b99467d46"
+  },
+  {
     "id": "acd31c2a-c57d-4bf0-9ba1-00ac04e03b95",
     "relationType": "illustrates",
     "sourceId": "e6e9ebc2-7943-4771-832e-42a2814f4078",
@@ -7401,6 +7464,12 @@
     "targetId": "e59886da-dd99-4f9a-a722-ee9026468a35"
   },
   {
+    "id": "be491a73-3abd-4b0d-8284-16c5b437f7fd",
+    "relationType": "constrains",
+    "sourceId": "f9e297e2-91fa-46cb-baa9-e11d16cf07ad",
+    "targetId": "56760cbc-efdb-4b29-a8d7-8d31e99d6377"
+  },
+  {
     "id": "be5e164e-73f3-4c35-a6a9-d3c0e8e3003c",
     "relationType": "verifies",
     "sourceId": "da8b9c51-8194-4ccd-bf71-7f5cb7006e4f",
@@ -8054,6 +8123,13 @@
     "relationType": "derives",
     "sourceId": "c811d742-0659-4f3a-b7b9-da09229a7bf0",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "d0a5f447-044b-4d30-ab4f-9d99476c6c1f",
+    "quote": "czy gdy predkosc bedzie z gps ... to nie bedziesz uzywal korekty ? ... mam na mysli gdy jutro pobiegnie z gpsem?",
+    "relationType": "derives",
+    "sourceId": "7eecea5b-36f5-4a79-9cf2-deede6425659",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "d0c72149-d8f6-4851-8f23-8afe3365d3f8",
@@ -9325,6 +9401,12 @@
     "targetId": "2cc97e54-4899-4f94-9b8c-24845459f7c0"
   },
   {
+    "id": "f0c7bc1f-b1c4-411b-b94b-f18e123d0bb9",
+    "relationType": "satisfies",
+    "sourceId": "56760cbc-efdb-4b29-a8d7-8d31e99d6377",
+    "targetId": "1816d998-5225-4744-b25c-3d99e28a52d0"
+  },
+  {
     "id": "f10849ac-e3ea-4bfc-ba11-dad443e68af8",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -9412,6 +9494,13 @@
     "relationType": "verifies",
     "sourceId": "e19e4f19-1db7-4d9c-bce0-0c85790643a5",
     "targetId": "ce948ace-bcae-4bc0-843b-68941b12e0c3"
+  },
+  {
+    "id": "f39729a1-578d-4070-8aa0-42d745d6c267",
+    "quote": "Model z innych biegów (Rekomendowane)",
+    "relationType": "derives",
+    "sourceId": "1816d998-5225-4744-b25c-3d99e28a52d0",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "f3d75020-f2ca-43af-abbe-0f6cbfff26e1",
@@ -9905,6 +9994,12 @@
     "relationType": "verifies",
     "sourceId": "695baba5-904e-49a7-9043-1a856d257987",
     "targetId": "0e952c97-92a0-4037-846e-9154619a2261"
+  },
+  {
+    "id": "fec7f87a-7856-43d4-8ae0-e8fb5ed301fd",
+    "relationType": "traces-to",
+    "sourceId": "7eecea5b-36f5-4a79-9cf2-deede6425659",
+    "targetId": "f9e297e2-91fa-46cb-baa9-e11d16cf07ad"
   },
   {
     "id": "fee24e5a-bc2f-4d41-ac2b-2255146ffd23",
