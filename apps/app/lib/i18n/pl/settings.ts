@@ -122,4 +122,6 @@ export const SETTINGS: Dictionary = {
   'Runs whose watch took the speed from the GPS: nothing to correct': 'Biegi, w których zegarek brał prędkość z GPS: nie ma czego poprawiać',
   'Speed from GPS': 'Prędkość z GPS',
   'speed from GPS, not corrected': 'prędkość z GPS, bez korekty',
+  'Foot pod of each watch': 'Czujnik krokowy każdego zegarka',
+  'Foot pod of each run': 'Czujnik krokowy każdego biegu',
 };

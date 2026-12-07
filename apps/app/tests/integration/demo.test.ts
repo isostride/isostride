@@ -103,5 +103,7 @@ describe('Demo folder', () => {
     const fresh = await seedDemo(folder, { part: 'recent', lang: 'pl', now: muchLater });
     expect((await readJson<DemoFile>(folder, PATHS.demo))!).toMatchObject({ anchor: dayNumber(muchLater), lang: 'pl' });
     expect((await readJson<RunsIndex>(folder, PATHS.runsIndex))!.runs).toHaveLength(fresh.imported);
-  });
+    // The whole demo made three times over: 104 s of the 120 s of an integration test on CI with coverage (a run of
+    // 7 Dec 2026 took 121 s, the same work as before it: 27.5 s here on master and on the branch alike).
+  }, 240_000);
 });
