@@ -124,6 +124,13 @@ export function withPredicate(f: RunFilter, d: Dimension, p: Predicate | null): 
   return { ...f, by };
 }
 
+/** The members a filter keeps of a dimension of members, by the dimension's key: none when it does not choose by it. */
+export function membersChosen(f: RunFilter, key: string): string[] {
+  const d = dimensionOf(key);
+  const p = d ? predicateOf(f, d) : null;
+  return p && 'in' in p ? p.in : [];
+}
+
 /** The dimensions a rule's filter checks, with their predicates, in the registry's order (the runner's kinds of tag in their place). */
 export function predicates(f: RunFilter): [Dimension, Predicate][] {
   const known = dimensionsWith(Object.keys(f.by).filter((k) => k.startsWith(TAG)).map((k) => k.slice(TAG.length)));

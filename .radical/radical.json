@@ -1237,6 +1237,9 @@
     ] },
     { "element": "2608a7b3-6601-4b84-8987-cace8a69d9db", "name": "Dimensions from one registry", "tests": [
       "apps/app/tests/unit/rule.test.ts › Blocks defined in Analysis › Dimensions from one registry"
+    ] },
+    { "element": "e5e80927-7825-432b-a809-e9c4f6710867", "name": "Dimensions only in the registry", "tests": [
+      "apps/app/tests/unit/architecture.test.ts › Dimensions from one registry › No dimension read outside the registry"
     ] }
   ]
 }

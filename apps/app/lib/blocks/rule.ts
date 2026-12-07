@@ -1,6 +1,6 @@
 import { isPace, metricInfo, minSec } from '@/lib/kernel';
 import { msg } from '@/lib/i18n';
-import { isSet, predicates, type Dimension, type Predicate } from './dimensions';
+import { dimensionOf, isSet, predicates, withPredicate, type Dimension, type Predicate } from './dimensions';
 import { SAVED_WORDS, SHOWN_WORDS, lengthName, routeName, type Words } from './words';
 import { patternName, repsName } from './logical';
 import { STAT_LABEL, TOTALS, type BlockParams, type Bounds, type Check, type Conditions, type MeasureCondition, type Rule, type RuleShape, type RunFilter, type Stat, type Tolerances } from './types';
@@ -134,7 +134,7 @@ export function asRule(p: BlockParams, tol: Tolerances): Rule {
   if (p.type === 'structure') return ruleOf({ type: 'lap', planned: { kind: p.kind, target: p.target, tolerance: p.tolerance } });
   if (p.type === 'steady') return { ...ruleOf({ type: 'steady', minDuration: p.minDuration }), conditions: withMeasure(EMPTY_CONDITIONS, 'speed', 'every', { min: tol.paceMin, max: tol.paceMax }) };
   if (p.type === 'effort') return { ...ruleOf({ type: 'fastest', kind: p.kind, target: p.target, effort: true }), conditions: { ...EMPTY_CONDITIONS, start: tol.start } };
-  if (p.type === 'tag') return { ...ruleOf({ type: 'main' }), runs: { ...EMPTY_FILTER, by: { workoutType: { in: [p.workoutType] } } } };
+  if (p.type === 'tag') return { ...ruleOf({ type: 'main' }), runs: withPredicate(EMPTY_FILTER, dimensionOf('workoutType')!, { in: [p.workoutType] }) };
   if (p.type === 'pattern') return ruleOf({ type: 'pattern', laps: p.laps, tolerance: p.tolerance });
   return ruleOf({ type: 'profile', key: p.key, minScore: p.minScore });
 }

@@ -1,5 +1,6 @@
 import { msg, number, t } from '@/lib/i18n';
 import { profileSegmentName, routeSegmentName } from './definitions';
+import { membersChosen } from './dimensions';
 import { effortName, patternName, tagName } from './logical';
 import { asRule, boundsOn, ruleName, shapeName } from './rule';
 import { structureName } from './structure';
@@ -14,7 +15,7 @@ import { SAVED_WORDS, SHOWN_WORDS, routeName, type Words } from './words';
 
 /** The names the app gives a segment of a rule, in the words given; the same order in every language. */
 /** The workout types a rule draws its runs from. */
-const typesOf = (r: Rule): string[] => { const p = r.runs.by.workoutType; return p && 'in' in p ? p.in : []; };
+const typesOf = (r: Rule): string[] => membersChosen(r.runs, 'workoutType');
 
 function madeNames(r: Rule, w: Words): string[] {
   const s = r.shape;
