@@ -1,13 +1,15 @@
 import { PATHS, readJson, writeJson, type DataFolder, readRunFile } from '@/lib/fs';
 import { type RunFile, type RunIndexRow, type RunsIndex, ALGORITHM_VERSION, type RunContext } from '@/lib/kernel';
 import { LOAD_SUMMARY_VERSION, formSeries, runLoads, summariesCurrent, summarizeLoad, type LoadSummary, type RunLoad } from '@/lib/load';
-import { readSettings, valuesAtOf } from '@/lib/settings';
+import { MEASURED_KINDS, readSettings, valuesAtOf, valuesOn, type SettingsFile } from '@/lib/settings';
 import { computeDayStates, type DayState } from './dayState';
 import { dayOf, gearOn, readGear, type Gear, readRunTags, type RunTagsFile } from '@/lib/gear';
 
 
-export function contextFor(row: RunIndexRow, gear: Gear[], tags: RunTagsFile, days: Record<string, DayState>, loads: Record<string, RunLoad> = {}): RunContext {
+export function contextFor(row: RunIndexRow, gear: Gear[], tags: RunTagsFile, days: Record<string, DayState>, loads: Record<string, RunLoad> = {}, log?: SettingsFile): RunContext {
   const day = dayOf(row.startTime);
+  // The Log's values of the day, as the shoes of the day: a rule chooses its runs by them (lib/blocks/rule).
+  const measured = log ? measuredOn(log, day) : {};
   const tag = tags.tags[row.id] ?? {};
   const override = tag.shoesOverride ? gear.find((g) => g.id === tag.shoesOverride && g.type === 'shoes') ?? null : null;
   const shoes = override ?? gearOn(gear, 'shoes', day);
@@ -29,6 +31,7 @@ export function contextFor(row: RunIndexRow, gear: Gear[], tags: RunTagsFile, da
     load: loads[row.id]?.load ?? null,
     ...(loads[row.id]?.estimated ? { loadEstimated: true } : {}),
     form: ds?.form ?? 0,
+    ...(Object.keys(measured).length ? { measured } : {}),
   };
 }
 
@@ -60,6 +63,18 @@ export async function loadSummaries(folder: DataFolder, rows: RunIndexRow[]): Pr
 }
 
 /**
+ * The values the Log holds on a day, by kind: of the kinds with an entry, the value that held then
+ * (the runner's "czy moge porownac a i b w zaleznosci od wagi": a rule chooses its runs by them, so
+ * they are joined to each run as its day's context). A kind never entered is left out, as is one
+ * whose entry leaves the value to the runs.
+ */
+export function measuredOn(s: SettingsFile, day: string): Record<string, number> {
+  const entered = new Set((s.measurements ?? []).map((m) => m.kind));
+  const held = valuesOn(s, day);
+  return Object.fromEntries(MEASURED_KINDS.filter((k) => entered.has(k) && typeof held[k] === 'number').map((k) => [k, held[k] as number]));
+}
+
+/**
  * Data flow step 3: joins gear (by date, or a run's shoe override), run tags and
  * day state to the runs, and writes them into runs-index.json and day-state.json.
  * The day state holds the load of the days before and the form, by the load model of Settings.
@@ -75,7 +90,7 @@ export async function joinContext(folder: DataFolder): Promise<RunsIndex | null>
   const withLoad = index.runs.map((r) => ({ startTime: r.startTime, duration: r.duration, load: loads[r.id]?.load ?? null }));
   const forms = Object.fromEntries(formSeries(withLoad.map((r) => ({ startTime: r.startTime, load: r.load ?? r.duration / 60 })), settings.performance).map((d) => [d.date, Math.round(d.form)]));
   const days = computeDayStates(withLoad, [], forms);
-  index.runs = index.runs.map((r) => ({ ...r, ...contextFor(r, gear, tags, days, loads) }));
+  index.runs = index.runs.map((r) => ({ ...r, ...contextFor(r, gear, tags, days, loads, settings) }));
   await writeJson(folder, PATHS.runsIndex, index);
   await writeJson(folder, PATHS.dayState, { algorithmVersion: ALGORITHM_VERSION, days });
   return index;

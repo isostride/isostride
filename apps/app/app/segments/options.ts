@@ -1,7 +1,8 @@
-import { layoutOf, patternKey, patternName, repsKey, type PatternLap } from '@/lib/blocks';
+import { DIMENSIONS, layoutOf, patternKey, patternName, repsKey, type PatternLap } from '@/lib/blocks';
 import { PATHS, readJson, type DataFolder } from '@/lib/fs';
 import { readGear, readRunTags, tagKindsOf } from '@/lib/gear';
 import type { Lap, RunsIndex } from '@/lib/kernel';
+import { readSettings } from '@/lib/settings';
 import type { BuilderOptions } from './RuleBuilder';
 
 /** The facts the detection keeps of each run (derived/blocks-cache.json): their laps, for the layouts of laps. */
@@ -14,8 +15,7 @@ interface KeptFacts {
  * devices of the folder, and the layouts of laps its runs follow (requirement "Segments by lap layout").
  */
 export async function builderOptions(folder: DataFolder, rows: RunsIndex['runs']): Promise<BuilderOptions> {
-  const g = await readGear(folder);
-  const tags = await readRunTags(folder);
+  const [g, tags, settings] = await Promise.all([readGear(folder), readRunTags(folder), readSettings(folder)]);
   const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))];
   return {
     workoutTypes: uniq([...tags.dictionary.workoutTypes, ...rows.map((r) => r.workoutType)]),
@@ -23,10 +23,14 @@ export async function builderOptions(folder: DataFolder, rows: RunsIndex['runs']
     shoes: uniq([...g.filter((x) => x.type === 'shoes').map((x) => x.name), ...rows.map((r) => r.shoes)]),
     heartRateSources: uniq(rows.map((r) => r.heartRateSource)),
     devices: uniq(rows.map((r) => r.device)),
+    years: uniq(rows.map((r) => String(new Date(r.startTime).getFullYear()))).sort().reverse(),
     layouts: layoutsOf(Object.values((await readJson<KeptFacts>(folder, PATHS.blocksCache))?.facts ?? {})),
     // The runner's own kinds of tag, their values those of the dictionary and those runs still carry.
     kinds: tagKindsOf(tags.dictionary).filter((k) => !k.builtIn).map((k) => ({ id: k.id, name: k.own ?? k.name, values: uniq([...k.values, ...rows.map((r) => r.tags?.[k.id])]) })),
     kindNames: Object.fromEntries(tagKindsOf(tags.dictionary).filter((k) => k.builtIn && k.own).map((k) => [k.id, k.own!])),
+    // The dimensions of a range (lib/blocks/dimensions) some run has a value of; a value of the Log too when the Log holds an
+    // entry of it (an index from before the Log's values were joined carries none yet).
+    ranges: DIMENSIONS.filter((d) => d.kind === 'range' && (rows.some((r) => d.of(r) !== null) || settings.measurements?.some((m) => `measured:${m.kind}` === d.key && typeof m.value === 'number'))).map((d) => d.key),
   };
 }
 

@@ -8,7 +8,7 @@ import type { RunsIndex } from '@/lib/kernel';
 import { useLocale } from '@/lib/client';
 import { dateText, number, signOf, t, tn } from '@/lib/i18n';
 import { formSeries } from '@/lib/load';
-import { readSettings } from '@/lib/settings';
+import { readSettings, today as localToday } from '@/lib/settings';
 import { useDataVersion } from './dataVersion';
 
 const short = (iso: string) => dateText(iso, { day: 'numeric', month: 'short' });
@@ -41,9 +41,7 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
       const suggested = recs?.recommendations.length ?? 0;
       const analyses = saved?.analyses.length ?? 0;
       // The form today, as the Dashboard and Performance compute it.
-      const now = new Date();
-      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const days = formSeries(runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), settings.performance, today);
+      const days = formSeries(runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), settings.performance, localToday());
       const form = days.length ? days[days.length - 1].form : null;
       onFacts({
         '/dashboard': t('What matters to you'),

@@ -4,7 +4,7 @@ import type { RouteSegment } from './segments';
 import { movingPart } from './instance';
 import { EFFORT_TARGETS, effortIn, effortName, patternKey, patternName, patternOf, tagName, workoutTypes } from './logical';
 import { findPasses } from './routeMatch';
-import { SAVED_WORDS, asRule, basisOf, defaultTolerances, lapKey, routeName, structureName, DEFAULT_TOLERANCES, type BlockDefinition, type RefPoint, type Recommendation } from '@/lib/blocks';
+import { SAVED_WORDS, asRule, basisOf, defaultTolerances, lapKey, routeName, structureName, DEFAULT_TOLERANCES, membersChosen, type BlockDefinition, type RefPoint, type Recommendation } from '@/lib/blocks';
 
 
 /** The blocks there are, in the one model: a suggestion the runner has (kept or dismissed) is not made again. */
@@ -162,7 +162,7 @@ function logicalRecommendations(runs: (RunFile | RunFacts)[], defs: BlockDefinit
     out.push({ id: `rec-effort-${kind}:${target}`, name: effortName(kind, target), ...rec, basis: basis(rec) });
   }
   for (const [type, n] of workoutTypes(rows)) {
-    if (n < MIN_STRUCTURE_WORKOUTS || shapesOf(defs).some((r) => r.shape.type === 'main' && r.runs.workoutTypes.length === 1 && r.runs.workoutTypes[0] === type)) continue;
+    if (n < MIN_STRUCTURE_WORKOUTS || shapesOf(defs).some((r) => r.shape.type === 'main' && JSON.stringify(membersChosen(r.runs, 'workoutType')) === JSON.stringify([type]))) continue;
     const rec = { params: { type: 'tag', workoutType: type } as const, tolerances, runs: n, instances: n };
     out.push({ id: `rec-tag-${type}`, name: tagName(type), ...rec, basis: basis(rec) });
   }

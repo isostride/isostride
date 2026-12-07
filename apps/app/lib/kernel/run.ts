@@ -78,6 +78,8 @@ export interface RunContext {
   loadEstimated?: boolean;
   /** the form (fitness − fatigue) in the morning of the run's day */
   form: number;
+  /** the values the Log held on the run's day, by kind (lib/settings/measurements: the weight, the resting heart rate…); left out with none */
+  measured?: Record<string, number>;
 }
 
 /** One row of runs-index.json: everything the list and analysis screens need without opening the run file. */
@@ -101,6 +103,14 @@ export interface RunIndexRow {
 
 /** A row of runs-index.json after the context join: the run and day layers ride along. */
 export type IndexedRun = RunIndexRow & Partial<RunContext>;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+/** The day of a time in the local time of the device, YYYY-MM-DD, as the runs' days are counted (a time that does not read: its first ten characters). */
+export function dayOfTime(startTime: string): string {
+  const d = new Date(startTime);
+  if (Number.isNaN(d.getTime())) return startTime.slice(0, 10);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 export interface RunsIndex {
   schemaVersion: number;

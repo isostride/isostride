@@ -5,6 +5,7 @@ import { runInWorker, useOpenFolder, watchJob } from '@/lib/client';
 import { PATHS, filesToImport, readJson } from '@/lib/fs';
 import { t, tn } from '@/lib/i18n';
 import { summariesCurrent } from '@/lib/load';
+import { logLacking } from '@/lib/settings';
 import type { DataFolder } from '@/lib/fs';
 import { AddedRuns } from './AddedRuns';
 import { onNotice, type Notice } from './notify';
@@ -67,8 +68,9 @@ function useAutoImport(): { notice: Notice | null; folder: DataFolder; dismiss: 
         } else if (opening && !rebuilt) {
           // The load summaries of an older version (an import makes them again by itself): the Dashboard's
           // model tiles and a run's D′ balance read them without going through Performance.
-          const [index, sums] = await Promise.all([readJson<{ runs: unknown[] }>(folder, PATHS.runsIndex), readJson<{ version?: number; algorithmVersion?: number }>(folder, PATHS.loadSummaries)]);
-          if (index?.runs.length && !summariesCurrent(sums)) {
+          // So are the Log's values on each run's day: an index of an older version lacks them while the Log has entries.
+          const [index, sums] = await Promise.all([readJson<{ runs: { measured?: unknown }[] }>(folder, PATHS.runsIndex), readJson<{ version?: number; algorithmVersion?: number }>(folder, PATHS.loadSummaries)]);
+          if (index?.runs.length && (!summariesCurrent(sums) || await logLacking(folder, index.runs))) {
             if (jobRunning()) return;
             await runInWorker('context', handle);
           }

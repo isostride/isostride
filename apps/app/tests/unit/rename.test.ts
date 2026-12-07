@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renameInDefinitions, ruleOf, type BlockDefinition } from '@/lib/blocks';
+import { filterFromStored, renameInDefinitions, ruleOf, type BlockDefinition } from '@/lib/blocks';
 import { renameTag, type RunTagsFile } from '@/lib/gear';
 
 const def = (id: string, name: string, params: BlockDefinition['params']): BlockDefinition => ({ id, name, origin: 'manual', status: 'active', createdAt: '2026-11-24T10:00:00.000Z', params, tolerances: {} as BlockDefinition['tolerances'] });
@@ -17,16 +17,16 @@ describe('Gear and tags renamed', () => {
     // The segments' rules naming it follow: the runs a rule draws from, a tag segment and its name.
     const rule = ruleOf({ type: 'main' });
     const defs = [
-      def('a', 'Tempo runs', { type: 'rule', ...rule, runs: { ...rule.runs, workoutTypes: ['tempo', 'race'] } }),
+      def('a', 'Tempo runs', { type: 'rule', ...rule, runs: filterFromStored({ workoutTypes: ['tempo', 'race'] }) }),
       def('b', 'Workout: tempo', { type: 'tag', workoutType: 'tempo' }),
       def('c', 'Easy', { type: 'tag', workoutType: 'easy' }),
-      def('d', 'In Shoes A', { type: 'rule', ...rule, runs: { ...rule.runs, shoes: ['Shoes A'] } }),
+      def('d', 'In Shoes A', { type: 'rule', ...rule, runs: filterFromStored({ shoes: ['Shoes A'] }) }),
     ];
     const renamed = renameInDefinitions(defs, 'workoutTypes', 'tempo', 'threshold');
-    expect(renamed[0].params).toMatchObject({ runs: { workoutTypes: ['threshold', 'race'] } });
+    expect(renamed[0].params).toMatchObject({ runs: { by: { workoutType: { in: ['threshold', 'race'] } } } });
     expect([renamed[1].name, renamed[1].params]).toEqual(['Workout: threshold', { type: 'tag', workoutType: 'threshold' }]);
     expect(renamed[2]).toBe(defs[2]);
     // A piece of gear renamed: the rules naming its old name.
-    expect(renameInDefinitions(defs, 'shoes', 'Shoes A', 'Shoes B')[3].params).toMatchObject({ runs: { shoes: ['Shoes B'] } });
+    expect(renameInDefinitions(defs, 'shoes', 'Shoes A', 'Shoes B')[3].params).toMatchObject({ runs: { by: { shoes: { in: ['Shoes B'] } } } });
   });
 });

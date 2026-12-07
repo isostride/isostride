@@ -1,6 +1,7 @@
 import { meanHeading } from '@/lib/geo';
+import { minSec } from '@/lib/kernel';
 import { DEFAULT_TOLERANCES, LOGICAL_HR_SKIP, RULE_TOLERANCES, type RefPoint, type BlockType, type BlockDefinition, type BlockDefinitionsFile, type BlockParams, type Recommendation, type Rule, type Tolerances } from './types';
-import { EMPTY_CONDITIONS, EMPTY_FILTER, asRuleDefinition, ruleName, ruleOf } from './rule';
+import { asRuleDefinition, conditionsFromStored, ruleFromStored, ruleName, ruleOf } from './rule';
 import { PROFILE_MIN_SCORE, SIMILAR_PACE_WITHIN, type ProfileKey } from './profile';
 import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
 import { tagName } from './logical';
@@ -21,13 +22,18 @@ interface LegacyCriteria {
   criteria: { title: string; distanceMin: number | null; distanceMax: number | null; paceMin: number | null; paceMax: number | null; durationMin: number | null; durationMax: number | null; workoutTypes: string[]; techniqueCues: string[]; shoes: string[]; heartRateSources: string[]; dateFrom: string | null; dateTo: string | null; devices: string[]; heartRateMin: number | null; heartRateMax: number | null; lapsMin: number | null; lapsMax: number | null };
 }
 
+/** The params as the one model has them: a rule of any version read through the registry (ruleFromStored), a block from criteria as the rule it was. */
 function fromLegacy(params: BlockParams | LegacyCriteria): BlockParams {
+  if (params.type === 'rule') { const { type: _type, ...rule } = params; return { type: 'rule', ...ruleFromStored(rule) }; }
   if (params.type !== 'criteria') return params;
   const c = params.criteria;
   return {
-    type: 'rule', shape: { type: params.scope }, pick: 'all', stat: 'avg',
-    runs: { ...EMPTY_FILTER, title: c.title, workoutTypes: c.workoutTypes, techniqueCues: c.techniqueCues, shoes: c.shoes, heartRateSources: c.heartRateSources, devices: c.devices, dateFrom: c.dateFrom, dateTo: c.dateTo, lapsMin: c.lapsMin, lapsMax: c.lapsMax },
-    conditions: { ...EMPTY_CONDITIONS, distanceMin: c.distanceMin, distanceMax: c.distanceMax, paceMin: c.paceMin, paceMax: c.paceMax, durationMin: c.durationMin, durationMax: c.durationMax, hrMin: c.heartRateMin, hrMax: c.heartRateMax },
+    type: 'rule',
+    ...ruleFromStored({
+      shape: { type: params.scope }, pick: 'all', stat: 'avg',
+      runs: { title: c.title, workoutTypes: c.workoutTypes, techniqueCues: c.techniqueCues, shoes: c.shoes, heartRateSources: c.heartRateSources, devices: c.devices, dateFrom: c.dateFrom, dateTo: c.dateTo, lapsMin: c.lapsMin, lapsMax: c.lapsMax },
+      conditions: { distanceMin: c.distanceMin, distanceMax: c.distanceMax, paceMin: c.paceMin, paceMax: c.paceMax, durationMin: c.durationMin, durationMax: c.durationMax, hrMin: c.heartRateMin, hrMax: c.heartRateMax },
+    }),
   };
 }
 
@@ -76,11 +82,8 @@ export function fromRecommendation(rec: Recommendation, status: 'active' | 'reje
 
 export const RECOMMENDATIONS_PATH = `${PATHS.derived}/recommendations.json`;
 
-function fmt(sec: number): string {
-  // Rounded first: 299.6 s is 5:00, not 4:60.
-  const r = Math.round(sec);
-  return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
-}
+/** Seconds as m:ss, rounded first (299.6 s is 5:00, not 4:60). */
+const fmt = minSec;
 
 /** A pace band around a pace, s/km: within SIMILAR_PACE_WITHIN of it, to the whole second. */
 const likePace = (pace: number) => ({ paceMin: Math.round(pace * (1 - SIMILAR_PACE_WITHIN)), paceMax: Math.round(pace * (1 + SIMILAR_PACE_WITHIN)) });
@@ -110,7 +113,7 @@ export function definitionFromRoute(track: RefPoint[], pace: number | null = nul
     id: newDefinitionId(), origin: 'manual', status: 'active', createdAt: now.toISOString(),
     name: routeSegmentName(length, heading, band),
     // The pace band is the rule's own condition, shown and changed in the editor ("jak klikne edit to wszystko jest puste").
-    params: { type: 'rule', ...ruleOf({ type: 'route', track, length, heading }), conditions: { ...EMPTY_CONDITIONS, ...band } },
+    params: { type: 'rule', ...ruleOf({ type: 'route', track, length, heading }), conditions: conditionsFromStored(band ?? {}) },
     tolerances: { ...RULE_TOLERANCES },
   };
 }
@@ -120,7 +123,7 @@ export function definitionFromProfile(key: ProfileKey, now = new Date()): BlockD
   return {
     id: newDefinitionId(), origin: 'manual', status: 'active', createdAt: now.toISOString(),
     name: profileSegmentName(key),
-    params: { type: 'rule', ...ruleOf({ type: 'profile', key, minScore: PROFILE_MIN_SCORE }), conditions: { ...EMPTY_CONDITIONS, ...likePace(key.pace) } },
+    params: { type: 'rule', ...ruleOf({ type: 'profile', key, minScore: PROFILE_MIN_SCORE }), conditions: conditionsFromStored(likePace(key.pace)) },
     tolerances: { ...RULE_TOLERANCES },
   };
 }
@@ -131,16 +134,13 @@ export function definitionFromProfile(key: ProfileKey, now = new Date()): BlockD
  * The others as they are.
  */
 export function renameInDefinitions(definitions: BlockDefinition[], field: 'workoutTypes' | 'techniqueCues' | 'shoes' | 'heartRateSources' | `tags.${string}`, from: string, to: string): BlockDefinition[] {
+  // The dimension the field is (lib/blocks/dimensions): a list of before by its key, a kind of tag by "tag:<kind id>".
+  // i18n-ignore: the keys of the dimensions, not texts
+  const key = field.startsWith('tags.') ? `tag:${field.slice(5)}` : ({ workoutTypes: 'workoutType', techniqueCues: 'techniqueCue', shoes: 'shoes', heartRateSources: 'heartRateSource' } as Record<string, string>)[field];
   return definitions.map((d) => {
     const p = d.params;
-    // A value of one of the runner's own kinds of tag ("tags.<kind id>").
-    if (field.startsWith('tags.')) {
-      const kind = field.slice(5);
-      const list = p.type === 'rule' ? p.runs.tags?.[kind] : undefined;
-      return p.type === 'rule' && list?.includes(from) ? { ...d, params: { ...p, runs: { ...p.runs, tags: { ...p.runs.tags, [kind]: list.map((v) => (v === from ? to : v)) } } } } : d;
-    }
-    const f = field as 'workoutTypes' | 'techniqueCues' | 'shoes' | 'heartRateSources';
-    if (p.type === 'rule' && p.runs[f].includes(from)) return { ...d, params: { ...p, runs: { ...p.runs, [f]: p.runs[f].map((v) => (v === from ? to : v)) } } };
+    const at = p.type === 'rule' ? p.runs.by[key] : undefined;
+    if (p.type === 'rule') return at && 'in' in at && at.in.includes(from) ? { ...d, params: { ...p, runs: { ...p.runs, by: { ...p.runs.by, [key]: { in: at.in.map((v) => (v === from ? to : v)) } } } } } : d;
     if (p.type === 'tag' && field === 'workoutTypes' && p.workoutType === from) return { ...d, name: d.name === tagName(from) ? tagName(to) : d.name, params: { ...p, workoutType: to } };
     return d;
   });

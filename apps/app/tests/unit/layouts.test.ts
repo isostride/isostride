@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { RULE_TOLERANCES, decodeRule, encodeRule, followsLayout, matchesRunFilter, patternName, ruleName, ruleOf, type BlockDefinition, type Rule } from '@/lib/blocks';
-import { detectInstances } from '@/lib/detection';
+import { RULE_TOLERANCES, decodeRule, encodeRule, followsLayout, patternName, ruleName, ruleOf, type BlockDefinition, type Rule } from '@/lib/blocks';
+import { detectInstances, matchesRunFilter } from '@/lib/detection';
 import type { RunFile } from '@/lib/kernel';
 import { layoutsOf } from '@/app/segments/options';
 import { rowFor, syntheticRun } from '../support/synthetic';

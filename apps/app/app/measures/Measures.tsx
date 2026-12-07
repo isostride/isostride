@@ -7,7 +7,7 @@ import { runInWorker, useOpenFolder } from '@/lib/client';
 import { dateText, fromPace, msg, number, paceUnit, t, tn, toPace } from '@/lib/i18n';
 import { metricInfo, minSec, type MetricInfo } from '@/lib/kernel';
 import {
-  FROM_RUNS, MEASURE_RANGES, MODEL_KINDS, VALUES_CHANGED, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, parseBoundaries, readSettings, resolveRule, sameEntry, today, valuesOn,
+  FROM_RUNS, MEASURE_RANGES, MEASURE_WORDS, MODEL_KINDS, VALUES_CHANGED, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, parseBoundaries, readSettings, resolveRule, sameEntry, today, valuesOn,
   withLatest, withMeasurement, withoutMeasurement, writeSettings, zoneMetricsOf, zoneRanges, zoneTint, type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,
 } from '@/lib/settings';
 
@@ -18,14 +18,14 @@ import {
 
 /** Each kind of entry: its name and its colour, wherever it is marked (the calendar's dots, the legend, the chart). */
 export const KIND: Record<MeasureKind, { name: string; color: string }> = {
-  restHr: { name: msg('Resting heart rate'), color: 'var(--series-1)' },
-  maxHr: { name: msg('Maximum heart rate'), color: 'var(--series-2)' },
-  lthr: { name: msg('Lactate threshold heart rate'), color: 'var(--series-6)' },
-  aerobicHr: { name: msg('Aerobic threshold heart rate'), color: 'var(--series-5)' },
-  thresholdPace: { name: msg('Threshold pace'), color: 'var(--series-3)' },
-  thresholdPower: { name: msg('Critical power'), color: 'var(--series-4)' },
-  vo2max: { name: msg('VO2max'), color: 'var(--accent)' },
-  weight: { name: msg('Body weight'), color: 'var(--text-2)' },
+  restHr: { name: MEASURE_WORDS.restHr, color: 'var(--series-1)' },
+  maxHr: { name: MEASURE_WORDS.maxHr, color: 'var(--series-2)' },
+  lthr: { name: MEASURE_WORDS.lthr, color: 'var(--series-6)' },
+  aerobicHr: { name: MEASURE_WORDS.aerobicHr, color: 'var(--series-5)' },
+  thresholdPace: { name: MEASURE_WORDS.thresholdPace, color: 'var(--series-3)' },
+  thresholdPower: { name: MEASURE_WORDS.thresholdPower, color: 'var(--series-4)' },
+  vo2max: { name: MEASURE_WORDS.vo2max, color: 'var(--accent)' },
+  weight: { name: MEASURE_WORDS.weight, color: 'var(--text-2)' },
   zones: { name: msg('Zones'), color: 'var(--muted)' },
 };
 /** What zones as shares are of, after the shares: "% of max HR". */

@@ -5,6 +5,7 @@ export * from './laps';
 export * from './logical';
 export * from './profile';
 export * from './range';
+export * from './dimensions';
 export * from './rule';
 export * from './shown';
 export * from './structure';

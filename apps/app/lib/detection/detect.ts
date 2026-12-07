@@ -1,7 +1,8 @@
 import type { TrackPoint } from '@/lib/geo';
 import { isPace, type IndexedRun, type RunFile } from '@/lib/kernel';
 import { buildInstance } from './instance';
-import { blockMetricsOf, asRule, windowStat, type BlockDefinition, type BlockInstance, type Stat } from '@/lib/blocks';
+import { blockMetricsOf, asRule, type BlockDefinition, type BlockInstance, type Stat } from '@/lib/blocks';
+import { windowStat } from './match';
 import { ruleSegments } from './rule';
 
 /** Detects the instances of one block definition in one run (spec F10). */
@@ -9,7 +10,7 @@ export function detectInstances(def: BlockDefinition, run: RunFile, row: Indexed
   // One model: every block is a rule (an older kind read as one); its segments, each read by its statistic.
   const rule = asRule(def.params, def.tolerances);
   const segs = ruleSegments(rule, run, row, { track: rule.shape.type === 'route' ? track : undefined, tolerances: def.tolerances });
-  return segs.map((s) => withStat(buildInstance(def, run, row, s.from, s.to, { lap: s.lap ?? null, ...(s.heading === undefined ? {} : { heading: s.heading }) }), run, rule.stat));
+  return segs.map((s) => withStat(buildInstance(def, run, row, s.from, s.to, { lap: s.lap ?? null, ...(s.heading === undefined ? {} : { heading: s.heading }) }), run, rule.stat, rule.stats));
 }
 
 /**
@@ -17,11 +18,14 @@ export function detectInstances(def: BlockDefinition, run: RunFile, row: Indexed
  * movement inside it (the median, the minimum or the maximum); pace statistics are of the pace,
  * so the minimum is the fastest window.
  */
-function withStat(i: BlockInstance, run: RunFile, stat: Stat): BlockInstance {
-  if (stat === 'avg') return i;
+function withStat(i: BlockInstance, run: RunFile, stat: Stat, stats: Record<string, Stat> = {}): BlockInstance {
+  if (stat === 'avg' && Object.values(stats).every((s) => s === 'avg')) return i;
   const metrics = { ...i.metrics };
   for (const m of blockMetricsOf(run.metrics.map((x) => x.key))) {
-    const v = windowStat(run, m, stat, i.start, i.end);
+    // Each measure by its own aggregation, the others by the rule's.
+    const st = stats[m] ?? stat;
+    if (st === 'avg') continue;
+    const v = windowStat(run, m, st, i.start, i.end);
     metrics[m] = v === null ? null : isPace(m) ? Math.round((1000 / v) * 1000) / 1000 : Math.round(v * 10000) / 10000;
   }
   return { ...i, metrics };

@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useConfirm, useFocusTrap } from '@/components';
-import { dateText, fromPace, msg, paceUnit, t, tn, toPace } from '@/lib/i18n';
+import { dateText, fromPace, msg, t, tn, toPace } from '@/lib/i18n';
 import { metricInfo, minSec, type MetricInfo } from '@/lib/kernel';
 import {
-  FROM_RUNS, MEASURE_RANGES, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, parseBoundaries, resolveRule, sameEntry, today, valuesOn, withMeasurement, withoutMeasurement, zoneMetricsOf,
+  FROM_RUNS, MEASURE_RANGES, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, measureUnit, parseBoundaries, resolveRule, sameEntry, today, valuesOn, withMeasurement, withoutMeasurement, zoneMetricsOf,
   type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,
 } from '@/lib/settings';
 import { ANCHOR_WORDS, KIND, ZONES_OF, ZoneChips, dayShort, nameOf, valueText, whatOf } from './Measures';
@@ -138,7 +138,7 @@ const metricOf = (what: string): string | undefined => (what.startsWith(ZONES_OF
 // i18n-ignore
 const PACE_FORMAT = 'm:ss';
 /** The unit a value is typed in. */
-const unitOf = (kind: MeasureKind): string => (kind === 'thresholdPace' ? `min${paceUnit()}` : kind === 'thresholdPower' ? 'W' : kind === 'vo2max' ? 'ml/kg/min' : kind === 'weight' ? 'kg' : kind === 'zones' ? '' : 'bpm');
+const unitOf = measureUnit;
 /** The range a value may lie in, as the runner reads it. */
 function rangeText(kind: Exclude<MeasureKind, 'zones'>): string {
   const [lo, hi] = MEASURE_RANGES[kind];

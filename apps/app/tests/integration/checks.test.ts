@@ -39,13 +39,13 @@ describe('Violations fail the build', () => {
 });
 describe('JavaScript within budget', () => {
   it('Bundle over budget refused', async () => {
-    // A change adds a large library to a route: the route's scripts pass 240 KB gzipped.
+    // A change adds a large library to a route: the route's scripts pass 260 KB gzipped.
     const { routeScripts, BUDGET_KB } = await import('../../scripts/js-budget.mjs' as string);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'export-'));
     fs.mkdirSync(path.join(dir, '_next'));
     fs.writeFileSync(path.join(dir, '_next/app.js'), 'console.log(1);'.repeat(100));
-    // ~250 KB of incompressible bytes stand for the library.
-    fs.writeFileSync(path.join(dir, '_next/library.js'), randomBytes(250 * 1024));
+    // ~280 KB of incompressible bytes stand for the library.
+    fs.writeFileSync(path.join(dir, '_next/library.js'), randomBytes(280 * 1024));
     fs.writeFileSync(path.join(dir, 'index.html'), '<script src="/_next/app.js"></script>');
     fs.writeFileSync(path.join(dir, 'trend.html'), '<script src="/_next/app.js"></script><script src="/_next/library.js"></script>');
     const kb = routeScripts(dir);

@@ -1,3 +1,5 @@
+import { msg, paceUnit } from '@/lib/i18n';
+import { dayOfTime } from '@/lib/kernel';
 import { PERFORMANCE_RANGES, type PerformanceSettings } from './performance';
 
 /**
@@ -23,6 +25,16 @@ export type MeasureKind = 'restHr' | 'maxHr' | 'lthr' | 'aerobicHr' | 'threshold
 export const MODEL_KINDS = ['restHr', 'maxHr', 'thresholdPace', 'thresholdPower'] as const;
 /** A value an entry may leave to the runs (null): the maximum heart rate, the thresholds. */
 export const FROM_RUNS: readonly MeasureKind[] = ['maxHr', 'thresholdPace', 'thresholdPower'];
+/** A measured value's kind in words: keys of the texts, shown with t(). */
+export const MEASURE_WORDS: Record<Exclude<MeasureKind, 'zones'>, string> = {
+  restHr: msg('Resting heart rate'), maxHr: msg('Maximum heart rate'), lthr: msg('Lactate threshold heart rate'), aerobicHr: msg('Aerobic threshold heart rate'),
+  thresholdPace: msg('Threshold pace'), thresholdPower: msg('Critical power'), vo2max: msg('VO2max'), weight: msg('Body weight'),
+};
+/** The kinds of measured value, in the order they are offered. */
+export const MEASURED_KINDS = Object.keys(MEASURE_WORDS) as Exclude<MeasureKind, 'zones'>[];
+/** The unit a kind is written in (a pace in the unit chosen, requirement "Units chosen"). */
+const UNIT: Partial<Record<MeasureKind, string>> = { thresholdPower: 'W', vo2max: 'ml/kg/min', weight: 'kg', zones: '' };
+export const measureUnit = (kind: MeasureKind): string => (kind === 'thresholdPace' ? `min${paceUnit()}` : UNIT[kind] ?? 'bpm');
 /** The range a measured value may lie in: bpm, s/km, W, ml/kg/min, kg. */
 export const MEASURE_RANGES: Record<Exclude<MeasureKind, 'zones'>, readonly [number, number]> = {
   restHr: PERFORMANCE_RANGES.restHr, maxHr: PERFORMANCE_RANGES.maxHr, thresholdPace: PERFORMANCE_RANGES.thresholdPace, thresholdPower: PERFORMANCE_RANGES.thresholdPower,
@@ -119,20 +131,14 @@ export type ValuesAt = (startTime: string) => RunnerValues;
 export const VALUES_CHANGED = 'isostride:values';
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const pad = (n: number) => String(n).padStart(2, '0');
-/** A day in the local time of the device, YYYY-MM-DD, as the runs' days are counted. */
-export function dayOfTime(startTime: string): string {
-  const d = new Date(startTime);
-  if (Number.isNaN(d.getTime())) return startTime.slice(0, 10);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
+export { dayOfTime };
 /** Today, in the local time of the device. */
 export const today = (): string => dayOfTime(new Date().toISOString());
 /** The day `n` days after `day` (before it when negative). */
 export function addDays(day: string, n: number): string {
   const d = new Date(`${day}T12:00:00`);
   d.setDate(d.getDate() + n);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return dayOfTime(d.toISOString());
 }
 
 /** The value an entry belongs to: its kind, and for zones its metric. */
@@ -205,14 +211,7 @@ export function valuesOn(s: Settings, day: string): RunnerValues {
   const current = currentValues(s);
   const ms = s.measurements ?? [];
   if (!ms.length) return current;
-  const num = <K extends Exclude<MeasureKind, 'zones'>>(k: K): RunnerValues[K] => {
-    const m = holding(ms, k, day);
-    return (m ? m.value : current[k]) as RunnerValues[K];
-  };
-  const held = {
-    restHr: num('restHr'), maxHr: num('maxHr'), thresholdPace: num('thresholdPace'), thresholdPower: num('thresholdPower'),
-    lthr: num('lthr'), aerobicHr: num('aerobicHr'), vo2max: num('vo2max'), weight: num('weight'),
-  };
+  const held = Object.fromEntries(MEASURED_KINDS.map((k) => [k, holding(ms, k, day)?.value ?? current[k]])) as Omit<RunnerValues, 'zones'>;
   const zones = { ...current.zones };
   for (const metric of new Set(ms.filter((m) => m.kind === 'zones').map((m) => m.metric!))) {
     const v = holding(ms, `zones:${metric}`, day)!.value as ZoneDef;

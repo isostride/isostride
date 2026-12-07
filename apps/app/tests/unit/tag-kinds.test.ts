@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addKind, removeKind, renameKind, renameKindValue, tagKindsOf, tagValue, withKindValues, withTagValue, DEFAULT_DICTIONARY, type RunTagsFile } from '@/lib/gear';
-import { EMPTY_FILTER, matchesRunFilter, renameInDefinitions, ruleOf, type BlockDefinition, type BlockInstance } from '@/lib/blocks';
+import { filterFromStored, EMPTY_FILTER, renameInDefinitions, ruleOf, type BlockDefinition, type BlockInstance } from '@/lib/blocks';
+import { matchesRunFilter } from '@/lib/detection';
 import { contextFieldsOf, fieldLabel, fieldValue } from '@/lib/compare';
 import type { IndexedRun } from '@/lib/kernel';
 
@@ -40,21 +41,23 @@ describe('Tag kinds of the runner', () => {
 
   it('A rule filters its runs by a kind; its values renamed in the rules', () => {
     const row = { id: 'r1', startTime: '2026-11-30T08:00:00Z', laps: 3, device: 'COROS', tags: { k1: 'trail' } } as unknown as IndexedRun;
-    const rule = { ...ruleOf({ type: 'run' }), runs: { ...EMPTY_FILTER, tags: { k1: ['trail'] } } };
+    const rule = { ...ruleOf({ type: 'run' }), runs: filterFromStored({ tags: { k1: ['trail'] } }) };
     expect(matchesRunFilter(rule.runs, row)).toBe(true);
-    expect(matchesRunFilter({ ...rule.runs, tags: { k1: ['road'] } }, row)).toBe(false);
+    expect(matchesRunFilter(filterFromStored({ tags: { k1: ['road'] } }), row)).toBe(false);
     // An empty list checks nothing.
-    expect(matchesRunFilter({ ...rule.runs, tags: { k1: [] } }, { ...row, tags: undefined })).toBe(true);
+    expect(matchesRunFilter(filterFromStored({ tags: { k1: [] } }), { ...row, tags: undefined })).toBe(true);
     const def = { id: 'd', name: 'Trail', origin: 'manual', status: 'active', createdAt: '', params: { type: 'rule', ...rule }, tolerances: {} } as unknown as BlockDefinition;
     const [renamed] = renameInDefinitions([def], 'tags.k1', 'trail', 'gravel');
-    expect(renamed.params.type === 'rule' && renamed.params.runs.tags).toEqual({ k1: ['gravel'] });
+    expect(renamed.params.type === 'rule' && renamed.params.runs.by).toEqual({ 'tag:k1': { in: ['gravel'] } });
   });
 
   it('A/B splits by a kind the efforts have, named as the runner named it', () => {
     const effort = (tags?: Record<string, string>) => ({ context: { run: { device: 'COROS', shoes: null, heartRateSource: 'wrist', workoutType: null, techniqueCue: null, tags } } }) as unknown as BlockInstance;
     const all = [effort({ k1: 'road' }), effort({ k1: 'trail' }), effort()];
-    expect(contextFieldsOf(all)).toContain('tags.k1');
+    expect(contextFieldsOf(all)).toContain('tag:k1');
+    // A link of before names the kind "tags.<id>".
     expect(fieldValue('tags.k1', all[1])).toBe('trail');
+    expect(fieldValue('tag:k1', all[1])).toBe('trail');
     expect(fieldValue('tags.k1', all[2])).toBeNull();
     expect(fieldLabel('tags.k1', { k1: 'Surface' })).toBe('Surface');
     expect(fieldLabel('workoutType', { workoutType: 'Session' })).toBe('Session');

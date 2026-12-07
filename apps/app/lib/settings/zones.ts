@@ -180,6 +180,16 @@ function parseDirections(v: unknown): Record<string, 'higher' | 'lower'> {
 }
 
 /**
+ * True when the runs' index lacks the Log's values of their days (lib/context joins them) though the Log
+ * holds one: an index written by a version before them; the context is then joined again when the app
+ * opens. With a value entered, every run carries it (before the first entry, the first holds).
+ */
+export async function logLacking(folder: DataFolder, runs: { measured?: unknown }[]): Promise<boolean> {
+  if (runs.some((r) => r.measured)) return false;
+  return (await readSettings(folder)).measurements?.some((m) => m.kind !== 'zones' && typeof m.value === 'number') ?? false;
+}
+
+/**
  * Writes the settings; without `zones` the file holds no zones of the runner's, and the defaults go on applying.
  * The measurements are written as given; not named, they stay as they are in the file.
  */

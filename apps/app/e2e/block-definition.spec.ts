@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addField, addFromPicker, chooseMetrics, compareView, goToStep, saveSegment, clearAnalysis, fitFiles, headGap, importAll, nav, openPicker, openRun, openWithFolder, setChart, showList } from './support';
+import { addField, addFromPicker, chooseMetrics, compareView, saveSegment, clearAnalysis, fitFiles, headGap, importAll, nav, openPicker, openRun, openWithFolder, setChart, showList } from './support';
 
 test.describe('Accept or reject recommendation', () => {
   test('Accept recommendation', async ({ page }) => {
@@ -117,9 +117,9 @@ test.describe('Definition from selection', () => {
     // its part of each run, the pace band around the selection's pace as its condition.
     await route.getByRole('button', { name: /^Edit / }).click();
     const sheet = page.getByRole('dialog', { name: 'Segment' });
-    await goToStep(sheet, 'Segment');
-    await expect(sheet.getByRole('radio', { name: /^Same route: \d\.\d km \w+-bound$/ })).toHaveAttribute('aria-checked', 'true');
-    await goToStep(sheet, 'Further conditions');
+    await expect(sheet.getByRole('radio', { name: 'Part of the run' })).toHaveAttribute('aria-checked', 'true');
+    await expect(sheet.getByRole('radiogroup', { name: 'Which part' }).getByRole('radio', { name: /^Same route: \d\.\d km \w+-bound$/ })).toHaveAttribute('aria-checked', 'true');
+    await sheet.getByRole('region', { name: 'Segment', exact: true }).getByRole('button', { name: /^Pace / }).click();
     const [lo, hi] = [await sheet.getByLabel('Pace from').inputValue(), await sheet.getByLabel('Pace to').inputValue()].map((v) => { const [m, x] = v.split(':').map(Number); return m * 60 + x; });
     expect(hi / lo).toBeGreaterThan(1.2);
     expect(hi / lo).toBeLessThan(1.25);
@@ -148,23 +148,18 @@ test.describe('Block attributes', () => {
     await addFromPicker(page, /effort/);
     const chip = page.locator('.item-chip', { hasText: /effort/ });
     await expect(chip).toHaveCount(1, { timeout: 30_000 });
-    // Its attributes in its editor (no table of changes under the charts): heart rate from minute 5 of every instance, by default for an effort.
-    // Edited in the one editor: the effort is a stretch like any other block's.
+    // Edited in the one editor: the effort is a part of the run like any other block's, a stretch of a length.
     await chip.getByRole('button', { name: /^Edit / }).click();
     const sheet = page.getByRole('dialog', { name: 'Segment' });
-    await goToStep(sheet, 'Further conditions');
-    await sheet.getByText('Matching checks').click();
-    await expect(sheet.getByLabel(/^Heart rate from minute/)).toHaveValue('5');
-    await goToStep(sheet, 'Segment');
-    await expect(sheet.getByRole('radio', { name: 'Time' })).toHaveAttribute('aria-checked', 'true');
-    await expect(sheet.getByRole('checkbox', { name: /^Only when run as an effort/ })).toBeChecked();
+    await expect(sheet.getByRole('radio', { name: 'Part of the run' })).toHaveAttribute('aria-checked', 'true');
+    await expect(sheet.getByRole('radiogroup', { name: 'Which part' }).getByRole('radio', { name: 'A length' })).toHaveAttribute('aria-checked', 'true');
+    // The start of the effort, a condition of the segment added like any other.
     await addField(sheet, 'condition', 'Start of the effort');
-    await sheet.getByRole('combobox', { name: 'Start of the effort' }).selectOption('standing');
+    await sheet.getByRole('radiogroup', { name: 'Start of the effort' }).getByRole('radio', { name: /^standing/ }).click();
     await saveSegment(sheet);
     // A standing start, set in the editor, kept with the block.
     await chip.getByRole('button', { name: /^Edit / }).click();
-    await goToStep(page.getByRole('dialog', { name: 'Segment' }), 'Further conditions');
-    await expect(page.getByRole('dialog', { name: 'Segment' }).getByRole('combobox', { name: 'Start of the effort' })).toHaveValue('standing', { timeout: 30_000 });
+    await expect(page.getByRole('dialog', { name: 'Segment' }).getByRole('region', { name: 'Segment', exact: true }).locator('.chip')).toContainText(['Start of the effort: standing (right after a stop)'], { timeout: 30_000 });
   });
 });
 
@@ -189,51 +184,49 @@ test.describe('Every block on one screen', () => {
     await page.getByRole('button', { name: 'New segment' }).click();
     const dialog = page.getByRole('dialog', { name: 'New segment' });
     const count = dialog.locator('.preview-count');
-    // Whole runs: every run is a segment; narrowed as the runner types, a distance range, then the title.
-    // The wizard ("1. Okres ... 2. Schemat biegu ... 3. Segment ... 4. dodaktowe warunki"), opened on the period.
-    await expect(dialog.locator('.wizard-steps .wizard-title')).toHaveText(['Period', 'Run layout', 'Segment', 'Further conditions', 'Name and save']);
-    await expect(dialog.locator('.wizard-steps button[aria-current="step"] .wizard-title')).toHaveText('Period');
-    await goToStep(dialog, 'Segment');
-    // The steps stay where they are while the count beside them changes ("gorne kafelki wizarda sie przesuwaja").
-    const steps = dialog.locator('.wizard-steps');
+    // Two steps ("1. to biegi 2. segment"): the runs, then what is taken of each, each with its conditions.
+    await expect(dialog.locator('.builder-title')).toHaveText([/^1Runs/, /^2Segment/]);
+    // The dialog holds still while it is used ("popup skacze co chwile po kliknieciu"): its size, its foot.
     await expect(count).not.toContainText('Looking for efforts', { timeout: 30_000 });
-    const before = await steps.boundingBox();
+    await page.waitForTimeout(400);
+    const still = async () => JSON.stringify([await dialog.boundingBox(), await dialog.locator('.builder-actions').boundingBox()]);
+    const before = await still();
+    // Whole runs: every run is a segment; narrowed as the runner chooses, a distance range, then the dates.
     await dialog.getByRole('radio', { name: 'Whole run' }).click();
-    await expect(count).toContainText('Looking for efforts');
-    expect(await steps.boundingBox()).toEqual(before);
     await expect(count).toContainText('12 efforts in 12 runs', { timeout: 30_000 });
-    expect(await steps.boundingBox()).toEqual(before);
-    // The editor in sections: a field shown once added ("+ Add a condition", "+ Add a filter of the runs"), the sections' heads saying what is set.
+    expect(await still()).toBe(before);
+    // A condition shown once added (one "+ Add a condition" a step), as a chip saying what it is set to.
     await addField(dialog, 'condition', 'Distance');
     await dialog.getByLabel('Distance from').fill('0.5');
     await dialog.getByLabel('Distance to').fill('100');
-    await addField(dialog, 'filter', 'Title contains');
-    await dialog.getByLabel('Title contains', { exact: true }).fill('coros');
-    // The steps name what each sets.
-    await expect(dialog.locator('.step-summary')).toHaveText(['All runs', 'Any layout', 'Runs', 'Title contains · Distance', 'Runs · 0.5–100 km · “coros”']);
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    expect(await still()).toBe(before);
+    await addField(dialog, 'filter', 'Date');
+    await dialog.getByRole('combobox', { name: 'Date' }).selectOption('custom');
+    await dialog.getByLabel('From', { exact: true }).fill('2026-05-25');
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog.locator('.chip')).toHaveText([/^Date: /, /^Distance 0\.5–100 km/]);
     await expect(count).toContainText('1 effort in 1 run', { timeout: 30_000 });
-    // The matches: their count in the head, the runs listed only once it is opened.
+    // The matches: their count at the foot, the runs listed only once it is opened.
     await expect(dialog.locator('.preview-list')).toBeHidden();
     await count.click();
     await expect(dialog.locator('.preview-list li')).toHaveCount(1);
-    // Save on the last step only; Back and Next before it.
-    await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
-    await goToStep(dialog, 'Name and save');
-    await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('Runs · 0.5–100 km · “coros”');
-    await expect(dialog.locator('.builder-actions button')).toHaveText(['Cancel', 'Back', 'Save']);
+    // The name made of the rule, Cancel and Save at the foot.
+    await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('Runs · 0.5–100 km · since 2026-05-25');
+    await expect(dialog.locator('.builder-actions button')).toHaveText(['Cancel', 'Save']);
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     // On the screen: the block, the stretch it takes, its segments, their runs and the latest.
     const table = page.getByRole('region', { name: 'Segments', exact: true });
-    const row = table.getByRole('row', { name: /^Runs · 0\.5–100 km · “coros”/ });
+    const row = table.getByRole('row', { name: /^Runs · 0\.5–100 km · since 2026-05-25/ });
     await expect(row).toBeVisible({ timeout: 30_000 });
-    await expect(row.getByRole('cell')).toHaveText([/^Runs · 0\.5–100 km · “coros”/, 'Runs', '1', '1', /\w{3} \d+, 2026/, '']);
+    await expect(row.getByRole('cell')).toHaveText([/^Runs · 0\.5–100 km · since 2026-05-25/, 'Runs', '1', '1', /\w{3} \d+, 2026/, '']);
     await expect(row.getByRole('button', { name: /^Edit / })).toHaveAttribute('title', 'Edit');
     await row.hover();
     expect(await headGap(table.locator('table'))).toBeGreaterThanOrEqual(6);
     // Opened in Analysis by a click on its row (no Compare button: "poprostu klikam na wiersz"): Segments lists the block's segment, the titled run.
     await expect(row.getByRole('link', { name: 'Compare →' })).toHaveCount(0);
     await row.getByRole('cell').nth(2).click();
-    const kept = page.locator('.item-chip', { hasText: 'Runs · 0.5–100 km · “coros”' });
+    const kept = page.locator('.item-chip', { hasText: 'Runs · 0.5–100 km · since 2026-05-25' });
     await expect(kept).toHaveCount(1, { timeout: 30_000 });
     // Its one effort over time, opening its run, the titled one.
     const effort = page.getByRole('img', { name: /^Over time · / }).first().locator('circle[r="4.5"]');
@@ -247,12 +240,14 @@ test.describe('Every block on one screen', () => {
     await nav(page, 'Segments');
     await row.getByRole('button', { name: /^Edit / }).click();
     const sheet = page.getByRole('dialog', { name: 'Segment' });
-    await goToStep(sheet, 'Segment');
-    await sheet.getByRole('radio', { name: 'Time' }).click();
-    await goToStep(sheet, 'Further conditions');
-    await sheet.getByLabel('Title contains', { exact: true }).fill('');
-    await addField(sheet, 'condition', 'Heart rate never below / above');
-    await sheet.getByLabel('Heart rate never below', { exact: true }).fill('100');
+    await sheet.getByRole('radio', { name: 'Part of the run' }).click();
+    await expect(sheet.getByRole('radiogroup', { name: 'Which part' }).getByRole('radio', { name: 'A length' })).toHaveAttribute('aria-checked', 'true');
+    await sheet.getByRole('button', { name: 'Remove Date' }).click();
+    await sheet.getByRole('button', { name: 'Remove Distance' }).click();
+    // Any metric of the segment, by a statistic or in every 10 s window: the heart rate never below 100.
+    await addField(sheet, 'condition', 'Heart rate');
+    await sheet.getByLabel('Heart rate: how it is checked').selectOption('every');
+    await sheet.getByLabel('Heart rate always from', { exact: true }).fill('100');
     await expect(sheet.locator('.preview-count')).toContainText(/^\d+ efforts in \d+ runs/, { timeout: 30_000 });
     await saveSegment(sheet);
     await expect(table.getByRole('row').nth(1).getByRole('cell').nth(1)).toHaveText('Fastest 5 min', { timeout: 30_000 });
@@ -303,7 +298,7 @@ test.describe('Every block on one screen', () => {
     await expect(sheet).toHaveCount(0);
     // Its editor a dialog as every other: Cancel and ✕ close it too; Delete, Cancel and Save at its foot.
     await table.getByRole('row').nth(1).getByRole('button', { name: /^Edit / }).click();
-    await expect(sheet.locator('.builder-actions button')).toHaveText(['Delete', 'Cancel', 'Next']);
+    await expect(sheet.locator('.builder-actions button')).toHaveText(['Delete', 'Cancel', 'Save']);
     await sheet.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(sheet).toHaveCount(0);
     await table.getByRole('row').nth(1).getByRole('button', { name: /^Edit / }).click();
@@ -336,28 +331,65 @@ test.describe('Every block on one screen', () => {
     await page.getByRole('button', { name: 'New segment' }).click();
     const dialog = page.getByRole('dialog', { name: 'New segment' });
     const count = dialog.locator('.preview-count');
-    // The run's layout: the layouts found in the runs, with their runs; its reps the segments, identical, then the same reps in any layout.
-    await goToStep(dialog, 'Run layout');
-    const layout = dialog.getByLabel('Layout of laps', { exact: true });
+    const name = dialog.getByLabel('Name', { exact: true });
+    const parts = dialog.getByRole('radiogroup', { name: 'Which part' });
+    // The reps wait for a layout of laps, chosen with the runs (step 1, "uklad musi byc w punkcie 1 biegi"): the click on them
+    // opens its choice there.
+    await parts.getByRole('radio', { name: 'The reps' }).click();
+    await expect(dialog.getByRole('status')).toContainText('choose a layout of laps for the runs in step 1');
+    // The layouts found in the runs, with their runs; identical, then the same reps in any layout. Chosen, the segment is its reps.
+    const layout = dialog.getByRole('combobox', { name: 'Layout of laps', exact: true });
     await expect(layout.locator('option', { hasText: '5 min + 25 min + 2 × 3 min (2 runs)' })).toHaveCount(1);
     await layout.selectOption({ label: '5 min + 25 min + 2 × 3 min (2 runs)' });
-    await dialog.getByRole('radio', { name: 'The reps' }).click();
     await expect(dialog.getByRole('radio', { name: /^Identical layout/ })).toHaveAttribute('aria-checked', 'true');
+    await expect(parts.getByRole('radio', { name: 'The reps' })).toHaveAttribute('aria-checked', 'true');
     await expect(count).toContainText('6 efforts in 2 runs', { timeout: 30_000 });
-    await expect(dialog.locator('.step-summary').nth(4)).toHaveText('Reps of 5 min + 25 min + 2 × 3 min');
+    await expect(name).toHaveValue('Reps of 5 min + 25 min + 2 × 3 min');
     await dialog.getByRole('radio', { name: /^The same reps: 25 min \+ 2 × 3 min/ }).click();
     await expect(count).toContainText('6 efforts in 2 runs', { timeout: 30_000 });
-    await expect(dialog.locator('.step-summary').nth(4)).toHaveText('Reps of 25 min + 2 × 3 min, any layout');
-    // Not split: the layout chooses the runs, the segment the whole run (step 3).
-    await dialog.getByRole('radio', { name: /^No: whole run/ }).click();
-    await goToStep(dialog, 'Segment');
+    await expect(name).toHaveValue('Reps of 25 min + 2 × 3 min, any layout');
+    // Another segment, the whole run: the layout stays, choosing the runs.
     await dialog.getByRole('radio', { name: 'Whole run' }).click();
     await expect(count).toContainText('2 efforts in 2 runs', { timeout: 30_000 });
-    await expect(dialog.locator('.step-summary').nth(4)).toHaveText('Runs · runs with 25 min + 2 × 3 min');
-    // The number of laps is no longer offered.
-    await goToStep(dialog, 'Further conditions');
-    const offered = dialog.getByLabel('+ Add a condition', { exact: true }).locator('option');
-    await expect(offered.filter({ hasText: /^Title contains$/ })).toHaveCount(1);
+    await expect(name).toHaveValue('Runs · runs with 25 min + 2 × 3 min');
+    await expect(dialog.getByRole('region', { name: 'Runs', exact: true }).locator('.chip')).toHaveText([/^Layout of laps: any, with 25 min \+ 2 × 3 min/]);
+    // The number of laps and the title are no dimensions: not offered.
+    const runs = dialog.getByRole('region', { name: 'Runs', exact: true });
+    await runs.getByRole('button', { name: '+ Add a condition', exact: true }).click();
+    const offered = runs.getByRole('group', { name: /conditions to add$/ }).getByRole('button');
+    await expect(offered.filter({ hasText: /^Weekday$/ })).toHaveCount(1);
     await expect(offered.filter({ hasText: /^Laps in the run$/ })).toHaveCount(0);
+    await expect(offered.filter({ hasText: /^Title contains$/ })).toHaveCount(0);
+  });
+
+  test('Runs chosen by a value of the Log on their day', async ({ page }) => {
+    // The runner's "czy moge porownac a i b w zaleznosci od wagi": the weight in the Log, 72 kg from 2 Nov and 70 kg from 6 Nov,
+    // over the runs of 2, 2, 4, 6, 7 and 9 Nov; a segment of the runs at 71 kg or less takes the last three.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openWithFolder(page, await fitFiles(6, '2026-11-02'));
+    await importAll(page);
+    for (const [day, kg] of [['2026-11-02', '72'], ['2026-11-06', '70']]) {
+      await page.goto(`/?day=${day}&add=weight`);
+      const form = page.getByRole('dialog').getByRole('form', { name: 'New entry: Body weight' });
+      await form.getByLabel('Value').fill(kg);
+      await form.getByRole('button', { name: 'Add to the Log' }).click();
+      await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Saved · loads recomputed', { timeout: 60_000 });
+      await page.keyboard.press('Escape');
+    }
+    await nav(page, 'Segments');
+    await page.getByRole('button', { name: 'New segment' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New segment' });
+    const count = dialog.locator('.preview-count');
+    await dialog.getByRole('radio', { name: 'Whole run' }).click();
+    await expect(count).toContainText('6 efforts in 6 runs', { timeout: 30_000 });
+    // Offered among the conditions as the Log holds it; set, it reads as "that day" in the segment's name.
+    await addField(dialog, 'filter', 'Body weight');
+    await dialog.getByLabel('Body weight to').fill('71');
+    await expect(count).toContainText('3 efforts in 3 runs', { timeout: 30_000 });
+    await expect(dialog.getByRole('region', { name: 'Runs', exact: true }).locator('.chip')).toHaveText([/^Body weight to 71 kg/]);
+    await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('Runs · Body weight that day to 71 kg');
+    // Kept, the segment is detected by the Log's values: its efforts are the same three.
+    await saveSegment(dialog);
+    await expect(page.getByRole('row', { name: /Runs · Body weight that day to 71 kg/ }).locator('td').nth(2)).toHaveText('3', { timeout: 60_000 });
   });
 });

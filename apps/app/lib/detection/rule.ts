@@ -1,4 +1,5 @@
-import { DEFAULT_TOLERANCES, bestProfileMatch, followsLayout, hasAlways, repLaps, lapKey, lapSubject, matchesRunFilter, meetsConditions, runSubject, stretchSubject, stretches, trackOf, type Conditions, type Rule, type Tolerances } from '@/lib/blocks';
+import { DEFAULT_TOLERANCES, bestProfileMatch, boundsOn, isBounded, followsLayout, repLaps, lapKey, stretches, trackOf, type Conditions, type Rule, type Tolerances } from '@/lib/blocks';
+import { aggregatesHold, averaged, everyWindow, hasAlways, lapSubject, matchesRunFilter, meetsConditions, runSubject, stretchSubject, windowValue } from './match';
 import { resample, type TrackPoint } from '@/lib/geo';
 import { isPace, metricSeries, secondsPerKm, type IndexedRun, type RunFile } from '@/lib/kernel';
 import { startKind, stopTimes } from './instance';
@@ -27,20 +28,21 @@ export const MAX_STRETCHES = 30;
 
 /**
  * A count, up to each 10 s window, of the windows that break an "always" condition: heart rate
- * outside its bounds (or not recorded), or, while moving, pace outside its band.
+ * outside its bounds (or not recorded), or, while moving, pace outside its band or a metric of
+ * the measures outside its range (or not recorded).
  */
 function brokenBefore(run: RunFile, c: Conditions): Int32Array {
   const w = run.windows;
   const acc = new Int32Array(w.start.length + 1);
-  const hrSet = c.alwaysHrMin !== null || c.alwaysHrMax !== null;
-  const paceSet = c.alwaysPaceMin !== null || c.alwaysPaceMax !== null;
+  const every = everyWindow(c);
   for (let k = 0; k < w.start.length; k++) {
-    const hr = (w.values.heartRate?.[k] ?? null);
-    const sp = (w.values.speed?.[k] ?? null);
-    const pace = sp !== null && sp > 0 ? 1000 / sp : null;
-    const hrBad = hrSet && (hr === null || (c.alwaysHrMin !== null && hr < c.alwaysHrMin) || (c.alwaysHrMax !== null && hr > c.alwaysHrMax));
-    const paceBad = paceSet && !w.flags.stopped[k] && (pace === null || (c.alwaysPaceMin !== null && pace < c.alwaysPaceMin) || (c.alwaysPaceMax !== null && pace > c.alwaysPaceMax));
-    acc[k + 1] = acc[k] + (hrBad || paceBad ? 1 : 0);
+    // The heart rate in every window, the others while moving; a window without the value breaks it.
+    const bad = every.some((m) => {
+      if (m.metric !== 'heartRate' && w.flags.stopped[k]) return false;
+      const v = m.metric === 'heartRate' ? (w.values.heartRate?.[k] ?? null) : windowValue(run, m.metric, k);
+      return v === null || (m.min !== null && v < m.min) || (m.max !== null && v > m.max);
+    });
+    acc[k + 1] = acc[k] + (bad ? 1 : 0);
   }
   return acc;
 }
@@ -53,6 +55,39 @@ function holds(acc: Int32Array, from: number, to: number): boolean {
   return acc[k1] - acc[k0] === 0;
 }
 
+/** The distance a run had covered at a time (s): its last sample's at or before it; 0 before the first. */
+function distanceAt(run: RunFile, at: number): number {
+  const { t, distance } = run.samples;
+  let lo = 0;
+  let hi = t.length - 1;
+  let d = 0;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (t[mid] <= at) { lo = mid + 1; } else hi = mid - 1; }
+  for (let k = hi; k >= 0; k--) if (distance[k] !== null) { d = distance[k]!; break; }
+  return d;
+}
+
+/** The time (s) a run reached a distance (m); null when it never did. */
+function timeAt(run: RunFile, d: number): number | null {
+  const { t, distance } = run.samples;
+  for (let k = 0; k < t.length; k++) if ((distance[k] ?? -1) >= d) return t[k];
+  return null;
+}
+
+/**
+ * True when a stretch [from, to) s lies where the conditions place it in the run (the dimension of the position in the run):
+ * within their times, and their distances, from its start.
+ */
+function placed(run: RunFile, c: Conditions, from: number, to: number): boolean {
+  const tb = c.inRunTime;
+  if (tb && ((tb.min !== null && from < tb.min) || (tb.max !== null && to > tb.max))) return false;
+  const db = c.inRunDistance;
+  if (db && (db.min !== null || db.max !== null)) {
+    if (db.min !== null && distanceAt(run, from) < db.min) return false;
+    if (db.max !== null && distanceAt(run, to) > db.max) return false;
+  }
+  return true;
+}
+
 /** The fastest stretches of a length that meet the conditions: the best, or every one that does not overlap a faster one. */
 function fastest(rule: Rule, run: RunFile, acc: Int32Array | null, startsRight: (t: number) => boolean): Segment[] {
   if (rule.shape.type !== 'fastest') return [];
@@ -63,30 +98,36 @@ function fastest(rule: Rule, run: RunFile, acc: Int32Array | null, startsRight: 
   const sum = new Float64Array(idx.length + 1);
   const cnt = new Int32Array(idx.length + 1);
   for (let k = 0; k < idx.length; k++) { const h = hr[idx[k]]; sum[k + 1] = sum[k] + (h ?? 0); cnt[k + 1] = cnt[k] + (h === null ? 0 : 1); }
-  const hrSet = c.hrMin !== null || c.hrMax !== null;
-  // The other metric of the conditions, summed the same way, as a stretch's is read (the samples in motion):
-  // it was not looked at here, and "Fastest 5 min · Power 300–350 W" gave the fastest 5 minutes whatever their power.
-  const other = c.metric ? metricSeries(run.samples, c.metric) : null;
+  const hrBand = boundsOn(c, 'heartRate', 'avg');
+  const paceBand = boundsOn(c, 'speed', 'avg');
+  const hrSet = isBounded(hrBand);
+  // The metrics the conditions ask on average, summed the same way, as a stretch's is read (the samples in motion):
+  // they were not looked at here, and "Fastest 5 min · Power 300–350 W" gave the fastest 5 minutes whatever their power.
   const speed = metricSeries(run.samples, 'speed');
-  const msum = new Float64Array(idx.length + 1);
-  const mcnt = new Int32Array(idx.length + 1);
-  if (other) for (let k = 0; k < idx.length; k++) { const v = other[idx[k]]; const on = v !== null && (speed[idx[k]] ?? 1) >= 0.5; msum[k + 1] = msum[k] + (on ? v : 0); mcnt[k + 1] = mcnt[k] + (on ? 1 : 0); }
+  const sums = new Map(averaged(c).map((m) => {
+    const series = metricSeries(run.samples, m);
+    const msum = new Float64Array(idx.length + 1);
+    const mcnt = new Int32Array(idx.length + 1);
+    for (let k = 0; k < idx.length; k++) { const v = series[idx[k]]; const on = v !== null && (speed[idx[k]] ?? 1) >= 0.5; msum[k + 1] = msum[k] + (on ? v : 0); mcnt[k + 1] = mcnt[k] + (on ? 1 : 0); }
+    return [m, { msum, mcnt }];
+  }));
+  const ranges = c.measures.filter((m) => m.on === 'avg' && sums.has(m.metric) && (m.min !== null || m.max !== null));
   const ok = list.filter((s) => {
     const pace = (s.to - s.from) / (s.distance / 1000);
-    if ((c.paceMin !== null && pace < c.paceMin) || (c.paceMax !== null && pace > c.paceMax)) return false;
-    if (other) {
+    if ((paceBand.min !== null && pace < paceBand.min) || (paceBand.max !== null && pace > paceBand.max)) return false;
+    for (const { metric, min: lo, max: hi } of ranges) {
+      const { msum, mcnt } = sums.get(metric)!;
       const n = mcnt[s.j] - mcnt[s.i];
       const mean = n ? (msum[s.j] - msum[s.i]) / n : null;
-      const value = mean !== null && isPace(c.metric!) ? secondsPerKm(mean) : mean;
-      const [lo, hi] = [c.metricMin ?? null, c.metricMax ?? null];
-      if ((lo !== null || hi !== null) && (value === null || (lo !== null && value < lo) || (hi !== null && value > hi))) return false;
+      const value = mean !== null && isPace(metric) ? secondsPerKm(mean) : mean;
+      if (value === null || (lo !== null && value < lo) || (hi !== null && value > hi)) return false;
     }
     if (hrSet) {
       const n = cnt[s.j] - cnt[s.i];
       const mean = n ? (sum[s.j] - sum[s.i]) / n : null;
-      if (mean === null || (c.hrMin !== null && mean < c.hrMin) || (c.hrMax !== null && mean > c.hrMax)) return false;
+      if (mean === null || (hrBand.min !== null && mean < hrBand.min) || (hrBand.max !== null && mean > hrBand.max)) return false;
     }
-    return (!acc || holds(acc, s.from, s.to)) && startsRight(s.from);
+    return (!acc || holds(acc, s.from, s.to)) && startsRight(s.from) && placed(run, c, s.from, s.to) && aggregatesHold(run, c, s.from, s.to);
   });
   ok.sort((a, b) => b.distance / (b.to - b.from) - a.distance / (a.to - a.from));
   if (rule.pick === 'best') return ok.slice(0, 1).map((s) => ({ from: s.from, to: s.to }));
@@ -125,6 +166,7 @@ export function ruleSegments(rule: Rule, run: RunFile, row: IndexedRun, ctx: { t
   if (layout && !followsLayout(run, layout.laps, layout.match)) return [];
   const c = rule.conditions;
   const acc = hasAlways(c) ? brokenBefore(run, c) : null;
+  const avg = averaged(c);
   const speed = metricSeries(run.samples, 'speed');
   const stops = c.start === 'any' ? [] : stopTimes(run.samples.t, speed);
   const startsRight = (t: number) => c.start === 'any' || startKind(run.samples.t, speed, t, stops) === c.start;
@@ -139,6 +181,11 @@ export function ruleSegments(rule: Rule, run: RunFile, row: IndexedRun, ctx: { t
     // Run as an effort: the run's fastest stretch of the length, when it is one.
     const e = effortIn(run, shape.kind, shape.target, c.start);
     candidates = e ? [{ from: e.from, to: e.to }] : [];
+  } else if (shape.type === 'span') {
+    // A part of the run by its position: from a time or a distance to another (or the end); none when the run stops short of it.
+    const a = shape.kind === 'time' ? (shape.from < end ? shape.from : null) : timeAt(run, shape.from);
+    const b = shape.to === null ? end : shape.kind === 'time' ? (shape.to <= end ? shape.to : null) : timeAt(run, shape.to);
+    candidates = a !== null && b !== null && b > a ? [{ from: a, to: b }] : [];
   } else if (shape.type === 'main') {
     const m = mainEffort(run);
     candidates = [{ from: m.from, to: m.to, ...(m.lap === null ? {} : { lap: m.lap }) }];
@@ -151,21 +198,21 @@ export function ruleSegments(rule: Rule, run: RunFile, row: IndexedRun, ctx: { t
     candidates = findPasses(shape.track, pts, tol.routeRadius, tol.routeShare).map((p) => ({ from: pts[p.from].t, to: pts[p.to].t, heading: shape.heading }));
   } else if (shape.type === 'profile') {
     // The best stretch among those in the rule's pace band, so a faster or slower one does not hide it.
-    const m = bestProfileMatch(shape.key, trackOf(run), shape.minScore, [], { min: c.paceMin, max: c.paceMax });
+    const m = bestProfileMatch(shape.key, trackOf(run), shape.minScore, [], boundsOn(c, 'speed', 'avg'));
     candidates = m ? [{ from: m.from, to: m.to }] : [];
   }
   if (candidates) {
     // The start too (standing, flying), as for laps and steady stretches: it was asked of those alone, and "Reps of
     // 6 × 1 km · standing start" kept every rep. An effort's start is already asked of its search above.
     const startOk = (seg: Segment) => (shape.type === 'fastest' ? true : startsRight(seg.from));
-    const kept = candidates.filter((seg) => meetsConditions(c, seg.lap ? lapSubject(run, seg.lap - 1, c.metric) : stretchSubject(run, seg.from, seg.to, c.metric)) && (!acc || holds(acc, seg.from, seg.to)) && startOk(seg));
+    const kept = candidates.filter((seg) => meetsConditions(c, seg.lap ? lapSubject(run, seg.lap - 1, avg) : stretchSubject(run, seg.from, seg.to, avg)) && (!acc || holds(acc, seg.from, seg.to)) && startOk(seg) && placed(run, c, seg.from, seg.to) && aggregatesHold(run, c, seg.from, seg.to));
     return rule.pick === 'best' && kept.length > 1 ? [kept.reduce((a, b) => ((stretchSubject(run, b.from, b.to).pace ?? Infinity) < (stretchSubject(run, a.from, a.to).pace ?? Infinity) ? b : a))] : kept;
   }
 
   let found: { seg: Segment; pace: number | null }[] = [];
   if (rule.shape.type === 'run') {
-    const s = c.metric ? { ...runSubject(row), metric: stretchSubject(run, 0, end, c.metric).metric } : runSubject(row);
-    if (meetsConditions(c, s) && (!acc || holds(acc, 0, end))) found = [{ seg: { from: 0, to: end }, pace: s.pace }];
+    const s = avg.length ? { ...runSubject(row), means: stretchSubject(run, 0, end, avg).means } : runSubject(row);
+    if (meetsConditions(c, s) && (!acc || holds(acc, 0, end)) && aggregatesHold(run, c, 0, end)) found = [{ seg: { from: 0, to: end }, pace: s.pace }];
   } else if (rule.shape.type === 'lap') {
     const planned = rule.shape.planned;
     run.laps.forEach((lap, i) => {
@@ -175,13 +222,13 @@ export function ruleSegments(rule: Rule, run: RunFile, row: IndexedRun, ctx: { t
         const value = planned.kind === 'time' ? lap.duration : lap.distance;
         if (!k || k.kind !== planned.kind || Math.abs(value - planned.target) > planned.target * planned.tolerance) return;
       }
-      const s = lapSubject(run, i, c.metric);
-      if (meetsConditions(c, s) && (!acc || holds(acc, lap.start, lap.end)) && startsRight(lap.start)) found.push({ seg: { from: lap.start, to: lap.end, lap: i + 1 }, pace: s.pace });
+      const s = lapSubject(run, i, avg);
+      if (meetsConditions(c, s) && (!acc || holds(acc, lap.start, lap.end)) && startsRight(lap.start) && placed(run, c, lap.start, lap.end) && aggregatesHold(run, c, lap.start, lap.end)) found.push({ seg: { from: lap.start, to: lap.end, lap: i + 1 }, pace: s.pace });
     });
   } else {
     for (const seg of steady(rule, run, acc)) {
-      const s = stretchSubject(run, seg.from, seg.to, c.metric);
-      if (meetsConditions(c, s) && startsRight(seg.from)) found.push({ seg, pace: s.pace });
+      const s = stretchSubject(run, seg.from, seg.to, avg);
+      if (meetsConditions(c, s) && startsRight(seg.from) && placed(run, c, seg.from, seg.to) && aggregatesHold(run, c, seg.from, seg.to)) found.push({ seg, pace: s.pace });
     }
   }
   // The best of a run: its fastest qualifying segment.

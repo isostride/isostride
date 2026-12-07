@@ -266,10 +266,14 @@ function AnalysisPage() {
   // The distribution's resolution: bins=10|20|40 (by the number of efforts when left out).
   const binsParam = Number(params.get('bins'));
   const bins = [10, 20, 40].includes(binsParam) ? binsParam : null;
+  // Where a dimension of numbers splits the efforts: cut=<value> (at the runs' median when left out).
+  const cutParam = params.get('cut');
+  const cut = cutParam !== null && Number.isFinite(Number(cutParam)) ? Number(cutParam) : null;
+  const runRows = useMemo(() => new Map(runs.map((r) => [r.id, r])), [runs]);
   const by: Aggregate = aggParam === 'run' || aggParam === 'week' || aggParam === 'month' ? aggParam : 'effort';
-  const setParam = (k: string, v: string | null) => {
+  const setParam = (k: string, v: string | null, drop?: string) => {
     const q = new URLSearchParams(params.toString());
-    for (const old of ['tab', 'split', 'sa', 'sb', 'ab']) q.delete(old);
+    for (const old of ['tab', 'split', 'sa', 'sb', 'ab', drop]) if (old) q.delete(old);
     if (kind !== 'time') q.set('v', kind);
     if (v === null) q.delete(k); else q.set(k, v);
     router.replace(`/compare?${q.toString()}`);
@@ -503,7 +507,8 @@ function AnalysisPage() {
           <Expandable className="card chart pin-host compare-card" title={t('Compare')}>
             <PinButton folder={folder} kind="compare" target={pinQuery} name={t('Over time · {items}', { items: items.map(label).join(', ') })} />
             <CompareViews items={viewItems} metrics={metrics} onToggleMetric={toggleMetric} axes={axes} onAxes={setAxes} kind={kind} onSwap={swap} evened={corrected} onEvened={setCorrected}
-              seriesBy={seriesBy} onSeriesBy={(s) => setParam('series', s === 'item' ? null : s)} seriesItem={seriesItem} onSeriesItem={(id) => setParam('si', id)}
+              seriesBy={seriesBy} onSeriesBy={(s) => setParam('series', s === 'item' ? null : s, 'cut')} seriesItem={seriesItem} onSeriesItem={(id) => setParam('si', id, 'cut')}
+              cut={cut} onCut={(v) => setParam('cut', v === null ? null : String(v))} runs={runRows}
               by={by} onBy={(a) => setParam('agg', a === 'effort' ? null : a)} bins={bins} onBins={(b) => setParam('bins', b === null ? null : String(b))}
               effortsOf={effortsOf} instanceOf={instanceOf} markers={markers} domain={domain} join={joinPoints} fit={trendLine} computing={computing} />
           </Expandable>
