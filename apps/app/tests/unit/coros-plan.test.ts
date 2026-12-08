@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clockSeconds, idIn, importFromCoros, nextCursor, periodization, planProblems, planSum, readCourses, readPlanDetails, readPlanLibrary, readSchedule, readWorkoutLibrary,
+  clockSeconds, idIn, importFromCoros, nextCursor, takeTheirs, periodization, planProblems, planSum, readCourses, readPlanDetails, readPlanLibrary, readSchedule, readWorkoutLibrary,
   sendPlan, sendPlanned, sendWorkout, type CallTool,
 } from '@/lib/coros';
 import { EMPTY_PLAN, addPlanned, fromCourse, sumOf, type PlanFile, type TrainingPlan } from '@/lib/plan';
@@ -67,7 +67,7 @@ describe('Import from COROS', () => {
   it('The schedule, the library and the plans, each with its steps', async () => {
     const { call, calls } = fakeCoros(COROS);
     const { file, report } = await importFromCoros(EMPTY_PLAN, call, { today: TODAY });
-    expect(report).toEqual({ scheduled: 2, library: 2, plans: 2, kept: 0, removed: 0, stopped: null });
+    expect(report).toEqual({ scheduled: 2, library: 2, plans: 2, kept: 0, conflicts: [], removed: 0, stopped: null });
     expect(file.schedule.map((p) => [p.day, p.workout.name, p.workout.coros?.planId ?? null, p.workout.sections.length])).toEqual([
       ['2026-12-09', 'Easy 6 km', '900000000000000001', 1], ['2026-12-10', 'Threshold 3×10 min', null, 3],
     ]);
@@ -98,8 +98,19 @@ describe('Import from COROS', () => {
     const edited = { ...file, library: file.library.map((w, i) => (i === 0 ? { ...w, name: 'Edited' } : w)), plans: file.plans.map((p) => ({ ...p, name: 'Edited' })) };
     const again = await importFromCoros(edited, fakeCoros(COROS).call, { today: TODAY });
     expect(again.report.kept).toBe(4);
+    expect(again.report.conflicts).toEqual([]);
     expect(again.file.library[0].name).toBe('Edited');
     expect(again.file.plans[0].name).toBe('Edited');
+    // Changed on COROS too since they were last as one (their fingerprint then no longer COROS's): told, COROS's to take.
+    const stale = <T extends { coros?: { sum: string } }>(x: T): T => ({ ...x, coros: { ...x.coros!, sum: 'then' } });
+    const both = { ...edited, library: edited.library.map((w, i) => (i === 0 ? stale(w) : w)), plans: edited.plans.map((p, i) => (i === 1 ? stale(p) : p)), schedule: edited.schedule.map((p) => (p.day === '2026-12-10' ? { ...p, workout: stale(p.workout) } : p)) };
+    const told = await importFromCoros(both, fakeCoros(COROS).call, { today: TODAY });
+    expect(told.report.conflicts.map((c) => [c.kind, c.name])).toEqual([['scheduled', 'Mine now'], ['library', 'Edited'], ['plan', 'Edited']]);
+    let taken = told.file;
+    for (const c of told.report.conflicts) taken = takeTheirs(taken, c);
+    expect(taken.schedule.find((p) => p.day === '2026-12-10')?.workout.name).toBe('Threshold 3×10 min');
+    expect(taken.library[0]).toMatchObject({ id: both.library[0].id, name: 'Threshold 3×10 min' });
+    expect(taken.plans[1]).toMatchObject({ id: both.plans[1].id, name: 'Spring 10K' });
     // Unchanged: replaced by COROS's, under the same ids.
     const same = await importFromCoros(file, fakeCoros(COROS).call, { today: TODAY });
     expect(same.file.library.map((w) => w.id)).toEqual(file.library.map((w) => w.id));

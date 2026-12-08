@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { duration } from '@/lib/format';
-import { distanceUnit, fromDistance, msg, number, t, toDistance } from '@/lib/i18n';
+import { distanceUnit, fromDistance, msg, number, t, tn, toDistance } from '@/lib/i18n';
 import {
   SPORTS, courseProblems, estimate, estimateStep, expand, isRepeat, isStructured,
   type Anchors, type Intensity, type IntensityMetric, type Repeat, type Section, type Sport, type Step, type StepKind, type TargetType, type Workout,
@@ -236,7 +236,9 @@ export function WorkoutEditor({ value, onChange, anchors }: { value: Workout; on
         {e.metres > 0 && <span><span className="muted small">{t('Distance')}</span> <b className="tnum">{number(toDistance(e.metres), 1)} {distanceUnit()}</b></span>}
         <span><span className="muted small">{t('Load')}</span> <b className="tnum">{Math.round(e.load)} {unit}</b></span>
         {e.open > 0 && <span className="muted small">{t('+ {n} steps to the lap button, not counted', { n: e.open })}</span>}
-        <span className="muted small">{t('Estimated from your threshold pace and heart rate of today')}</span>
+        <span className="muted small">{anchors.hrSpeed
+          ? tn(anchors.hrSpeed.runs, 'Estimated from your threshold pace of today and the pace your last {n} run held at its heart rate', 'Estimated from your threshold pace of today and the pace your last {n} runs held at their heart rates')
+          : t('Estimated from your threshold pace and heart rate of today')}</span>
       </div>
       {problems.length > 0 && (
         <ul className="workout-problems" aria-label={t('What COROS would refuse')}>

@@ -2,5 +2,6 @@
 export * from './types';
 export * from './course';
 export * from './estimate';
+export * from './forecast';
 export * from './schedule';
 export * from './store';

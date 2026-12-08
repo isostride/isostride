@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { notify } from '@/components';
 import { getValue } from '@/lib/client';
-import { COROS_AHEAD_DAYS, COROS_KEY, IMPORT_BACK_DAYS, importFromCoros, sendPlanned, sendWorkout, type CorosConnection } from '@/lib/coros';
+import { COROS_AHEAD_DAYS, COROS_KEY, IMPORT_BACK_DAYS, importFromCoros, sendPlanned, sendWorkout, takeTheirs, type CorosConnection, type PlanConflict } from '@/lib/coros';
 import { dateText, t, tn } from '@/lib/i18n';
 import { daysBetween, isStructured, todayDay, type PlanFile } from '@/lib/plan';
 import { COROS_STATE_WORDS, corosState, exportText, importText, withCoros } from './corosLink';
@@ -21,6 +21,9 @@ export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanF
   const [conn, setConn] = useState<CorosConnection | null | undefined>(undefined);
   const [work, setWork] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Set<string> | null>(null);
+  /** what the last import found changed here and on COROS, each until the runner chooses */
+  const [conflicts, setConflicts] = useState<PlanConflict[]>([]);
+  const settle = (c: PlanConflict) => setConflicts((cs) => cs.filter((x) => x !== c));
   const today = todayDay();
   useEffect(() => { getValue<CorosConnection | null>(COROS_KEY).catch(() => null).then((c) => setConn(c ?? null)); }, []);
   // What may go: the planned workouts from today to 90 days on, of a run or a trail run, not of a plan of COROS, not there as they are.
@@ -38,6 +41,7 @@ export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanF
   const doImport = () => withWork(t('Reading COROS…'), async (call) => {
     const { file: next, report } = await importFromCoros(file, call, { today, progress: (what, done, total) => setWork(`${what === 'schedule' ? t('The calendar') : what === 'library' ? t('The library') : t('The plans')} · ${done + 1} / ${total}`) });
     await save(next);
+    setConflicts(report.conflicts);
     return importText(report);
   });
   const doSend = () => withWork(t('Sending to COROS…'), async (call) => {
@@ -72,6 +76,23 @@ export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanF
         </div>
         {off && <p className="integration-off small">{off}</p>}
       </section>
+
+      {conflicts.length > 0 && (
+        <section className="card plan-coros-card" aria-label={t('Changed here and on COROS')}>
+          <h3>{t('Changed here and on COROS')}</h3>
+          <p className="muted small">{t('The import kept these as they are here. Take COROS’s version of each, or keep yours.')}</p>
+          <ul className="plan-send-list">
+            {conflicts.map((c) => (
+              <li key={`${c.kind}-${c.id}`} className="plan-conflict">
+                <span className="small"><b>{c.name || t('Workout')}</b> <span className="muted">· {c.kind === 'scheduled' ? t('on {day}', { day: dayShort(c.day) }) : c.kind === 'library' ? t('in the library') : t('a plan')}</span></span>
+                <span className="spacer" />
+                <button type="button" className="btn sm" onClick={async () => { await save(takeTheirs(file, c)); settle(c); }}>{t('Take COROS’s')}</button>
+                <button type="button" className="btn sm" onClick={() => settle(c)}>{t('Keep mine')}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className={`card plan-coros-card ${off ? 'off' : ''}`} aria-label={t('Send to COROS')}>
         <h3>{t('Send the calendar to COROS')}</h3>

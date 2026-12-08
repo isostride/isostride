@@ -810,7 +810,7 @@
   },
   {
     "id": "13c6ead7-24ff-44db-9b97-7a5f840b73f4",
-    "quote": "jesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nBieg + trail (Rekomendowane)\nUtrata niezapisanych zmian",
+    "quote": "jesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nBieg + trail (Rekomendowane)\nUtrata niezapisanych zmian\nTempo przy danym tętnie z Twoich biegów.",
     "relationType": "derives",
     "sourceId": "a62f3fbb-b422-4207-ad91-2126d0cc888f",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -6771,7 +6771,7 @@
   },
   {
     "id": "aa731381-1735-480f-b201-df708db7164e",
-    "quote": "jesli chodzi o planner, to chce mozliwosc importu z coros hub oraz tworzeniw isostryd bezpisrednio\nW obie strony (Rekomendowane)\ncce mozliwosc importu i eksprotu ... przez mcp corosa",
+    "quote": "jesli chodzi o planner, to chce mozliwosc importu z coros hub oraz tworzeniw isostryd bezpisrednio\nW obie strony (Rekomendowane)\ncce mozliwosc importu i eksprotu ... przez mcp corosa\nKonflikt z COROS ... pokazać, których treningów to dotyczy, i dać wybór „weź wersję z COROS”.",
     "relationType": "derives",
     "sourceId": "021c9117-c5aa-4452-b131-a5bb15b561fa",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -9154,7 +9154,7 @@
   },
   {
     "id": "e6bc2706-5277-4ce9-a205-4bd5fabe4d48",
-    "quote": "Log + ekran Plan (Rekomendowane)\njesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nUtrata niezapisanych zmian ... w planach zapisywać od razu, bez przycisku Zapisz, i to polecam.\nPodwójne nałożenie planu ... Proponuję ostrzeżenie, gdy nowe nałożenie zachodzi na istniejące, z opcją zastąpienia.",
+    "quote": "Log + ekran Plan (Rekomendowane)\njesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nUtrata niezapisanych zmian ... w planach zapisywać od razu, bez przycisku Zapisz, i to polecam.\nPodwójne nałożenie planu ... Proponuję ostrzeżenie, gdy nowe nałożenie zachodzi na istniejące, z opcją zastąpienia.\nPrognoza formy ... pokazać przewidywaną formę i zmęczenie na dniu startu.\nPrzeciąganie w siatce planu, tak jak w kalendarzu Logu: przeniesienie albo kopia z Alt.",
     "relationType": "derives",
     "sourceId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"

@@ -55,6 +55,7 @@ export function exportText(r: PlanExportReport): string {
 export function importText(r: PlanImportReport): string {
   const parts = [t('From COROS: {scheduled} on the calendar, {library} in the library, {plans} plans.', { scheduled: r.scheduled, library: r.library, plans: r.plans })];
   if (r.kept) parts.push(tn(r.kept, '{n} changed here kept as it is here.', '{n} changed here kept as they are here.'));
+  if (r.conflicts.length) parts.push(tn(r.conflicts.length, '{n} of them changed on COROS too: choose below.', '{n} of them changed on COROS too: choose below.'));
   if (r.removed) parts.push(tn(r.removed, '{n} gone from COROS removed.', '{n} gone from COROS removed.'));
   if (r.stopped) parts.push(t('Stopped by COROS: {detail}', { detail: r.stopped }));
   return parts.join(' ');

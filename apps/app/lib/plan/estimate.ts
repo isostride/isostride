@@ -24,6 +24,11 @@ export interface Anchors {
   zones: { heartRate?: number[]; speed?: number[]; power?: number[] };
   load: PlanLoadModel;
   sex: 'male' | 'female';
+  /**
+   * The runner's own speed at a heart rate, from their runs: m/s = a + b × bpm, fitted on `runs` runs (hrSpeedOf);
+   * null when they do not tell it, and the rule of shareOfHr holds
+   */
+  hrSpeed: { a: number; b: number; runs: number } | null;
 }
 
 /** Without a maximum heart rate: 190 bpm (the model's choice, as the default zones of Settings). */
@@ -36,19 +41,47 @@ export const THRESHOLD_OF_RUN_PACE = 0.88;
 /** The values of a day with what is not known filled: the lactate threshold heart rate at 90 % of the maximum (the model's choice). */
 export function anchorsOf(
   v: { restHr: number; maxHr: number | null; lthr: number | null; thresholdPace: number | null; thresholdPower: number | null; zones: Record<string, number[]> },
-  opts: { load: PlanLoadModel; sex: 'male' | 'female'; runPace?: number | null },
+  opts: { load: PlanLoadModel; sex: 'male' | 'female'; runPace?: number | null; runs?: HrRun[] },
 ): Anchors {
   const maxHr = v.maxHr ?? DEFAULT_MAX_HR;
+  const lthr = v.lthr ?? Math.round(maxHr * 0.9);
   return {
     thresholdPace: v.thresholdPace ?? (opts.runPace ? Math.round(opts.runPace * THRESHOLD_OF_RUN_PACE) : DEFAULT_THRESHOLD_PACE),
-    lthr: v.lthr ?? Math.round(maxHr * 0.9),
+    lthr,
     maxHr,
     restHr: v.restHr,
     thresholdPower: v.thresholdPower,
     zones: { heartRate: v.zones.heartRate, speed: v.zones.speed, power: v.zones.power },
     load: opts.load,
     sex: opts.sex,
+    hrSpeed: opts.runs ? hrSpeedOf(opts.runs, lthr) : null,
   };
+}
+
+/** A run as the calibration reads it: its mean heart rate, bpm, and mean speed, m/s. */
+export interface HrRun { avgHeartRate: number | null; avgSpeed: number }
+/** The fewest runs, and the narrowest spread of their heart rates (bpm), the calibration takes (the model's choice). */
+export const HR_SPEED_RUNS = 8;
+export const HR_SPEED_SPREAD = 10;
+
+/**
+ * The runner's speed at a heart rate from their own runs (the runner's go-ahead to "Tempo przy danym tętnie z
+ * Twoich biegów"): a straight line through each run's mean heart rate and mean speed, by least squares, over the
+ * runs between 60 % and 105 % of the threshold heart rate (a walk or a race beyond tell nothing of a step); null
+ * with fewer than HR_SPEED_RUNS such runs, heart rates closer than HR_SPEED_SPREAD, or a speed not rising with
+ * the heart rate.
+ */
+export function hrSpeedOf(runs: HrRun[], lthr: number): Anchors['hrSpeed'] {
+  const pts = runs.filter((r) => r.avgHeartRate && r.avgSpeed > 0 && r.avgHeartRate >= lthr * 0.6 && r.avgHeartRate <= lthr * 1.05).map((r) => [r.avgHeartRate!, r.avgSpeed] as const);
+  if (pts.length < HR_SPEED_RUNS) return null;
+  const hrs = pts.map(([h]) => h);
+  if (Math.max(...hrs) - Math.min(...hrs) < HR_SPEED_SPREAD) return null;
+  const mx = hrs.reduce((s, h) => s + h, 0) / pts.length;
+  const my = pts.reduce((s, [, v]) => s + v, 0) / pts.length;
+  const sxx = pts.reduce((s, [h]) => s + (h - mx) ** 2, 0);
+  const b = pts.reduce((s, [h, v]) => s + (h - mx) * (v - my), 0) / sxx;
+  if (!(b > 0)) return null;
+  return { a: my - b * mx, b, runs: pts.length };
 }
 
 /** A step's share of the threshold speed with no intensity asked (the model's choice): an easy run, a jog. */
@@ -72,11 +105,18 @@ function zoneMiddle(boundaries: number[] | undefined, z: number, out: number): n
 }
 
 /**
- * The share of the threshold speed a heart rate stands for (the model's choice): 60 % at 75 % of the lactate
- * threshold heart rate rising to 100 % at it, in a line; and back.
+ * The share of the threshold speed a heart rate stands for: the runner's own speed at it when their runs tell it
+ * (hrSpeedOf), else by a rule (the model's choice): 60 % at 75 % of the lactate threshold heart rate rising to
+ * 100 % at it, in a line; and back.
  */
-export const shareOfHr = (hr: number, lthr: number): number => clamp(0.6 + ((hr / lthr - 0.75) / 0.25) * 0.4, SHARE_RANGE);
-export const hrOfShare = (share: number, lthr: number): number => lthr * (0.75 + ((share - 0.6) / 0.4) * 0.25);
+export function shareOfHr(hr: number, a: Anchors): number {
+  if (a.hrSpeed) return clamp(((a.hrSpeed.a + a.hrSpeed.b * hr) * a.thresholdPace) / 1000, SHARE_RANGE);
+  return clamp(0.6 + ((hr / a.lthr - 0.75) / 0.25) * 0.4, SHARE_RANGE);
+}
+export function hrOfShare(share: number, a: Anchors): number {
+  if (a.hrSpeed) return ((share * 1000) / a.thresholdPace - a.hrSpeed.a) / a.hrSpeed.b;
+  return a.lthr * (0.75 + ((share - 0.6) / 0.4) * 0.25);
+}
 
 /** The heart rate a step asks for, bpm, or null when it asks for none. */
 function hrAsked(i: Intensity, a: Anchors): number | null {
@@ -101,7 +141,7 @@ export function shareOf(s: Step, a: Anchors): number {
   }
   if (i.metric === 'hr') {
     const hr = hrAsked(i, a);
-    if (hr) return shareOfHr(hr, a.lthr);
+    if (hr) return shareOfHr(hr, a);
   }
   if (i.metric === 'power' && a.thresholdPower) {
     const w = i.range ? mid(i.range) : i.percent ? (a.thresholdPower * mid(i.percent)) / 100 : i.zone !== undefined ? zoneMiddle(a.zones.power, i.zone, 0.08) : null;
@@ -130,7 +170,7 @@ export interface StepEstimate {
 /** The load of time at a share of the threshold speed, by the model. */
 function loadOf(seconds: number, share: number, a: Anchors): number {
   if (a.load === 'rtss' || a.load === 'powerTss') return (seconds / 3600) * share * share * 100;
-  const hr = hrOfShare(share, a.lthr);
+  const hr = hrOfShare(share, a);
   const minutes = seconds / 60;
   if (a.load === 'trimpEdwards') {
     const p = hr / a.maxHr;

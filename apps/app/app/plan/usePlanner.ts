@@ -11,10 +11,15 @@ import { loadUnit } from './words';
 /** The runs of the days before today the usual pace is taken of, days (the model's choice: 90, as the thresholds of the runs). */
 const PACE_DAYS = 90;
 
-/** The median time per km of the runs of the last 90 days, s/km; null without runs. */
-function usualPace(index: RunsIndex | null, today: string): number | null {
+/** The runs of the last 90 days. */
+function recentRuns(index: RunsIndex | null, today: string) {
   const since = new Date(`${today}T12:00:00`).getTime() - PACE_DAYS * 86_400_000;
-  const paces = (index?.runs ?? []).filter((r) => Date.parse(r.startTime) >= since && r.avgSpeed > 0).map((r) => 1000 / r.avgSpeed).sort((a, b) => a - b);
+  return (index?.runs ?? []).filter((r) => Date.parse(r.startTime) >= since && r.avgSpeed > 0);
+}
+
+/** The median time per km of the runs, s/km; null without runs. */
+function usualPace(runs: { avgSpeed: number }[]): number | null {
+  const paces = runs.map((r) => 1000 / r.avgSpeed).sort((a, b) => a - b);
   return paces.length ? paces[Math.floor(paces.length / 2)] : null;
 }
 
@@ -27,6 +32,8 @@ type Settings = Awaited<ReturnType<typeof readSettings>>;
  */
 export function usePlanner(runs?: RunsIndex | null): {
   file: PlanFile | null; anchors: Anchors | null; index: RunsIndex | null; loadUnit: string; save: (next: PlanFile) => Promise<void>; demo: boolean;
+  /** the time constants of fitness and fatigue of Settings, days */
+  form: { fitnessDays: number; fatigueDays: number } | null;
 } {
   const { folder } = useOpenFolder();
   const { state } = useFolder();
@@ -51,13 +58,15 @@ export function usePlanner(runs?: RunsIndex | null): {
   const anchors = useMemo(() => {
     if (!settings) return null;
     const today = todayDay();
-    return anchorsOf(valuesOn(settings, today), { load: settings.performance.load, sex: settings.performance.sex, runPace: usualPace(index, today) });
+    const runs = recentRuns(index, today);
+    return anchorsOf(valuesOn(settings, today), { load: settings.performance.load, sex: settings.performance.sex, runPace: usualPace(runs), runs });
   }, [settings, index]);
+  const form = useMemo(() => (settings ? { fitnessDays: settings.performance.fitnessDays, fatigueDays: settings.performance.fatigueDays } : null), [settings]);
   const save = useCallback(async (next: PlanFile) => {
     setFile(next);
     await writePlan(folder, next);
   }, [folder]);
-  return { file, anchors, index, loadUnit: anchors ? loadUnit(anchors) : '', save, demo: state.status === 'open' && !!state.demo };
+  return { file, anchors, index, loadUnit: anchors ? loadUnit(anchors) : '', save, demo: state.status === 'open' && !!state.demo, form };
 }
 
 /**

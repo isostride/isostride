@@ -7,7 +7,7 @@ import { notify, useConfirm, useWidth } from '@/components';
 import { useLocale } from '@/lib/client';
 import { sendWorkout } from '@/lib/coros';
 import { distanceUnit, msg, number, t, toDistance } from '@/lib/i18n';
-import { addPlanned, blankWorkout, copyWorkout, dayAfter, estimate, mondayOfDay, removeWorkout, saveWorkout, todayDay, totalsOf, type Anchors, type PlanFile } from '@/lib/plan';
+import { addPlanned, blankWorkout, copyWorkout, dayAfter, daysBetween, estimate, mondayOfDay, planForecast, removeWorkout, saveWorkout, todayDay, totalsOf, type Anchors, type PlanFile } from '@/lib/plan';
 import type { RunsIndex } from '@/lib/kernel';
 import { COROS_STATE_WORDS, corosState, exportText, withCoros } from './corosLink';
 import { useDraft, usePlanner } from './usePlanner';
@@ -46,7 +46,7 @@ function PlanPage() {
           <h1>{t('Plan')}</h1>
         </div>
       </div>
-      {planner.file && planner.anchors && <LoadAhead file={planner.file} anchors={planner.anchors} index={planner.index} />}
+      {planner.file && planner.anchors && <LoadAhead file={planner.file} anchors={planner.anchors} index={planner.index} form={planner.form} />}
       <div className="tabs page-tabs" role="tablist" aria-label={t('Plan sections')}>
         {TABS.map(([k, name]) => <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls={tab === k ? `panel-${k}` : undefined} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(name)}</button>)}
       </div>
@@ -72,7 +72,7 @@ const WEEKS_EACH_SIDE = 8;
  * The load of the weeks gone by, run, and of the weeks ahead, planned (COROS's Training Hub shows the load to
  * come): a bar a week, this week's run and planned side by side, the unit of the load model of Settings.
  */
-function LoadAhead({ file, anchors, index }: { file: PlanFile; anchors: Anchors; index: RunsIndex | null }) {
+function LoadAhead({ file, anchors, index, form }: { file: PlanFile; anchors: Anchors; index: RunsIndex | null; form: { fitnessDays: number; fatigueDays: number } | null }) {
   const [box, width] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
   const unit = loadUnit(anchors);
@@ -86,6 +86,8 @@ function LoadAhead({ file, anchors, index }: { file: PlanFile; anchors: Anchors;
       return { start, done: runs.reduce((a, r) => a + (r.load ?? 0), 0), doneKm: runs.reduce((a, r) => a + r.distance, 0), planned, current: start === now };
     });
   }, [file, anchors, index]);
+  // Fitness and form ahead as the plan has them (Banister's model of the Fitness screen).
+  const forecast = useMemo(() => (form ? planForecast((index?.runs ?? []).filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), file.schedule, anchors, form, todayDay()) : null), [file, anchors, index, form]);
   const max = Math.max(1, ...weeks.flatMap((w) => [w.done, w.planned.load]));
   const H = 88;
   const bw = width / weeks.length;
@@ -97,6 +99,12 @@ function LoadAhead({ file, anchors, index }: { file: PlanFile; anchors: Anchors;
         <div><span className="muted small">{t('This week, planned')}</span><b className="tnum">{Math.round(now.planned.load)} {unit}</b><span className="muted small tnum">{estimateText(now.planned)}</span></div>
         <div><span className="muted small">{t('This week, run')}</span><b className="tnum">{Math.round(now.done)} {unit}</b><span className="muted small tnum">{number(toDistance(now.doneKm), 1)} {distanceUnit()}</span></div>
         <div><span className="muted small">{t('Next 4 weeks, planned')}</span><b className="tnum">{Math.round(weeks.slice(WEEKS_EACH_SIDE + 1, WEEKS_EACH_SIDE + 5).reduce((a, w) => a + w.planned.load, 0))} {unit}</b></div>
+        {forecast?.end && forecast.today && (
+          <div><span className="muted small">{t('Form after the last day planned')}</span><b className="tnum">{signed(forecast.end.form)}</b>
+            <span className="muted small tnum">{t('{day} · fitness {fitness} (today {today}), fatigue {fatigue}', { day: label(forecast.end.date), fitness: Math.round(forecast.end.fitness), today: Math.round(forecast.today.fitness), fatigue: Math.round(forecast.end.fatigue) })}
+              {forecast.peak && forecast.peak.date !== forecast.end.date ? ` · ${t('highest {form} on {day}', { form: signed(forecast.peak.form), day: label(forecast.peak.date) })}` : ''}</span>
+          </div>
+        )}
       </div>
       <div ref={box} className="load-ahead-chart">
         <svg width={width} height={H + 18} role="img" aria-label={t('Load per week: run before this week, planned from it')} onMouseLeave={() => setHover(null)}>
@@ -119,9 +127,42 @@ function LoadAhead({ file, anchors, index }: { file: PlanFile; anchors: Anchors;
             {label(weeks[hover].start)} · {t('run {done}, planned {planned}', { done: Math.round(weeks[hover].done), planned: Math.round(weeks[hover].planned.load) })} {unit}
           </text>}
         </svg>
-        <span className="muted small"><span className="legend-swatch run" /> {t('run')} <span className="legend-swatch planned" /> {t('planned')}</span>
+        {forecast && forecast.days.length > 0 && <FormAhead days={forecast.days} start={weeks[0].start} weeks={weeks.length} width={width} />}
+        <span className="muted small"><span className="legend-swatch run" /> {t('run')} <span className="legend-swatch planned" /> {t('planned')}{forecast?.days.length ? <> <span className="legend-swatch fitness" /> {t('fitness')} <span className="legend-swatch fatigue" /> {t('fatigue')} <span className="legend-swatch form" /> {t('form')}</> : null}</span>
       </div>
     </section>
+  );
+}
+
+const signed = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v)}`;
+
+/**
+ * Fitness and form day by day under the bars of the weeks, on their days: as run up to today, as planned after
+ * it (dashed), with form's zero line and today marked.
+ */
+function FormAhead({ days, start, weeks, width }: { days: { date: string; fitness: number; fatigue: number; form: number }[]; start: string; weeks: number; width: number }) {
+  const H = 64;
+  const shown = days.filter((d) => d.date >= start && daysBetween(start, d.date) < weeks * 7);
+  if (shown.length < 2) return null;
+  const today = todayDay();
+  const lo = Math.min(0, ...shown.map((d) => d.form));
+  const hi = Math.max(1, ...shown.flatMap((d) => [d.fitness, d.fatigue, d.form]));
+  const x = (day: string) => ((daysBetween(start, day) + 0.5) / (weeks * 7)) * width;
+  const y = (v: number) => H - 4 - ((v - lo) / (hi - lo)) * (H - 8);
+  const path = (ds: typeof shown, v: (d: (typeof shown)[number]) => number) => ds.map((d, i) => `${i ? 'L' : 'M'}${x(d.date).toFixed(1)},${y(v(d)).toFixed(1)}`).join('');
+  const past = shown.filter((d) => d.date <= today);
+  const ahead = shown.filter((d) => d.date >= today);
+  return (
+    <svg width={width} height={H} role="img" aria-label={t('Fitness, fatigue and form: as run up to today, as planned after it')}>
+      <line x1={0} x2={width} y1={y(0)} y2={y(0)} stroke="var(--axis)" />
+      {shown.some((d) => d.date === today) && <line x1={x(today)} x2={x(today)} y1={0} y2={H} stroke="var(--line-strong)" strokeDasharray="2 2" />}
+      <path d={path(past, (d) => d.fitness)} fill="none" stroke="var(--series-2)" strokeWidth="1.6" />
+      <path d={path(ahead, (d) => d.fitness)} fill="none" stroke="var(--series-2)" strokeWidth="1.6" strokeDasharray="4 3" />
+      <path d={path(past, (d) => d.fatigue)} fill="none" stroke="var(--series-3)" strokeWidth="1.2" />
+      <path d={path(ahead, (d) => d.fatigue)} fill="none" stroke="var(--series-3)" strokeWidth="1.2" strokeDasharray="4 3" />
+      <path d={path(past, (d) => d.form)} fill="none" stroke="var(--accent)" strokeWidth="1.6" />
+      <path d={path(ahead, (d) => d.form)} fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="4 3" />
+    </svg>
   );
 }
 

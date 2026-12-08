@@ -3,7 +3,7 @@ import type { DataFolder } from '@/lib/fs';
 import {
   EMPTY_PLAN, anchorsOf, appliedWithin, applyPlan, complianceOf, copyPlanned, courseProblems, estimate, expand, fromCourse, matchRuns, movePlanned,
   parsePlanFile, readPlan, removePlanned, removePlan, removeWorkout, savePlan, saveWorkout, shareOfHr, startForEnd, sumOf, toCourse, totalsOf, unapplyPlan, updatePlanned, writePlan,
-  hrOfShare, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
+  hrOfShare, hrSpeedOf, movePlanWorkout, planForecast, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
   type Anchors, type PlanFile, type TrainingPlan, type Workout,
 } from '@/lib/plan';
 import { EASY_COURSE, THRESHOLD_COURSE } from '../support/corosPlan';
@@ -77,8 +77,8 @@ describe('What a planned workout comes to', () => {
     expect(expand(threshold)).toHaveLength(8);
     expect(estimate(easy, A).seconds).toBeCloseTo(6 * 325, 0);
     // The heart rate stands for a share of the threshold speed, and back.
-    expect(shareOfHr(170, 170)).toBeCloseTo(1);
-    expect(hrOfShare(1, 170)).toBeCloseTo(170);
+    expect(shareOfHr(170, A)).toBeCloseTo(1);
+    expect(hrOfShare(1, A)).toBeCloseTo(170);
     // An open step counts nothing; a sport without steps its minutes.
     expect(estimate({ ...easy, sections: [{ kind: 'run', target: 'open' }] }, A)).toMatchObject({ seconds: 0, open: 1 });
     expect(estimate({ ...easy, sport: 'strength', sections: [], minutes: 30 }, A)).toMatchObject({ seconds: 1800, metres: 0 });
@@ -107,6 +107,44 @@ describe('What a planned workout comes to', () => {
     const anchors = anchorsOf({ restHr: 60, maxHr: null, lthr: null, thresholdPace: null, thresholdPower: null, zones: {} }, { load: 'rtss', sex: 'male', runPace: 330 });
     expect(anchors).toMatchObject({ maxHr: 190, lthr: 171, thresholdPace: 290 });
     expect(anchorsOf({ restHr: 60, maxHr: null, lthr: null, thresholdPace: null, thresholdPower: null, zones: {} }, { load: 'rtss', sex: 'male' }).thresholdPace).toBe(300);
+  });
+
+  it('The pace at a heart rate from the runner’s own runs', () => {
+    // Ten runs from 130 to 175 bpm, each 1 + 0.015 m/s a beat; a walk and a run without heart rate left out.
+    const runs = [...Array.from({ length: 10 }, (_, i) => ({ avgHeartRate: 130 + i * 5, avgSpeed: 1 + 0.015 * (130 + i * 5) })), { avgHeartRate: 90, avgSpeed: 1.4 }, { avgHeartRate: null, avgSpeed: 3 }];
+    const fit = hrSpeedOf(runs, 170)!;
+    expect(fit.runs).toBe(10);
+    expect(fit.b).toBeCloseTo(0.015);
+    expect(fit.a).toBeCloseTo(1);
+    expect(hrSpeedOf(runs.slice(0, 7), 170)).toBeNull();
+    expect(hrSpeedOf(runs.map((r) => ({ ...r, avgSpeed: 3 })), 170)).toBeNull();
+    expect(hrSpeedOf(runs.map((r) => ({ ...r, avgHeartRate: 150 + (r.avgHeartRate ?? 0) / 100 })), 170)).toBeNull();
+    // A step held at 168–172 bpm runs at the runner's 3.55 m/s, not at the threshold the rule gives.
+    const own = anchorsOf({ restHr: 50, maxHr: 190, lthr: 170, thresholdPace: 240, thresholdPower: null, zones: {} }, { load: 'trimpBanister', sex: 'male', runs });
+    expect(own.hrSpeed).not.toBeNull();
+    expect(shareOfHr(170, own)).toBeCloseTo(3.55 * 0.24);
+    expect(hrOfShare(shareOfHr(160, own), own)).toBeCloseTo(160);
+    const step: Workout = { ...easy, sections: [{ kind: 'run', target: 'time', value: 600, intensity: { metric: 'hr', range: [168, 172] } }] };
+    expect(estimate(step, own).metres).toBeCloseTo(2130, 0);
+    expect(estimate(step, { ...own, hrSpeed: null }).metres).toBeCloseTo(2500, 0);
+  });
+
+  it('Fitness, fatigue and form ahead as the plan has them', () => {
+    const runs = Array.from({ length: 56 }, (_, i) => ({ startTime: new Date(`${dayAfter('2026-10-15', i)}T08:00:00`).toISOString(), load: 50 }));
+    const P = { fitnessDays: 42, fatigueDays: 7 };
+    const none = planForecast(runs, [], A, P, '2026-12-09');
+    expect(none.end).toBeNull();
+    expect(none.today?.date).toBe('2026-12-09');
+    // A hard week planned, then two days of rest and a short session: fitness up by the week's end, the form highest after the rest.
+    let file = EMPTY_PLAN;
+    for (let i = 1; i <= 7; i++) file = addPlanned(file, dayAfter('2026-12-09', i), threshold).file;
+    file = addPlanned(file, '2026-12-19', { ...easy, sport: 'strength', sections: [], minutes: 1 }).file;
+    const f = planForecast(runs, file.schedule, A, P, '2026-12-09');
+    expect(f.end?.date).toBe('2026-12-20');
+    expect(f.days.find((d) => d.date === '2026-12-16')!.fitness).toBeGreaterThan(f.today!.fitness);
+    expect(f.peak!.date > '2026-12-16').toBe(true);
+    // The past planned is not counted again: only the runs are.
+    expect(planForecast(runs, addPlanned(EMPTY_PLAN, '2026-12-01', threshold).file.schedule, A, P, '2026-12-09').end).toBeNull();
   });
 });
 
@@ -155,6 +193,14 @@ describe('The planner’s calendar', () => {
     expect(appliedWithin(f, '2026-12-14', 2)).toEqual([applied]);
     expect(appliedWithin(f, '2026-12-21', 4)).toEqual([]);
     expect(appliedWithin(off, '2026-12-14', 2)).toEqual([]);
+    // A day's workout dragged in the plan's grid: moved, copied (a copy of its own), not beyond the plan's weeks.
+    const moved = movePlanWorkout(plan, 1, 0, 3, false);
+    expect(moved.days.map((d) => [d.day, d.workouts.length])).toEqual([[3, 1], [9, 2]]);
+    const copied = movePlanWorkout(plan, 9, 1, 1, true);
+    expect(copied.days.map((d) => [d.day, d.workouts.length])).toEqual([[1, 2], [9, 2]]);
+    expect(copied.days[0].workouts[1].id).not.toBe(easy.id);
+    expect(movePlanWorkout(plan, 1, 0, 14, false)).toBe(plan);
+    expect(movePlanWorkout(plan, 1, 5, 3, false)).toBe(plan);
     // A plan of 8 weeks ending in the week of a race on Sunday 14 March 2027.
     expect(startForEnd('2027-03-14', 8)).toBe('2027-01-18');
     expect(mondayOfDay('2027-03-14')).toBe('2027-03-08');

@@ -72,6 +72,22 @@ export const removeWorkout = (file: PlanFile, id: string): PlanFile => ({ ...fil
 export const savePlan = (file: PlanFile, plan: TrainingPlan): PlanFile => ({ ...file, plans: upsert(file.plans, plan) });
 export const removePlan = (file: PlanFile, id: string): PlanFile => ({ ...file, plans: file.plans.filter((p) => p.id !== id) });
 
+/** A plan with the workouts of one of its days (a day left with none is no day of the plan). */
+export function withPlanDay(plan: TrainingPlan, day: number, workouts: Workout[]): TrainingPlan {
+  const days = plan.days.filter((d) => d.day !== day);
+  return { ...plan, days: (workouts.length ? [...days, { day, workouts }] : days).sort((a, b) => a.day - b.day) };
+}
+
+/** A plan with a day's workout (by its place in the day) moved to another day, or copied there (a copy of its own). */
+export function movePlanWorkout(plan: TrainingPlan, from: number, index: number, to: number, copy: boolean): TrainingPlan {
+  const list = plan.days.find((d) => d.day === from)?.workouts ?? [];
+  const w = list[index];
+  if (!w || (from === to && !copy) || to < 0 || to >= plan.weeks * 7) return plan;
+  const left = copy ? plan : withPlanDay(plan, from, list.filter((_, i) => i !== index));
+  const there = left.days.find((d) => d.day === to)?.workouts ?? [];
+  return withPlanDay(left, to, [...there, copy ? copyWorkout(w) : w]);
+}
+
 /** The Monday a plan starts on to end in the week of a day (a race). */
 export const startForEnd = (day: string, weeks: number): string => dayAfter(mondayOfDay(day), -7 * (weeks - 1));
 

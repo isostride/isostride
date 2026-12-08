@@ -6,7 +6,7 @@ import { PLAN_START_WITHIN, PLAN_WEEKS, planProblems, sendPlan } from '@/lib/cor
 import { distanceUnit, msg, number, t, tn, toDistance } from '@/lib/i18n';
 import { duration } from '@/lib/format';
 import {
-  PHASES, appliedWithin, applyPlan, blankWorkout, copyWorkout, dayAfter, estimate, mondayOfDay, newId, removePlan, savePlan, startForEnd, todayDay, unapplyPlan,
+  PHASES, appliedWithin, applyPlan, blankWorkout, movePlanWorkout, withPlanDay, copyWorkout, dayAfter, estimate, mondayOfDay, newId, removePlan, savePlan, startForEnd, todayDay, unapplyPlan,
   type Anchors, type Phase, type PlanFile, type TrainingPlan, type Workout,
 } from '@/lib/plan';
 import { PLAN_PROBLEM_WORDS, corosPlanText, exportText, withCoros } from './corosLink';
@@ -14,6 +14,9 @@ import { useAutosave, useDraft } from './usePlanner';
 import { PHASE_WORDS, dayText, estimateText, loadUnit } from './words';
 import { WorkoutDialog } from './WorkoutDialog';
 
+/** The type of a plan's workout dragged over its grid: moved, or copied with Alt (⌥) held, as in the Log's calendar. */
+// i18n-ignore
+const CELL_TYPE = 'application/x-isostride-plan-cell';
 const DAYS = [msg('Mon'), msg('Tue'), msg('Wed'), msg('Thu'), msg('Fri'), msg('Sat'), msg('Sun')];
 const dayLong = (day: string) => dayText(day, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 /** A new plan: 8 weeks, a base of 4 and a build of 4 (the model's choice). */
@@ -48,11 +51,9 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
   const today = todayDay();
   /** the file with the plan as shown, its change still waiting taken in: what is applied or sent is what is shown */
   const withDraft = (): PlanFile => { take(); return savePlan(file, draft!); };
-  const setDays = (day: number, workouts: Workout[]) => {
-    if (!draft) return;
-    const days = draft.days.filter((d) => d.day !== day);
-    setDraft({ ...draft, days: (workouts.length ? [...days, { day, workouts }] : days).sort((a, b) => a.day - b.day) });
-  };
+  const setDays = (day: number, workouts: Workout[]) => { if (draft) setDraft(withPlanDay(draft, day, workouts)); };
+  /** the day a workout is dragged over */
+  const [over, setOver] = useState<number | null>(null);
   const of = (day: number) => draft?.days.find((d) => d.day === day)?.workouts ?? [];
   const phaseWeeks = draft?.phases.reduce((a, p) => a + p.weeks, 0) ?? 0;
   const applications = file.applied.filter((a) => a.plan === open);
@@ -125,9 +126,21 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
                     {Array.from({ length: 7 }, (_, d) => {
                       const day = w * 7 + d;
                       return (
-                        <div key={d} className="plan-grid-day" role="cell">
+                        <div key={d} className={`plan-grid-day ${over === day ? 'drop' : ''}`} role="cell"
+                          onDragOver={(e) => { if (e.dataTransfer.types.includes(CELL_TYPE)) { e.preventDefault(); e.dataTransfer.dropEffect = e.altKey ? 'copy' : 'move'; setOver(day); } }}
+                          onDragLeave={() => setOver((o) => (o === day ? null : o))}
+                          onDrop={(e) => {
+                            const v = e.dataTransfer.getData(CELL_TYPE);
+                            setOver(null);
+                            if (!v) return;
+                            e.preventDefault();
+                            const [from, index] = v.split(':').map(Number);
+                            setDraft(movePlanWorkout(draft, from, index, day, e.altKey));
+                          }}>
                           {of(day).map((x, i) => (
-                            <button key={x.id} type="button" className="plan-chip" onClick={() => setCell({ day, index: i })} title={x.description || undefined}>
+                            <button key={x.id} type="button" className="plan-chip" draggable onClick={() => setCell({ day, index: i })} title={x.description || undefined}
+                              aria-label={t('{name}, week {w}, {day}', { name: x.name || t('Workout'), w: w + 1, day: t(DAYS[d]) })}
+                              onDragStart={(e) => { e.dataTransfer.setData(CELL_TYPE, `${day}:${i}`); e.dataTransfer.effectAllowed = 'copyMove'; }}>
                               <span className="plan-tile-name">{x.name || t('Workout')}</span>
                               <span className="muted tnum">{estimateText(estimate(x, anchors))}</span>
                             </button>

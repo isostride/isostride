@@ -77,18 +77,25 @@ test.describe('Training planner', () => {
     await pick.getByLabel('A workout of the library', { exact: true }).selectOption({ label: 'Intervals 4 × 1 km · Run' });
     await pick.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(plan.locator('.plan-chip')).toHaveCount(1);
+    // Dragged from Tuesday to Thursday in the grid.
+    await plan.locator('.plan-chip').dragTo(plan.getByRole('button', { name: 'Add to week 1, Thu' }));
+    await expect(plan.getByRole('button', { name: /, week 1, Thu$/ })).toBeVisible();
     // Saved by itself.
     await expect(plan.getByRole('status')).toHaveText('Saved');
-    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).plans.map((p: { name: string }) => p.name)).toEqual(['Ten weeks to 10K']);
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).plans.map((p: { name: string; days: { day: number }[] }) => [p.name, p.days.map((d) => d.day)])).toEqual([['Ten weeks to 10K', [3]]]);
     await plan.getByLabel('From', { exact: true }).fill('2026-11-30');
     await plan.getByRole('button', { name: /^Apply from / }).click();
     await expect(plan).toContainText('Applied from');
-    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day)).toEqual(['2026-11-30', '2026-12-01']);
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day)).toEqual(['2026-11-30', '2026-12-03']);
     // Applied again on the same weeks: replaced, not doubled.
     await plan.getByRole('button', { name: /^Apply from / }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Replace' }).click();
     await expect(plan.locator('.plan-applied li')).toHaveCount(1);
-    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day)).toEqual(['2026-11-30', '2026-12-01']);
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day)).toEqual(['2026-11-30', '2026-12-03']);
+    // The form ahead as the plan has it.
+    const ahead = page.getByRole('region', { name: 'Load, run and planned' });
+    await expect(ahead).toContainText('Form after the last day planned');
+    await expect(ahead.getByRole('img', { name: /^Fitness, fatigue and form/ })).toBeVisible();
 
     // COROS's tab, no account connected: said, the import not offered.
     await page.getByRole('tab', { name: 'COROS' }).click();

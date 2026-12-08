@@ -45,12 +45,32 @@ function corosWorkout(course: Course | null, name: string, ref: Omit<CorosRef, '
   return { ...w, coros: { ...ref, sum: sumOf(w) } };
 }
 
+/**
+ * A workout or a plan changed here and on COROS since it was last as one (the runner's go-ahead to "Konflikt z
+ * COROS ... dać wybór „weź wersję z COROS”"): kept as it is here by the import, COROS's version with it to take.
+ */
+export type PlanConflict =
+  | { kind: 'scheduled'; id: string; name: string; day: string; theirs: Workout }
+  | { kind: 'library'; id: string; name: string; theirs: Workout }
+  | { kind: 'plan'; id: string; name: string; theirs: TrainingPlan };
+
+/** The file with COROS's version of what changed on both sides taken in place of this one (its id and, for a day, its place kept). */
+export function takeTheirs(file: PlanFile, c: PlanConflict): PlanFile {
+  if (c.kind === 'scheduled') {
+    return { ...file, schedule: file.schedule.map((p) => (p.id === c.id ? { ...p, day: c.day, workout: { ...c.theirs, id: p.workout.id } } : p)).sort((a, b) => a.day.localeCompare(b.day)) };
+  }
+  if (c.kind === 'library') return { ...file, library: file.library.map((w) => (w.id === c.id ? { ...c.theirs, id: w.id } : w)) };
+  return { ...file, plans: file.plans.map((p) => (p.id === c.id ? { ...c.theirs, id: p.id } : p)) };
+}
+
 export interface PlanImportReport {
   scheduled: number;
   library: number;
   plans: number;
   /** changed here since COROS's, kept as they are here */
   kept: number;
+  /** of those, the ones COROS changed too */
+  conflicts: PlanConflict[];
   /** gone from COROS, not changed here: removed */
   removed: number;
   /** COROS's words when a tool refused, else null */
@@ -87,7 +107,7 @@ const phaseOf = (name: string): Phase => PHASES.find((p) => p === name.toLowerCa
 
 /** Imports the schedule, the library and the plans of COROS into the planner's file; see the top of this file. */
 export async function importFromCoros(file: PlanFile, call: CallTool, opts: { today: string; progress?: (what: 'schedule' | 'library' | 'plans', done: number, total: number) => void }): Promise<{ file: PlanFile; report: PlanImportReport }> {
-  const report: PlanImportReport = { scheduled: 0, library: 0, plans: 0, kept: 0, removed: 0, stopped: null };
+  const report: PlanImportReport = { scheduled: 0, library: 0, plans: 0, kept: 0, conflicts: [], removed: 0, stopped: null };
   const from = dayAfter(opts.today, -IMPORT_BACK_DAYS);
   const to = dayAfter(opts.today, COROS_AHEAD_DAYS);
   let out: PlanFile = { ...file, schedule: [...file.schedule], library: [...file.library], plans: [...file.plans] };
@@ -118,7 +138,10 @@ export async function importFromCoros(file: PlanFile, call: CallTool, opts: { to
     if (at >= 0) {
       const local = out.schedule[at];
       if (unchanged(local.workout) && local.day === s.date) out.schedule[at] = { ...local, workout: { ...incoming, id: local.workout.id } };
-      else report.kept++;
+      else {
+        report.kept++;
+        if (incoming.coros!.sum !== local.workout.coros!.sum) report.conflicts.push({ kind: 'scheduled', id: local.id, name: local.workout.name, day: s.date, theirs: incoming });
+      }
     } else {
       // One made here and sent, or put on the day by a plan sent: the same workout on the same day, linked, not twice.
       const twin = out.schedule.findIndex((p) => !p.workout.coros && p.day === s.date && (sumOf({ ...p.workout, id: '' }) === sumOf({ ...incoming, id: '' }) || p.workout.name.trim() === s.name.trim()));
@@ -146,7 +169,10 @@ export async function importFromCoros(file: PlanFile, call: CallTool, opts: { to
     const at = out.library.findIndex((w) => w.coros?.workoutId === l.workoutId);
     if (at < 0) out.library.push(incoming);
     else if (unchanged(out.library[at])) out.library[at] = { ...incoming, id: out.library[at].id };
-    else report.kept++;
+    else {
+      report.kept++;
+      if (incoming.coros!.sum !== out.library[at].coros!.sum) report.conflicts.push({ kind: 'library', id: out.library[at].id, name: out.library[at].name, theirs: incoming });
+    }
     report.library++;
   }
 
@@ -186,7 +212,10 @@ export async function importFromCoros(file: PlanFile, call: CallTool, opts: { to
     const at = out.plans.findIndex((p) => p.coros?.planId === r.planId);
     if (at < 0) out.plans.push(plan);
     else if (planSum(out.plans[at]) === out.plans[at].coros!.sum) out.plans[at] = { ...plan, id: out.plans[at].id };
-    else report.kept++;
+    else {
+      report.kept++;
+      if (plan.coros!.sum !== out.plans[at].coros!.sum) report.conflicts.push({ kind: 'plan', id: out.plans[at].id, name: out.plans[at].name, theirs: plan });
+    }
     report.plans++;
   }
   out = { ...out, imported: new Date().toISOString() };
