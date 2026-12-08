@@ -17,6 +17,7 @@
     "lib/kernel",
     "lib/load",
     "lib/log",
+    "lib/plan",
     "lib/settings",
     "lib/stats"
   ],

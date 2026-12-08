@@ -12,15 +12,15 @@ test.describe('Performance model', () => {
 
     // The navigation: Runs, Analysis, Performance, Settings; where the data are, over Settings, is no screen.
     const screens = page.locator('.sidebar nav a.nav-item');
-    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Segments', 'Compare', 'Fitness', 'Settings']);
+    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Segments', 'Compare', 'Fitness', 'Settings']);
     // Under each screen a line of facts, read from the data (requirement "Side menu with the data"); no week's running.
     await expect(screens.nth(1)).toHaveAccessibleDescription(/^\d+ runs · last \w{3} \d+|^\d+ runs · last \d+ \w{3}/);
-    await expect(screens.nth(2)).toHaveAccessibleDescription(/^\d+ kept/);
+    await expect(screens.nth(3)).toHaveAccessibleDescription(/^\d+ kept/);
     await expect(page.locator('.sidebar').getByRole('region', { name: 'This week' })).toHaveCount(0);
     // Settings at the bottom of the side menu, the other screens at its top.
     const side = (await page.locator('.sidebar').boundingBox())!;
     const settings = (await screens.last().boundingBox())!;
-    const performance = (await screens.nth(4).boundingBox())!;
+    const performance = (await screens.nth(5).boundingBox())!;
     expect(side.y + side.height - (settings.y + settings.height)).toBeLessThan(40);
     // Where the data are, right over Settings ("daj to ponad settings").
     const place = (await page.locator('.sidebar nav').getByRole('link', { name: /^Your data/ }).boundingBox())!;
@@ -33,7 +33,7 @@ test.describe('Performance model', () => {
     await expect(page.locator('.sidebar .brand-version')).toHaveText(shown);
     // Settings in tabs, zones first; gear and tags are tabs of it, not a screen of the navigation.
     await nav(page, 'Settings');
-    await expect(page.getByRole('tablist', { name: 'Settings sections' }).getByRole('tab')).toHaveText(['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Screens', 'Look & feel', 'Language & region', 'About']);
+    await expect(page.getByRole('tablist', { name: 'Settings sections' }).getByRole('tab')).toHaveText(['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Workouts', 'Screens', 'Look & feel', 'Language & region', 'About']);
     await page.getByRole('tab', { name: 'About' }).click();
     const about = page.getByRole('region', { name: 'About IsoStride' });
     await expect(about).toContainText(`Version ${shown}`);
@@ -410,12 +410,16 @@ test.describe('Performance model', () => {
 
     // Aerobic, from everyday runs: the efficiency factor, the decoupling, VO2max from heart rate with Uth's ratio.
     await tabs.getByRole('tab', { name: 'Aerobic' }).click();
-    await expect(page.getByRole('radiogroup', { name: 'Aerobic views' }).getByRole('radio')).toHaveText(['Efficiency', 'Decoupling', 'VO2max from heart rate']);
+    await expect(page.getByRole('radiogroup', { name: 'Aerobic views' }).getByRole('radio')).toHaveText(['Efficiency', 'Decoupling', 'Pace at heart rate', 'VO2max from heart rate']);
     await expect(page.getByLabel('Efficiency now')).toContainText(/Easy runs\d+ of \d+/);
     await expect(page.getByRole('img', { name: 'Efficiency factor over time' }).locator('.tc-dot').first()).toBeAttached();
     expect(await page.getByRole('img', { name: 'Efficiency factor over time' }).locator('.tc-dot').count()).toBeGreaterThan(10);
     await page.getByRole('radio', { name: 'Decoupling' }).click();
     await expect(page.getByLabel('Decoupling now').or(page.getByText(/^No run of 45 minutes or more yet/))).toBeVisible();
+    // The pace at a heart rate month by month, read at the heart rate given; too few runs said so.
+    await page.getByRole('radio', { name: 'Pace at heart rate' }).click();
+    await expect(page.getByLabel('Pace at a heart rate now').or(page.getByText(/^Not enough runs with a heart rate yet/))).toBeVisible();
+    await expect(page.getByLabel('The heart rate the pace is read at, bpm')).toHaveValue(/^\d+$/);
     await page.getByRole('radio', { name: 'VO2max from heart rate' }).click();
     // The value now is that of the 28 days up to today: none when the runs of the folder are older.
     await expect(page.getByLabel('VO2max now')).toContainText(/VO2max from heart rate(\d+\.\d|–)/);

@@ -5,7 +5,7 @@ import { keepTabInside } from './focusTrap';
 import { t } from '@/lib/i18n';
 
 /** What is edited: the glyph in the dialog's head. */
-export type EditKind = 'gear' | 'tag' | 'analysis' | 'run' | 'segment';
+export type EditKind = 'gear' | 'tag' | 'analysis' | 'run' | 'segment' | 'workout' | 'plan';
 
 const GLYPH: Record<EditKind, string> = {
   gear: 'M3 16.5h18v2.5H3zM4 16.5l1.6-7.2 4 1.2 2.6-3.8 3.3 1.1L20 14v2.5',
@@ -13,6 +13,8 @@ const GLYPH: Record<EditKind, string> = {
   analysis: 'M4 19V5|M4 19h16|M8 15l3.5-4 3 2.5L19 8',
   run: 'M3 12h4l2-5 4 10 2-5h6',
   segment: 'M4 18c3-8 5-8 8 0s5 8 8 0|M4 6h4|M16 6h4',
+  workout: 'M3 18h3v-5h4v-4h4v4h4v5h3',
+  plan: 'M4 5h16v15H4z|M4 10h16|M9 3v4|M15 3v4|M8 14h3|M13 14h3|M8 17h3',
 };
 
 /** The glyph of what is edited, drawn in the head of its dialog. */

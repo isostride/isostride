@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { CellBar, EditButton, Expandable, ReadError, columnPath, useMetrics, useWidth, WithExpandedHeight } from '@/components';
+import { CellBar, EditButton, Expandable, ReadError, columnPath, notify, useMetrics, useWidth, WithExpandedHeight } from '@/components';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useOpenFolder, runInWorker, watchJob } from '@/lib/client';
@@ -17,9 +17,20 @@ import type { IndexedRun } from '@/lib/kernel';
 import { LOAD_MODELS, readSettings, today as todayOf, type Measurement } from '@/lib/settings';
 import type { MetricInfo } from '@/lib/kernel';
 import { MeasureChip, useMeasurements, useSaveMeasurements } from './measures/Measures';
+import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, todayDay, type Anchors, type Compliance, type DoneRun, type Planned } from '@/lib/plan';
+import { usePlanner } from './plan/usePlanner';
+import { COMPLIANCE_WORDS, estimateText } from './plan/words';
 
 // The day's dialog, loaded when a day is opened: the Log's screen stays within its budget of scripts.
 const MeasureDay = dynamic(() => import('./measures/MeasureDay').then((m) => m.MeasureDay), { ssr: false });
+// The day's plan, loaded when a day's plan is opened (need "Training planner").
+const PlanDay = dynamic(() => import('./plan/PlanDay').then((m) => m.PlanDay), { ssr: false });
+
+/** Whether the Log's calendar shows the planned workouts, remembered in the browser. */
+// i18n-ignore
+const PLAN_KEY = 'isostride.logPlan';
+/** A planned workout as the calendar shows it: what it comes to, and how it went. */
+interface PlannedTile { p: Planned; seconds: number; metres: number; load: number; status: Compliance; ratio: number | null }
 
 /** Whether the Log's calendar shows the measurements, remembered in the browser. */
 // i18n-ignore
@@ -27,6 +38,9 @@ const MEASURES_KEY = 'isostride.logMeasures';
 
 /** The view of the Runs screen, remembered in the browser. */
 const VIEW_KEY = 'strideprism.runsView';
+/** The type of a planned workout dragged over the calendar. */
+// i18n-ignore
+const PLANNED_TYPE = 'application/x-isostride-planned';
 const DAY_NAMES = [msg('Mon'), msg('Tue'), msg('Wed'), msg('Thu'), msg('Fri'), msg('Sat'), msg('Sun')];
 const dayNumber = (d: string) => Number(d.slice(8));
 /** The calendar's dates day first: British in English ("23 Nov"), else the language's own ("23 lis"). */
@@ -43,6 +57,20 @@ const weekDates = (a: string, b: string) => (a.slice(0, 7) === b.slice(0, 7) ? `
 const kmOf = (m: number) => number(toDistance(m), toDistance(m) >= 100 ? 0 : 1);
 /** The source of a run's heart rate: a strap by its name, or the watch's wrist sensor ("wrist (PACE 4)", as the context names it). */
 const hrFrom = (source: string) => { const m = /^wrist \((.*)\)$/.exec(source); return m ? t('wrist ({device})', { device: m[1] }) : source; };
+
+/** The planned workouts by day, each with what it comes to and how it went against the run it was done with. */
+function planTiles(schedule: Planned[], runs: DoneRun[], anchors: Anchors | null): Map<string, PlannedTile[]> {
+  const by = new Map<string, PlannedTile[]>();
+  if (!anchors) return by;
+  const today = todayDay();
+  const matched = matchRuns(schedule, runs, anchors);
+  for (const p of schedule) {
+    const e = estimate(p.workout, anchors);
+    const c = complianceOf(p, e, matched.get(p.id) ?? null, today);
+    by.set(p.day, [...(by.get(p.day) ?? []), { p, seconds: e.seconds, metres: e.metres, load: e.load, status: c.status, ratio: c.ratio }]);
+  }
+  return by;
+}
 
 /**
  * The Log (the Runs screen until the runner's "zmienic tab runs w callendar i tam dac mozliwosc dodawania pomiarow ... biegi
@@ -83,6 +111,15 @@ function RunsPage() {
   useEffect(() => { try { if (localStorage.getItem(MEASURES_KEY) === 'off') setShowMeasures(false); } catch { /* the default */ } }, []);
   const toggleMeasures = (on: boolean) => { setShowMeasures(on); try { localStorage.setItem(MEASURES_KEY, on ? 'on' : 'off'); } catch { /* not kept */ } };
   const { catalog } = useMetrics();
+  // The planner's workouts on the calendar (need "Training planner": "Log + ekran Plan").
+  const planner = usePlanner(index);
+  const [planDay, setPlanDay] = useState<string | null>(null);
+  const [showPlan, setShowPlan] = useState(true);
+  useEffect(() => { try { if (localStorage.getItem(PLAN_KEY) === 'off') setShowPlan(false); } catch { /* the default */ } }, []);
+  const togglePlan = (on: boolean) => { setShowPlan(on); try { localStorage.setItem(PLAN_KEY, on ? 'on' : 'off'); } catch { /* not kept */ } };
+  const doneRuns = useMemo<DoneRun[]>(() => (index?.runs ?? []).map((r) => ({ id: r.id, day: localDay(r.startTime), distance: r.distance, duration: r.duration })), [index]);
+  const plannedByDay = useMemo(() => planTiles(planner.file?.schedule ?? [], doneRuns, planner.anchors), [planner.file, planner.anchors, doneRuns]);
+  const lastPlanned = showPlan ? planner.file?.schedule.at(-1)?.day : undefined;
   const measuresByDay = useMemo(() => {
     const by = new Map<string, Measurement[]>();
     for (const m of measures?.measurements ?? []) by.set(m.day, [...(by.get(m.day) ?? []), m]);
@@ -170,7 +207,30 @@ function RunsPage() {
   const totalKm = toDistance(runs.reduce((a, r) => a + r.distance, 0));
   // Back to the first measurement too, when it is older than every run.
   const firstMeasure = showMeasures ? measures?.measurements?.[0]?.day : undefined;
-  const weeks = useMemo(() => weeksOf(index?.runs ?? [], undefined, firstMeasure), [index, firstMeasure]);
+  const weeks = useMemo(() => weeksOf(index?.runs ?? [], undefined, firstMeasure, lastPlanned), [index, firstMeasure, lastPlanned]);
+  // The weeks to come whose load jumps over the 4 weeks before (the model's suggestion "Ostrzeżenie o skoku
+  // obciążenia"): a week gone by stands at its runs' load, this week and those after at the planned, or the run when more.
+  const jumps = useMemo(() => {
+    const out = new Map<string, number>();
+    if (!showPlan || !planner.anchors) return out;
+    const today = todayDay();
+    const ws = [...weeks].sort((a, b) => a.start.localeCompare(b.start));
+    const loads = ws.map((w) => {
+      const done = w.days.flatMap((d) => d.runs).reduce((sum, r) => sum + (r.load ?? 0), 0);
+      const planned = w.days.flatMap((d) => plannedByDay.get(d.date) ?? []).reduce((sum, x) => sum + x.load, 0);
+      return w.days[6].date < today ? done : Math.max(done, planned);
+    });
+    ws.forEach((w, i) => {
+      if (w.days[6].date < today || !w.days.some((d) => plannedByDay.has(d.date))) return;
+      const rise = loadJump(loads, i);
+      if (rise !== null) out.set(w.start, rise);
+    });
+    return out;
+  }, [weeks, plannedByDay, showPlan, planner.anchors]);
+  /** the race days of the plans applied, with their plans' names */
+  const races = useMemo(() => new Map((planner.file?.applied ?? []).filter((a) => a.race).map((a) => [a.race!, planner.file!.plans.find((p) => p.id === a.plan)?.name ?? ''])), [planner.file]);
+  /** the calendar is drawn with runs, or with a plan before the first run */
+  const hasCalendar = runs.length > 0 || (showPlan && !!planner.file?.schedule.length);
   // The kinds of tag the filter offers, with the values the runs carry, the most carried first.
   const tagKinds = useMemo(() => (tags ? tagKindsOf(tags.dictionary) : []).map((k) => {
     const count = new Map<string, number>();
@@ -183,15 +243,19 @@ function RunsPage() {
       <div className="page-head">
         <h1>{t('Log')}</h1>
         <span className="spacer" />
-        {runs.length > 0 && (
+        {hasCalendar && (
           <div className="segmented" role="radiogroup" aria-label={t('View')}>
             {([['calendar', msg('Calendar')], ['list', msg('List')]] as const).map(([k, l]) => (
               <button key={k} type="button" role="radio" aria-checked={view === k} className={view === k ? 'on' : ''} onClick={() => choose(k)}>{t(l)}</button>
             ))}
           </div>
         )}
-        {runs.length > 0 && view === 'calendar' && (
-          <label className="measure-toggle small"><input type="checkbox" checked={showMeasures} onChange={(e) => toggleMeasures(e.target.checked)} /> {t('Measurements')}</label>
+        {hasCalendar && view === 'calendar' && (
+          <>
+            <label className="measure-toggle small"><input type="checkbox" checked={showMeasures} onChange={(e) => toggleMeasures(e.target.checked)} /> {t('Measurements')}</label>
+            <label className="measure-toggle small"><input type="checkbox" checked={showPlan} onChange={(e) => togglePlan(e.target.checked)} /> {t('Plan')}</label>
+            <Link className="btn sm" href="/plan">{t('Planner')}</Link>
+          </>
         )}
       </div>
 
@@ -221,7 +285,17 @@ function RunsPage() {
         </div>
       )}
       {failed && !loaded && <ReadError onRetry={reload} />}
-      {!loaded ? null : runs.length > 0 && view === 'calendar' ? <Calendar weeks={weeks} match={match} searching={isSearching(search)} loadUnit={loadUnit} fresh={fresh} measures={showMeasures ? measuresByDay : null} catalog={catalog} onDay={(d) => { setMeasureStatus(null); setMeasureAdd(undefined); setMeasureDay(d); }} /> : (
+      {!loaded ? null : hasCalendar && (view === 'calendar' || runs.length === 0) ? <Calendar weeks={weeks} match={match} searching={isSearching(search)} loadUnit={loadUnit} fresh={fresh} measures={showMeasures ? measuresByDay : null} catalog={catalog} onDay={(d) => { setMeasureStatus(null); setMeasureAdd(undefined); setMeasureDay(d); }}
+        plan={showPlan && planner.anchors ? plannedByDay : null} onPlanDay={setPlanDay} jumps={jumps} races={showPlan ? races : null}
+        onDropPlanned={(id, day, copy) => {
+          const before = planner.file;
+          const p = before?.schedule.find((x) => x.id === id);
+          if (!before || !p) return;
+          void planner.save(copy ? copyPlanned(before, id, day) : movePlanned(before, id, day));
+          // Taken back with Undo in the notice (the model's suggestion "Cofnij").
+          const what = { name: p.workout.name || t('Workout'), day: shortDate(day) };
+          notify({ text: copy ? t('{name} copied to {day}.', what) : t('{name} moved to {day}.', what), undo: () => { void planner.save(before); } });
+        }} /> : (
       <div className="card">
         {runs.length === 0 ? (
           <div className="empty">{index ? t('No runs yet.') : t('Nothing imported yet.')} {t('Put your FIT files in this folder (or its fit/ subfolder): they are imported by themselves. The')} <Link href="/settings">{t('Data')}</Link> {t('tab of Settings shows the import and the files that could not be read.')}</div>
@@ -269,6 +343,9 @@ function RunsPage() {
         return r ? <TagEditor title={r.title ?? `${date(r.startTime)} ${time(r.startTime)}`} tag={tags.tags[r.id] ?? {}} gear={gear} dictionary={tags.dictionary} onSave={(tag) => saveTag(r.id, tag)} onCancel={() => setEditing(null)} /> : null;
       })()}
       {/* A day's measurements: added, edited, moved and removed in a dialog over the Log. */}
+      {planDay && planner.file && planner.anchors && (
+        <PlanDay day={planDay} file={planner.file} anchors={planner.anchors} runs={doneRuns.filter((r) => r.day === planDay)} demo={planner.demo} onSave={planner.save} onClose={() => setPlanDay(null)} />
+      )}
       {measureDay && measures && (
         <MeasureDay day={measureDay} add={measureAdd} settings={measures} runs={(index?.runs ?? []).filter((r) => localDay(r.startTime) === measureDay).length} catalog={catalog} status={measureStatus}
           onClose={() => setMeasureDay(null)}
@@ -341,17 +418,26 @@ function WeeksAtAGlance({ weeks, runs, totalKm, since }: { weeks: LogWeek[]; run
  * The calendar of runs ("moze kalendarz ?"): a row per week, newest first, Monday to Sunday, each
  * run a tile in its day opening the run, the month named where it begins, the week's totals at the end.
  */
-function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog, onDay }: {
+function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog, onDay, plan, onPlanDay, onDropPlanned, jumps, races }: {
   weeks: LogWeek[]; match: (r: IndexedRun) => boolean; searching: boolean; loadUnit: string; fresh: Set<string>;
   /** the runner's measurements by day; null when hidden */
   measures: Map<string, Measurement[]> | null;
   catalog: readonly MetricInfo[];
   /** a day opened, to see, add, edit or remove its measurements */
   onDay: (day: string) => void;
+  /** the planned workouts by day; null when hidden */
+  plan: Map<string, PlannedTile[]> | null;
+  /** a day's plan opened */
+  onPlanDay: (day: string) => void;
+  /** a planned workout dropped on a day: moved, or copied with Alt (⌥) held */
+  onDropPlanned: (id: string, day: string, copy: boolean) => void;
+  /** the weeks to come whose load jumps over the weeks before: the rise, by their Monday */
+  jumps: Map<string, number>;
+  /** the race days of the plans applied, with their plans' names; null when the plan is hidden */
+  races: Map<string, string> | null;
 }) {
+  const [over, setOver] = useState<string | null>(null);
   const now = todayOf();
-  const today = new Date();
-  const todayDay = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   // The weeks grouped by month ("miesiac pokazuj lepiej ... pogrupowac wiersze").
   const months = monthsOf(weeks);
   return (
@@ -381,15 +467,33 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog,
             <div key={w.start} className={`cal-row cal-week ${w.current ? 'current' : ''}`} data-week={w.start}>
               <span className="cal-week-name"><b>{t('W{week}', { week: isoWeek(w.start) })}</b><span className="muted">{weekDates(w.start, w.days[6].date)}</span></span>
               {w.days.map((d) => (
-                <div key={d.date} className={`cal-day ${d.date === todayDay ? 'today' : ''} ${d.date.slice(0, 7) !== m.month ? 'other' : ''}`}>
+                <div key={d.date} className={`cal-day ${d.date === now ? 'today' : ''} ${d.date.slice(0, 7) !== m.month ? 'other' : ''} ${over === d.date ? 'drop' : ''}`}
+                  onDragOver={plan ? (e) => { if (e.dataTransfer.types.includes(PLANNED_TYPE)) { e.preventDefault(); e.dataTransfer.dropEffect = e.altKey ? 'copy' : 'move'; setOver(d.date); } } : undefined}
+                  onDragLeave={plan ? () => setOver((o) => (o === d.date ? null : o)) : undefined}
+                  onDrop={plan ? (e) => { const id = e.dataTransfer.getData(PLANNED_TYPE); setOver(null); if (id) { e.preventDefault(); onDropPlanned(id, d.date, e.altKey); } } : undefined}>
                   <div className="cal-day-head">
                     <span className="cal-date">{dayNumber(d.date)}</span>
+                    {plan && (
+                      <button type="button" className="measure-add plan-add-day" aria-label={t('Plan of {day}', { day: shortDate(d.date) })} title={t('Plan a workout')} onClick={() => onPlanDay(d.date)}>
+                        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 2.5h9v8h-9zM1.5 5h9M4 1v2.5M8 1v2.5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg>
+                      </button>
+                    )}
                     {measures && d.date <= now && (
                       <button type="button" className="measure-add" aria-label={t('Measurements of {day}', { day: shortDate(d.date) })} title={t('Add a measurement')} onClick={() => onDay(d.date)}>
                         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
                       </button>
                     )}
                   </div>
+                  {races?.has(d.date) && <span className="race-chip" title={races.get(d.date) || undefined}>{t('Race day')}</span>}
+                  {plan && (plan.get(d.date) ?? []).map((x) => (
+                    <button key={x.p.id} type="button" draggable className={`plan-tile c-${x.status}`} onClick={() => onPlanDay(d.date)}
+                      onDragStart={(e) => { e.dataTransfer.setData(PLANNED_TYPE, x.p.id); e.dataTransfer.effectAllowed = 'copyMove'; }}
+                      title={`${x.p.workout.name} · ${t(COMPLIANCE_WORDS[x.status])}${x.ratio !== null ? ` · ${Math.round(x.ratio * 100)} %` : ''}`}
+                      aria-label={t('Planned: {name}, {status}', { name: x.p.workout.name, status: t(COMPLIANCE_WORDS[x.status]) })}>
+                      <span className="plan-tile-name">{x.p.workout.name}</span>
+                      <span className="tnum">{estimateText(x)}</span>
+                    </button>
+                  ))}
                   {d.runs.map((r) => (!match(r) ? (
                     // A run the search did not find: a thin bar, still a way to it.
                     <Link key={r.id} href={`/run?id=${r.id}`} className="run-tile dim" aria-label={t('{km} {unit}, not found by the search', { km: kmOf(r.distance), unit: distanceUnit() })} title={`${kmOf(r.distance)} ${distanceUnit()}`} />
@@ -404,6 +508,18 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog,
                 </div>
               ))}
               <div className="cal-total">
+                {plan && (() => {
+                  // The week's plan: its distance and time, against which the week's runs stand above.
+                  const ps = w.days.flatMap((d) => plan.get(d.date) ?? []);
+                  if (!ps.length) return null;
+                  const rise = jumps.get(w.start);
+                  return (
+                    <>
+                      <span className="muted tnum cal-planned">{t('Plan')}: {estimateText({ metres: ps.reduce((a, x) => a + x.metres, 0), seconds: ps.reduce((a, x) => a + x.seconds, 0) })}</span>
+                      {rise !== undefined && <span className="load-jump small" title={t('The load jumps {n} % over the mean of the {weeks} weeks before.', { n: Math.round(rise * 100), weeks: LOAD_JUMP_WEEKS })}>{t('Load +{n} %', { n: Math.round(rise * 100) })}</span>}
+                    </>
+                  );
+                })()}
                 {w.count ? (
                   <>
                     <b className="tnum">{kmOf(w.distance)} {distanceUnit()}</b>

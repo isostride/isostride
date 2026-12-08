@@ -60,7 +60,7 @@ test.describe('Journeys', () => {
     await expect(folderCard.locator('.folder-logs')).toContainText('Every FIT file of the folder is imported by itself');
     // Integrations: COROS, not connected in this browser, offers to connect.
     const integrations = page.getByRole('region', { name: /^Integrations/ });
-    await expect(integrations.getByRole('region', { name: 'COROS' })).toContainText('Not connected');
+    await expect(integrations.getByRole('region', { name: 'COROS', exact: true })).toContainText('Not connected');
     await expect(integrations.getByRole('button', { name: 'Connect COROS' })).toBeVisible();
     // Recompute everything from the FIT files.
     await page.getByRole('button', { name: 'Recompute everything' }).click();

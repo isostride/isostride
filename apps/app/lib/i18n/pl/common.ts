@@ -40,4 +40,5 @@ export const COMMON: Dictionary = {
   'Leg stiffness': 'Sztywność nogi',
   'The folder, recompute, another folder, integrations': 'Folder, przeliczenie, inny folder, integracje',
   'Settings · the language, its numbers and dates': 'Ustawienia · język, jego liczby i daty',
+  Undo: 'Cofnij',
 };

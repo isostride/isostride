@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { runInWorker, setValue, getValue, useOpenFolder } from '@/lib/client';
 import {
   COROS_CHANNEL,
+  COROS_KEY,
   CorosError,
   CorosMcp,
   authorizeUrl,
@@ -21,8 +22,6 @@ import { dateText, t, tn } from '@/lib/i18n';
 import { notify } from '@/components';
 import { APP_VERSION } from '@/lib/kernel';
 
-/** The connected account in this browser (requirement "COROS account connected": never in the data folder). */
-export const COROS_KEY = 'coros';
 /** IsoStride's registration with COROS, kept after Disconnect so a new connect does not register again. */
 const CLIENT_KEY = 'corosClient';
 /** How long the sign-in may take, ms. */
@@ -64,7 +63,7 @@ function failure(e: unknown): string {
  * COROS account in a window of COROS, fetch the runs the folder has not got into it and import them,
  * disconnect. The connection is read by the screen before it is drawn (layout shift 0).
  */
-export function CorosCard({ initial, busy, off }: { initial: CorosConnection | null; busy: boolean; /** why the integration cannot be used here (the demo): the card is shown greyed, its buttons disabled */ off?: string }) {
+export function CorosCard({ initial, busy, off, onChange }: { initial: CorosConnection | null; busy: boolean; /** told each connection kept or let go (the planner's COROS cards under it) */ onChange?: (c: CorosConnection | null) => void; /** why the integration cannot be used here (the demo): the card is shown greyed, its buttons disabled */ off?: string }) {
   const { folder, handle } = useOpenFolder();
   const [conn, setConn] = useState<CorosConnection | null>(initial);
   /** what is being done now: connecting, or fetching with its count */
@@ -73,7 +72,8 @@ export function CorosCard({ initial, busy, off }: { initial: CorosConnection | n
   const keep = useCallback(async (c: CorosConnection | null) => {
     await setValue(COROS_KEY, c);
     setConn(c);
-  }, []);
+    onChange?.(c);
+  }, [onChange]);
 
   const connect = useCallback(async () => {
     // Opened at once, in the click, so the browser does not block it; COROS's address comes after.

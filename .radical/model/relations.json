@@ -44,6 +44,12 @@
     "targetId": "f0ce90cd-4cf5-47df-bc6f-d44ce24ec168"
   },
   {
+    "id": "011a9648-3eaf-47b0-9ca6-71a6144bea84",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "34074068-71b4-44ee-aeff-a1933e678a93"
+  },
+  {
     "id": "013b5069-5d4b-43ec-bb41-ec5bf2da7cec",
     "relationType": "verifies",
     "sourceId": "b29cedb1-7934-4e5e-ab3e-7ac1b8cf6d61",
@@ -224,6 +230,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "079612cf-5e6d-4f26-98ff-d442480faeeb",
+    "quote": "Dopasowanie tempa do tętna z Twoich biegów przyda się też poza szacunkami. Ekran Fitness może pokazać, jak ta zależność zmienia się w czasie\nmiesiąc po miesiącu. To dobra miara postępu tlenowego.\ntak ifdz dalej.. sprawdze za godzine",
+    "relationType": "derives",
+    "sourceId": "a37ea0fb-d539-4778-8100-8f141e5bf889",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "07a1d084-799d-4a18-ad87-09697d3f9b13",
     "relationType": "verifies",
     "sourceId": "ce8f2aa2-16a5-4870-852e-e42d0650c315",
@@ -247,6 +260,12 @@
     "relationType": "verifies",
     "sourceId": "fbda199c-6846-4232-8ca1-2c1eaeab5309",
     "targetId": "60e86846-3529-4650-bb51-62d720d3242f"
+  },
+  {
+    "id": "08345183-e5a7-433d-b29b-892544d27e0e",
+    "relationType": "verifies",
+    "sourceId": "c1efc8f2-84b1-48a7-89f7-41b03bd22814",
+    "targetId": "a62f3fbb-b422-4207-ad91-2126d0cc888f"
   },
   {
     "id": "083d9328-69d7-4400-af88-bd55a643ee15",
@@ -319,6 +338,12 @@
     "relationType": "verifies",
     "sourceId": "6f1b8ec1-b966-4c32-989d-1d3c4b25e97b",
     "targetId": "fbf51618-db00-4dd1-aec6-aa5cb4d17b84"
+  },
+  {
+    "id": "09c15c4b-ea77-4777-8d83-85e0fa843d58",
+    "relationType": "verifies",
+    "sourceId": "c1efc8f2-84b1-48a7-89f7-41b03bd22814",
+    "targetId": "34074068-71b4-44ee-aeff-a1933e678a93"
   },
   {
     "id": "09c3e4b9-b25f-446c-8950-7b11bad8be78",
@@ -789,6 +814,13 @@
     "relationType": "satisfies",
     "sourceId": "b493eda5-2af5-4894-8ad8-5ddd03cd76ff",
     "targetId": "318c99a5-6ed7-45ae-98f1-d7daa3f364c2"
+  },
+  {
+    "id": "13c6ead7-24ff-44db-9b97-7a5f840b73f4",
+    "quote": "jesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nBieg + trail (Rekomendowane)\nUtrata niezapisanych zmian\nTempo przy danym tętnie z Twoich biegów.\nkliknalem nowy trening ... nie mam jak go usunac\ntreningi - tworzenie i zadzadzane ... przenies do settings ....",
+    "relationType": "derives",
+    "sourceId": "a62f3fbb-b422-4207-ad91-2126d0cc888f",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "13fc96bb-70c8-4d15-b8fb-5952ffe1de85",
@@ -1374,6 +1406,12 @@
     "targetId": "cbb5fc4a-220e-4316-97b6-63afe40c8cc8"
   },
   {
+    "id": "20f2b376-3396-420a-a833-01193d14f8f3",
+    "relationType": "verifies",
+    "sourceId": "6a48ca41-ff31-4fd0-bd64-c27c7a07a97c",
+    "targetId": "34074068-71b4-44ee-aeff-a1933e678a93"
+  },
+  {
     "id": "211700de-cfaf-457b-a67e-d197db8264b5",
     "relationType": "satisfies",
     "sourceId": "ce42067b-80ea-40e1-a577-39607ab89630",
@@ -1706,6 +1744,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "2794a4ff-c46e-48a4-a03a-9360782ac85f",
+    "relationType": "verifies",
+    "sourceId": "c1efc8f2-84b1-48a7-89f7-41b03bd22814",
+    "targetId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630"
+  },
+  {
     "id": "27d48227-2010-414b-8e7f-0d42b9fc3583",
     "quote": "dodaktowo te grupy przyciskow zlewaja sie z iiny mi: i to nie tylko w wersji mobile",
     "relationType": "derives",
@@ -1947,6 +1991,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "2d16aac3-23ca-491d-b144-6f6210b09e87",
+    "relationType": "verifies",
+    "sourceId": "6a48ca41-ff31-4fd0-bd64-c27c7a07a97c",
+    "targetId": "a62f3fbb-b422-4207-ad91-2126d0cc888f"
+  },
+  {
     "id": "2d229065-e14e-4bd3-9606-66dc5d3293bb",
     "relationType": "illustrates",
     "sourceId": "a58faa23-2592-4664-90ca-6b1c0143af21",
@@ -1999,6 +2049,12 @@
     "relationType": "verifies",
     "sourceId": "a1792881-fbff-4b5b-80c0-6d6b718aac50",
     "targetId": "5f000913-f470-4fb5-8bd5-8121a2631948"
+  },
+  {
+    "id": "2e944d46-1a7f-486d-baf3-62a393899f28",
+    "relationType": "verifies",
+    "sourceId": "6a48ca41-ff31-4fd0-bd64-c27c7a07a97c",
+    "targetId": "021c9117-c5aa-4452-b131-a5bb15b561fa"
   },
   {
     "id": "2eaee0f6-cc34-4a41-96f6-f60bf4a0ca87",
@@ -3152,6 +3208,12 @@
     "targetId": "340e82f0-6223-4f6f-85eb-5418fff8ddec"
   },
   {
+    "id": "4beff994-a2e7-4e71-8da6-b6a69465b4ae",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630"
+  },
+  {
     "id": "4c057d32-c42e-4e8c-91da-151a58365cec",
     "quote": "performance ... przegladnij co jest i dodaj brakujace elementy .. ktore pomoga w ocenie wydajnsoci .. przekladnij modele i co jeszcze mozna dodac ... dodaj je ocenie je pozniej\nupewnij sie ze sa popranie zimplementowane\nok popraw wszystko pokolei",
     "relationType": "derives",
@@ -3182,6 +3244,12 @@
     "relationType": "verifies",
     "sourceId": "43fb0674-4458-4e4b-a329-3c1734eec4dd",
     "targetId": "ab65ae92-265c-41aa-95ca-8594cc63a559"
+  },
+  {
+    "id": "4ca890e8-f6df-4b0f-a199-663a53b96999",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "34074068-71b4-44ee-aeff-a1933e678a93"
   },
   {
     "id": "4ca90cd8-994d-4628-b017-7043a0e90207",
@@ -3294,6 +3362,13 @@
     "relationType": "verifies",
     "sourceId": "166494b3-11bf-4194-977e-60681fc6cdd8",
     "targetId": "fd4d31ab-6d98-4756-914f-954876020b2c"
+  },
+  {
+    "id": "4ff4a170-6607-4d38-a6c2-5d325c632623",
+    "quote": "dlaczeo mam srednie tempo podane",
+    "relationType": "derives",
+    "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "508437e4-89c3-46c9-ade8-a5ee4c3244db",
@@ -3425,6 +3500,12 @@
     "relationType": "verifies",
     "sourceId": "3f655a96-31b1-46cb-8499-1686e0170596",
     "targetId": "4707069b-7d1d-4655-ab89-8a63e7841dc6"
+  },
+  {
+    "id": "55a5c561-8415-4f3f-a0a9-35e0750df1c7",
+    "relationType": "verifies",
+    "sourceId": "b9907905-f70c-445d-a7f0-9e0d2355b3e4",
+    "targetId": "a37ea0fb-d539-4778-8100-8f141e5bf889"
   },
   {
     "id": "55d13801-4426-419b-bc5e-3efacd2d4594",
@@ -5494,6 +5575,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "8a3555f7-e126-436e-964b-9d058ed48ca5",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "a62f3fbb-b422-4207-ad91-2126d0cc888f"
+  },
+  {
     "id": "8a4999b6-f095-4ffa-bc99-1e530f04a15d",
     "relationType": "constrains",
     "sourceId": "9ab44fc6-cc41-4349-925f-e27ed3d61d4e",
@@ -5717,10 +5804,23 @@
     "targetId": "edf14cec-c720-4d6e-b09b-f2ad6d867283"
   },
   {
+    "id": "8fdd25a3-da32-424a-b437-8eeeb7ffec2e",
+    "quote": "Log + ekran Plan (Rekomendowane)\nok przegladnij wszystko, zaproponuj uproszczenia ...\n„Zrobione biegiem” (ręczny wybór biegu do planu) ... Proponuję wyrzucić.\nProponuję zostawić je w EditDialog jako pole „Dzień” treningu: zmiana daty i Zapisz przenosi trening.\nPojawiałoby się w powiadomieniu po przeniesieniu treningu, w kalendarzu Logu i w siatce planu.\nGdy zaplanowany tydzień ma o ponad ok. 30 % większe obciążenie niż średnia z ostatnich 4 tygodni, siatka i Log zaznaczałyby go jako ryzykowny.\ntak ifdz dalej.. sprawdze za godzine",
+    "relationType": "derives",
+    "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "8fe201b1-288e-4144-878c-1f4e0248155e",
     "relationType": "implements",
     "sourceId": "2065821d-656d-48ea-8619-7fc1a7b22651",
     "targetId": "067d7856-f2fe-4f01-b1cf-760ef5527a91"
+  },
+  {
+    "id": "903d7e0a-6cb2-4f55-9e6b-978832f9855c",
+    "relationType": "verifies",
+    "sourceId": "6a48ca41-ff31-4fd0-bd64-c27c7a07a97c",
+    "targetId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630"
   },
   {
     "id": "90408e81-06ca-49a8-a9fd-dec6ca30e5b3",
@@ -6386,6 +6486,13 @@
     "targetId": "2dd6ffe3-1b0d-4558-a192-4f8997234db5"
   },
   {
+    "id": "a2b62d5f-ca57-4f08-8917-12cecf9a87da",
+    "quote": "pusto pod planem ... moze jakies dane - procent ralizacji ? itp?",
+    "relationType": "derives",
+    "sourceId": "ca5872d9-75d4-48c7-a7c7-33c2f1e74e8d",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "a31d6fa1-fcf1-4545-a82a-891c69c7ec4e",
     "quote": "tak samo jak w mapie",
     "relationType": "derives",
@@ -6531,6 +6638,13 @@
     "relationType": "illustrates",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
     "targetId": "45572cbe-87cb-4089-ae6d-83edb67bb724"
+  },
+  {
+    "id": "a693f451-ddcb-4298-aa81-0553c61a8ed8",
+    "label": "Reads and writes the planner's workouts and plans",
+    "relationType": "interacts",
+    "sourceId": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8",
+    "targetId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0"
   },
   {
     "id": "a6a6b608-0807-4e80-afdd-4ae13f399a09",
@@ -6681,6 +6795,13 @@
     "relationType": "derives",
     "sourceId": "e59886da-dd99-4f9a-a722-ee9026468a35",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "aa731381-1735-480f-b201-df708db7164e",
+    "quote": "jesli chodzi o planner, to chce mozliwosc importu z coros hub oraz tworzeniw isostryd bezpisrednio\nW obie strony (Rekomendowane)\ncce mozliwosc importu i eksprotu ... przez mcp corosa\nKonflikt z COROS ... pokazać, których treningów to dotyczy, i dać wybór „weź wersję z COROS”.\nProponuję wybór, co importować: kalendarz, bibliotekę albo plany. Domyślnie tylko kalendarz.\ntak ifdz dalej.. sprawdze za godzine\nZakładka COROS z Planu",
+    "relationType": "derives",
+    "sourceId": "021c9117-c5aa-4452-b131-a5bb15b561fa",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "aa82e787-4595-48dd-a0a2-d52f9a3e856c",
@@ -6919,6 +7040,12 @@
     "relationType": "references",
     "sourceId": "20773fe3-dac4-43a8-b0a4-5098326b5d59",
     "targetId": "2f223517-a575-43e4-bac5-c331d15faa41"
+  },
+  {
+    "id": "b0592342-b577-4926-ad21-b8a280359395",
+    "relationType": "verifies",
+    "sourceId": "aae44d71-c756-4f29-b2ea-61dec260ea80",
+    "targetId": "021c9117-c5aa-4452-b131-a5bb15b561fa"
   },
   {
     "id": "b06bd5ba-589d-4e8d-bbf8-8a19d6364672",
@@ -7282,6 +7409,12 @@
     "relationType": "illustrates",
     "sourceId": "c6d5b5bc-63e5-4e1d-b3e0-9f4b74617881",
     "targetId": "ae051ad4-bb7e-4998-b355-5cae616ceadd"
+  },
+  {
+    "id": "b8090b11-2f3d-443d-b372-e8716c2d96cc",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "021c9117-c5aa-4452-b131-a5bb15b561fa"
   },
   {
     "id": "b8091b49-62d6-4fbb-affd-4bad8ddc50ae",
@@ -8176,6 +8309,12 @@
     "targetId": "f6ef7c4c-0820-42e5-a24b-71d2f152c907"
   },
   {
+    "id": "d049cec5-c794-4355-83f4-b772df64c306",
+    "relationType": "satisfies",
+    "sourceId": "2632e603-65fd-4661-b830-d128d7f98975",
+    "targetId": "34074068-71b4-44ee-aeff-a1933e678a93"
+  },
+  {
     "id": "d07180e9-ebb0-4130-b362-c37701e49aa6",
     "relationType": "satisfies",
     "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
@@ -8857,6 +8996,12 @@
     "targetId": "d366613a-126e-4c7f-859e-3e075bf3a0b7"
   },
   {
+    "id": "e1f8458d-b1fd-4a52-a880-6016808151c0",
+    "relationType": "satisfies",
+    "sourceId": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8",
+    "targetId": "021c9117-c5aa-4452-b131-a5bb15b561fa"
+  },
+  {
     "id": "e242000b-5d9a-4c6b-80a5-515b957d97aa",
     "relationType": "satisfies",
     "sourceId": "e6d75f58-bc3e-4c9c-b845-c6282fc4848d",
@@ -8949,6 +9094,12 @@
     "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f"
   },
   {
+    "id": "e45bcbd5-f0e3-4d6f-bc72-08b720e1b649",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630"
+  },
+  {
     "id": "e48ae317-9889-4b6a-9b1f-5f9a164cb71d",
     "relationType": "illustrates",
     "sourceId": "338e617d-2563-4e79-997a-bf7596ac10aa",
@@ -9027,6 +9178,13 @@
     "relationType": "derives",
     "sourceId": "dc376765-30bc-40ce-95cb-ee18043b1064",
     "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
+  },
+  {
+    "id": "e6bc2706-5277-4ce9-a205-4bd5fabe4d48",
+    "quote": "Log + ekran Plan (Rekomendowane)\njesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nUtrata niezapisanych zmian ... w planach zapisywać od razu, bez przycisku Zapisz, i to polecam.\nPodwójne nałożenie planu ... Proponuję ostrzeżenie, gdy nowe nałożenie zachodzi na istniejące, z opcją zastąpienia.\nPrognoza formy ... pokazać przewidywaną formę i zmęczenie na dniu startu.\nPrzeciąganie w siatce planu, tak jak w kalendarzu Logu: przeniesienie albo kopia z Alt.\nGotowe treningi w pustej bibliotece.** Na start: spokojny bieg, tempo, interwały i długi bieg.\nPojawiałoby się w powiadomieniu po przeniesieniu treningu, w kalendarzu Logu i w siatce planu.\nSiatka planu na telefonie.\nPlan nakładany „na start” mógłby ją zapamiętać, a prognoza pokazywałaby formę dokładnie na ten dzień, z tapering-iem widocznym na wykresie.\nW zakładce Plany przy nałożonym planie byłoby widać, ile z zaplanowanego zrobiłeś: tydzień po tygodniu, zrobione, krótsze i pominięte, oraz km planowane wobec przebiegniętych.\nGdy zaplanowany tydzień ma o ponad ok. 30 % większe obciążenie niż średnia z ostatnich 4 tygodni, siatka i Log zaznaczałyby go jako ryzykowny.\ntak ifdz dalej.. sprawdze za godzine\nprzeprojektuj plan ...wykres z trimpami pokaz w zakladce plan\nusunalem treningi zobacz na ramki",
+    "relationType": "derives",
+    "sourceId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "e6d91950-480d-4faf-9af6-4826e30066ef",
@@ -9432,6 +9590,12 @@
     "relationType": "realises",
     "sourceId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9",
     "targetId": "7e47fd98-2218-4d27-b2e9-81cc404c4533"
+  },
+  {
+    "id": "efc0c2fd-a5ec-49f0-971e-14b1e84039d8",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "a62f3fbb-b422-4207-ad91-2126d0cc888f"
   },
   {
     "id": "f0009e4a-9bf1-4fa8-adcf-782d20622e7a",
@@ -10102,6 +10266,12 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23"
+  },
+  {
+    "id": "ff71f584-dbc1-495b-bcf2-7ac6b1b95004",
+    "relationType": "verifies",
+    "sourceId": "c1efc8f2-84b1-48a7-89f7-41b03bd22814",
+    "targetId": "a37ea0fb-d539-4778-8100-8f141e5bf889"
   },
   {
     "id": "ff980325-0ba3-4c50-bad5-bfc4c77646b3",

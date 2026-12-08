@@ -65,6 +65,8 @@ export const PATHS = {
   screens: '.isostride/user/screens.json',
   /** the activities fetched from COROS, by their labelId, and the day of the last full fetch (requirement "Runs fetched from COROS") */
   coros: '.isostride/user/coros.json',
+  /** the planner's library of workouts, its calendar of planned workouts and its plans (lib/plan) */
+  plan: '.isostride/user/plan.json',
   /** the runs an import added that the runner has not opened yet (requirement "New runs marked new") */
   newRuns: '.isostride/user/new-runs.json',
   /** what marks the folder as the demo's, with the day its story is anchored on (lib/demo) */

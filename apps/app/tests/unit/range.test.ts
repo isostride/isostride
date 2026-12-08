@@ -41,6 +41,14 @@ describe('Statistics of a selection', () => {
     // Not quite the lap: the windows'.
     expect(rangeStats(lapped, 0, 590).metrics.speed!.avg).toBeCloseTo(300, 0);
 
+    // A watch whose speed field runs 1 % off its own distance (a COROS PACE 4 on 8 Dec 2026: the speed integrated to 6454 m, its
+    // distance 6389 m): the mean pace is the distance over the moving time, the whole run's as the watch gives them, not 1 % faster.
+    const off = { ...run, distance: 4500 / 1.01, duration: 1200, samples: { ...run.samples, distance: run.samples.distance!.map((d) => (d === null ? null : d / 1.01)) } };
+    expect(rangeStats(off, 0, 1200).metrics.speed!.avg).toBeCloseTo((1200 / (4500 / 1.01)) * 1000, 6);
+    const part = rangeStats(off, 600, 1200);
+    expect(part.metrics.speed!.avg).toBeCloseTo((part.moving / part.distance!) * 1000, 6);
+    expect(part.metrics.speed!.avg).toBeCloseTo(240 * 1.01, 0);
+
     // A stretch with only stops has no metrics.
     const stopped = syntheticRun(120, () => ({ speed: 0, heartRate: 100 }));
     expect(rangeStats(stopped, 0, 120).metrics).toEqual({});

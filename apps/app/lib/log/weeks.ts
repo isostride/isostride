@@ -49,21 +49,23 @@ export function mondayOf(day: string): string {
 /**
  * The weeks from the one holding the latest run (or `today`, if later) back to the one holding
  * the first, newest first, the weeks with no run kept, so that a gap shows. `since`: a day the weeks
- * reach back to at least (the Log's first measurement, before every run).
+ * reach back to at least (the Log's first measurement, before every run); `until`: a day they reach
+ * forward to at least (the last planned workout, need "Training planner"), with no run too.
  */
-export function weeksOf(runs: IndexedRun[], today: string = ymd(new Date()), since?: string): LogWeek[] {
-  if (!runs.length) return [];
+export function weeksOf(runs: IndexedRun[], today: string = ymd(new Date()), since?: string, until?: string): LogWeek[] {
+  if (!runs.length && !until) return [];
   const byDay = new Map<string, IndexedRun[]>();
   for (const r of runs) {
     const d = localDay(r.startTime);
     byDay.set(d, [...(byDay.get(d) ?? []), r].sort((a, b) => a.startTime.localeCompare(b.startTime)));
   }
   const days = [...byDay.keys()].sort();
+  if (!days.length) days.push(today);
   const thisWeek = mondayOf(today);
-  const last = mondayOf(days[days.length - 1]);
+  const latest = [thisWeek, mondayOf(days[days.length - 1]), until ? mondayOf(until) : thisWeek].sort().at(-1)!;
   const first = mondayOf(since && since < days[0] ? since : days[0]);
   const weeks: LogWeek[] = [];
-  for (let start = thisWeek > last ? thisWeek : last; start >= first; start = addDays(start, -7)) {
+  for (let start = latest; start >= first; start = addDays(start, -7)) {
     const ds = Array.from({ length: 7 }, (_, i) => { const date = addDays(start, i); return { date, runs: byDay.get(date) ?? [] }; });
     const all = ds.flatMap((d) => d.runs);
     const withHr = all.filter((r) => r.avgHeartRate);
