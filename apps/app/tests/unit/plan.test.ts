@@ -3,10 +3,11 @@ import type { DataFolder } from '@/lib/fs';
 import {
   EMPTY_PLAN, anchorsOf, appliedWithin, applyPlan, complianceOf, copyPlanned, courseProblems, estimate, expand, fromCourse, matchRuns, movePlanned,
   parsePlanFile, readPlan, removePlanned, removePlan, removeWorkout, savePlan, saveWorkout, shareOfHr, startForEnd, sumOf, toCourse, totalsOf, unapplyPlan, updatePlanned, writePlan,
-  hrOfShare, hrSpeedOf, movePlanWorkout, planForecast, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
+  hrOfShare, hrSpeedOf, movePlanWorkout, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
   appliedProgress, hrSpeedSeries, loadJump, nextRace,
   type Anchors, type PlanFile, type TrainingPlan, type Workout,
 } from '@/lib/plan';
+import { planForecast } from '@/app/plan/forecast';
 import { EASY_COURSE, THRESHOLD_COURSE } from '../support/corosPlan';
 
 /**

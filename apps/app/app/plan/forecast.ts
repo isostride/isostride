@@ -1,7 +1,5 @@
 import { formSeed, formSeries, type FormDay } from '@/lib/load';
-import { estimate, type Anchors } from './estimate';
-import { dayAfter } from './schedule';
-import type { Planned } from './types';
+import { dayAfter, estimate, type Anchors, type Planned } from '@/lib/plan';
 
 /**
  * Fitness, fatigue and form ahead as the plan has them (COROS's Training Hub shows the form to come): the
