@@ -6,8 +6,8 @@ import { PLAN_START_WITHIN, PLAN_WEEKS, planProblems, sendPlan } from '@/lib/cor
 import { distanceUnit, msg, number, t, tn, toDistance } from '@/lib/i18n';
 import { duration } from '@/lib/format';
 import {
-  PHASES, appliedWithin, applyPlan, blankWorkout, movePlanWorkout, withPlanDay, copyWorkout, dayAfter, estimate, mondayOfDay, newId, removePlan, savePlan, startForEnd, todayDay, unapplyPlan,
-  type Anchors, type Phase, type PlanFile, type TrainingPlan, type Workout,
+  LOAD_JUMP_WEEKS, PHASES, appliedProgress, appliedWithin, applyPlan, blankWorkout, loadJump, movePlanWorkout, withPlanDay, copyWorkout, dayAfter, estimate, mondayOfDay, newId, removePlan, savePlan, startForEnd, todayDay, unapplyPlan,
+  type Anchors, type DoneRun, type Phase, type PlanFile, type TrainingPlan, type WeekProgress, type Workout,
 } from '@/lib/plan';
 import { PLAN_PROBLEM_WORDS, corosPlanText, exportText, withCoros } from './corosLink';
 import { useAutosave, useDraft } from './usePlanner';
@@ -35,7 +35,7 @@ function phaseOfWeek(plan: TrainingPlan, week: number): Phase | null {
  * copied to the next; the plan applied to the Log's calendar from a Monday or to end in the week of a race, and
  * taken off again; sent to COROS as a plan of its own from a start day.
  */
-export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchors: Anchors; save: (f: PlanFile) => Promise<void>; demo: boolean }) {
+export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; anchors: Anchors; /** the runs done, set against the plans applied */ runs: DoneRun[]; save: (f: PlanFile) => Promise<void>; demo: boolean }) {
   const { open, draft, setDraft, stored, choose, dirty } = useDraft(file.plans);
   // A plan is saved by itself as it is changed (its grid is changed in dialogs; nothing is lost going to another).
   const { take } = useAutosave(draft, dirty, (d) => { void save(savePlan(file, d)); });
@@ -57,6 +57,10 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
   const of = (day: number) => draft?.days.find((d) => d.day === day)?.workouts ?? [];
   const phaseWeeks = draft?.phases.reduce((a, p) => a + p.weeks, 0) ?? 0;
   const applications = file.applied.filter((a) => a.plan === open);
+  // Each week's load, to tell a week that jumps over the weeks before it.
+  const weekSums = draft ? Array.from({ length: draft.weeks }, (_, w) => Array.from({ length: 7 }, (_, d) => of(w * 7 + d)).flat()
+    .reduce((a, x) => { const e = estimate(x, anchors); return { s: a.s + e.seconds, m: a.m + e.metres, l: a.l + e.load, n: a.n + 1 }; }, { s: 0, m: 0, l: 0, n: 0 })) : [];
+  const loads = weekSums.map((x) => x.l);
   return (
     <div className="plan-split">
       <section className="card plan-library" aria-label={t('Plans')}>
@@ -110,8 +114,8 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
               </div>
               {Array.from({ length: draft.weeks }, (_, w) => {
                 const phase = phaseOfWeek(draft, w);
-                const ws = Array.from({ length: 7 }, (_, d) => of(w * 7 + d)).flat();
-                const sum = ws.reduce((a, x) => { const e = estimate(x, anchors); return { s: a.s + e.seconds, m: a.m + e.metres, l: a.l + e.load }; }, { s: 0, m: 0, l: 0 });
+                const sum = weekSums[w];
+                const rise = loadJump(loads, w);
                 return (
                   <div key={w} className="plan-grid-row" role="row">
                     <span className="plan-week" role="rowheader">
@@ -126,7 +130,7 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
                     {Array.from({ length: 7 }, (_, d) => {
                       const day = w * 7 + d;
                       return (
-                        <div key={d} className={`plan-grid-day ${over === day ? 'drop' : ''}`} role="cell"
+                        <div key={d} className={`plan-grid-day ${over === day ? 'drop' : ''}`} role="cell" data-day={t(DAYS[d])}
                           onDragOver={(e) => { if (e.dataTransfer.types.includes(CELL_TYPE)) { e.preventDefault(); e.dataTransfer.dropEffect = e.altKey ? 'copy' : 'move'; setOver(day); } }}
                           onDragLeave={() => setOver((o) => (o === day ? null : o))}
                           onDrop={(e) => {
@@ -135,7 +139,13 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
                             if (!v) return;
                             e.preventDefault();
                             const [from, index] = v.split(':').map(Number);
-                            setDraft(movePlanWorkout(draft, from, index, day, e.altKey));
+                            const before = draft;
+                            const next = movePlanWorkout(draft, from, index, day, e.altKey);
+                            if (next === draft) return;
+                            setDraft(next);
+                            const what = { name: of(from)[index]?.name || t('Workout'), day: t('week {w}, {day}', { w: w + 1, day: t(DAYS[d]) }) };
+                            // Taken back with Undo in the notice, while the same plan is open.
+                            notify({ text: e.altKey ? t('{name} copied to {day}.', what) : t('{name} moved to {day}.', what), undo: () => setDraft((x) => (x?.id === before.id ? before : x)) });
                           }}>
                           {of(day).map((x, i) => (
                             <button key={x.id} type="button" className="plan-chip" draggable onClick={() => setCell({ day, index: i })} title={x.description || undefined}
@@ -150,7 +160,8 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
                       );
                     })}
                     <span className="plan-week-total tnum">
-                      {ws.length ? <><b>{number(toDistance(sum.m), 1)} {distanceUnit()}</b><span className="muted">{duration(sum.s)}</span><span className="muted">{Math.round(sum.l)} {unit}</span></> : <span className="muted small">{t('rest')}</span>}
+                      {sum.n ? <><b>{number(toDistance(sum.m), 1)} {distanceUnit()}</b><span className="muted">{duration(sum.s)}</span><span className="muted">{Math.round(sum.l)} {unit}</span></> : <span className="muted small">{t('rest')}</span>}
+                      {rise !== null && <span className="load-jump small" title={t('The load jumps {n} % over the mean of the {weeks} weeks before.', { n: Math.round(rise * 100), weeks: LOAD_JUMP_WEEKS })}>{t('Load +{n} %', { n: Math.round(rise * 100) })}</span>}
                     </span>
                   </div>
                 );
@@ -173,7 +184,7 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
                 <h3>{t('Apply to the calendar')}</h3>
                 <p className="muted small">{t('Its workouts are put on the Log’s calendar, week 1 from the Monday given; each day a copy of its own.')}</p>
                 <div className="plan-action-row">
-                  <label className="small">{t('From')} <input type="date" value={start} onChange={(e) => e.target.value && setStart(mondayOfDay(e.target.value))} /></label>
+                  <label className="small">{t('From')} <input type="date" value={start} onChange={(e) => { if (e.target.value) { setStart(mondayOfDay(e.target.value)); setRace(''); } }} /></label>
                   <span className="muted small">{t('or to end in the week of')}</span>
                   <label className="small"><input type="date" aria-label={t('Race day')} value={race} onChange={(e) => { setRace(e.target.value); if (e.target.value) setStart(startForEnd(e.target.value, draft.weeks)); }} /></label>
                   <button type="button" className="btn" disabled={!draft.days.length} onClick={async () => {
@@ -185,7 +196,8 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
                       if (!(await confirm({ title: t('Replace {names} on the calendar?', { names }), message: t('These weeks have {names} applied: its workouts from {day} on are removed, and this plan put in their place.', { names, day: dayLong(start) }), confirm: t('Replace'), danger: true }))) return;
                       for (const a of over) base = unapplyPlan(base, a.id, start);
                     }
-                    const { file: next } = applyPlan(base, draft.id, start);
+                    // The race day kept with it when the plan was set to end in its week: the forecast's day.
+                    const { file: next } = applyPlan(base, draft.id, start, race && startForEnd(race, draft.weeks) === start ? race : undefined);
                     await save(next);
                     notify({ text: t('{name} applied from {day}: see the Log.', { name: draft.name || t('Plan'), day: dayLong(start) }) });
                   }}>{t('Apply from {day}', { day: dayLong(start) })}</button>
@@ -193,11 +205,15 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
                 {applications.length > 0 && (
                   <ul className="plan-applied">
                     {applications.map((a) => (
-                      <li key={a.id}><span className="small">{t('Applied from {day}', { day: dayLong(a.start) })}</span>
-                        <button type="button" className="btn sm" onClick={async () => {
-                          if (!(await confirm({ title: t('Take the plan off the calendar?'), message: t('Its workouts from today on are removed; the days gone by stay.'), confirm: t('Take off'), danger: true }))) return;
-                          await save(unapplyPlan(file, a.id, today));
-                        }}>{t('Take off from today')}</button>
+                      <li key={a.id}>
+                        <div className="plan-applied-head">
+                          <span className="small">{t('Applied from {day}', { day: dayLong(a.start) })}{a.race ? ` · ${t('race on {day}', { day: dayLong(a.race) })}` : ''}</span>
+                          <button type="button" className="btn sm" onClick={async () => {
+                            if (!(await confirm({ title: t('Take the plan off the calendar?'), message: t('Its workouts from today on are removed; the days gone by stay.'), confirm: t('Take off'), danger: true }))) return;
+                            await save(unapplyPlan(file, a.id, today));
+                          }}>{t('Take off from today')}</button>
+                        </div>
+                        <Progress weeks={appliedProgress(file, a.id, runs, anchors, today)} />
                       </li>
                     ))}
                   </ul>
@@ -232,7 +248,7 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
           library={cell.index === null ? file.library : undefined}
           onCancel={() => setCell(null)}
           onDelete={cell.index === null ? undefined : async () => {
-            if (!(await confirm({ title: t('Remove {name}?', { name: of(cell.day)[cell.index!].name || t('this workout') }), message: t('It leaves the plan’s day; the plan is saved with Save.'), confirm: t('Remove'), danger: true }))) return;
+            if (!(await confirm({ title: t('Remove {name}?', { name: of(cell.day)[cell.index!].name || t('this workout') }), message: t('It leaves the plan’s day.'), confirm: t('Remove'), danger: true }))) return;
             setDays(cell.day, of(cell.day).filter((_, i) => i !== cell.index));
             setCell(null);
           }}
@@ -240,6 +256,34 @@ export function PlansTab({ file, anchors, save, demo }: { file: PlanFile; anchor
         />
       )}
       {confirmDialog}
+    </div>
+  );
+}
+
+/**
+ * How a plan applied went so far (the model's suggestion "Realizacja nałożonego planu"): week by week the
+ * workouts due, done as planned, short, beyond and missed, and the distance run against the distance planned.
+ */
+function Progress({ weeks }: { weeks: WeekProgress[] }) {
+  const due = weeks.reduce((a, w) => a + w.due, 0);
+  if (!due) return <p className="muted small">{t('Nothing of it due yet.')}</p>;
+  const sum = (k: 'done' | 'under' | 'over' | 'missed' | 'planned' | 'run') => weeks.reduce((a, w) => a + w[k], 0);
+  const km = (m: number) => number(toDistance(m), 1);
+  return (
+    <div className="plan-progress">
+      <p className="small">{t('So far {done} of {due} as planned, {under} short, {over} beyond, {missed} missed · {run} of {planned} {unit} run.', { done: sum('done'), due, under: sum('under'), over: sum('over'), missed: sum('missed'), run: km(sum('run')), planned: km(sum('planned')), unit: distanceUnit() })}</p>
+      <table className="plan-progress-table small tnum" aria-label={t('The plan as it went, week by week')}>
+        <thead><tr><th scope="col">{t('Week')}</th><th scope="col">{t('Due')}</th><th scope="col">{t('As planned')}</th><th scope="col">{t('Short')}</th><th scope="col">{t('Beyond')}</th><th scope="col">{t('Missed')}</th><th scope="col">{t('Run of planned, {unit}', { unit: distanceUnit() })}</th></tr></thead>
+        <tbody>
+          {weeks.map((w) => (
+            <tr key={w.week}>
+              <th scope="row">{t('W{week}', { week: w.week })}</th>
+              <td>{w.due}</td><td className="c-done">{w.done}</td><td className={w.under ? 'c-under' : ''}>{w.under}</td><td className={w.over ? 'c-over' : ''}>{w.over}</td><td className={w.missed ? 'c-missed' : ''}>{w.missed}</td>
+              <td>{w.due ? `${km(w.run)} / ${km(w.planned)}` : '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

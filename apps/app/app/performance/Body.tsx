@@ -20,6 +20,7 @@ import { LoadTab } from './LoadTab';
 import { CriticalTab, PredictionsTab } from './MarkersTab';
 import { MeasuredTab } from './MeasuredTab';
 import { OverviewTab } from './OverviewTab';
+import { PaceAtHrTab } from './PaceAtHrTab';
 import { TABS, type Tab } from './structure';
 import { Vo2Tab } from './Vo2Tab';
 import { CurveWhatIfView, LoadWhatIfView } from './WhatIfTab';
@@ -104,6 +105,7 @@ export function Body({ tab: asked, view, embedded = false }: { tab: Tab; view: s
       case 'capacity/predictions': return <PredictionsTab runs={runs} summaries={summaries} today={today} model={settings.performance.curve} />;
       case 'aerobic/efficiency': return <EfficiencyTab part="ef" runs={runs} summaries={summaries} maxHr={report.now.maxHr} today={today} at={at} />;
       case 'aerobic/decoupling': return <EfficiencyTab part="decoupling" runs={runs} summaries={summaries} maxHr={report.now.maxHr} today={today} at={at} />;
+      case 'aerobic/paceAtHr': return <PaceAtHrTab runs={runs} today={today} at={at} />;
       case 'aerobic/vo2': return <Vo2Tab runs={runs} summaries={summaries} performance={settings.performance} today={today} at={at} measured={settings.measurements} />;
       case 'measured/hr': return <MeasuredTab part="hr" runs={runs} summaries={summaries} settings={settings} today={today} at={at} />;
       case 'measured/thresholds': return <MeasuredTab part="thresholds" runs={runs} summaries={summaries} settings={settings} today={today} at={at} />;

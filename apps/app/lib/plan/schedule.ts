@@ -91,12 +91,15 @@ export function movePlanWorkout(plan: TrainingPlan, from: number, index: number,
 /** The Monday a plan starts on to end in the week of a day (a race). */
 export const startForEnd = (day: string, weeks: number): string => dayAfter(mondayOfDay(day), -7 * (weeks - 1));
 
-/** The file with a plan applied from a Monday: each of its workouts on its day, a copy, marked with the application. */
-export function applyPlan(file: PlanFile, planId: string, start: string): { file: PlanFile; applied: Applied | null } {
+/**
+ * The file with a plan applied from a Monday: each of its workouts on its day, a copy, marked with the
+ * application; `race`, the race day it ends in the week of, kept with it (the day the forecast is for).
+ */
+export function applyPlan(file: PlanFile, planId: string, start: string, race?: string): { file: PlanFile; applied: Applied | null } {
   const plan = file.plans.find((p) => p.id === planId);
   if (!plan) return { file, applied: null };
   const monday = mondayOfDay(start);
-  const applied: Applied = { id: newId('a'), plan: plan.id, start: monday };
+  const applied: Applied = { id: newId('a'), plan: plan.id, start: monday, ...(race ? { race } : {}) };
   let out: PlanFile = { ...file, applied: [...file.applied, applied] };
   for (const d of [...plan.days].sort((a, b) => a.day - b.day)) for (const w of d.workouts) out = addPlanned(out, dayAfter(monday, d.day), w, applied.id).file;
   return { file: out, applied };
@@ -118,6 +121,11 @@ export function unapplyPlan(file: PlanFile, appliedId: string, from: string): Pl
   const schedule = file.schedule.filter((p) => p.applied !== appliedId || p.day < from);
   const left = schedule.some((p) => p.applied === appliedId);
   return { ...file, schedule, applied: left ? file.applied : file.applied.filter((a) => a.id !== appliedId) };
+}
+
+/** The race day next of the plans applied, today or later; null without one. */
+export function nextRace(file: PlanFile, today: string): string | null {
+  return file.applied.map((a) => a.race).filter((r): r is string => !!r && r >= today).sort()[0] ?? null;
 }
 
 /** A run as the planner reads it: its id, its day, m and s. */
@@ -170,4 +178,67 @@ export function totalsOf(planned: Planned[], anchors: Anchors): WorkoutEstimate 
     out.count++;
   }
   return out;
+}
+
+/** A week of an applied plan as it went, up to today: its workouts due by now and what came of them. */
+export interface WeekProgress {
+  /** 1 for the plan's first week */
+  week: number;
+  /** its Monday */
+  start: string;
+  /** the workouts of a run or trail run due by today (today's once done), and of them those done as planned, short, beyond, missed */
+  due: number;
+  done: number;
+  under: number;
+  over: number;
+  missed: number;
+  /** the distance planned of the workouts due, and run in the runs they were done with, m */
+  planned: number;
+  run: number;
+}
+
+/**
+ * How an application of a plan went, week by week up to this week (the model's suggestion "Realizacja nałożonego
+ * planu"): the workouts due, done as planned, short, beyond and missed, and the distance planned against the
+ * distance run; the runs matched over the whole calendar, as the Log matches them.
+ */
+export function appliedProgress(file: PlanFile, appliedId: string, runs: DoneRun[], anchors: Anchors, today: string): WeekProgress[] {
+  const a = file.applied.find((x) => x.id === appliedId);
+  if (!a || a.start > today) return [];
+  const matched = matchRuns(file.schedule, runs, anchors);
+  const weeks = new Map<number, WeekProgress>();
+  const last = Math.floor(daysBetween(a.start, today) / 7);
+  for (let w = 0; w <= last; w++) weeks.set(w, { week: w + 1, start: dayAfter(a.start, w * 7), due: 0, done: 0, under: 0, over: 0, missed: 0, planned: 0, run: 0 });
+  for (const p of file.schedule) {
+    if (p.applied !== appliedId || p.day > today || !isStructured(p.workout.sport)) continue;
+    const w = weeks.get(Math.floor(daysBetween(a.start, p.day) / 7));
+    if (!w) continue;
+    const e = estimate(p.workout, anchors);
+    const run = matched.get(p.id) ?? null;
+    const { status } = complianceOf(p, e, run, today);
+    if (status !== 'done' && status !== 'under' && status !== 'over' && status !== 'missed') continue;
+    w.due++;
+    w[status]++;
+    w.planned += e.metres;
+    w.run += run?.distance ?? 0;
+  }
+  return [...weeks.values()];
+}
+
+/** A week's load more than this over the mean of the 4 weeks before it is a jump (the model's choice: 30 %). */
+export const LOAD_JUMP = 0.3;
+/** The weeks before a week its load is set against. */
+export const LOAD_JUMP_WEEKS = 4;
+
+/**
+ * The rise of week `i`'s load over the mean of the up to 4 weeks before it, as a share (0.45: 45 % more); null
+ * when it rises by no more than LOAD_JUMP, or there is no week before with load.
+ */
+export function loadJump(loads: number[], i: number): number | null {
+  const before = loads.slice(Math.max(0, i - LOAD_JUMP_WEEKS), i);
+  if (!before.length) return null;
+  const mean = before.reduce((a, x) => a + x, 0) / before.length;
+  if (mean <= 0) return null;
+  const rise = loads[i] / mean - 1;
+  return rise > LOAD_JUMP ? rise : null;
 }

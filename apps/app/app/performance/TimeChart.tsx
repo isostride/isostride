@@ -191,7 +191,7 @@ export function TimeChart({ label, times, series, format, tick = format, height 
           );
         })}
         <line x1={M.l} x2={width - M.r} y1={H - M.b} y2={H - M.b} stroke="var(--axis)" />
-        {(months.length > 1 ? months : [t0, t1]).map((t) => <text key={t} x={x(t)} y={H - 6} fontSize="11" fill="var(--muted)" textAnchor="middle">{months.length > 1 ? monthLabel(t) : dayLabel(t)}</text>)}
+        {(months.length > 1 ? months : [t0, t1]).map((t, i) => <text key={`${i}-${t}`} x={x(t)} y={H - 6} fontSize="11" fill="var(--muted)" textAnchor="middle">{months.length > 1 ? monthLabel(t) : dayLabel(t)}</text>)}
         {hover !== null && <line x1={x(times[hover])} x2={x(times[hover])} y1={M.t} y2={H - M.b} stroke="var(--axis-strong)" />}
         {hover !== null && series.filter((s) => s.kind !== 'bar').map((s) => {
           const v = s.values[hover];

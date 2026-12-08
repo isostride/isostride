@@ -117,6 +117,21 @@ describe('Import from COROS', () => {
     expect(same.file.plans[0].id).toBe(file.plans[0].id);
   });
 
+  it('Only the parts chosen are read: the calendar alone asks nothing of the library or the plans', async () => {
+    const { file: first } = await importFromCoros(EMPTY_PLAN, fakeCoros(COROS).call, { today: TODAY });
+    const { call, calls } = fakeCoros(COROS);
+    const { file, report } = await importFromCoros({ ...first, schedule: [] }, call, { today: TODAY, parts: ['schedule'] });
+    expect(report).toMatchObject({ scheduled: 2, library: 0, plans: 0 });
+    expect(calls.some((c) => ['queryWorkoutLibrary', 'queryWorkoutDetails', 'queryTrainingPlanLibrary'].includes(c.name))).toBe(false);
+    // What was not read stays as it was.
+    expect(file.library).toEqual(first.library);
+    expect(file.plans).toEqual(first.plans);
+    // The library alone: the calendar left as it is, nothing of it removed.
+    const lib = await importFromCoros(first, fakeCoros(COROS).call, { today: TODAY, parts: ['library'] });
+    expect(lib.report).toMatchObject({ scheduled: 0, library: 2, plans: 0, removed: 0 });
+    expect(lib.file.schedule).toEqual(first.schedule);
+  });
+
   it('A refusal stops the reading and removes nothing', async () => {
     const { file: first } = await importFromCoros(EMPTY_PLAN, fakeCoros(COROS).call, { today: TODAY });
     const { file, report } = await importFromCoros(first, fakeCoros(COROS, { queryTrainingSchedule: 'Rate limited', queryWorkoutLibrary: 'Rate limited', queryTrainingPlanLibrary: 'Rate limited' }).call, { today: TODAY });

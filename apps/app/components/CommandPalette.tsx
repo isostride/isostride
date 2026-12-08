@@ -10,7 +10,7 @@ import type { RunsIndex } from '@/lib/kernel';
 import { SCREEN_LEAVE } from './screenTrail';
 
 type Group = 'Screens' | 'Actions' | 'Runs' | 'Segments';
-type Glyph = 'runs' | 'analysis' | 'ab' | 'performance' | 'model' | 'settings' | 'gear' | 'tags' | 'display' | 'block' | 'run' | 'import' | 'theme';
+type Glyph = 'runs' | 'plan' | 'analysis' | 'ab' | 'performance' | 'model' | 'settings' | 'gear' | 'tags' | 'display' | 'block' | 'run' | 'import' | 'theme';
 
 interface Item {
   group: Group;
@@ -27,12 +27,13 @@ interface Item {
 
 /** The order of the groups, and how many of each show before anything is typed. */
 const GROUPS: Group[] = [msg('Screens'), msg('Runs'), msg('Segments'), msg('Actions')];
-const UNTYPED: Record<Group, number> = { Screens: 6, Runs: 5, Segments: 4, Actions: 2 };
+const UNTYPED: Record<Group, number> = { Screens: 7, Runs: 5, Segments: 4, Actions: 2 };
 const TYPED = 40;
 
 /** The icons of the palette, 24-unit strokes; several paths are separated by "|". */
 const GLYPHS: Record<Glyph, string> = {
   runs: 'M3 12h4l3-8 4 16 3-8h4',
+  plan: 'M4 5h16v15H4z|M4 10h16|M9 3v4|M15 3v4|M8 14h3|M13 14h3',
   analysis: 'M3 17l6-6 4 4 8-8|M15 7h6v6',
   ab: 'M7 4v16|M17 4v16|M3 8h8|M13 16h8',
   performance: 'M5 18a8 8 0 1 1 14 0|M12 14l4-5',
@@ -106,9 +107,10 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
     (async () => {
       const go = (href: string) => () => { setOpen(false); window.dispatchEvent(new Event(SCREEN_LEAVE)); router.push(href); };
       const fixed: (Item & { hint: string })[] = [
-        // The six screens first: with nothing typed, only they show.
+        // The seven screens first: with nothing typed, only they show.
         { group: 'Screens', glyph: 'performance', label: msg('Dashboard'), hint: msg('What matters to you, at a glance'), run: go('/dashboard') },
         { group: 'Screens', glyph: 'runs', label: msg('Log'), hint: msg('Calendar and list of your runs and measurements'), run: go('/') },
+        { group: 'Screens', glyph: 'plan', label: msg('Plan'), hint: msg('Workouts, plans and the calendar, with COROS both ways'), run: go('/plan') },
         { group: 'Screens', glyph: 'block', label: msg('Segments'), hint: msg('Every segment, its efforts, new ones'), run: go('/segments') },
         { group: 'Screens', glyph: 'analysis', label: msg('Compare'), hint: msg('Trends, efforts, A/B and curves'), run: go('/compare') },
         { group: 'Screens', glyph: 'performance', label: msg('Fitness'), hint: msg('The map of the models'), run: go('/performance') },

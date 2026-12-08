@@ -44,7 +44,7 @@ export function anchorsOf(
   opts: { load: PlanLoadModel; sex: 'male' | 'female'; runPace?: number | null; runs?: HrRun[] },
 ): Anchors {
   const maxHr = v.maxHr ?? DEFAULT_MAX_HR;
-  const lthr = v.lthr ?? Math.round(maxHr * 0.9);
+  const lthr = lthrOf(v);
   return {
     thresholdPace: v.thresholdPace ?? (opts.runPace ? Math.round(opts.runPace * THRESHOLD_OF_RUN_PACE) : DEFAULT_THRESHOLD_PACE),
     lthr,
@@ -57,6 +57,9 @@ export function anchorsOf(
     hrSpeed: opts.runs ? hrSpeedOf(opts.runs, lthr) : null,
   };
 }
+
+/** The lactate threshold heart rate measured, else 90 % of the maximum (the model's choice), bpm. */
+export const lthrOf = (v: { lthr: number | null; maxHr: number | null }): number => v.lthr ?? Math.round((v.maxHr ?? DEFAULT_MAX_HR) * 0.9);
 
 /** A run as the calibration reads it: its mean heart rate, bpm, and mean speed, m/s. */
 export interface HrRun { avgHeartRate: number | null; avgSpeed: number }
@@ -82,6 +85,40 @@ export function hrSpeedOf(runs: HrRun[], lthr: number): Anchors['hrSpeed'] {
   const b = pts.reduce((s, [h, v]) => s + (h - mx) * (v - my), 0) / sxx;
   if (!(b > 0)) return null;
   return { a: my - b * mx, b, runs: pts.length };
+}
+
+/** The days of runs the calibration takes, before its day (the model's choice: 90, as the planner's of today). */
+export const HR_SPEED_DAYS = 90;
+
+/** A point of the pace at a heart rate over time: the end of a month (or today), the speed at the heart rate then, m/s, and the runs it rests on. */
+export interface HrSpeedPoint { day: string; speed: number; runs: number }
+
+/**
+ * The runner's speed at a heart rate over time (the model's suggestion "jakie tempo masz przy np. 150 bpm miesiąc
+ * po miesiącu"): at the end of each month, and today, the calibration of hrSpeedOf over the runs of the 90 days
+ * before with the threshold heart rate of that day, read at `hr`; the months it cannot be told left out.
+ */
+export function hrSpeedSeries(runs: (HrRun & { startTime: string })[], hr: number, lthrOn: (day: string) => number, today: string): HrSpeedPoint[] {
+  const sorted = runs.filter((r) => r.avgHeartRate && r.avgSpeed > 0).map((r) => ({ ...r, t: Date.parse(r.startTime) })).sort((a, b) => a.t - b.t);
+  if (!sorted.length) return [];
+  const first = new Date(sorted[0].t);
+  const ends: string[] = [];
+  const pad = (n: number) => String(n).padStart(2, '0');
+  for (let y = first.getFullYear(), m = first.getMonth(); ; m++) {
+    const end = new Date(y, m + 1, 0, 12);
+    const day = `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}`;
+    if (day >= today) break;
+    ends.push(day);
+  }
+  ends.push(today);
+  const out: HrSpeedPoint[] = [];
+  for (const day of ends) {
+    const until = new Date(`${day}T23:59:59`).getTime();
+    const since = until - HR_SPEED_DAYS * 86_400_000;
+    const fit = hrSpeedOf(sorted.filter((r) => r.t > since && r.t <= until), lthrOn(day));
+    if (fit) out.push({ day, speed: fit.a + fit.b * hr, runs: fit.runs });
+  }
+  return out;
 }
 
 /** A step's share of the threshold speed with no intensity asked (the model's choice): an easy run, a jog. */

@@ -125,6 +125,8 @@ export interface Applied {
   plan: string;
   /** yyyy-mm-dd, the Monday of its first week */
   start: string;
+  /** yyyy-mm-dd, the race day it was applied to end in the week of: the day the forecast of form is for */
+  race?: string;
 }
 
 /** user/plan.json: the planner's library, calendar and plans. */

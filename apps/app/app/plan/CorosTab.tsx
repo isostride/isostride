@@ -4,13 +4,17 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { notify } from '@/components';
 import { getValue } from '@/lib/client';
-import { COROS_AHEAD_DAYS, COROS_KEY, IMPORT_BACK_DAYS, importFromCoros, sendPlanned, sendWorkout, takeTheirs, type CorosConnection, type PlanConflict } from '@/lib/coros';
-import { dateText, t, tn } from '@/lib/i18n';
+import { COROS_AHEAD_DAYS, COROS_KEY, IMPORT_BACK_DAYS, IMPORT_PARTS, importFromCoros, sendPlanned, sendWorkout, takeTheirs, type CorosConnection, type ImportPart, type PlanConflict } from '@/lib/coros';
+import { dateText, msg, t, tn } from '@/lib/i18n';
 import { daysBetween, isStructured, todayDay, type PlanFile } from '@/lib/plan';
 import { COROS_STATE_WORDS, corosState, exportText, importText, withCoros } from './corosLink';
 import { SPORT_WORDS, dayText } from './words';
 
 const dayShort = (day: string) => dayText(day, { weekday: 'short', day: 'numeric', month: 'short' });
+const PART_WORDS: Record<ImportPart, string> = { schedule: msg('The calendar'), library: msg('The library'), plans: msg('The plans') };
+/** What an import reads unless the runner picks more, remembered in the browser (the model's choice: the calendar alone, the quickest; a large library is read workout by workout). */
+// i18n-ignore
+const PARTS_KEY = 'isostride.corosImportParts';
 
 /**
  * COROS both ways through its MCP server (the runner's "cce mozliwosc importu i eksprotu ... przez mcp corosa"): the
@@ -23,6 +27,13 @@ export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanF
   const [chosen, setChosen] = useState<Set<string> | null>(null);
   /** what the last import found changed here and on COROS, each until the runner chooses */
   const [conflicts, setConflicts] = useState<PlanConflict[]>([]);
+  const [parts, setParts] = useState<ImportPart[]>(['schedule']);
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem(PARTS_KEY) ?? 'null'); if (Array.isArray(v) && v.length) setParts(IMPORT_PARTS.filter((p) => v.includes(p))); } catch { /* the default */ } }, []);
+  const togglePart = (p: ImportPart, on: boolean) => {
+    const next = IMPORT_PARTS.filter((x) => (x === p ? on : parts.includes(x)));
+    setParts(next);
+    try { localStorage.setItem(PARTS_KEY, JSON.stringify(next)); } catch { /* not kept */ }
+  };
   const settle = (c: PlanConflict) => setConflicts((cs) => cs.filter((x) => x !== c));
   const today = todayDay();
   useEffect(() => { getValue<CorosConnection | null>(COROS_KEY).catch(() => null).then((c) => setConn(c ?? null)); }, []);
@@ -39,7 +50,7 @@ export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanF
     setWork(null);
   };
   const doImport = () => withWork(t('Reading COROS…'), async (call) => {
-    const { file: next, report } = await importFromCoros(file, call, { today, progress: (what, done, total) => setWork(`${what === 'schedule' ? t('The calendar') : what === 'library' ? t('The library') : t('The plans')} · ${done + 1} / ${total}`) });
+    const { file: next, report } = await importFromCoros(file, call, { today, parts, progress: (what, done, total) => setWork(`${t(PART_WORDS[what])} · ${done + 1} / ${total}`) });
     await save(next);
     setConflicts(report.conflicts);
     return importText(report);
@@ -68,9 +79,16 @@ export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanF
       <section className={`card plan-coros-card ${off ? 'off' : ''}`} aria-label={t('Import from COROS')}>
         <h3>{t('Import from COROS')}</h3>
         <p className="muted small">{t('Brings your COROS calendar ({back} days back to {ahead} days ahead), your workout library and your plans, each with its steps. What you changed here since is kept as it is here; what COROS no longer has goes.', { back: IMPORT_BACK_DAYS, ahead: COROS_AHEAD_DAYS })}</p>
+        <div className="plan-action-row" role="group" aria-label={t('What to import')}>
+          <span className="muted small">{t('Import')}</span>
+          {IMPORT_PARTS.map((p) => (
+            <label key={p} className="small"><input type="checkbox" checked={parts.includes(p)} onChange={(e) => togglePart(p, e.target.checked)} /> {t(PART_WORDS[p])}</label>
+          ))}
+          <span className="muted small">{t('The library and the plans are read workout by workout: a large library takes a while.')}</span>
+        </div>
         {conn === null && !off && <p className="small">{t('COROS is not connected:')} <Link href="/settings">{t('connect it in Settings, Data')}</Link>.</p>}
         <div className="plan-action-row">
-          <button type="button" className="btn primary" disabled={!conn || !!work || !!off} onClick={doImport}>{t('Import from COROS')}</button>
+          <button type="button" className="btn primary" disabled={!conn || !!work || !!off || !parts.length} onClick={doImport}>{t('Import from COROS')}</button>
           {file.imported && <span className="muted small">{t('Last imported {when}', { when: dateText(file.imported, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</span>}
           {work && <span className="muted small" role="status">{work}</span>}
         </div>

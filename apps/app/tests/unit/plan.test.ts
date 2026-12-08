@@ -4,6 +4,7 @@ import {
   EMPTY_PLAN, anchorsOf, appliedWithin, applyPlan, complianceOf, copyPlanned, courseProblems, estimate, expand, fromCourse, matchRuns, movePlanned,
   parsePlanFile, readPlan, removePlanned, removePlan, removeWorkout, savePlan, saveWorkout, shareOfHr, startForEnd, sumOf, toCourse, totalsOf, unapplyPlan, updatePlanned, writePlan,
   hrOfShare, hrSpeedOf, movePlanWorkout, planForecast, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
+  appliedProgress, hrSpeedSeries, loadJump, nextRace,
   type Anchors, type PlanFile, type TrainingPlan, type Workout,
 } from '@/lib/plan';
 import { EASY_COURSE, THRESHOLD_COURSE } from '../support/corosPlan';
@@ -145,6 +146,37 @@ describe('What a planned workout comes to', () => {
     expect(f.peak!.date > '2026-12-16').toBe(true);
     // The past planned is not counted again: only the runs are.
     expect(planForecast(runs, addPlanned(EMPTY_PLAN, '2026-12-01', threshold).file.schedule, A, P, '2026-12-09').end).toBeNull();
+    // A race day after the last day planned: the series reaches it, its form that of its morning, the highest form up to it.
+    const raced = planForecast(runs, file.schedule, A, P, '2026-12-09', '2026-12-27');
+    expect(raced.days.at(-1)?.date).toBe('2026-12-27');
+    expect(raced.race?.date).toBe('2026-12-27');
+    expect(raced.race!.form).toBeCloseTo(raced.days.at(-2)!.fitness - raced.days.at(-2)!.fatigue, 0);
+    expect(raced.end?.date).toBe('2026-12-20');
+    expect(raced.peak!.date <= '2026-12-27').toBe(true);
+    // A race day within the plan: the highest form looked for up to it only.
+    const early = planForecast(runs, file.schedule, A, P, '2026-12-09', '2026-12-12');
+    expect(early.race?.date).toBe('2026-12-12');
+    expect(early.peak!.date <= '2026-12-12').toBe(true);
+    expect(planForecast(runs, file.schedule, A, P, '2026-12-09', '2026-12-01').race).toBeNull();
+  });
+
+  it('The pace at a heart rate month by month', () => {
+    // Runs every 3 days from 1 September, 130–175 bpm, the runner 0.1 m/s faster at a heart rate from November on.
+    const runs = Array.from({ length: 34 }, (_, i) => {
+      const day = dayAfter('2026-09-01', i * 3);
+      const hr = 130 + (i % 10) * 5;
+      return { startTime: `${day}T08:00:00`, avgHeartRate: hr, avgSpeed: 1 + 0.015 * hr + (day >= '2026-11-01' ? 0.1 : 0) };
+    });
+    const pts = hrSpeedSeries(runs, 150, () => 170, '2026-12-09');
+    // August has no run; September's 10 runs tell it; then October, November and today.
+    expect(pts.map((p) => p.day)).toEqual(['2026-09-30', '2026-10-31', '2026-11-30', '2026-12-09']);
+    expect(pts[0].speed).toBeCloseTo(3.25);
+    // October's window has none of the faster runs; November's some of them, today's more.
+    expect(pts[1].speed).toBeCloseTo(3.25);
+    expect(pts[2].speed).toBeGreaterThan(pts[1].speed + 0.02);
+    expect(pts[3].speed).toBeGreaterThan(pts[2].speed);
+    expect(pts[1].runs).toBeGreaterThanOrEqual(8);
+    expect(hrSpeedSeries([], 150, () => 170, '2026-12-09')).toEqual([]);
   });
 });
 
@@ -193,6 +225,12 @@ describe('The planner’s calendar', () => {
     expect(appliedWithin(f, '2026-12-14', 2)).toEqual([applied]);
     expect(appliedWithin(f, '2026-12-21', 4)).toEqual([]);
     expect(appliedWithin(off, '2026-12-14', 2)).toEqual([]);
+    // Applied to end in the week of a race: the race day kept, the next one told.
+    const { file: raced, applied: toRace } = applyPlan(savePlan(file, plan), 'p', startForEnd('2026-12-20', 2), '2026-12-20');
+    expect(toRace?.race).toBe('2026-12-20');
+    expect(nextRace(raced, '2026-12-09')).toBe('2026-12-20');
+    expect(nextRace(raced, '2026-12-21')).toBeNull();
+    expect(nextRace(f, '2026-12-09')).toBeNull();
     // A day's workout dragged in the plan's grid: moved, copied (a copy of its own), not beyond the plan's weeks.
     const moved = movePlanWorkout(plan, 1, 0, 3, false);
     expect(moved.days.map((d) => [d.day, d.workouts.length])).toEqual([[3, 1], [9, 2]]);
@@ -231,6 +269,27 @@ describe('The planner’s calendar', () => {
     expect(totals.count).toBe(3);
     expect(totals.metres).toBeCloseTo(est.metres + estimate(easy, A).metres);
   });
+
+  it('A plan applied as it went, week by week, and a week’s load jumping', () => {
+    const plan: TrainingPlan = { id: 'p', name: '10K', overview: '', weeks: 3, phases: [], days: [{ day: 1, workouts: [threshold] }, { day: 3, workouts: [easy] }, { day: 5, workouts: [{ ...easy, sport: 'strength', sections: [], minutes: 30 }] }, { day: 8, workouts: [threshold] }, { day: 10, workouts: [easy] }, { day: 15, workouts: [easy] }] };
+    const { file: f, applied } = applyPlan(savePlan(file, plan), 'p', '2026-11-30');
+    // Week 1: the threshold run done short, the easy one as planned; week 2: the threshold missed, the easy one today, not run yet.
+    const runs = [{ id: 'r1', day: '2026-12-01', distance: 5000, duration: 1500 }, { id: 'r2', day: '2026-12-03', distance: estimate(easy, A).metres, duration: 2400 }];
+    const weeks = appliedProgress(f, applied!.id, runs, A, '2026-12-09');
+    expect(weeks.map((w) => [w.week, w.start, w.due, w.done, w.under, w.over, w.missed])).toEqual([[1, '2026-11-30', 2, 1, 1, 0, 0], [2, '2026-12-07', 1, 0, 0, 0, 1]]);
+    expect(weeks[0].planned).toBeCloseTo(estimate(threshold, A).metres + estimate(easy, A).metres);
+    expect(weeks[0].run).toBe(5000 + estimate(easy, A).metres);
+    expect(appliedProgress(f, applied!.id, runs, A, '2026-11-29')).toEqual([]);
+    expect(appliedProgress(f, 'none', runs, A, '2026-12-09')).toEqual([]);
+    // A week 45 % over the mean of the 4 before is a jump; 25 % over is not; without a week of load before, none.
+    expect(loadJump([100, 100, 100, 100, 145], 4)).toBeCloseTo(0.45);
+    expect(loadJump([100, 100, 100, 100, 125], 4)).toBeNull();
+    expect(loadJump([0, 0, 100], 2)).toBeNull();
+    expect(loadJump([100, 200], 1)).toBeCloseTo(1);
+    expect(loadJump([100], 0)).toBeNull();
+    // Only the 4 weeks before count.
+    expect(loadJump([1000, 100, 100, 100, 100, 140], 5)).toBeCloseTo(0.4);
+  });
 });
 
 describe('The planner’s file', () => {
@@ -239,7 +298,7 @@ describe('The planner’s file', () => {
     expect(await readPlan(folder)).toEqual(EMPTY_PLAN);
     const { file } = addPlanned({ ...EMPTY_PLAN, library: [threshold] }, '2026-12-10', threshold);
     const withPlan = savePlan(file, { id: 'p', name: 'P', overview: 'o', weeks: 2, phases: [{ phase: 'build', weeks: 2 }], days: [{ day: 3, workouts: [easy] }], coros: { planId: '9', sum: 's', start: '2026-12-07', status: 'In progress' } });
-    const full: PlanFile = { ...withPlan, applied: [{ id: 'a', plan: 'p', start: '2026-12-07' }], schedule: [{ ...withPlan.schedule[0], applied: 'a' }], imported: '2026-12-08T10:00:00Z' };
+    const full: PlanFile = { ...withPlan, applied: [{ id: 'a', plan: 'p', start: '2026-12-07', race: '2026-12-20' }], schedule: [{ ...withPlan.schedule[0], applied: 'a' }], imported: '2026-12-08T10:00:00Z' };
     full.library[0] = { ...threshold, coros: { workoutId: '1', sum: 'x', seconds: 60, metres: 100, load: 5, date: '2026-12-10', idInPlan: '28', planId: '3' } };
     await writePlan(folder, full);
     expect(await readPlan(folder)).toEqual(full);

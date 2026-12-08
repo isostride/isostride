@@ -108,7 +108,7 @@ function parsePlan(v: unknown): TrainingPlan | null {
 }
 
 function parseApplied(v: unknown): Applied | null {
-  return obj(v) && typeof v.id === 'string' && typeof v.plan === 'string' && typeof v.start === 'string' && DAY.test(v.start) ? { id: v.id, plan: v.plan, start: v.start } : null;
+  return obj(v) && typeof v.id === 'string' && typeof v.plan === 'string' && typeof v.start === 'string' && DAY.test(v.start) ? { id: v.id, plan: v.plan, start: v.start, ...(typeof v.race === 'string' && DAY.test(v.race) ? { race: v.race } : {}) } : null;
 }
 
 const list = <T>(v: unknown, parse: (x: unknown) => T | null): T[] => (Array.isArray(v) ? v.map(parse).filter((x): x is T => x !== null) : []);

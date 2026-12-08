@@ -230,6 +230,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "079612cf-5e6d-4f26-98ff-d442480faeeb",
+    "quote": "Dopasowanie tempa do tętna z Twoich biegów przyda się też poza szacunkami. Ekran Fitness może pokazać, jak ta zależność zmienia się w czasie\nmiesiąc po miesiącu. To dobra miara postępu tlenowego.\ntak ifdz dalej.. sprawdze za godzine",
+    "relationType": "derives",
+    "sourceId": "a37ea0fb-d539-4778-8100-8f141e5bf889",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "07a1d084-799d-4a18-ad87-09697d3f9b13",
     "relationType": "verifies",
     "sourceId": "ce8f2aa2-16a5-4870-852e-e42d0650c315",
@@ -3488,6 +3495,12 @@
     "targetId": "4707069b-7d1d-4655-ab89-8a63e7841dc6"
   },
   {
+    "id": "55a5c561-8415-4f3f-a0a9-35e0750df1c7",
+    "relationType": "verifies",
+    "sourceId": "b9907905-f70c-445d-a7f0-9e0d2355b3e4",
+    "targetId": "a37ea0fb-d539-4778-8100-8f141e5bf889"
+  },
+  {
     "id": "55d13801-4426-419b-bc5e-3efacd2d4594",
     "relationType": "illustrates",
     "sourceId": "8b8003c2-e262-4787-95d6-4576f080cdf3",
@@ -5785,7 +5798,7 @@
   },
   {
     "id": "8fdd25a3-da32-424a-b437-8eeeb7ffec2e",
-    "quote": "Log + ekran Plan (Rekomendowane)\nok przegladnij wszystko, zaproponuj uproszczenia ...\n„Zrobione biegiem” (ręczny wybór biegu do planu) ... Proponuję wyrzucić.\nProponuję zostawić je w EditDialog jako pole „Dzień” treningu: zmiana daty i Zapisz przenosi trening.",
+    "quote": "Log + ekran Plan (Rekomendowane)\nok przegladnij wszystko, zaproponuj uproszczenia ...\n„Zrobione biegiem” (ręczny wybór biegu do planu) ... Proponuję wyrzucić.\nProponuję zostawić je w EditDialog jako pole „Dzień” treningu: zmiana daty i Zapisz przenosi trening.\nPojawiałoby się w powiadomieniu po przeniesieniu treningu, w kalendarzu Logu i w siatce planu.\nGdy zaplanowany tydzień ma o ponad ok. 30 % większe obciążenie niż średnia z ostatnich 4 tygodni, siatka i Log zaznaczałyby go jako ryzykowny.\ntak ifdz dalej.. sprawdze za godzine",
     "relationType": "derives",
     "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -6771,7 +6784,7 @@
   },
   {
     "id": "aa731381-1735-480f-b201-df708db7164e",
-    "quote": "jesli chodzi o planner, to chce mozliwosc importu z coros hub oraz tworzeniw isostryd bezpisrednio\nW obie strony (Rekomendowane)\ncce mozliwosc importu i eksprotu ... przez mcp corosa\nKonflikt z COROS ... pokazać, których treningów to dotyczy, i dać wybór „weź wersję z COROS”.",
+    "quote": "jesli chodzi o planner, to chce mozliwosc importu z coros hub oraz tworzeniw isostryd bezpisrednio\nW obie strony (Rekomendowane)\ncce mozliwosc importu i eksprotu ... przez mcp corosa\nKonflikt z COROS ... pokazać, których treningów to dotyczy, i dać wybór „weź wersję z COROS”.\nProponuję wybór, co importować: kalendarz, bibliotekę albo plany. Domyślnie tylko kalendarz.\ntak ifdz dalej.. sprawdze za godzine",
     "relationType": "derives",
     "sourceId": "021c9117-c5aa-4452-b131-a5bb15b561fa",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -9154,7 +9167,7 @@
   },
   {
     "id": "e6bc2706-5277-4ce9-a205-4bd5fabe4d48",
-    "quote": "Log + ekran Plan (Rekomendowane)\njesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nUtrata niezapisanych zmian ... w planach zapisywać od razu, bez przycisku Zapisz, i to polecam.\nPodwójne nałożenie planu ... Proponuję ostrzeżenie, gdy nowe nałożenie zachodzi na istniejące, z opcją zastąpienia.\nPrognoza formy ... pokazać przewidywaną formę i zmęczenie na dniu startu.\nPrzeciąganie w siatce planu, tak jak w kalendarzu Logu: przeniesienie albo kopia z Alt.",
+    "quote": "Log + ekran Plan (Rekomendowane)\njesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nUtrata niezapisanych zmian ... w planach zapisywać od razu, bez przycisku Zapisz, i to polecam.\nPodwójne nałożenie planu ... Proponuję ostrzeżenie, gdy nowe nałożenie zachodzi na istniejące, z opcją zastąpienia.\nPrognoza formy ... pokazać przewidywaną formę i zmęczenie na dniu startu.\nPrzeciąganie w siatce planu, tak jak w kalendarzu Logu: przeniesienie albo kopia z Alt.\nGotowe treningi w pustej bibliotece.** Na start: spokojny bieg, tempo, interwały i długi bieg.\nPojawiałoby się w powiadomieniu po przeniesieniu treningu, w kalendarzu Logu i w siatce planu.\nSiatka planu na telefonie.\nPlan nakładany „na start” mógłby ją zapamiętać, a prognoza pokazywałaby formę dokładnie na ten dzień, z tapering-iem widocznym na wykresie.\nW zakładce Plany przy nałożonym planie byłoby widać, ile z zaplanowanego zrobiłeś: tydzień po tygodniu, zrobione, krótsze i pominięte, oraz km planowane wobec przebiegniętych.\nGdy zaplanowany tydzień ma o ponad ok. 30 % większe obciążenie niż średnia z ostatnich 4 tygodni, siatka i Log zaznaczałyby go jako ryzykowny.\ntak ifdz dalej.. sprawdze za godzine",
     "relationType": "derives",
     "sourceId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -10239,6 +10252,12 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23"
+  },
+  {
+    "id": "ff71f584-dbc1-495b-bcf2-7ac6b1b95004",
+    "relationType": "verifies",
+    "sourceId": "c1efc8f2-84b1-48a7-89f7-41b03bd22814",
+    "targetId": "a37ea0fb-d539-4778-8100-8f141e5bf889"
   },
   {
     "id": "ff980325-0ba3-4c50-bad5-bfc4c77646b3",

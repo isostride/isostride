@@ -106,14 +106,19 @@ const schedule = (call: CallTool, from: string, to: string, report: { stopped: s
 const phaseOf = (name: string): Phase => PHASES.find((p) => p === name.toLowerCase()) ?? 'base'; // i18n-ignore: ids, not texts
 
 /** Imports the schedule, the library and the plans of COROS into the planner's file; see the top of this file. */
-export async function importFromCoros(file: PlanFile, call: CallTool, opts: { today: string; progress?: (what: 'schedule' | 'library' | 'plans', done: number, total: number) => void }): Promise<{ file: PlanFile; report: PlanImportReport }> {
+/** What an import reads of COROS: its calendar, its library of workouts, its plans. */
+export type ImportPart = 'schedule' | 'library' | 'plans';
+export const IMPORT_PARTS: readonly ImportPart[] = ['schedule', 'library', 'plans'];
+
+export async function importFromCoros(file: PlanFile, call: CallTool, opts: { today: string; progress?: (what: ImportPart, done: number, total: number) => void; parts?: readonly ImportPart[] }): Promise<{ file: PlanFile; report: PlanImportReport }> {
+  const parts = new Set(opts.parts ?? IMPORT_PARTS);
   const report: PlanImportReport = { scheduled: 0, library: 0, plans: 0, kept: 0, conflicts: [], removed: 0, stopped: null };
   const from = dayAfter(opts.today, -IMPORT_BACK_DAYS);
   const to = dayAfter(opts.today, COROS_AHEAD_DAYS);
   let out: PlanFile = { ...file, schedule: [...file.schedule], library: [...file.library], plans: [...file.plans] };
 
   // The schedule: each workout with its steps (a workout of its own asked alone, a plan's read with its days).
-  const listed = await schedule(call, from, to, report);
+  const listed = parts.has('schedule') ? await schedule(call, from, to, report) : [];
   const ofPlans = new Map<string, FoundCourse[]>();
   for (const planId of new Set(listed.map((s) => s.planId).filter((p): p is string => !!p))) {
     const days = listed.filter((s) => s.planId === planId).map((s) => s.date).sort();
@@ -151,7 +156,7 @@ export async function importFromCoros(file: PlanFile, call: CallTool, opts: { to
     report.scheduled++;
   }
   // Gone from COROS's schedule within the days read, and not changed here: gone here too (a schedule read short removes nothing).
-  if (!report.stopped) {
+  if (parts.has('schedule') && !report.stopped) {
     const before = out.schedule.length;
     out.schedule = out.schedule.filter((p) => !(p.workout.coros?.idInPlan && p.workout.coros.date! >= from && p.workout.coros.date! <= to && !seen.has(keyOf(p.workout.coros)) && unchanged(p.workout) && p.day === p.workout.coros.date));
     report.removed += before - out.schedule.length;
@@ -159,7 +164,7 @@ export async function importFromCoros(file: PlanFile, call: CallTool, opts: { to
   out.schedule.sort((a, b) => a.day.localeCompare(b.day));
 
   // The library of workouts, each with its steps.
-  const libText = await ask(call, 'queryWorkoutLibrary', {}, report);
+  const libText = parts.has('library') ? await ask(call, 'queryWorkoutLibrary', {}, report) : null;
   const lib = libText ? readWorkoutLibrary(libText) : [];
   for (const [i, l] of lib.entries()) {
     opts.progress?.('library', i, lib.length);
@@ -180,7 +185,7 @@ export async function importFromCoros(file: PlanFile, call: CallTool, opts: { to
   // runner may have changed it since: on 8 Dec 2026 a runner's had 8 weeks in the library and 16 in progress), a
   // finished run of a plan only when its library's record is gone.
   const records = [];
-  for (let cursor: string | null = null, first = true; first || cursor; first = false) {
+  for (let cursor: string | null = null, first = parts.has('plans'); first || cursor; first = false) {
     const text = await ask(call, 'queryTrainingPlanLibrary', { statusList: [0, 1, 2], ...(cursor ? { cursor } : {}) }, report);
     if (text === null) break;
     records.push(...readPlanLibrary(text));

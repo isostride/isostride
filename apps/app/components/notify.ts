@@ -7,6 +7,8 @@ export interface Notice {
   text: string;
   /** the runs it added, named as links under it */
   ids?: string[];
+  /** what was done taken back: the notice offers Undo */
+  undo?: () => void;
 }
 
 const EVENT = 'isostride-notice';

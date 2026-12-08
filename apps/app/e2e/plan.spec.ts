@@ -16,6 +16,11 @@ test.describe('Training planner', () => {
     await page.getByRole('heading', { name: 'Plan', exact: true }).waitFor();
     await expect(page.getByRole('region', { name: 'Load, run and planned' })).toBeVisible();
 
+    // An empty library starts from four common workouts.
+    await page.getByRole('button', { name: 'Add an easy run, a tempo run, intervals and a long run' }).click();
+    const library = page.getByRole('region', { name: 'Library' });
+    for (const name of ['Easy run', 'Tempo run', 'Intervals 6 × 1 km', 'Long run']) await expect(library).toContainText(name);
+
     // A workout built: its name, a repeat of 4 × (1 km + 2:00 recovery) after the warm-up of a new workout.
     await page.getByRole('button', { name: 'New workout' }).click();
     const editor = page.getByRole('region', { name: 'Workout', exact: true });
@@ -77,15 +82,23 @@ test.describe('Training planner', () => {
     await pick.getByLabel('A workout of the library', { exact: true }).selectOption({ label: 'Intervals 4 × 1 km · Run' });
     await pick.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(plan.locator('.plan-chip')).toHaveCount(1);
-    // Dragged from Tuesday to Thursday in the grid.
+    // Dragged from Tuesday to Thursday in the grid; taken back with Undo, and dragged again.
+    await plan.locator('.plan-chip').dragTo(plan.getByRole('button', { name: 'Add to week 1, Thu' }));
+    await expect(plan.getByRole('button', { name: /, week 1, Thu$/ })).toBeVisible();
+    await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+    await expect(plan.getByRole('button', { name: /, week 1, Tue$/ })).toBeVisible();
     await plan.locator('.plan-chip').dragTo(plan.getByRole('button', { name: 'Add to week 1, Thu' }));
     await expect(plan.getByRole('button', { name: /, week 1, Thu$/ })).toBeVisible();
     // Saved by itself.
     await expect(plan.getByRole('status')).toHaveText('Saved');
     await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).plans.map((p: { name: string; days: { day: number }[] }) => [p.name, p.days.map((d) => d.day)])).toEqual([['Ten weeks to 10K', [3]]]);
-    await plan.getByLabel('From', { exact: true }).fill('2026-11-30');
+    // A plan of one week to the race on Sunday 6 December: applied from Monday 30 November, the race day kept.
+    await plan.getByLabel('Weeks', { exact: true }).fill('1');
+    await plan.getByLabel('Race day').fill('2026-12-06');
     await plan.getByRole('button', { name: /^Apply from / }).click();
     await expect(plan).toContainText('Applied from');
+    await expect(plan.locator('.plan-applied')).toContainText('race on');
+    await expect(plan.locator('.plan-applied')).toContainText('Nothing of it due yet.');
     await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day)).toEqual(['2026-11-30', '2026-12-03']);
     // Applied again on the same weeks: replaced, not doubled.
     await plan.getByRole('button', { name: /^Apply from / }).click();
@@ -94,12 +107,29 @@ test.describe('Training planner', () => {
     await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day)).toEqual(['2026-11-30', '2026-12-03']);
     // The form ahead as the plan has it.
     const ahead = page.getByRole('region', { name: 'Load, run and planned' });
-    await expect(ahead).toContainText('Form after the last day planned');
+    await expect(ahead).toContainText('Form on race day');
     await expect(ahead.getByRole('img', { name: /^Fitness, fatigue and form/ })).toBeVisible();
+    await expect(ahead.getByRole('img', { name: /^Fitness, fatigue and form/ })).toContainText('Race day');
 
     // COROS's tab, no account connected: said, the import not offered.
     await page.getByRole('tab', { name: 'COROS' }).click();
     await expect(page.getByText('COROS is not connected:')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Import from COROS' })).toBeDisabled();
+    // The calendar alone imported unless more is chosen.
+    const parts = page.getByRole('group', { name: 'What to import' });
+    await expect(parts.getByLabel('The calendar')).toBeChecked();
+    await expect(parts.getByLabel('The library')).not.toBeChecked();
+
+    // The race day on the Log's calendar.
+    await nav(page, 'Log');
+    await expect(page.locator('.cal-week[data-week="2026-11-30"] .cal-day').nth(6).locator('.race-chip')).toHaveText('Race day');
+
+    // On a phone the plan's grid fits the screen: a week a block, its days one under the other.
+    await nav(page, 'Plan');
+    await page.getByRole('tab', { name: 'Plans' }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const grid = page.getByRole('table', { name: 'The plan’s weeks' });
+    await expect(grid).toBeVisible();
+    expect(await grid.evaluate((g) => g.scrollWidth <= g.clientWidth + 1)).toBe(true);
   });
 });

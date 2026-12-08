@@ -38,6 +38,8 @@ export const TABS: { key: Tab; name: string; /** the evidence a group's models r
     key: 'aerobic', name: msg('Aerobic'), evidence: msg('how efficiently you run: from everyday runs and their heart rate'), views: [
       { key: 'efficiency', name: msg('Efficiency'), models: ['ef'] },
       { key: 'decoupling', name: msg('Decoupling'), models: ['decoupling'] },
+      // The model's suggestion, taken up by the runner on 8 Dec 2026: the pace at a heart rate month by month.
+      { key: 'paceAtHr', name: msg('Pace at heart rate'), models: [] },
       { key: 'vo2', name: msg('VO2max from heart rate'), models: ['vo2hr', 'uth'] },
     ],
   },
