@@ -1972,6 +1972,13 @@
     "targetId": "c096803c-059b-4a7c-b3d5-4a8fec7df6c1"
   },
   {
+    "id": "2cbb4db0-bc2b-4d65-ad33-1a08d9a0414a",
+    "quote": "licz srednia z wykresu",
+    "relationType": "derives",
+    "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
     "id": "2cdba260-4c34-4b67-afa5-b96816604a85",
     "relationType": "satisfies",
     "sourceId": "df4990c9-dd90-49cc-9eca-6507c3d5dd66",
@@ -7607,6 +7614,13 @@
   {
     "id": "bca4386b-f530-479e-abf8-d9891c398efb",
     "quote": "zle liczysz srednie tempo selection",
+    "relationType": "derives",
+    "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "bca55081-a351-443e-b93a-2ecd0e3ce8a1",
+    "quote": "caly wykres jest powyzej linii srednia",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"

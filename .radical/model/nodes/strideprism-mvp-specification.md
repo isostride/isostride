@@ -1464,3 +1464,7 @@ A: (użytkownik) poprostu nie wiadomo gdzie wspiac:
 A: (użytkownik) jest ok zrob pusha .... pamietaj o poprawei screesnhotow na stronie
 A: (użytkownik, 8 Dec 2026, a screenshot of a run: 3:55 /km under the figures, avg 3:52 /km in the table and on the chart) dlaczeo mam srednie tempo podane 3:52 a w statystykach 3:55 ?
 A: (użytkownik, 9 Dec 2026, a screenshot of a selection 0:13–1:25 in lap 1: 0,33 km, czas ruchu 1:20, czas 1:12, średnie tempo 4:04 /km, the chart 3:36–3:40 /km) zle liczysz srednie tempo selection:
+A: (użytkownik, 9 Dec 2026, a screenshot of a selection 11:51–13:33 in lap 4: 0,43 km, 1:42, średnie tempo 3:55 /km, the chart 3:47–3:53 /km and its avg line under it) dalej zle jakim cudem:
+A: (użytkownik) caly wykres jest powyzej linii srednia
+A: (użytkownik, 9 Dec 2026, a screenshot of lap 4 levelled: the line 3:50–3:56 /km, śr. 3:56 /km under it) ciagle sie nie zgadza ... zobacz:
+A: (użytkownik) moze w selection ... licz srednia z wykresu ?
