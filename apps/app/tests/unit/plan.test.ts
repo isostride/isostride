@@ -1,0 +1,216 @@
+import { describe, expect, it } from 'vitest';
+import type { DataFolder } from '@/lib/fs';
+import {
+  EMPTY_PLAN, anchorsOf, appliedWithin, applyPlan, complianceOf, copyPlanned, courseProblems, estimate, expand, fromCourse, matchRuns, movePlanned,
+  parsePlanFile, readPlan, removePlanned, removePlan, removeWorkout, savePlan, saveWorkout, shareOfHr, startForEnd, sumOf, toCourse, totalsOf, unapplyPlan, updatePlanned, writePlan,
+  hrOfShare, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
+  type Anchors, type PlanFile, type TrainingPlan, type Workout,
+} from '@/lib/plan';
+import { EASY_COURSE, THRESHOLD_COURSE } from '../support/corosPlan';
+
+/**
+ * The training planner (need "Training planner"): a workout as COROS's course and back, what it comes to before
+ * it is run, the calendar's planned workouts moved, copied and matched with the runs of their day, plans applied
+ * from a Monday, and the planner's file read and written.
+ */
+
+const A: Anchors = anchorsOf({ restHr: 50, maxHr: 190, lthr: 170, thresholdPace: 240, thresholdPower: 300, zones: { heartRate: [114, 133, 152, 171], speed: [310, 274, 254, 238] } }, { load: 'rtss', sex: 'male' });
+const threshold = fromCourse(THRESHOLD_COURSE, 'w1');
+const easy = fromCourse(EASY_COURSE, 'w2');
+
+const memFolder = (): DataFolder & { files: Map<string, string> } => {
+  const files = new Map<string, string>();
+  return {
+    name: 'mem', files,
+    list: async () => [], readBytes: async () => new Uint8Array(), remove: async (p) => { files.delete(p); },
+    readText: async (p) => files.get(p) ?? null, writeText: async (p, t) => { files.set(p, t); }, writeBytes: async () => {},
+  };
+};
+
+describe('A workout as COROS’s course', () => {
+  it('Steps, repeats, targets and intensities go to COROS and come back the same', () => {
+    expect(threshold.sport).toBe('run');
+    expect(threshold.sections).toHaveLength(3);
+    expect(threshold.sections[1]).toEqual({ repeat: 3, steps: [
+      { kind: 'run', target: 'time', value: 600, intensity: { metric: 'pace', range: [240, 246] } },
+      { kind: 'recovery', target: 'time', value: 120, intensity: { metric: 'hr', zone: 1 } },
+    ] });
+    expect(threshold.sections[2]).toEqual({ kind: 'cooldown', target: 'distance', value: 1500, intensity: { metric: 'hr', percent: [70, 80] } });
+    expect(toCourse(threshold)).toEqual(THRESHOLD_COURSE);
+    expect(sumOf(fromCourse(toCourse(threshold), 'other'))).toBe(sumOf(threshold));
+    expect(sumOf({ ...threshold, name: 'Changed' })).not.toBe(sumOf(threshold));
+    // A range given high first is kept low first; an open step keeps no value; a trail run is sport 5.
+    const back = fromCourse({ courseName: 'T', courseDescription: '', sportType: 5, sections: [{ sectionType: 2, targetType: 4, targetValue: 0, intensityType: 4, intensityValueStart: 300, intensityValueEnd: 250 }] }, 'x');
+    expect(back).toMatchObject({ sport: 'trail', sections: [{ kind: 'run', target: 'open', intensity: { metric: 'power', range: [250, 300] } }] });
+    expect(toCourse(back).sections[0]).not.toHaveProperty('targetValue');
+    // A course of another sport keeps no steps; a workout without a description sends its name.
+    expect(fromCourse({ courseName: 'Core', courseDescription: '', sportType: 4, sections: [{ sectionType: 2, targetType: 2, targetValue: 60 }] }, 's').sections).toEqual([]);
+    expect(toCourse({ ...easy, description: ' ' }).courseDescription).toBe('Easy 6 km');
+  });
+
+  it('What COROS would refuse is named, step by step', () => {
+    expect(courseProblems(threshold)).toEqual([]);
+    expect(courseProblems({ ...easy, sport: 'strength' })).toEqual([{ key: 'sport', step: 0 }]);
+    expect(courseProblems({ ...easy, sections: [] })).toEqual([{ key: 'empty', step: 0 }]);
+    const bad: Workout = { ...easy, sections: [
+      { kind: 'run', target: 'climb', value: 100 },
+      { kind: 'run', target: 'distance', intensity: { metric: 'effort', zone: 2 } },
+      { kind: 'run', target: 'time', value: 60, intensity: { metric: 'power', zone: 3 } },
+      { repeat: 25, steps: [{ kind: 'warmup', target: 'time', value: 60, intensity: { metric: 'hr', percent: [90, 130] } }] },
+      { kind: 'run', target: 'time', value: 60, intensity: { metric: 'pace', range: [100, 200] } },
+      { kind: 'run', target: 'time', value: 60, intensity: { metric: 'hr', zone: 7 } },
+    ] };
+    expect(courseProblems(bad).map((p) => `${p.key}@${p.step}`)).toEqual(['target@1', 'value@2', 'metric@2', 'format@3', 'repeat@4', 'repeatSteps@4', 'percent@4', 'range@5', 'zone@6']);
+    expect(courseProblems({ ...easy, sport: 'trail', sections: [{ kind: 'run', target: 'time', value: 60 }] })).toEqual([{ key: 'target', step: 1 }]);
+  });
+});
+
+describe('What a planned workout comes to', () => {
+  it('Time from distance, distance from time, by the pace its intensity asks for', () => {
+    const e = estimate(threshold, A);
+    // 2 km at 5:40, 3×(10 min at 4:03 + 2 min easy), 1.5 km at 70–80 % LTHR.
+    expect(e.seconds).toBeGreaterThan(55 * 60);
+    expect(e.seconds).toBeLessThan(65 * 60);
+    expect(e.metres).toBeGreaterThan(11_000);
+    expect(e.metres).toBeLessThan(13_000);
+    expect(e.load).toBeGreaterThan(50);
+    expect(expand(threshold)).toHaveLength(8);
+    expect(estimate(easy, A).seconds).toBeCloseTo(6 * 325, 0);
+    // The heart rate stands for a share of the threshold speed, and back.
+    expect(shareOfHr(170, 170)).toBeCloseTo(1);
+    expect(hrOfShare(1, 170)).toBeCloseTo(170);
+    // An open step counts nothing; a sport without steps its minutes.
+    expect(estimate({ ...easy, sections: [{ kind: 'run', target: 'open' }] }, A)).toMatchObject({ seconds: 0, open: 1 });
+    expect(estimate({ ...easy, sport: 'strength', sections: [], minutes: 30 }, A)).toMatchObject({ seconds: 1800, metres: 0 });
+    // A climb of trail running is run on a grade.
+    expect(estimate({ ...easy, sport: 'trail', sections: [{ kind: 'run', target: 'climb', value: 100 }] }, A).metres).toBe(1000);
+    // COROS's figures for a workout whose steps it did not give.
+    expect(estimate({ ...easy, sections: [], coros: { sum: 'x', seconds: 1800, metres: 5000 } }, A)).toMatchObject({ seconds: 1800, metres: 5000 });
+  });
+
+  it('Each load model of Settings, the zones and percent of each metric, and the values not known', () => {
+    const steps: Workout = { ...easy, sections: [
+      { kind: 'run', target: 'time', value: 600, intensity: { metric: 'pace', zone: 3 } },
+      { kind: 'run', target: 'time', value: 600, intensity: { metric: 'pace', percent: [95, 105] } },
+      { kind: 'run', target: 'time', value: 600, intensity: { metric: 'hr', zone: 5 } },
+      { kind: 'run', target: 'time', value: 600, intensity: { metric: 'hr', range: [150, 160] } },
+      { kind: 'run', target: 'time', value: 600, intensity: { metric: 'power', range: [290, 310] } },
+      { kind: 'run', target: 'time', value: 600, intensity: { metric: 'power', zone: 1 } },
+      { kind: 'run', target: 'time', value: 600, intensity: { metric: 'power', percent: [90, 100] } },
+    ] };
+    for (const load of ['rtss', 'powerTss', 'trimpBanister', 'trimpEdwards'] as const) expect(estimate(steps, { ...A, load }).load).toBeGreaterThan(0);
+    expect(estimate(steps, { ...A, load: 'trimpBanister', sex: 'female' }).load).toBeGreaterThan(0);
+    expect(estimate(steps, { ...A, load: 'trimpBanister', maxHr: 40 }).load).toBe(0);
+    // Without zones the zones are COROS-like shares of the thresholds.
+    const bare = { ...A, zones: {}, thresholdPower: null };
+    expect(estimate(steps, bare).seconds).toBe(4200);
+    const anchors = anchorsOf({ restHr: 60, maxHr: null, lthr: null, thresholdPace: null, thresholdPower: null, zones: {} }, { load: 'rtss', sex: 'male', runPace: 330 });
+    expect(anchors).toMatchObject({ maxHr: 190, lthr: 171, thresholdPace: 290 });
+    expect(anchorsOf({ restHr: 60, maxHr: null, lthr: null, thresholdPace: null, thresholdPower: null, zones: {} }, { load: 'rtss', sex: 'male' }).thresholdPace).toBe(300);
+  });
+});
+
+describe('The planner’s calendar', () => {
+  const file: PlanFile = { ...EMPTY_PLAN, library: [easy, threshold] };
+
+  it('A workout put on a day, moved, copied, changed and removed', () => {
+    const { file: f1, planned } = addPlanned(file, '2026-12-10', threshold);
+    expect(planned.workout.id).not.toBe(threshold.id);
+    expect(plannedOn(f1, '2026-12-10')).toHaveLength(1);
+    const f2 = movePlanned(f1, planned.id, '2026-12-11');
+    expect(plannedOn(f2, '2026-12-11')[0].id).toBe(planned.id);
+    const f3 = copyPlanned(f2, planned.id, '2026-12-12');
+    expect(f3.schedule.map((p) => p.day)).toEqual(['2026-12-11', '2026-12-12']);
+    expect(copyPlanned(f3, 'none', '2026-12-13')).toBe(f3);
+    const f4 = updatePlanned(f3, planned.id, { workout: { ...planned.workout, name: 'Changed' } });
+    expect(f4.schedule[0].workout.name).toBe('Changed');
+    expect(f4.library[1].name).toBe(threshold.name);
+    expect(removePlanned(f4, planned.id).schedule).toHaveLength(1);
+  });
+
+  it('The library and the plans saved and removed', () => {
+    const changed = saveWorkout(file, { ...easy, name: 'Easier' });
+    expect(changed.library.map((w) => w.name)).toEqual(['Easier', threshold.name]);
+    expect(saveWorkout(file, { ...easy, id: 'new' }).library).toHaveLength(3);
+    expect(removeWorkout(file, easy.id).library).toEqual([threshold]);
+    const plan: TrainingPlan = { id: 'p', name: 'P', overview: '', weeks: 2, phases: [], days: [] };
+    expect(savePlan(savePlan(file, plan), { ...plan, name: 'Q' }).plans).toEqual([{ ...plan, name: 'Q' }]);
+    expect(removePlan(savePlan(file, plan), 'p').plans).toEqual([]);
+  });
+
+  it('A plan applied from a Monday, and taken off from a day on', () => {
+    const plan: TrainingPlan = { id: 'p', name: '10K', overview: '', weeks: 2, phases: [{ phase: 'base', weeks: 2 }], days: [{ day: 1, workouts: [threshold] }, { day: 9, workouts: [easy, easy] }] };
+    expect(applyPlan(file, 'none', '2026-12-07').applied).toBeNull();
+    // Applied from a Wednesday: from the Monday of its week.
+    const { file: f, applied } = applyPlan(savePlan(file, plan), 'p', '2026-12-09');
+    expect(applied?.start).toBe('2026-12-07');
+    expect(f.schedule.map((p) => [p.day, p.workout.name, p.applied])).toEqual([
+      ['2026-12-08', threshold.name, applied!.id], ['2026-12-16', easy.name, applied!.id], ['2026-12-16', easy.name, applied!.id],
+    ]);
+    const off = unapplyPlan(f, applied!.id, '2026-12-10');
+    expect(off.schedule.map((p) => p.day)).toEqual(['2026-12-08']);
+    expect(off.applied).toHaveLength(1);
+    expect(unapplyPlan(f, applied!.id, '2026-12-01').applied).toEqual([]);
+    // Weeks a plan is on already: told, so that applying another there replaces it rather than doubling it.
+    expect(appliedWithin(f, '2026-12-14', 2)).toEqual([applied]);
+    expect(appliedWithin(f, '2026-12-21', 4)).toEqual([]);
+    expect(appliedWithin(off, '2026-12-14', 2)).toEqual([]);
+    // A plan of 8 weeks ending in the week of a race on Sunday 14 March 2027.
+    expect(startForEnd('2027-03-14', 8)).toBe('2027-01-18');
+    expect(mondayOfDay('2027-03-14')).toBe('2027-03-08');
+    expect(daysBetween('2026-12-07', dayAfter('2026-12-07', 10))).toBe(10);
+  });
+
+  it('Planned workouts matched with the runs of their day: the plan against what was run', () => {
+    const { file: f1, planned: long } = addPlanned(file, '2026-12-10', threshold);
+    const { file: f2, planned: short } = addPlanned(f1, '2026-12-10', easy);
+    const { file: f3, planned: other } = addPlanned(f2, '2026-12-10', { ...easy, sport: 'strength', sections: [], minutes: 20 });
+    const runs = [{ id: 'r1', day: '2026-12-10', distance: 6100, duration: 1900 }, { id: 'r2', day: '2026-12-10', distance: 12_000, duration: 3500 }];
+    const m = matchRuns(f3.schedule, runs, A);
+    expect(m.get(long.id)?.id).toBe('r2');
+    expect(m.get(short.id)?.id).toBe('r1');
+    expect(m.has(other.id)).toBe(false);
+    const est = estimate(threshold, A);
+    expect(complianceOf(long, est, runs[1], '2026-12-11').status).toBe('done');
+    expect(complianceOf(long, est, runs[0], '2026-12-11').status).toBe('under');
+    expect(complianceOf(long, est, { ...runs[1], distance: 20_000 }, '2026-12-11').status).toBe('over');
+    expect(complianceOf(long, est, null, '2026-12-11').status).toBe('missed');
+    expect(complianceOf(long, est, null, '2026-12-10').status).toBe('today');
+    expect(complianceOf(long, est, null, '2026-12-01').status).toBe('upcoming');
+    expect(complianceOf(other, estimate(other.workout, A), null, '2026-12-11')).toEqual({ status: 'past', ratio: null });
+    expect(complianceOf(other, estimate(other.workout, A), null, '2026-12-10').status).toBe('today');
+    expect(complianceOf(other, estimate(other.workout, A), null, '2026-12-01').status).toBe('upcoming');
+    expect(complianceOf({ ...long, workout: { ...easy, sections: [{ kind: 'run', target: 'open' }] } }, { seconds: 0, metres: 0, load: 0, open: 1 }, runs[0], '2026-12-11').ratio).toBeNull();
+    const totals = totalsOf(f3.schedule, A);
+    expect(totals.count).toBe(3);
+    expect(totals.metres).toBeCloseTo(est.metres + estimate(easy, A).metres);
+  });
+});
+
+describe('The planner’s file', () => {
+  it('Read and written; what does not read as the planner’s is left out', async () => {
+    const folder = memFolder();
+    expect(await readPlan(folder)).toEqual(EMPTY_PLAN);
+    const { file } = addPlanned({ ...EMPTY_PLAN, library: [threshold] }, '2026-12-10', threshold);
+    const withPlan = savePlan(file, { id: 'p', name: 'P', overview: 'o', weeks: 2, phases: [{ phase: 'build', weeks: 2 }], days: [{ day: 3, workouts: [easy] }], coros: { planId: '9', sum: 's', start: '2026-12-07', status: 'In progress' } });
+    const full: PlanFile = { ...withPlan, applied: [{ id: 'a', plan: 'p', start: '2026-12-07' }], schedule: [{ ...withPlan.schedule[0], applied: 'a' }], imported: '2026-12-08T10:00:00Z' };
+    full.library[0] = { ...threshold, coros: { workoutId: '1', sum: 'x', seconds: 60, metres: 100, load: 5, date: '2026-12-10', idInPlan: '28', planId: '3' } };
+    await writePlan(folder, full);
+    expect(await readPlan(folder)).toEqual(full);
+    expect(parsePlanFile(null)).toEqual(EMPTY_PLAN);
+    const odd = parsePlanFile({
+      library: [{ id: 'a', sport: 'swim', minutes: 30, sections: [{ kind: 'run', target: 'time', value: 60, intensity: { metric: 'hr' } }, { kind: 'jump' }, { repeat: 2, steps: [{ kind: 'run', target: 'distance', value: 400, intensity: { metric: 'pace', percent: [90, 95] } }, 3] }, { kind: 'run', target: 'open', value: 5, intensity: { metric: 'power', range: [1, 2] } }] }, { name: 'no id' }, 7],
+      schedule: [{ id: 'x', day: 'tomorrow', workout: { id: 'w' } }, { id: 'y', day: '2026-12-10', workout: null }],
+      plans: [{ id: 'q', weeks: 99, phases: [{ phase: 'base', weeks: 0 }, { phase: 'nap', weeks: 1 }], days: [{ day: 400, workouts: [{ id: 'w' }] }, { day: 1, workouts: [] }, 'x'], coros: { planId: 1 } }, {}],
+      applied: [{ id: 'a', plan: 'p', start: 'x' }],
+      imported: 5,
+    });
+    expect(odd.library).toEqual([{ id: 'a', name: '', description: '', sport: 'swim', minutes: 30, sections: [
+      { kind: 'run', target: 'time', value: 60 }, { repeat: 2, steps: [{ kind: 'run', target: 'distance', value: 400, intensity: { metric: 'pace', percent: [90, 95] } }] }, { kind: 'run', target: 'open', intensity: { metric: 'power', range: [1, 2] } },
+    ] }]);
+    expect(odd.schedule).toEqual([]);
+    expect(odd.plans).toEqual([{ id: 'q', name: '', overview: '', weeks: 52, phases: [], days: [] }]);
+    expect(odd.applied).toEqual([]);
+    expect(odd.imported).toBeUndefined();
+  });
+});

@@ -3,3 +3,5 @@ export * from './oauth';
 export * from './mcp';
 export * from './text';
 export * from './fetchRuns';
+export * from './planText';
+export * from './planSync';

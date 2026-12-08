@@ -22,7 +22,8 @@
     { "element": "2632e603-65fd-4661-b830-d128d7f98975", "name": "Training log", "paths": ["apps/app/lib/log"] },
     { "element": "340e82f0-6223-4f6f-85eb-5418fff8ddec", "name": "Performance model", "paths": ["apps/app/lib/load"] },
     { "element": "c72b5772-c80f-4e76-95de-c7ed8a022f88", "name": "Site", "paths": ["apps/site"] },
-    { "element": "1ed2f843-cc40-4a84-ba19-256544fbc4a6", "name": "Demo", "paths": ["apps/app/lib/demo"] }
+    { "element": "1ed2f843-cc40-4a84-ba19-256544fbc4a6", "name": "Demo", "paths": ["apps/app/lib/demo"] },
+    { "element": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0", "name": "Training planner", "paths": ["apps/app/lib/plan"] }
   ],
   "verifies": [
     { "element": "2a0542b2-ead0-42d2-ad1c-24694dc2d613", "name": "Import new FIT files", "tests": [
@@ -1262,6 +1263,15 @@
     ] },
     { "element": "1967c672-d7f0-47ea-9dba-c24e20fed16f", "name": "Stryd opened from the gear", "tests": [
       "apps/app/e2e/footpod.spec.ts › Foot pod accuracy › Foot pod correction switched in Settings"
+    ] },
+    { "element": "6a48ca41-ff31-4fd0-bd64-c27c7a07a97c", "name": "Workout planned and plan applied", "tests": [
+      "e2e/plan.spec.ts › Training planner › Workout built, planned, moved and removed; plan applied"
+    ] },
+    { "element": "c1efc8f2-84b1-48a7-89f7-41b03bd22814", "name": "Planner's rules kept", "tests": [
+      "tests/unit/plan.test.ts"
+    ] },
+    { "element": "aae44d71-c756-4f29-b2ea-61dec260ea80", "name": "Planner synced with COROS", "tests": [
+      "tests/unit/coros-plan.test.ts"
     ] }
   ]
 }

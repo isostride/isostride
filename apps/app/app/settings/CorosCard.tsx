@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { runInWorker, setValue, getValue, useOpenFolder } from '@/lib/client';
 import {
   COROS_CHANNEL,
+  COROS_KEY,
   CorosError,
   CorosMcp,
   authorizeUrl,
@@ -21,8 +22,6 @@ import { dateText, t, tn } from '@/lib/i18n';
 import { notify } from '@/components';
 import { APP_VERSION } from '@/lib/kernel';
 
-/** The connected account in this browser (requirement "COROS account connected": never in the data folder). */
-export const COROS_KEY = 'coros';
 /** IsoStride's registration with COROS, kept after Disconnect so a new connect does not register again. */
 const CLIENT_KEY = 'corosClient';
 /** How long the sign-in may take, ms. */

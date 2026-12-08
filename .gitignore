@@ -7,7 +7,7 @@ next-env.d.ts
 # The runner's own FIT files and the data Strideprism writes next to them: personal health data, kept out of git
 test_data/
 .next-build/
-.next-dev/
+.next-dev*/
 .next-build-out/
 test-results/
 playwright-report/

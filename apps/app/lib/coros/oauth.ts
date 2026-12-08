@@ -9,6 +9,8 @@
 export const COROS_MCP = 'https://mcp.coros.com/mcp';
 /** What IsoStride asks of the account: the MCP tools, and a renewal so the runner signs in once. */
 export const COROS_SCOPE = 'openid mcp.tools offline_access';
+/** Where the connected account is kept in this browser (requirement "COROS account connected": never in the data folder). */
+export const COROS_KEY = 'coros';
 
 type Fetch = typeof fetch;
 

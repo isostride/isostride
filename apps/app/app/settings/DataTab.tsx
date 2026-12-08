@@ -7,8 +7,8 @@ import { browserName, getValue, libraryStanding, runInWorker, useFolder, useOpen
 import { PATHS, isOutdated, readJson, readManifest, readReason, unseenFitFiles, type Manifest } from '@/lib/fs';
 import { dateText, number, t, tn } from '@/lib/i18n';
 import { ALGORITHM_VERSION, type RunsIndex } from '@/lib/kernel';
-import type { CorosConnection } from '@/lib/coros';
-import { COROS_KEY, CorosCard } from './CorosCard';
+import { COROS_KEY, type CorosConnection } from '@/lib/coros';
+import { CorosCard } from './CorosCard';
 
 /** A job of the screen and of the import by itself, whose progress and outcome it shows. */
 type Job = 'import' | 'recompute';
