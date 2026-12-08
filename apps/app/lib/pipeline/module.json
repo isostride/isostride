@@ -8,7 +8,8 @@
     "lib/fs",
     "lib/i18n",
     "lib/ingest",
-    "lib/kernel"
+    "lib/kernel",
+    "lib/settings"
   ],
   "runs": "worker"
 }

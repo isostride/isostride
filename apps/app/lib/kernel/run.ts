@@ -136,6 +136,11 @@ export interface RunFile {
   laps: Lap[];
   samples: Samples;
   windows: Windows;
+  /**
+   * The foot pod's correction the run's speed, distance and laps were taken with (lib/footpod): its error at the
+   * run's mean speed (a share, 0.068: the pod 6.8 % too long) and what it was judged by; left out when recorded as is.
+   */
+  podCorrection?: { error: number; basis: 'gps' | 'model' };
 }
 
 /** A metric's series in a run's samples or windows; all null when the run holds no such metric. */

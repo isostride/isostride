@@ -97,8 +97,9 @@ export function ruleFromStored(r: { runs?: StoredFilter; shape: RuleShape; condi
 
 const mmss = minSec;
 /** A position in the run in words: "10–30 min", "from 5 km" (s or m kept). */
+// A time into the run in whole minutes, or as m:ss when either end has seconds ("14:00–18:19 min").
 const inRunRange = (w: Words, kind: 'time' | 'distance', min: number | null, max: number | null) =>
-  kind === 'time' ? range(w, min, max, (v) => w.num(Math.round(v / 60)), ' min') : range(w, min, max, (v) => w.num(+w.dist(v).toFixed(2)), ` ${w.distUnit()}`);
+  kind === 'time' ? range(w, min, max, [min, max].some((v) => v !== null && Math.round(v) % 60 !== 0) ? minSec : (v) => w.num(Math.round(v / 60)), ' min') : range(w, min, max, (v) => w.num(+w.dist(v).toFixed(2)), ` ${w.distUnit()}`);
 const range = (w: Words, min: number | null, max: number | null, f: (v: number) => string, unit: string) =>
   min !== null && max !== null ? `${f(min)}–${f(max)}${unit}` : min !== null ? w.t('from {value}', { value: `${f(min)}${unit}` }) : max !== null ? w.t('to {value}', { value: `${f(max)}${unit}` }) : null;
 

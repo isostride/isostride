@@ -43,6 +43,8 @@ sense --metric cache.repeat.run_files_read=/cachedResultRunFilesRead --metric co
 sense --metric blocks.unchanged.run_files_read=/blocksUnchangedRunFilesRead --metric blocks.new_shoes.run_files_read=/blocksNewShoesRunFilesRead \
   --metric blocks.differing_from_scratch=/blocksDifferingFromScratch --metric import.empty.run_files_read=/emptyImportRunFilesRead
 sense --metric worker.kept_run_file.reads_again=/keptRunFileReadsAgain
+# ADR "Foot pod judged by straight GPS stretches": a pod's run, corrected, as long as its straight GPS stretches.
+sense --metric footpod.corrected.residual=/podResidualPercent@%
 # ADR "OLAP over flat facts": the dimensions are read and written through the registry alone.
 sense --metric dimensions.outside_registry=/dimensionsOutsideRegistry
 sense --metric import.repeat.records_added=/repeatRecordsAdded

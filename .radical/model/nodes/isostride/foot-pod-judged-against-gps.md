@@ -1,0 +1,9 @@
+---
+id: "7eecea5b-36f5-4a79-9cf2-deede6425659"
+type: "requirement"
+label: "Foot pod judged against GPS"
+action: "compare the pod's distance with the GPS on the run's straight stretches of 30 s (a GPS fix at every sample, no pause, at least 60 m between the ends, the path no more than 1 % longer than the straight line between them), and keep for the run the pod's error as a function of its speed, the number of stretches it rests on and their spread; judged by the GPS with at least 10 such stretches; and take a run with at least 5 stretches lying within 0.7 % of their line and level with it within 1.5 % as one whose watch took the speed from the GPS: not corrected, left out of the model, shown so"
+ears_type: "event-driven"
+rationale: "The runner's \"chce abys oprcowal algorytm ktory ocenia dokladnosc stryda w kontkesicie kazdego biegu\", with the watch's GPS as the reference and only on sure stretches (the answer \"GPS zegarka\"), the error as a function of the pace (the answer \"Zależna od tempa\"). The runner's \"czy gdy predkosc bedzie z gps ... to nie bedziesz uzywal korekty ?\": a run with the Stryd worn for its power holds its metrics with the speed from the GPS. The numbers are the model's decision (ADR \"Foot pod judged by straight GPS stretches\"): 30 s stretches of at least 60 m no more than 1 % longer than their straight line measured the watch's own GPS distance within 0.3 % on the runner's runs without a pod; 10 stretches are the fewest a run's line rests on; for the speed from the GPS, 5 stretches at least, a spread under 0.7 % and a level within 1.5 %, as a distance from the GPS lay within 0.33–0.60 % of the stretches' lines (level 0.0–0.8 %) on the runner's runs and a Stryd's within 0.80–3.2 %."
+trigger: "a run whose speed and distance come from a foot pod (its file holds a metric only a Stryd gives: form power or air power) is imported"
+---

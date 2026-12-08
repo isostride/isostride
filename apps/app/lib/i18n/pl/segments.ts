@@ -238,4 +238,5 @@ export const SEGMENTS: Dictionary = {
   'From–to': 'Od–do',
   'The reps: choose a layout of laps for the runs in step 1 first.': 'Serie: wybierz układ okrążeń w kroku 1 (Biegi) – otworzyłem go powyżej.',
   'No run follows a layout of laps yet': 'Żaden bieg nie ma jeszcze układu okrążeń',
+  'm:ss': 'm:ss',
 };

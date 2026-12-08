@@ -1,6 +1,7 @@
 import { ALGORITHM_VERSION, KNOWN_METRICS, SCHEMA_VERSION, type MetricInfo, type MetricsFile, type Windows, type Lap, type Samples, type RunFile, type RunIndexRow, type RunsIndex } from '@/lib/kernel';
 import { IMPORT_REASONS, PATHS, importReason, isLastingReason, listFitFiles, readJson, writeJson, type DataFolder, emptyManifest, readManifest, writeManifest, type Manifest } from '@/lib/fs';
 import { buildWindows } from '@/lib/prepare';
+import { corrected, judgeAll, podRun, type FootpodFile, type PodRun } from '@/lib/footpod';
 import { FitImportError, parseFit, runId, type ParsedRun } from './parseFit';
 
 /**
@@ -38,6 +39,11 @@ export interface ImportOptions {
    * reading of it gives): the file is not read and decoded again. Undefined for a file: it is read.
    */
   parsed?: (file: string) => ParsedRun | undefined;
+  /**
+   * The foot pod's speed and distance corrected by its error against the GPS (requirement "Foot pod correction in
+   * Settings"): the runs of a pod not corrected yet are, once every new run is judged.
+   */
+  podCorrection?: boolean;
 }
 
 /**
@@ -56,6 +62,8 @@ export async function importRuns(folder: DataFolder, opts: ImportOptions = {}): 
     runs: [],
   };
   const byStart = new Map(index.runs.map((r) => [r.startTime, r]));
+  // What each run's straight GPS stretches say of its foot pod (lib/footpod), by run id.
+  const pods = new Map(((await readJson<FootpodFile>(folder, PATHS.footpod))?.runs ?? []).map((p) => [p.id, p]));
   // The folder's metrics: every metric some run holds (derived/metrics.json).
   const catalog = new Map(((await readJson<MetricsFile>(folder, PATHS.metrics))?.metrics ?? []).map((m) => [m.key, m]));
   const keep = (metrics: MetricInfo[]) => {
@@ -87,6 +95,7 @@ export async function importRuns(folder: DataFolder, opts: ImportOptions = {}): 
     if (report.imported > 0 || resumed) manifest.joined = false;
     await writeJson(folder, PATHS.runsIndex, index);
     await writeJson(folder, PATHS.metrics, { algorithmVersion: ALGORITHM_VERSION, metrics: [...catalog.values()] } satisfies MetricsFile);
+    if (pods.size) await writeJson(folder, PATHS.footpod, { algorithmVersion: ALGORITHM_VERSION, runs: [...pods.values()].sort((a, b) => a.startTime.localeCompare(b.startTime)) } satisfies FootpodFile);
     await writeManifest(folder, manifest);
   };
   let done = 0;
@@ -128,6 +137,8 @@ export async function importRuns(folder: DataFolder, opts: ImportOptions = {}): 
           windows,
         };
         await writeJson(folder, PATHS.runFile(id), runFile);
+        const pod = podRun(runFile);
+        if (pod) pods.set(id, pod);
         const row = indexRow(runFile);
         index.runs.push(row);
         keep(run.metrics);
@@ -149,8 +160,35 @@ export async function importRuns(folder: DataFolder, opts: ImportOptions = {}): 
   }
 
   await commit();
+  if (opts.podCorrection && (await correctPods(folder, index, pods))) await commit();
   opts.onProgress?.({ done, total: todo.length, file: '' });
   return report;
+}
+
+/**
+ * The runs of a foot pod not corrected yet, corrected (requirement "Foot pod correction in Settings"): each judged
+ * among every run of a pod (lib/footpod: by its GPS, or by the model of its watch's runs nearest in time), its
+ * speed, distance and laps taken from the corrected speed, its windows and its row of the index again. Once every
+ * new run is in, so the model of a run reads them all. Whether any run was corrected.
+ */
+async function correctPods(folder: DataFolder, index: RunsIndex, pods: Map<string, PodRun>): Promise<boolean> {
+  const todo = [...pods.values()].filter((p) => !p.corrected);
+  if (!todo.length) return false;
+  const judged = judgeAll([...pods.values()]);
+  const rows = new Map(index.runs.map((r, i) => [r.id, i]));
+  for (const p of todo) {
+    const j = judged.get(p.id)!;
+    const file = await readJson<RunFile>(folder, PATHS.runFile(p.id));
+    // Nothing to judge by, or the speed from the GPS: as recorded.
+    if (!file || !j.line || j.basis === 'none' || j.basis === 'gpsSpeed' || j.error === null) { pods.set(p.id, { ...p, corrected: true }); continue; }
+    const c = corrected(file, j.line);
+    const next: RunFile = { ...file, ...c, windows: buildWindows(c.samples), podCorrection: { error: j.error, basis: j.basis } };
+    await writeJson(folder, PATHS.runFile(p.id), next);
+    const k = rows.get(p.id);
+    if (k !== undefined) index.runs[k] = { ...index.runs[k], ...indexRow(next) };
+    pods.set(p.id, { ...p, corrected: true });
+  }
+  return true;
 }
 
 function indexRow(r: RunFile): RunIndexRow {

@@ -1240,6 +1240,19 @@
     ] },
     { "element": "e5e80927-7825-432b-a809-e9c4f6710867", "name": "Dimensions only in the registry", "tests": [
       "apps/app/tests/unit/architecture.test.ts › Dimensions from one registry › No dimension read outside the registry"
+    ] },
+    { "element": "e8f4a267-89f0-4ee0-ad1c-6a1ea6a519c3", "name": "Foot pod error on straight stretches", "tests": [
+      "apps/app/tests/unit/footpod.test.ts › Foot pod accuracy › Foot pod error on straight stretches"
+    ] },
+    { "element": "72baf9cc-bd5f-400d-8814-289583c53228", "name": "Foot pod error from the model", "tests": [
+      "apps/app/tests/unit/footpod.test.ts › Foot pod accuracy › Foot pod error from the model"
+    ] },
+    { "element": "9ec40e0e-0d75-463b-9ae7-40d4255c1703", "name": "Foot pod run corrected", "tests": [
+      "apps/app/tests/integration/footpod.test.ts › Foot pod accuracy › Foot pod run corrected",
+      "apps/app/e2e/footpod.spec.ts › Foot pod accuracy › Foot pod correction switched in Settings"
+    ] },
+    { "element": "96a77bac-c304-4b2d-a1c5-44582ecc8c12", "name": "Corrected pod matches the GPS", "tests": [
+      "apps/app/tests/integration/footpod.test.ts › Foot pod accuracy › Foot pod run corrected"
     ] }
   ]
 }

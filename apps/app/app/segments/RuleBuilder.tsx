@@ -10,6 +10,7 @@ import { date, pace as fmtPace } from '@/lib/format';
 import { MILE, distanceUnit, fromDistance, fromPace, msg, number, paceUnit, t, tn, toDistance, toPace, units } from '@/lib/i18n';
 import type { FoundLayout } from './options';
 import { minSec } from '@/lib/kernel';
+import { parseClock } from '@/lib/load';
 
 export interface BuilderOptions {
   workoutTypes: string[];
@@ -210,8 +211,8 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
     ['fastest', t('A length'), shape.type === 'fastest' ? shape : { type: 'fastest', kind: 'time', target: 300 }],
     ['lap', t('Laps'), planned ? { type: 'lap', planned } : { type: 'lap' }],
     ['reps', t('The reps'), repsLayout ? { type: 'pattern', laps: repsLayout.laps, tolerance: 0.03, match: repsLayout.match } : null],
-    // A part by its position in the run is a condition now (Position in the run, step 3): a segment kept as from–to shows its level while it is one.
-    ...(shape.type === 'span' ? [['span', t('From–to'), shape] as [string, string, RuleShape]] : []),
+    // A part by its position in the run, the same stretch of each run (the runner's "czas biegu od 14:00 minuty do 18:19").
+    ['span', t('From–to'), shape.type === 'span' ? shape : { type: 'span', kind: 'time', from: 0, to: 1200 }],
     // As long as a range is held (the runner's "dopoki trzymam zakres": a tempo run's stretch, however long): every unbroken stretch
     // in which the conditions checked at every moment hold, of a least length.
     ['steady', t('While a range is held'), shape.type === 'steady' ? shape : { type: 'steady', minDuration: 600 }],
@@ -224,8 +225,9 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
   ];
   const levelKey = whole ? 'run' : partKey;
   /** A position in the run as typed, in minutes or in the distance unit, and back (s, m). */
-  const placeText = (kind: 'time' | 'distance', v: number) => num(kind === 'time' ? Math.round(v / 60) : +toDistance(v).toFixed(2));
-  const placeParse = (kind: 'time' | 'distance', x: string) => parseNum(x, kind === 'time' ? 60 : fromDistance(1));
+  // A time into the run as m:ss (a plain number is minutes), a distance in the unit in use.
+  const placeText = (kind: 'time' | 'distance', v: number) => (kind === 'time' ? minSec(v) : num(+toDistance(v).toFixed(2)));
+  const placeParse = (kind: 'time' | 'distance', x: string) => (kind === 'time' ? parseClock(x) : parseNum(x, fromDistance(1)));
   // The reps' layout is the level's; leaving the reps, it filters the runs, as a layout the runs were filtered by.
   const chooseLevel = (s2: RuleShape) => setShapeTo(s2, s2.type === 'pattern' ? { layout: undefined } : layout ? { layout } : {});
 
@@ -571,6 +573,22 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
             </div>
           </div>
         )}
+        {shape.type === 'span' && (
+          <div className="field">
+            <span>{t('From–to')}</span>
+            <span className="range">
+              <input key={`${shape.kind}-from`} aria-label={t('Part of the run from')} placeholder={shape.kind === 'time' ? t('m:ss') : '0'} defaultValue={placeText(shape.kind, shape.from)} style={{ width: 64 }}
+                onChange={(e) => { const v = placeParse(shape.kind, e.target.value) ?? 0; if (shape.to === null || v < shape.to) chooseLevel({ ...shape, from: v }); }} />
+              <span className="muted">–</span>
+              <input key={`${shape.kind}-to`} aria-label={t('Part of the run to')} placeholder={t('the end')} defaultValue={shape.to === null ? '' : placeText(shape.kind, shape.to)} style={{ width: 64 }}
+                onChange={(e) => { const v = placeParse(shape.kind, e.target.value); if (v === null || v > shape.from) chooseLevel({ ...shape, to: v }); }} />
+              <select className="select small" aria-label={t('Part of the run in')} value={shape.kind} onChange={(e) => chooseLevel(e.target.value === 'time' ? { type: 'span', kind: 'time', from: 0, to: 1200 } : { type: 'span', kind: 'distance', from: 0, to: fromDistance(5) })}>
+                <option value="time">min</option>
+                <option value="distance">{distanceUnit()}</option>
+              </select>
+            </span>
+          </div>
+        )}
         {shape.type === 'fastest' && (
           <div className="field picks">
             <span>{t('Length')}</span>
@@ -606,22 +624,6 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
             <div className="segmented" role="radiogroup" aria-label={t('How many per run')}>
               {PICKS.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={rule.pick === k} className={rule.pick === k ? 'on' : ''} onClick={() => setRule((r) => ({ ...r, pick: k }))}>{t(l)}</button>)}
             </div>
-          </div>
-        )}
-        {shape.type === 'span' && (
-          <div className="field">
-            <span>{t('From–to')}</span>
-            <span className="range">
-              <input key={`${shape.kind}-from`} aria-label={t('Part of the run from')} placeholder="0" defaultValue={placeText(shape.kind, shape.from)} style={{ width: 64 }}
-                onChange={(e) => { const v = placeParse(shape.kind, e.target.value) ?? 0; if (shape.to === null || v < shape.to) chooseLevel({ ...shape, from: v }); }} />
-              <span className="muted">–</span>
-              <input key={`${shape.kind}-to`} aria-label={t('Part of the run to')} placeholder={t('the end')} defaultValue={shape.to === null ? '' : placeText(shape.kind, shape.to)} style={{ width: 64 }}
-                onChange={(e) => { const v = placeParse(shape.kind, e.target.value); if (v === null || v > shape.from) chooseLevel({ ...shape, to: v }); }} />
-              <select className="select small" aria-label={t('Part of the run in')} value={shape.kind} onChange={(e) => chooseLevel(e.target.value === 'time' ? { type: 'span', kind: 'time', from: 0, to: 1200 } : { type: 'span', kind: 'distance', from: 0, to: fromDistance(5) })}>
-                <option value="time">min</option>
-                <option value="distance">{distanceUnit()}</option>
-              </select>
-            </span>
           </div>
         )}
         {/* Its conditions here, as the runs' are with the runs ("warunki segmentu dodaj do segmentu tak samo jak warunki biegu do biegu"). */}

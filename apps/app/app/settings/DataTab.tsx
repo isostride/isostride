@@ -9,6 +9,7 @@ import { dateText, number, t, tn } from '@/lib/i18n';
 import { ALGORITHM_VERSION, type RunsIndex } from '@/lib/kernel';
 import type { CorosConnection } from '@/lib/coros';
 import { COROS_KEY, CorosCard } from './CorosCard';
+import { FootpodCard, readFootpod, type FootpodState } from './FootpodCard';
 
 /** A job of the screen and of the import by itself, whose progress and outcome it shows. */
 type Job = 'import' | 'recompute';
@@ -66,6 +67,9 @@ export function DataTab() {
   // The COROS account connected in this browser, read before the screen is drawn below its heading
   // (layout shift 0: its card is drawn whole at once). Undefined until read.
   const [coros, setCoros] = useState<CorosConnection | null | undefined>(undefined);
+  // The foot pod's runs and setting, read with it for the same reason.
+  const [pod, setPod] = useState<FootpodState | undefined>(undefined);
+  useEffect(() => { readFootpod(folder).catch(() => ({ runs: [], on: false })).then(setPod); }, [folder]);
   useEffect(() => {
     getValue<CorosConnection | null>(COROS_KEY).catch(() => null).then((c) => setCoros(c ?? null));
   }, [folder]);
@@ -81,8 +85,8 @@ export function DataTab() {
   }, [read]);
 
   const [confirmDialog, confirm] = useConfirm();
-  const run = useCallback(async (kind: Job) => {
-    if (kind === 'recompute' && !(await confirm({ title: t('Recompute everything?'), message: t('All derived data are rebuilt from the FIT files. Your gear, tags and segments stay as they are.'), confirm: t('Recompute') }))) return;
+  const run = useCallback(async (kind: Job, ask = true) => {
+    if (kind === 'recompute' && ask && !(await confirm({ title: t('Recompute everything?'), message: t('All derived data are rebuilt from the FIT files. Your gear, tags and segments stay as they are.'), confirm: t('Recompute') }))) return;
     // What it did, as a notice at the bottom right (components/notify), as an import's.
     try {
       const done = await runInWorker(kind, handle);
@@ -103,7 +107,7 @@ export function DataTab() {
   return (
     <section className="folder-screen" aria-label={t('Data')}>
       {confirmDialog}
-      {coros !== undefined && (<>
+      {coros !== undefined && pod !== undefined && (<>
 
       {isOutdated(manifest) && (
         <div className="banner warn">{t('⚠ The data of this folder were built with algorithm v{old}; this app is v{now}: they are rebuilt by themselves now.', { old: manifest!.algorithmVersion, now: ALGORITHM_VERSION })}</div>
@@ -188,6 +192,9 @@ export function DataTab() {
           </section>
         </details>
       </section>
+
+      {/* The foot pod's accuracy and its correction, which rebuilds the runs (requirement "Foot pod correction in Settings"). */}
+      <FootpodCard initial={pod} busy={busy} rebuild={async () => { await run('recompute', false); await read(); }} />
 
       {/* The sources the runs can come from besides the folder itself ("w data ... wyszczegolni sekcje integracje ... i tam daj coros"). */}
       <section className="integrations" aria-labelledby="integrations-title">
