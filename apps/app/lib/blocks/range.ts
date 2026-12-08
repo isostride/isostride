@@ -284,8 +284,8 @@ export function hrRecovery(run: RunFile, end: number, restEnd: number): number |
  * The statistics of [from, to) s of a run, for the Run screen's selection ("po zaznaczeniu
  * pokazuje mi statystyki metryk w danym zaznaczeniu - min, max, avg"): each metric over the 10 s
  * windows with movement whose centre lies in the stretch, as the statistic of a block is taken;
- * pace in s/km, its min the fastest window, its avg from the mean speed (the stretch's distance
- * over its moving time), not the mean of the paces.
+ * pace in s/km, its min the fastest window, its avg the stretch's distance over its moving time (the
+ * whole run's as its watch gives them), not the mean of the paces nor of the speed field.
  */
 export function rangeStats(run: RunFile, from: number, to: number, keep: boolean[] | null = null): RangeStats {
   const metrics: Partial<Record<RangeMetric, RangeStat>> = {};
@@ -315,7 +315,6 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
   // powinny byc takie same": the windows' mean speed, their 10 s edges off the lap's and their stops told otherwise, differed by
   // up to 4 s/km).
   const lap = keep ? undefined : run.laps.find((l) => l.start === from && l.end === to && l.distance > 0 && l.duration > 0);
-  if (lap && metrics.speed) metrics.speed = { ...metrics.speed, avg: secondsPerKm(lap.distance / lap.duration)! };
   const a = distanceAt(run, from);
   const b = distanceAt(run, to);
   const w = run.windows;
@@ -341,10 +340,18 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
     last = alt;
     prevKept = true;
   }
+  // By values, the time is that of the windows kept, all of them moving.
+  const movingTime = lap ? lap.duration : moving;
+  const distance = lap ? lap.distance : keep ? kept : a !== null && b !== null ? b - a : null;
+  // The mean pace is the distance over the moving time, as the figures beside it and the laps give it (the runner's "dlaczego
+  // mam srednie tempo podane 3:52 a w statystykach 3:55": a watch's speed field can run 1 % off its own distance, so the mean of
+  // the windows' speed read 3:52 where 6.39 km in 25:00 is 3:55); the whole run as its watch gives it.
+  const whole = !keep && from <= 0 && to >= (run.samples.t[run.samples.t.length - 1] ?? 0) && run.distance > 0 && run.duration > 0;
+  const meanSpeed = whole ? run.distance / run.duration : distance !== null && distance > 0 && movingTime > 0 ? distance / movingTime : null;
+  if (metrics.speed && meanSpeed !== null) metrics.speed = { ...metrics.speed, avg: secondsPerKm(meanSpeed)! };
   return {
-    // By values, the time is that of the windows kept, all of them moving.
-    from, to, seconds: keep ? moving : to - from, moving: lap ? lap.duration : moving,
-    distance: lap ? lap.distance : keep ? kept : a !== null && b !== null ? b - a : null,
+    from, to, seconds: keep ? moving : to - from, moving: movingTime,
+    distance,
     ascent: anyAlt ? ascent : null, descent: anyAlt ? descent : null,
     metrics, decoupling: decouplingOf(run, from, to, keep), paceVariation: paceVariationOf(run, from, to, keep),
   };

@@ -9,6 +9,7 @@
     "lib/i18n",
     "lib/kernel",
     "lib/load",
+    "lib/plan",
     "lib/settings"
   ],
   "runs": "main"

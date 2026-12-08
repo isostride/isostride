@@ -66,7 +66,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       }
       await nav(page, 'Settings');
       // The tabs of Settings, each.
-      for (const tab of ['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Screens', 'Look & feel', 'Language & region', 'About']) {
+      for (const tab of ['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Workouts', 'Screens', 'Look & feel', 'Language & region', 'About']) {
         await page.getByRole('tab', { name: tab, exact: true }).click();
         await page.getByRole('tabpanel').getByRole('region', { name: tab }).waitFor();
         found.push(...(await serious(page, `Settings · ${tab} (${scheme})`)));

@@ -242,3 +242,35 @@ export function loadJump(loads: number[], i: number): number | null {
   const rise = loads[i] / mean - 1;
   return rise > LOAD_JUMP ? rise : null;
 }
+
+/** Where the plans stand today, for the side menu: the application running today and the next workout planned. */
+export interface PlanNow {
+  /** the application whose weeks today falls in: its plan's name, the workouts due by today and those of them run */
+  applied: { name: string; due: number; run: number } | null;
+  /** the next planned workout: today's when not run yet, else the first after today */
+  next: Planned | null;
+}
+
+/**
+ * The plans today (the runner's "pusto pod planem ... moze jakies dane - procent ralizacji"): of the application
+ * whose weeks today falls in (the latest started when two do), the workouts due by today and those run (done as
+ * planned, short or beyond: all but the missed), as the Plans tab counts them; and the next workout planned.
+ */
+export function planNow(file: PlanFile, runs: DoneRun[], anchors: Anchors, today: string): PlanNow {
+  const endOf = (a: Applied) => {
+    const weeks = file.plans.find((p) => p.id === a.plan)?.weeks;
+    const days = file.schedule.filter((p) => p.applied === a.id).map((p) => p.day).sort();
+    return weeks ? dayAfter(a.start, weeks * 7 - 1) : days[days.length - 1] ?? a.start;
+  };
+  const current = file.applied.filter((a) => a.start <= today && endOf(a) >= today).sort((a, b) => b.start.localeCompare(a.start))[0] ?? null;
+  let applied: PlanNow['applied'] = null;
+  if (current) {
+    const weeks = appliedProgress(file, current.id, runs, anchors, today);
+    const due = weeks.reduce((n, w) => n + w.due, 0);
+    const missed = weeks.reduce((n, w) => n + w.missed, 0);
+    applied = { name: file.plans.find((p) => p.id === current.plan)?.name ?? '', due, run: due - missed };
+  }
+  const matched = matchRuns(file.schedule.filter((p) => p.day === today), runs, anchors);
+  const next = file.schedule.filter((p) => p.day > today || (p.day === today && !matched.get(p.id))).sort((a, b) => a.day.localeCompare(b.day))[0] ?? null;
+  return { applied, next };
+}

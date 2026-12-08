@@ -2,13 +2,16 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { LibraryPicker, notify, useConfirm } from '@/components';
+import { LibraryPicker, eager, notify, useConfirm } from '@/components';
 import { browserName, getValue, libraryStanding, runInWorker, useFolder, useOpenFolder, watchJob, type JobState } from '@/lib/client';
 import { PATHS, isOutdated, readJson, readManifest, readReason, unseenFitFiles, type Manifest } from '@/lib/fs';
 import { dateText, number, t, tn } from '@/lib/i18n';
 import { ALGORITHM_VERSION, type RunsIndex } from '@/lib/kernel';
 import { COROS_KEY, type CorosConnection } from '@/lib/coros';
 import { CorosCard } from './CorosCard';
+
+// The planner's import from and export to COROS, loaded when the tab is: the planner stays out of the screen's first scripts.
+const CorosPlanner = eager(() => import('../plan/CorosPlanner').then((m) => m.CorosPlanner));
 
 /** A job of the screen and of the import by itself, whose progress and outcome it shows. */
 type Job = 'import' | 'recompute';
@@ -194,7 +197,9 @@ export function DataTab() {
         <h2 id="integrations-title" className="section-title">{t('Integrations')} <span className="muted">· {t('services your runs can be fetched from into this folder')}</span></h2>
         {/* No service in the demo: an account connected in this browser would put the visitor's own runs among the sample ones.
             The card stays, greyed (the runner's "czy w demo w settings .. jakies opcje nie powinny byc wyszarzone"): what the app can do is seen, and that it is off here. */}
-        <CorosCard initial={demo ? null : coros ?? null} busy={busy} off={demo ? t('Integrations are off in the demo: runs fetched from your account would mix with the sample ones. Connect COROS once you use your own folder.') : undefined} />
+        <CorosCard initial={demo ? null : coros ?? null} busy={busy} onChange={setCoros} off={demo ? t('Integrations are off in the demo: runs fetched from your account would mix with the sample ones. Connect COROS once you use your own folder.') : undefined} />
+        <h3 className="coros-planner-title">{t('Workouts and plans with COROS')}</h3>
+        <CorosPlanner conn={demo ? null : coros ?? null} />
       </section>
       </>)}
     </section>

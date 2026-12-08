@@ -264,3 +264,18 @@ export function estimate(w: Workout, a: Anchors): WorkoutEstimate {
   }
   return out;
 }
+
+/** The days of runs the usual pace and the heart-rate calibration of the estimates are taken of (the model's choice: 90, as the thresholds of the runs). */
+export const PACE_DAYS = 90;
+
+/** The runs of the 90 days before today with a speed: what the estimates of a plan rest on. */
+export function recentRuns<R extends HrRun & { startTime: string }>(runs: R[], today: string): R[] {
+  const since = new Date(`${today}T12:00:00`).getTime() - PACE_DAYS * 86_400_000;
+  return runs.filter((r) => Date.parse(r.startTime) >= since && r.avgSpeed > 0);
+}
+
+/** The median time per km of the runs, s/km; null without runs. */
+export function usualPace(runs: { avgSpeed: number }[]): number | null {
+  const paces = runs.map((r) => 1000 / r.avgSpeed).sort((a, b) => a - b);
+  return paces.length ? paces[Math.floor(paces.length / 2)] : null;
+}

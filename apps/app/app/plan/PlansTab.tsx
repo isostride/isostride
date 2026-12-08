@@ -69,7 +69,7 @@ export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; 
           <span className="spacer" />
           <button type="button" className="btn primary sm" onClick={() => pick(blankPlan())}>{t('New plan')}</button>
         </div>
-        {!file.plans.length && <p className="muted small empty">{t('No plans yet: make one, or import yours from COROS (the COROS tab).')}</p>}
+        {!file.plans.length && <p className="muted small plan-empty">{t('No plans yet: make one, or import yours from COROS in Settings, Data.')}</p>}
         <ul className="plan-items">
           {file.plans.map((p) => (
             <li key={p.id}>
@@ -82,7 +82,7 @@ export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; 
         </ul>
       </section>
       <section className="card plan-editor" aria-label={t('Plan')}>
-        {!draft ? <p className="muted empty">{t('Pick a plan, or make a new one.')}</p> : (
+        {!draft ? <p className="muted plan-empty">{t('Pick a plan, or make a new one.')}</p> : (
           <>
             <div className="workout-head">
               <label className="field-col grow"><span className="muted small">{t('Name')}</span><input type="text" maxLength={90} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>

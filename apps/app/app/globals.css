@@ -2979,6 +2979,7 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .plan-library { padding: 10px; display: grid; gap: 8px; }
 .plan-library-head { display: flex; align-items: center; gap: 6px; }
 .plan-library-head input { flex: 1; min-width: 0; }
+.plan-library-head .btn { flex: none; }
 .plan-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: calc(100vh - 280px); overflow: auto; }
 .plan-item { width: 100%; display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--text); font: inherit; cursor: pointer; }
 .plan-item:hover { background: var(--surface-2); }
@@ -3031,7 +3032,7 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .plan-coros-card.off { opacity: 0.6; }
 .plan-send-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 320px; overflow: auto; }
 .plan-send-list label { display: flex; align-items: center; gap: 8px; }
-.load-ahead { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 16px; padding: 12px 16px; margin-bottom: 4px; }
+.load-ahead { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 16px; padding: 12px 16px; margin-top: 12px; }
 .load-ahead-figures { display: grid; gap: 8px; }
 .load-ahead-figures > div { display: flex; flex-direction: column; }
 .load-ahead-figures b { font-size: 18px; }
@@ -3059,3 +3060,9 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
   .plan-grid-day::before { content: attr(data-day); flex: none; width: 36px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
   .plan-chip { max-width: calc(100% - 80px); }
 }
+/* The planner's COROS cards under the account's card in Settings › Data. */
+.integrations .coros-planner-title { margin: 20px 0 0; font-size: 14px; }
+/* The planner's empty library, list and editor: a quiet note, no frame of its own (the card around it is the frame). */
+.plan-empty { margin: 0; padding: 28px 12px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.plan-empty p { margin: 0; }
+.plan-empty .btn { white-space: normal; max-width: 100%; }

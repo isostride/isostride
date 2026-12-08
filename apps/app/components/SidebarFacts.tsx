@@ -8,10 +8,14 @@ import type { RunsIndex } from '@/lib/kernel';
 import { useLocale } from '@/lib/client';
 import { dateText, number, signOf, t, tn } from '@/lib/i18n';
 import { formSeries } from '@/lib/load';
-import { readSettings, today as localToday } from '@/lib/settings';
+import { anchorsOf, planNow, readPlan, recentRuns, todayDay, usualPace } from '@/lib/plan';
+import { readSettings, today as localToday, valuesOn } from '@/lib/settings';
 import { useDataVersion } from './dataVersion';
 
 const short = (iso: string) => dateText(iso, { day: 'numeric', month: 'short' });
+const pad = (n: number) => String(n).padStart(2, '0');
+/** The local day of a run's start, yyyy-mm-dd, as the Log puts it. */
+const dayOf = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 
 /**
  * What fills the side menu (the runner's request of 22 Nov 2026: "menu ... chce je wizualnie
@@ -27,12 +31,13 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
   useEffect(() => {
     let live = true;
     (async () => {
-      const [index, defs, recs, saved, settings] = await Promise.all([
+      const [index, defs, recs, saved, settings, plan] = await Promise.all([
         readJson<RunsIndex>(folder, PATHS.runsIndex),
         readJson<BlockDefinitionsFile>(folder, PATHS.blockDefinitions),
         readJson<{ recommendations: unknown[] }>(folder, RECOMMENDATIONS_PATH),
         readJson<SavedAnalysesFile>(folder, PATHS.analyses),
         readSettings(folder),
+        readPlan(folder),
       ]);
       if (!live) return;
       const runs = [...(index?.runs ?? [])].sort((a, b) => a.startTime.localeCompare(b.startTime));
@@ -43,11 +48,21 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
       // The form today, as the Dashboard and Performance compute it.
       const days = formSeries(runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), settings.performance, localToday());
       const form = days.length ? days[days.length - 1].form : null;
+      // The plans today: how much of the plan running now was run, and the next workout (the runner's "procent ralizacji").
+      const day = todayDay();
+      const recent = recentRuns(runs, day);
+      const anchors = anchorsOf(valuesOn(settings, day), { load: settings.performance.load, sex: settings.performance.sex, runPace: usualPace(recent), runs: recent });
+      const now = planNow(plan, runs.map((r) => ({ id: r.id, day: dayOf(r.startTime), distance: r.distance, duration: r.duration })), anchors, day);
+      const nextDay = now.next ? dateText(`${now.next.day}T12:00:00`, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+      const planFact = now.applied && now.applied.due
+        ? `${t('{pct} % of the plan done', { pct: Math.round((100 * now.applied.run) / now.applied.due) })}${now.next ? ` · ${t('next {day}', { day: nextDay })}` : ''}`
+        : now.next ? t('Next {name}, {day}', { name: now.next.workout.name || t('Workout'), day: nextDay }) : t('Nothing planned');
       onFacts({
         '/dashboard': t('What matters to you'),
         '/': runs.length ? t('{runs} · last {date}', { runs: tn(runs.length, '{n} run', '{n} runs'), date: short(last!.startTime) }) : t('No run yet'),
         '/segments': `${tn(kept, '{n} kept', '{n} kept')}${suggested ? ` · ${tn(suggested, '{n} suggested', '{n} suggested')}` : ''}`,
         '/compare': analyses ? tn(analyses, '{n} saved analysis', '{n} saved analyses') : t('Trends, efforts, A/B'),
+        '/plan': planFact,
         '/performance': form === null ? t('Load, capacity, models') : t('Form {form} today', { form: `${signOf(form)}${number(Math.abs(Math.round(form)))}` }),
         '/settings': t('Data, models, zones'),
       });

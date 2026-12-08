@@ -1462,3 +1462,4 @@ A: (użytkownik) ok popraw ten pasek filtrowania w runs pod wzgledem UX
 A: (użytkownik) wpisywanie dystansu nie dziala dobrze
 A: (użytkownik) poprostu nie wiadomo gdzie wspiac:
 A: (użytkownik) jest ok zrob pusha .... pamietaj o poprawei screesnhotow na stronie
+A: (użytkownik, 8 Dec 2026, a screenshot of a run: 3:55 /km under the figures, avg 3:52 /km in the table and on the chart) dlaczeo mam srednie tempo podane 3:52 a w statystykach 3:55 ?

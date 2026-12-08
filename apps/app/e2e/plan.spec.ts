@@ -12,11 +12,24 @@ test.describe('Training planner', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openWithFolder(page, await fitFiles(6, '2026-11-02'));
     await importAll(page);
+    // The Plan screen: the load and form, then the plans; its library of workouts in Settings › Workouts.
     await nav(page, 'Plan');
     await page.getByRole('heading', { name: 'Plan', exact: true }).waitFor();
     await expect(page.getByRole('region', { name: 'Load, run and planned' })).toBeVisible();
+    await expect(page.getByRole('tablist')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Workout library' }).click();
+    await expect(page.getByRole('tab', { name: 'Workouts' })).toHaveAttribute('aria-selected', 'true');
 
     // An empty library starts from four common workouts.
+    // A new workout not saved is let go by Discard, leaving nothing in the library.
+    await page.getByRole('button', { name: 'New workout' }).click();
+    await expect(page.getByRole('button', { name: 'Delete' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Discard' }).click();
+    await expect(page.getByText('Pick a workout of the library, or make a new one.')).toBeVisible();
+    // The empty library's note stays inside its card, unframed.
+    const shelf = page.getByRole('region', { name: 'Library' });
+    expect(await shelf.evaluate((l) => [...l.querySelectorAll('*')].every((e) => e.getBoundingClientRect().right <= l.getBoundingClientRect().right + 1))).toBe(true);
+    expect(await shelf.locator('.plan-empty').evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('none');
     await page.getByRole('button', { name: 'Add an easy run, a tempo run, intervals and a long run' }).click();
     const library = page.getByRole('region', { name: 'Library' });
     for (const name of ['Easy run', 'Tempo run', 'Intervals 6 × 1 km', 'Long run']) await expect(library).toContainText(name);
@@ -73,7 +86,6 @@ test.describe('Training planner', () => {
 
     // A plan of weeks: the workout on Tuesday of week 1, applied from Monday 30 November.
     await nav(page, 'Plan');
-    await page.getByRole('tab', { name: 'Plans' }).click();
     await page.getByRole('button', { name: 'New plan' }).click();
     const plan = page.getByRole('region', { name: 'Plan', exact: true });
     await plan.getByLabel('Name').fill('Ten weeks to 10K');
@@ -111,12 +123,15 @@ test.describe('Training planner', () => {
     await expect(ahead.getByRole('img', { name: /^Fitness, fatigue and form/ })).toBeVisible();
     await expect(ahead.getByRole('img', { name: /^Fitness, fatigue and form/ })).toContainText('Race day');
 
-    // COROS's tab, no account connected: said, the import not offered.
-    await page.getByRole('tab', { name: 'COROS' }).click();
-    await expect(page.getByText('COROS is not connected:')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Import from COROS' })).toBeDisabled();
+    // The planner with COROS, in Settings › Data under the account, none connected: the import not offered.
+    await expect(page.getByRole('tab', { name: 'COROS' })).toHaveCount(0);
+    await nav(page, 'Settings');
+    const integrations = page.getByRole('region', { name: /^Integrations/ });
+    await expect(integrations.getByRole('region', { name: 'COROS', exact: true })).toContainText('Not connected');
+    const planner = integrations.getByRole('group', { name: 'Workouts and plans with COROS' });
+    await expect(planner.getByRole('button', { name: 'Import from COROS' })).toBeDisabled();
     // The calendar alone imported unless more is chosen.
-    const parts = page.getByRole('group', { name: 'What to import' });
+    const parts = planner.getByRole('group', { name: 'What to import' });
     await expect(parts.getByLabel('The calendar')).toBeChecked();
     await expect(parts.getByLabel('The library')).not.toBeChecked();
 
@@ -126,7 +141,6 @@ test.describe('Training planner', () => {
 
     // On a phone the plan's grid fits the screen: a week a block, its days one under the other.
     await nav(page, 'Plan');
-    await page.getByRole('tab', { name: 'Plans' }).click();
     await page.setViewportSize({ width: 390, height: 844 });
     const grid = page.getByRole('table', { name: 'The plan’s weeks' });
     await expect(grid).toBeVisible();

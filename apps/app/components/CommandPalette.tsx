@@ -110,7 +110,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
         // The seven screens first: with nothing typed, only they show.
         { group: 'Screens', glyph: 'performance', label: msg('Dashboard'), hint: msg('What matters to you, at a glance'), run: go('/dashboard') },
         { group: 'Screens', glyph: 'runs', label: msg('Log'), hint: msg('Calendar and list of your runs and measurements'), run: go('/') },
-        { group: 'Screens', glyph: 'plan', label: msg('Plan'), hint: msg('Workouts, plans and the calendar, with COROS both ways'), run: go('/plan') },
+        { group: 'Screens', glyph: 'plan', label: msg('Plan'), hint: msg('Plans of weeks, their load and the form ahead'), run: go('/plan') },
         { group: 'Screens', glyph: 'block', label: msg('Segments'), hint: msg('Every segment, its efforts, new ones'), run: go('/segments') },
         { group: 'Screens', glyph: 'analysis', label: msg('Compare'), hint: msg('Trends, efforts, A/B and curves'), run: go('/compare') },
         { group: 'Screens', glyph: 'performance', label: msg('Fitness'), hint: msg('The map of the models'), run: go('/performance') },

@@ -1,13 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { notify } from '@/components';
-import { getValue } from '@/lib/client';
-import { COROS_AHEAD_DAYS, COROS_KEY, IMPORT_BACK_DAYS, IMPORT_PARTS, importFromCoros, sendPlanned, sendWorkout, takeTheirs, type CorosConnection, type ImportPart, type PlanConflict } from '@/lib/coros';
+import { COROS_AHEAD_DAYS, IMPORT_BACK_DAYS, IMPORT_PARTS, importFromCoros, sendPlanned, sendWorkout, takeTheirs, type CorosConnection, type ImportPart, type PlanConflict } from '@/lib/coros';
 import { dateText, msg, t, tn } from '@/lib/i18n';
 import { daysBetween, isStructured, todayDay, type PlanFile } from '@/lib/plan';
 import { COROS_STATE_WORDS, corosState, exportText, importText, withCoros } from './corosLink';
+import { usePlanner } from './usePlanner';
 import { SPORT_WORDS, dayText } from './words';
 
 const dayShort = (day: string) => dayText(day, { weekday: 'short', day: 'numeric', month: 'short' });
@@ -17,12 +16,20 @@ const PART_WORDS: Record<ImportPart, string> = { schedule: msg('The calendar'), 
 const PARTS_KEY = 'isostride.corosImportParts';
 
 /**
+ * The planner with COROS, in Settings › Data under the COROS account (the runner's "to przesun do settings - dane"):
+ * the planner's file read here, the connection given by the card above it, so connecting there enables it at once.
+ */
+export function CorosPlanner({ conn }: { conn: CorosConnection | null }) {
+  const planner = usePlanner(null);
+  return planner.file ? <CorosPlan file={planner.file} save={planner.save} demo={planner.demo} conn={conn} /> : null;
+}
+
+/**
  * COROS both ways through its MCP server (the runner's "cce mozliwosc importu i eksprotu ... przez mcp corosa"): the
  * import of its schedule, its library of workouts and its plans, and the export of what is planned here and not on
  * COROS yet, or changed here since; what COROS's tools cannot do (move or remove a workout) said where it matters.
  */
-export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanFile) => Promise<void>; demo: boolean }) {
-  const [conn, setConn] = useState<CorosConnection | null | undefined>(undefined);
+function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanFile) => Promise<void>; demo: boolean; conn: CorosConnection | null }) {
   const [work, setWork] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Set<string> | null>(null);
   /** what the last import found changed here and on COROS, each until the runner chooses */
@@ -36,7 +43,6 @@ export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanF
   };
   const settle = (c: PlanConflict) => setConflicts((cs) => cs.filter((x) => x !== c));
   const today = todayDay();
-  useEffect(() => { getValue<CorosConnection | null>(COROS_KEY).catch(() => null).then((c) => setConn(c ?? null)); }, []);
   // What may go: the planned workouts from today to 90 days on, of a run or a trail run, not of a plan of COROS, not there as they are.
   const days = useMemo(() => file.schedule.filter((p) => p.day >= today && daysBetween(today, p.day) <= COROS_AHEAD_DAYS && isStructured(p.workout.sport) && !p.workout.coros?.planId && corosState(p.workout) !== 'synced'), [file, today]);
   const library = useMemo(() => file.library.filter((w) => isStructured(w.sport) && corosState(w) !== 'synced'), [file]);
@@ -75,7 +81,7 @@ export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanF
   });
 
   return (
-    <div className="plan-coros">
+    <div className="plan-coros" aria-label={t('Workouts and plans with COROS')} role="group">
       <section className={`card plan-coros-card ${off ? 'off' : ''}`} aria-label={t('Import from COROS')}>
         <h3>{t('Import from COROS')}</h3>
         <p className="muted small">{t('Brings your COROS calendar ({back} days back to {ahead} days ahead), your workout library and your plans, each with its steps. What you changed here since is kept as it is here; what COROS no longer has goes.', { back: IMPORT_BACK_DAYS, ahead: COROS_AHEAD_DAYS })}</p>
@@ -86,7 +92,6 @@ export function CorosTab({ file, save, demo }: { file: PlanFile; save: (f: PlanF
           ))}
           <span className="muted small">{t('The library and the plans are read workout by workout: a large library takes a while.')}</span>
         </div>
-        {conn === null && !off && <p className="small">{t('COROS is not connected:')} <Link href="/settings">{t('connect it in Settings, Data')}</Link>.</p>}
         <div className="plan-action-row">
           <button type="button" className="btn primary" disabled={!conn || !!work || !!off || !parts.length} onClick={doImport}>{t('Import from COROS')}</button>
           {file.imported && <span className="muted small">{t('Last imported {when}', { when: dateText(file.imported, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</span>}

@@ -3,7 +3,7 @@ import type { DataFolder } from '@/lib/fs';
 import {
   EMPTY_PLAN, anchorsOf, appliedWithin, applyPlan, complianceOf, copyPlanned, courseProblems, estimate, expand, fromCourse, matchRuns, movePlanned,
   parsePlanFile, readPlan, removePlanned, removePlan, removeWorkout, savePlan, saveWorkout, shareOfHr, startForEnd, sumOf, toCourse, totalsOf, unapplyPlan, updatePlanned, writePlan,
-  hrOfShare, hrSpeedOf, movePlanWorkout, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
+  hrOfShare, hrSpeedOf, planNow, movePlanWorkout, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
   appliedProgress, hrSpeedSeries, loadJump, nextRace,
   type Anchors, type PlanFile, type TrainingPlan, type Workout,
 } from '@/lib/plan';
@@ -282,6 +282,13 @@ describe('The planner’s calendar', () => {
     expect(weeks[0].run).toBe(5000 + estimate(easy, A).metres);
     expect(appliedProgress(f, applied!.id, runs, A, '2026-11-29')).toEqual([]);
     expect(appliedProgress(f, 'none', runs, A, '2026-12-09')).toEqual([]);
+    // Where it stands today, for the side menu: 3 due, 2 run (one short), the next workout tomorrow's easy run.
+    const now = planNow(f, runs, A, '2026-12-09');
+    expect(now.applied).toEqual({ name: '10K', due: 3, run: 2 });
+    expect([now.next?.day, now.next?.workout.name]).toEqual(['2026-12-10', easy.name]);
+    // After the plan's 3 weeks none runs; before it, the next is its first day.
+    expect(planNow(f, runs, A, '2026-12-21')).toEqual({ applied: null, next: null });
+    expect(planNow(f, [], A, '2026-11-20')).toMatchObject({ applied: null, next: { day: '2026-12-01' } });
     // A week 45 % over the mean of the 4 before is a jump; 25 % over is not; without a week of load before, none.
     expect(loadJump([100, 100, 100, 100, 145], 4)).toBeCloseTo(0.45);
     expect(loadJump([100, 100, 100, 100, 125], 4)).toBeNull();

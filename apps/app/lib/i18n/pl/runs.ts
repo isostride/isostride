@@ -281,6 +281,9 @@ export const RUNS: Dictionary = {
   '{n} saved analyses': { one: '{n} zapisana analiza', few: '{n} zapisane analizy', many: '{n} zapisanych analiz', other: '{n} zapisanej analizy' },
   'Trends, efforts, A/B': 'Trendy, wysiłki, A/B',
   'Form {form} today': 'Forma {form} dziś',
+  '{pct} % of the plan done': '{pct} % planu zrobione',
+  'next {day}': 'następny {day}',
+  'Next {name}, {day}': 'Następny: {name}, {day}',
   'Load, capacity, models': 'Obciążenie, możliwości, modele',
   'Data, models, zones': 'Dane, modele, strefy',
   // The import, by itself and on the Data folder screen.

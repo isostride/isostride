@@ -817,7 +817,7 @@
   },
   {
     "id": "13c6ead7-24ff-44db-9b97-7a5f840b73f4",
-    "quote": "jesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nBieg + trail (Rekomendowane)\nUtrata niezapisanych zmian\nTempo przy danym tętnie z Twoich biegów.",
+    "quote": "jesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nBieg + trail (Rekomendowane)\nUtrata niezapisanych zmian\nTempo przy danym tętnie z Twoich biegów.\nkliknalem nowy trening ... nie mam jak go usunac\ntreningi - tworzenie i zadzadzane ... przenies do settings ....",
     "relationType": "derives",
     "sourceId": "a62f3fbb-b422-4207-ad91-2126d0cc888f",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -3362,6 +3362,13 @@
     "relationType": "verifies",
     "sourceId": "166494b3-11bf-4194-977e-60681fc6cdd8",
     "targetId": "fd4d31ab-6d98-4756-914f-954876020b2c"
+  },
+  {
+    "id": "4ff4a170-6607-4d38-a6c2-5d325c632623",
+    "quote": "dlaczeo mam srednie tempo podane",
+    "relationType": "derives",
+    "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "508437e4-89c3-46c9-ade8-a5ee4c3244db",
@@ -6479,6 +6486,13 @@
     "targetId": "2dd6ffe3-1b0d-4558-a192-4f8997234db5"
   },
   {
+    "id": "a2b62d5f-ca57-4f08-8917-12cecf9a87da",
+    "quote": "pusto pod planem ... moze jakies dane - procent ralizacji ? itp?",
+    "relationType": "derives",
+    "sourceId": "ca5872d9-75d4-48c7-a7c7-33c2f1e74e8d",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "a31d6fa1-fcf1-4545-a82a-891c69c7ec4e",
     "quote": "tak samo jak w mapie",
     "relationType": "derives",
@@ -6784,7 +6798,7 @@
   },
   {
     "id": "aa731381-1735-480f-b201-df708db7164e",
-    "quote": "jesli chodzi o planner, to chce mozliwosc importu z coros hub oraz tworzeniw isostryd bezpisrednio\nW obie strony (Rekomendowane)\ncce mozliwosc importu i eksprotu ... przez mcp corosa\nKonflikt z COROS ... pokazać, których treningów to dotyczy, i dać wybór „weź wersję z COROS”.\nProponuję wybór, co importować: kalendarz, bibliotekę albo plany. Domyślnie tylko kalendarz.\ntak ifdz dalej.. sprawdze za godzine",
+    "quote": "jesli chodzi o planner, to chce mozliwosc importu z coros hub oraz tworzeniw isostryd bezpisrednio\nW obie strony (Rekomendowane)\ncce mozliwosc importu i eksprotu ... przez mcp corosa\nKonflikt z COROS ... pokazać, których treningów to dotyczy, i dać wybór „weź wersję z COROS”.\nProponuję wybór, co importować: kalendarz, bibliotekę albo plany. Domyślnie tylko kalendarz.\ntak ifdz dalej.. sprawdze za godzine\nZakładka COROS z Planu",
     "relationType": "derives",
     "sourceId": "021c9117-c5aa-4452-b131-a5bb15b561fa",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -9167,7 +9181,7 @@
   },
   {
     "id": "e6bc2706-5277-4ce9-a205-4bd5fabe4d48",
-    "quote": "Log + ekran Plan (Rekomendowane)\njesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nUtrata niezapisanych zmian ... w planach zapisywać od razu, bez przycisku Zapisz, i to polecam.\nPodwójne nałożenie planu ... Proponuję ostrzeżenie, gdy nowe nałożenie zachodzi na istniejące, z opcją zastąpienia.\nPrognoza formy ... pokazać przewidywaną formę i zmęczenie na dniu startu.\nPrzeciąganie w siatce planu, tak jak w kalendarzu Logu: przeniesienie albo kopia z Alt.\nGotowe treningi w pustej bibliotece.** Na start: spokojny bieg, tempo, interwały i długi bieg.\nPojawiałoby się w powiadomieniu po przeniesieniu treningu, w kalendarzu Logu i w siatce planu.\nSiatka planu na telefonie.\nPlan nakładany „na start” mógłby ją zapamiętać, a prognoza pokazywałaby formę dokładnie na ten dzień, z tapering-iem widocznym na wykresie.\nW zakładce Plany przy nałożonym planie byłoby widać, ile z zaplanowanego zrobiłeś: tydzień po tygodniu, zrobione, krótsze i pominięte, oraz km planowane wobec przebiegniętych.\nGdy zaplanowany tydzień ma o ponad ok. 30 % większe obciążenie niż średnia z ostatnich 4 tygodni, siatka i Log zaznaczałyby go jako ryzykowny.\ntak ifdz dalej.. sprawdze za godzine",
+    "quote": "Log + ekran Plan (Rekomendowane)\njesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nUtrata niezapisanych zmian ... w planach zapisywać od razu, bez przycisku Zapisz, i to polecam.\nPodwójne nałożenie planu ... Proponuję ostrzeżenie, gdy nowe nałożenie zachodzi na istniejące, z opcją zastąpienia.\nPrognoza formy ... pokazać przewidywaną formę i zmęczenie na dniu startu.\nPrzeciąganie w siatce planu, tak jak w kalendarzu Logu: przeniesienie albo kopia z Alt.\nGotowe treningi w pustej bibliotece.** Na start: spokojny bieg, tempo, interwały i długi bieg.\nPojawiałoby się w powiadomieniu po przeniesieniu treningu, w kalendarzu Logu i w siatce planu.\nSiatka planu na telefonie.\nPlan nakładany „na start” mógłby ją zapamiętać, a prognoza pokazywałaby formę dokładnie na ten dzień, z tapering-iem widocznym na wykresie.\nW zakładce Plany przy nałożonym planie byłoby widać, ile z zaplanowanego zrobiłeś: tydzień po tygodniu, zrobione, krótsze i pominięte, oraz km planowane wobec przebiegniętych.\nGdy zaplanowany tydzień ma o ponad ok. 30 % większe obciążenie niż średnia z ostatnich 4 tygodni, siatka i Log zaznaczałyby go jako ryzykowny.\ntak ifdz dalej.. sprawdze za godzine\nprzeprojektuj plan ...wykres z trimpami pokaz w zakladce plan\nusunalem treningi zobacz na ramki",
     "relationType": "derives",
     "sourceId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
