@@ -10,7 +10,7 @@ import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTags
 import { PATHS, readJson, readRunFile, markRunsSeen } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
 import type { FootpodFile, PodBasis } from '@/lib/footpod';
-import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, workLaps, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
+import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, levelledRun, workLaps, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
 import { date, duration, km, pace, time } from '@/lib/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
 import { runMetric, runMetricsOf, secondsInRanges, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
@@ -369,7 +369,7 @@ function RunPage() {
   }, [id]);
 
   useEffect(() => {
-    readRunFile(folder, id).then(setRun).catch(() => setRun(null));
+    readRunFile(folder, id).then((f) => setRun(f && levelledRun(f))).catch(() => setRun(null));
     Promise.all([readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), readJson<FootpodFile>(folder, PATHS.footpod)]).then(([s, idx, pods]) => {
       const row = idx?.runs.find((r) => r.id === id);
       const judged = pods?.runs.find((r) => r.id === id)?.judged;
@@ -577,7 +577,8 @@ function RunPage() {
       case 'distance': return { label, value: distance !== null ? `${km(distance)} ${distanceUnit()}` : '–' };
       case 'moving': return { label, value: duration(moving) };
       case 'time': return { label, value: duration(stats.seconds) };
-      case 'pace': return { label, value: distance && moving ? `${pace(distance / moving)} ${paceUnit()}` : '–' };
+      // A selection's mean pace the chart's, as in the table (lib/blocks rangeStats); the whole run as its watch gives it.
+      case 'pace': return { label, value: part ? of('speed') ?? '–' : distance && moving ? `${pace(distance / moving)} ${paceUnit()}` : '–' };
       case 'heartRate': return { label, value: of('heartRate') ?? '–' };
       case 'maxHeartRate': return { label, value: of('heartRate', 'max') ?? '–' };
       case 'elevation': return { label, value: stats.ascent !== null ? `+${number(Math.round(toElevation(stats.ascent)))} / −${elevationText(stats.descent ?? 0)}` : '–' };

@@ -1,4 +1,4 @@
-import { isPace, secondsPerKm, type RunFile } from '@/lib/kernel';
+import { MAX_SAMPLE_COVER, isPace, secondsPerKm, type RunFile, type Series } from '@/lib/kernel';
 import { blockMetricsOf, efficiencyOf } from './types';
 
 /** A metric of a stretch: any of a block's, and the elevation. */
@@ -9,6 +9,51 @@ export function rangeMetricsOf(run: RunFile): RangeMetric[] {
   const own = blockMetricsOf(Object.keys(run.windows.values));
   // i18n-ignore: a metric's key
   return run.windows.values.altitude ? [...own, 'altitude'] : own;
+}
+
+/** The most a watch's speed field is levelled to its distance: further off, something else is wrong (a pause, a gap). */
+export const SPEED_LEVEL_LIMIT = 0.05;
+
+/**
+ * How much a stretch's speed field is to be scaled to run the distance the watch gives it: that distance over the speed
+ * integrated second by second over [from, to) (each sample up to MAX_SAMPLE_COVER); 1 with no speed or a level further off than
+ * SPEED_LEVEL_LIMIT.
+ */
+function levelOf(run: RunFile, from: number, to: number, distance: number): number {
+  const { t } = run.samples;
+  const speed = run.samples.values.speed;
+  if (!speed || !(distance > 0)) return 1;
+  let integrated = 0;
+  for (let k = 0; k < t.length && t[k] < to; k++) {
+    if (t[k] < from) continue;
+    const dt = Math.min(k + 1 < t.length ? t[k + 1] - t[k] : 1, MAX_SAMPLE_COVER, to - t[k]);
+    integrated += Math.max(0, speed[k] ?? 0) * Math.max(0, dt);
+  }
+  if (!(integrated > 0)) return 1;
+  const level = distance / integrated;
+  return Math.abs(level - 1) <= SPEED_LEVEL_LIMIT ? level : 1;
+}
+
+/** How much a run's speed field is to be scaled to run its own distance, the whole run's (levelOf). */
+export const speedLevel = (run: RunFile): number => levelOf(run, -Infinity, Infinity, run.distance);
+
+/**
+ * A run with its paces (speed, effort pace) levelled to its distance, for the Run screen (the runner's "caly wykres jest powyzej
+ * linii srednia": a COROS PACE 4's speed field ran 0.7–1.4 % over its distance on every lap, so the pace line lay above the mean
+ * pace, the distance over the time, the whole way): each lap to its own distance as the watch gives it, the time no lap covers to
+ * the whole run's, so that the line, its min and max and the mean tell one pace. The run as it is when nothing is to be scaled.
+ */
+export function levelledRun(run: RunFile): RunFile {
+  const whole = speedLevel(run);
+  const laps = run.laps.filter((l) => l.end > l.start).map((l) => ({ from: l.start, to: l.end, level: l.distance > 0 ? levelOf(run, l.start, l.end, l.distance) : whole }));
+  const at = (time: number) => laps.find((l) => time >= l.from && time < l.to)?.level ?? whole;
+  if (whole === 1 && laps.every((l) => l.level === 1)) return run;
+  const scale = (values: Partial<Record<string, Series>>, timeOf: (i: number) => number) => Object.fromEntries(Object.entries(values).map(([m, v]) => [m, isPace(m) && v ? v.map((x, i) => (x === null ? null : x * at(timeOf(i)))) : v]));
+  return {
+    ...run,
+    samples: { ...run.samples, values: scale(run.samples.values, (i) => run.samples.t[i]) as RunFile['samples']['values'] },
+    windows: { ...run.windows, values: scale(run.windows.values, (i) => run.windows.start[i] + WINDOW / 2) as RunFile['windows']['values'] },
+  };
 }
 
 /** Min, avg and max of a metric over a stretch of a run, where its min and max occur, and its trend. */
@@ -209,6 +254,29 @@ export function paceVariationOf(run: RunFile, from: number, to: number, keep: bo
   return Math.sqrt(sp.reduce((a, b) => a + (b - mean) ** 2, 0) / sp.length) / mean;
 }
 
+/**
+ * The seconds of movement in [from, to) from the samples, second by second, as the distance is taken (the runner's "zle liczysz
+ * srednie tempo selection": the 10 s windows whose centre lay in a selection of 1:12 made 1:20 of movement, and its 330 m read
+ * 4:04 /km where the chart showed 3:36–3:40); a sample slower than a walk is a stop, a gap over SAMPLE_GAP a pause. Null with no samples.
+ */
+function movingSeconds(run: RunFile, from: number, to: number): number | null {
+  const { t } = run.samples;
+  const speed = run.samples.values.speed;
+  let total = 0;
+  let any = false;
+  for (let k = 0; k < t.length; k++) {
+    if (t[k] >= to) break;
+    const next = k + 1 < t.length ? t[k + 1] : t[k] + 1;
+    const a = Math.max(t[k], from);
+    const b = Math.min(next, to, t[k] + SAMPLE_GAP);
+    if (b <= a) continue;
+    any = true;
+    if (speed && (speed[k] ?? 0) < STOPPED_SPEED) continue;
+    total += b - a;
+  }
+  return any ? total : null;
+}
+
 /** The cumulative distance at a time: that of the last sample by then, the run's distance past its last sample. */
 function distanceAt(run: RunFile, at: number): number | null {
   const { t, distance } = run.samples;
@@ -284,8 +352,8 @@ export function hrRecovery(run: RunFile, end: number, restEnd: number): number |
  * The statistics of [from, to) s of a run, for the Run screen's selection ("po zaznaczeniu
  * pokazuje mi statystyki metryk w danym zaznaczeniu - min, max, avg"): each metric over the 10 s
  * windows with movement whose centre lies in the stretch, as the statistic of a block is taken;
- * pace in s/km, its min the fastest window, its avg the stretch's distance over its moving time (the
- * whole run's as its watch gives them), not the mean of the paces nor of the speed field.
+ * pace in s/km, its min the fastest window, its avg the windows' mean speed, the line's mean, so that it lies between them
+ * (a whole lap and the whole run their distance over their time, as the watch gives them), not the mean of the paces.
  */
 export function rangeStats(run: RunFile, from: number, to: number, keep: boolean[] | null = null): RangeStats {
   const metrics: Partial<Record<RangeMetric, RangeStat>> = {};
@@ -341,13 +409,14 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
     prevKept = true;
   }
   // By values, the time is that of the windows kept, all of them moving.
-  const movingTime = lap ? lap.duration : moving;
+  const movingTime = lap ? lap.duration : keep ? moving : movingSeconds(run, from, to) ?? Math.min(moving, to - from);
   const distance = lap ? lap.distance : keep ? kept : a !== null && b !== null ? b - a : null;
-  // The mean pace is the distance over the moving time, as the figures beside it and the laps give it (the runner's "dlaczego
-  // mam srednie tempo podane 3:52 a w statystykach 3:55": a watch's speed field can run 1 % off its own distance, so the mean of
-  // the windows' speed read 3:52 where 6.39 km in 25:00 is 3:55); the whole run as its watch gives it.
+  // The mean pace of a selection is the chart's: the mean speed of the windows the line is drawn from, so that it lies between
+  // their min and max (the runner's "moze w selection ... licz srednia z wykresu ?", after "caly wykres jest powyzej linii
+  // srednia": the distance over the moving time read 3:56 against a line of 3:50–3:56). A whole lap and the whole run as the
+  // watch gives them, as the list of laps shows them (the runner's "dlaczeo mam srednie tempo podane 3:52 a w statystykach 3:55").
   const whole = !keep && from <= 0 && to >= (run.samples.t[run.samples.t.length - 1] ?? 0) && run.distance > 0 && run.duration > 0;
-  const meanSpeed = whole ? run.distance / run.duration : distance !== null && distance > 0 && movingTime > 0 ? distance / movingTime : null;
+  const meanSpeed = whole ? run.distance / run.duration : lap ? lap.distance / lap.duration : null;
   if (metrics.speed && meanSpeed !== null) metrics.speed = { ...metrics.speed, avg: secondsPerKm(meanSpeed)! };
   return {
     from, to, seconds: keep ? moving : to - from, moving: movingTime,
