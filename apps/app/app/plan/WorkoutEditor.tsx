@@ -115,7 +115,7 @@ function StepRow({ step, sport, anchors, kinds, onChange, onRemove, onMove, n }:
         {targetsOf(sport).concat(targetsOf(sport).includes(step.target) ? [] : [step.target]).map((x) => <option key={x} value={x}>{t(TARGET_WORDS[x])}</option>)}
       </select>
       {step.target === 'distance' && <span className="range"><TextField label={t('Distance')} value={step.value} show={showDistance} read={readDistance} width={64} onChange={(value) => onChange({ ...step, value })} /><span className="muted small">{distanceUnit()}</span></span>}
-      {step.target === 'time' && <TextField label={t('Time')} value={step.value} show={timeField} read={readTime} width={64} placeholder="mm:ss" onChange={(value) => onChange({ ...step, value })} />} // i18n-ignore: ids, not texts
+      {step.target === 'time' && <TextField label={t('Time')} value={step.value} show={timeField} read={readTime} width={64} placeholder="mm:ss" onChange={(value) => onChange({ ...step, value })} />}{/* i18n-ignore: the format of the time typed, not a text */}
       {step.target === 'climb' && <span className="range"><TextField label={t('Climb')} value={step.value} show={String} read={readInt(1, 9000)} width={60} onChange={(value) => onChange({ ...step, value })} /><span className="muted small">m</span></span>}
       <IntensityFields step={step} sport={sport} anchors={anchors} onChange={(intensity) => onChange(intensity ? { ...step, intensity } : { kind: step.kind, target: step.target, ...(step.value !== undefined ? { value: step.value } : {}) })} />
       <span className="step-actions">
