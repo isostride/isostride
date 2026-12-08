@@ -5,7 +5,7 @@ import { PATHS, markRunsNew, readJson, readManifest, writeManifest, type DataFol
 import type { IndexedRun, RunsIndex } from '@/lib/kernel';
 import { bumpStamp } from './cache';
 import { importRuns, type ImportOptions, type ImportReport } from '@/lib/ingest';
-import { readSettings } from '@/lib/settings';
+import { applyFootPods } from './footpod';
 
 /**
  * The whole import (spec data flow steps 1–5): new FIT files become runs, then the
@@ -13,8 +13,7 @@ import { readSettings } from '@/lib/settings';
  */
 export async function importFolder(folder: DataFolder, opts: ImportOptions = {}): Promise<ImportReport> {
   const before = (await readJson<RunsIndex>(folder, PATHS.runsIndex))?.runs.length ?? 0;
-  // The foot pod's correction as set in Settings (requirement "Foot pod correction in Settings").
-  const report = await importRuns(folder, { podCorrection: (await readSettings(folder)).podCorrection === true, ...opts });
+  const report = await importRuns(folder, opts);
   // The runs added to a folder that held runs before are new to the runner (requirement "New runs
   // marked new"); at the first import every run would be.
   if (before > 0) await markRunsNew(folder, addedRuns(report));
@@ -23,6 +22,8 @@ export async function importFolder(folder: DataFolder, opts: ImportOptions = {})
   // Unless an import before this one was cut off before it joined its runs: that is finished now.
   const pending = (await readManifest(folder))?.joined === false;
   if (report.imported === 0 && before > 0 && !pending) return report;
+  // Each new run's speed and distance as its foot pod says (and the runs judged by the model of the pod's runs).
+  await applyFootPods(folder);
   await joinContext(folder);
   await runBlocks(folder);
   // New runs: what was computed from the runs before is out of date.
@@ -42,12 +43,14 @@ export const addedRuns = (report: ImportReport): string[] => report.outcomes.fla
  */
 export async function refreshContext(folder: DataFolder): Promise<'detected' | 'rejoined'> {
   const before = (await readJson<RunsIndex>(folder, PATHS.runsIndex))?.runs ?? [];
+  // A foot pod added, its factor changed, a run set to another, the correction switched: those runs' files again.
+  const rewritten = await applyFootPods(folder);
   const after = (await joinContext(folder))?.runs ?? [];
-  const detect = needsDetection(await readDefinitions(folder), changedFields(before, after));
+  const detect = rewritten.length > 0 || needsDetection(await readDefinitions(folder), changedFields(before, after));
   if (detect) await runBlocks(folder); else await rejoinInstances(folder);
   // The results kept (derived/cache) read the runs' context but not their notes: a note changed alone
   // leaves them standing (the review of 24 Nov 2026, "tak zrob 1-4").
-  if (contextChanged(before, after)) await bumpStamp(folder);
+  if (rewritten.length || contextChanged(before, after)) await bumpStamp(folder);
   return detect ? 'detected' : 'rejoined'; // i18n-ignore: what was done, for the code
 }
 

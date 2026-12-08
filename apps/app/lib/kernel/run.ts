@@ -60,6 +60,9 @@ export interface RunContext {
   /** true when the shoes come from the run's override, not from the date */
   shoesOverridden: boolean;
   hrSensorId: string | null;
+  /** the foot pod of the run (by its date, or set on the run), the source of its speed and distance; null: the watch's own */
+  footPodId?: string | null;
+  footPod?: string | null;
   /** the device behind the heart rate: the registered sensor worn, or the watch's wrist sensor */
   heartRateSource: string;
   /** the runner's own title of the run */
@@ -136,11 +139,20 @@ export interface RunFile {
   laps: Lap[];
   samples: Samples;
   windows: Windows;
-  /**
-   * The foot pod's correction the run's speed, distance and laps were taken with (lib/footpod): its error at the
-   * run's mean speed (a share, 0.068: the pod 6.8 % too long) and what it was judged by; left out when recorded as is.
-   */
-  podCorrection?: { error: number; basis: 'gps' | 'model' };
+  /** The foot pod's correction the run's speed, distance and laps were taken with (lib/footpod); left out when recorded as is. */
+  podCorrection?: PodCorrection;
+}
+
+/**
+ * A foot pod's correction of a run: the pod (gear id), what its error was judged by (the GPS of the run's straight
+ * stretches, the model of the pod's runs, the runner's calibration factor), the error at the run's mean speed (a share,
+ * 0.068: the pod 6.8 % too long) and the line of the ratio in the speed it was taken with.
+ */
+export interface PodCorrection {
+  podId: string;
+  basis: 'gps' | 'model' | 'manual';
+  error: number;
+  line: { a: number; b: number; vMin: number; vMax: number };
 }
 
 /** A metric's series in a run's samples or windows; all null when the run holds no such metric. */

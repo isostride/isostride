@@ -6,11 +6,24 @@ import { BUILT_IN_KINDS, addKind, newKindId, suggestionsIn, newGearId, readGear,
 import { TAG, isSet, readDefinitions, renameInDefinitions, writeDefinitions } from '@/lib/blocks';
 import { PATHS, readJson } from '@/lib/fs';
 import { EditButton, EditDialog, notify, useConfirm } from '@/components';
-import { locale, msg, number, t, tn } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
+import { distanceText, locale, msg, number, t, tn } from '@/lib/i18n';
+import { median } from '@/lib/stats';
+import type { IndexedRun, RunsIndex } from '@/lib/kernel';
+import type { FootpodFile } from '@/lib/footpod';
+import { writeSettings } from '@/lib/settings';
+import { StrydSuggestion, readFootpod, type FootpodState } from './FootpodCard';
+import { GearDetails } from './GearDetails';
 
 /** The kinds of gear, as keys shown with t(). */
-const TYPE_LABEL: Record<GearType, string> = { shoes: msg('Shoes'), hrSensor: msg('Heart rate sensor') };
+const TYPE_LABEL: Record<GearType, string> = { shoes: msg('Shoes'), hrSensor: msg('Heart rate sensor'), footPod: msg('Foot pod') };
+/** Each kind's mark in the list and its colour on the time line. */
+const TYPE_MARK: Record<GearType, { icon: string; colour: string }> = {
+  shoes: { icon: '👟', colour: 'var(--series-1)' },
+  hrSensor: { icon: '♥', colour: 'var(--err)' },
+  footPod: { icon: '⚡', colour: 'var(--series-2)' },
+};
+/** What a run carries of each kind of gear, compared before and after a save (the runs reassigned). */
+const carried = (r: IndexedRun) => `${r.shoesId}|${r.hrSensorId}|${r.footPodId ?? ''}`;
 
 /**
  * The Gears and Tags tabs of Settings (requirement "Settings in tabs"): the register of shoes and
@@ -32,8 +45,16 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   const [editing, setEditing] = useState<Gear | null>(null);
   const [confirmDialog, confirm] = useConfirm();
 
+  // What each run's foot pod was judged to be off by (derived/footpod.json): shown at the pod, by its calibration field.
+  const [pods, setPods] = useState<FootpodFile | null>(null);
+  // The foot pod's card under the gear (the runner's "moze to przeniesc do sperzetu ... w settings ?"), read before it is
+  // drawn (layout shift 0); a save of the gear running, it waits, then reads what the save wrote.
+  const [pod, setPod] = useState<FootpodState | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
   const load = useCallback(async () => {
     setGear(await readGear(folder));
+    setPods(await readJson<FootpodFile>(folder, PATHS.footpod));
+    setPod(await readFootpod(folder).catch(() => ({ runs: [], pods: [], on: false })));
     setTags(await readRunTags(folder));
     setIndex(await readJson<RunsIndex>(folder, PATHS.runsIndex));
   }, [folder]);
@@ -46,7 +67,8 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   const waiting = useRef(0);
   const inTurn = (work: () => Promise<void>): Promise<void> => {
     waiting.current++;
-    const turn = turns.current.then(work).finally(async () => { if (--waiting.current === 0) await load(); });
+    setSaving(true);
+    const turn = turns.current.then(work).finally(async () => { if (--waiting.current === 0) { await load(); setSaving(false); } });
     turns.current = turn.catch(() => undefined);
     return turn;
   };
@@ -54,11 +76,12 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   const saveGear = (next: Gear[], what: string) => {
     setGear(next);
     return inTurn(async () => {
-      const before = new Map(((await readJson<RunsIndex>(folder, PATHS.runsIndex))?.runs ?? []).map((r) => [r.id, `${r.shoesId}|${r.hrSensorId}`]));
+      const before = new Map(((await readJson<RunsIndex>(folder, PATHS.runsIndex))?.runs ?? []).map((r) => [r.id, carried(r)]));
       await writeGear(folder, next);
       await runInWorker('context', handle);
       const after = await readJson<RunsIndex>(folder, PATHS.runsIndex);
-      const changed = (after?.runs ?? []).filter((r) => before.get(r.id) !== `${r.shoesId}|${r.hrSensorId}`).length;
+      const changed = (after?.runs ?? []).filter((r) => before.get(r.id) !== carried(r)).length;
+      setPods(await readJson<FootpodFile>(folder, PATHS.footpod));
       setSaved(`${what} · ${tn(changed, '{n} run reassigned', '{n} runs reassigned')}`);
     });
   };
@@ -77,10 +100,22 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   const counts = useMemo(() => {
     const c = new Map<string, number>();
     for (const r of index?.runs ?? []) {
-      for (const k of [r.shoesId, r.hrSensorId]) if (k) c.set(k, (c.get(k) ?? 0) + 1);
+      for (const k of [r.shoesId, r.hrSensorId, r.footPodId]) if (k) c.set(k, (c.get(k) ?? 0) + 1);
     }
     return c;
   }, [index]);
+  /** The distance each piece of gear was run with, m: a pair of shoes' mileage at a glance. */
+  const distances = useMemo(() => {
+    const c = new Map<string, number>();
+    for (const r of index?.runs ?? []) {
+      for (const k of [r.shoesId, r.hrSensorId, r.footPodId]) if (k) c.set(k, (c.get(k) ?? 0) + r.distance);
+    }
+    return c;
+  }, [index]);
+  /** the correction of the foot pods' runs as set in the window of a pod, saved with it (a setting of the folder) */
+  const [podOn, setPodOn] = useState(false);
+  /** A piece of gear opened in its one window, from its pencil (the runner's "mam teraz 2 tryby edycji ... bezsensu"). */
+  const open = (g: Gear) => { setEditing({ ...g }); setPodOn(pod?.on ?? false); };
   /** The runs carrying each value of each kind of tag, by "<kind id>:<value>". */
   const tagCounts = useMemo(() => {
     const c = new Map<string, number>();
@@ -90,6 +125,19 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     }
     return c;
   }, [index]);
+
+  /** The factor measured for a pod: 100 over 1 + the median error its runs have by the GPS or the model, to a tenth. */
+  const measuredOf = (id: string): number | null => {
+    const errors = (pods?.runs ?? []).flatMap((r) => {
+      const j = r.judged;
+      if (j?.podId !== id) return [];
+      const e = j.basis === 'manual' ? j.measured : j.basis === 'gps' || j.basis === 'model' ? j.error : null;
+      return e === null || e === undefined ? [] : [e];
+    });
+    const m = median(errors);
+    return m === null ? null : Math.round((100 / (1 + m)) * 10) / 10;
+  };
+  const measuredError = (id: string) => { const f = measuredOf(id); return f === null ? '–' : `${number(Math.round((100 / f - 1) * 1000) / 10)} %`; };
 
   const runs = index?.runs ?? [];
   const first = runs[0]?.startTime.slice(0, 10) ?? '2026-01-01';
@@ -116,7 +164,10 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     const name = editing.name.trim();
     if (!g || !name || !editing.from) return;
     setEditing(null);
-    if (name !== g.name) await renameInRules(g.type === 'shoes' ? 'shoes' : 'heartRateSources', g.name, name);
+    // The correction switched in a pod's window: written before the gear, whose save writes the runs again with it.
+    if (g.type === 'footPod' && podOn !== (pod?.on ?? false)) await writeSettings(folder, { schemaVersion: 1, podCorrection: podOn });
+    // A foot pod is no dimension a rule names: only shoes and heart rate sensors are renamed in the rules.
+    if (name !== g.name && g.type !== 'footPod') await renameInRules(g.type === 'shoes' ? 'shoes' : 'heartRateSources', g.name, name);
     await saveGear(gear.map((x) => (x.id === g.id ? { ...editing, name } : x)), name !== g.name ? t('Renamed {from} to {to}', { from: g.name, to: name }) : t('Updated {name}', { name: g.name }));
   };
   /** A kind's field in the rules: a built-in one's list, one of the runner's under tags. */
@@ -216,22 +267,26 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
           <div key={g.id} className="gear-row">
             <div>
               {/* The name as text, wrapped when long ("nazwa sie nie miesci"). */}
-              <div className="gear-name-row"><span aria-hidden="true">{g.type === 'shoes' ? '👟' : '♥'}</span><span className="gear-name-text">{g.name}</span></div>
-              <div className="muted" style={{ fontSize: 12 }}>{tn(counts.get(g.id) ?? 0, '{n} run', '{n} runs')}</div>
+              {/* The name as text, its kind's mark, its runs and distance; the window opens from the pencil alone (the runner's
+                  "zostaw tylko przycisk edytuj po prawej ... klikniecie na nazwe wylacz"). */}
+              <div className="gear-name-row"><span className="gear-mark" style={{ ['--tone' as string]: TYPE_MARK[g.type].colour }} aria-hidden="true">{TYPE_MARK[g.type].icon}</span><span className="gear-name-text">{g.name}</span></div>
+              <div className="muted gear-sub">{tn(counts.get(g.id) ?? 0, '{n} run', '{n} runs')}{(distances.get(g.id) ?? 0) > 0 && ` · ${distanceText(distances.get(g.id)!, 0)}`}</div>
             </div>
             <div>
               <div style={{ position: 'relative', height: 14, background: 'var(--surface-2)', borderRadius: 7 }}>
-                <div style={{ position: 'absolute', left: `${pos(g.from)}%`, right: `${100 - pos(g.to ?? last)}%`, top: 0, bottom: 0, borderRadius: 7, background: g.type === 'shoes' ? 'var(--series-1)' : 'var(--err)', opacity: 0.85 }} />
+                <div style={{ position: 'absolute', left: `${pos(g.from)}%`, right: `${100 - pos(g.to ?? last)}%`, top: 0, bottom: 0, borderRadius: 7, background: TYPE_MARK[g.type].colour, opacity: 0.85 }} />
               </div>
               <div className="gear-dates">
                 <span className="muted small">{g.to ? t('from {from} to {to}', { from: g.from, to: g.to }) : t('from {from}', { from: g.from })}</span>
                 {g.to === null && <span className="chip">{t('in use')}</span>}
+                {g.type === 'footPod' && <span className="chip" title={t('Your calibration factor; without one, the factor measured against the GPS')}>{g.calibration ? t('calibration {factor}', { factor: number(g.calibration) }) : t('measured {factor}', { factor: measuredOf(g.id) === null ? '–' : number(measuredOf(g.id)!) })}</span>}
                 <span style={{ flex: 1 }} />
-                <EditButton name={g.name} onClick={() => setEditing({ ...g })} />
+                <EditButton name={g.name} onClick={() => open(g)} />
               </div>
             </div>
           </div>
         ))}
+        {pod && !gear.some((g) => g.type === 'footPod') && <StrydSuggestion runs={pod.runs} busy={saving} addPod={(g) => saveGear([...gear, { ...g, id: newGearId() }], t('Added {name}', { name: g.name }))} />}
         <form className="gear-add" aria-label={t('Add gear')} onSubmit={(e) => { e.preventDefault(); add(); }}>
           <input className="input" aria-label={t('Gear name')} placeholder={t('Name, e.g. Shoes A')} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
           <select className="select" aria-label={t('Gear type')} value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as GearType })}>
@@ -245,13 +300,30 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
       {part === 'gear' && editing && (() => {
         const g = gear.find((x) => x.id === editing.id)!;
         return (
-          <EditDialog kind="gear" kindLabel={t(TYPE_LABEL[g.type])} title={g.name} onSave={() => void saveEdit()} onCancel={() => setEditing(null)} onDelete={() => void remove(g)} canSave={!!editing.name.trim() && !!editing.from}>
-            <label className="edit-field">{t('Name')}<input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
-            <span className="edit-hint">{tn(counts.get(g.id) ?? 0, '{n} run by its dates. Runs get the gear in use on their day.', '{n} runs by its dates. Runs get the gear in use on their day.')}</span>
-            <div className="edit-row">
-              <label className="edit-field">{t('In use from')}<input className="input" type="date" value={editing.from} onChange={(e) => setEditing({ ...editing, from: e.target.value })} /></label>
-              <label className="edit-field">{t('To (empty: in use)')}<input className="input" type="date" value={editing.to ?? ''} onChange={(e) => setEditing({ ...editing, to: e.target.value || null })} /></label>
+          <EditDialog kind="gear" wide kindLabel={t(TYPE_LABEL[g.type])} title={g.name} onSave={() => void saveEdit()} onCancel={() => setEditing(null)} onDelete={() => void remove(g)} canSave={!!editing.name.trim() && !!editing.from}>
+            {/* One window for a piece of gear: its fields first, saved with Save, then what is known of it. */}
+            <div className="gear-fields">
+            <label className="edit-field gear-field-name">{t('Name')}<input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
+            <label className="edit-field">{t('In use from')}<input className="input" type="date" value={editing.from} onChange={(e) => setEditing({ ...editing, from: e.target.value })} /></label>
+            <label className="edit-field">{t('To (empty: in use)')}<input className="input" type="date" value={editing.to ?? ''} onChange={(e) => setEditing({ ...editing, to: e.target.value || null })} /></label>
+            {g.type === 'footPod' && (<>
+              <label className="edit-field">{t('Calibration factor')}
+                <input className="input" type="number" min={80} max={120} step={0.1} inputMode="decimal" placeholder={measuredOf(g.id) === null ? '100' : String(measuredOf(g.id))} value={editing.calibration ?? ''}
+                  onChange={(e) => { const v = Number(e.target.value); setEditing({ ...editing, calibration: e.target.value && v >= 80 && v <= 120 ? v : undefined }); }} />
+              </label>
+              <span className="edit-hint">{measuredOf(g.id) === null
+                ? t('As a Stryd takes it: the true distance is the pod’s × factor / 100. Empty: measured against the GPS of its runs.')
+                : t('As a Stryd takes it: the true distance is the pod’s × factor / 100. Empty: measured against the GPS of its runs, now {factor} (the pod {error} too long).', { factor: number(measuredOf(g.id)!), error: measuredError(g.id) })}</span>
+              <label className="gear-switch">
+                <input type="checkbox" className="switch" checked={podOn} onChange={(e) => setPodOn(e.target.checked)} />
+                <span>
+                  <span className="display-name">{t('Correct pace and distance')}</span>
+                  <span className="muted small">{t('Writes every run of a pod with its speed divided by its error at that speed: distance, laps, pace, step length, segments, efficiency and everything read from them follow. Power, cadence, ground contact and the FIT files stay as recorded. Off: the runs as the pod recorded them.')}</span>
+                </span>
+              </label>
+            </>)}
             </div>
+            <GearDetails gear={g} colour={TYPE_MARK[g.type].colour} runs={index?.runs ?? []} pod={pod} busy={saving} />
           </EditDialog>
         );
       })()}

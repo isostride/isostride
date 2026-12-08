@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { straightStretches } from '@/lib/footpod';
 import { PATHS, readJson } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
-import { importFolder, recomputeEverything } from '@/lib/pipeline';
+import { NO_FOOT_POD, dayOf, saveRunTag, writeGear, type Gear } from '@/lib/gear';
+import type { FootpodFile } from '@/lib/footpod';
+import { importFolder, recomputeEverything, refreshContext } from '@/lib/pipeline';
 import { readSettings, writeSettings } from '@/lib/settings';
 import { FILES, makeDataFolder, recordMeasure } from '../support/fixtures';
 
@@ -14,6 +16,9 @@ const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.len
 describe('Foot pod accuracy', () => {
   it('Foot pod run corrected', async () => {
     const folder = await makeDataFolder([FILES.pace4, NO_POD]);
+    // The correction on, but no foot pod in the gear: every run the watch's own (requirement "Foot pod in the gear").
+    await writeSettings(folder, { schemaVersion: 1, podCorrection: true });
+    expect((await readSettings(folder)).podCorrection).toBe(true);
     await importFolder(folder);
     const index = async () => (await readJson<RunsIndex>(folder, PATHS.runsIndex))!.runs;
     const runFile = async (id: string) => (await readJson<RunFile>(folder, PATHS.runFile(id)))!;
@@ -26,14 +31,19 @@ describe('Foot pod accuracy', () => {
     const before = median(straightStretches(rawPod.samples).map((x) => x.ratio)) - 1;
     expect(before).toBeGreaterThan(0.03);
     expect(rawPod.podCorrection).toBeUndefined();
+    const judged = async (id: string) => (await readJson<FootpodFile>(folder, PATHS.footpod))!.runs.find((r) => r.id === id)!.judged;
+    expect((await judged(podId))?.basis).toBe('watch');
 
-    await writeSettings(folder, { schemaVersion: 1, podCorrection: true });
-    expect((await readSettings(folder)).podCorrection).toBe(true);
-    await recomputeEverything(folder);
+    // The Stryd added to the gear on the day of its run: that run corrected, by its GPS, with no rebuild of the folder.
+    const day = dayOf(rawPod.startTime);
+    const stryd: Gear = { id: 'stryd', name: 'Stryd', type: 'footPod', from: day, to: day };
+    await writeGear(folder, [stryd]);
+    await refreshContext(folder);
     const pod = await runFile(podId);
     const plain = await runFile(plainId);
     // The pod's distance, laps and speed shorter and slower by its error, its stretches now as long as the GPS's.
-    expect(pod.podCorrection?.basis).toBe('gps');
+    expect(pod.podCorrection).toMatchObject({ basis: 'gps', podId: 'stryd' });
+    expect((await index()).find((r) => r.id === podId)).toMatchObject({ footPodId: 'stryd', footPod: 'Stryd' });
     expect(Math.abs(rawPod.distance / pod.distance - 1 - pod.podCorrection!.error)).toBeLessThan(0.005);
     const residual = Math.abs(median(straightStretches(pod.samples).map((x) => x.ratio)) - 1);
     await recordMeasure('podResidualPercent', Math.round(residual * 10000) / 100);
@@ -55,10 +65,33 @@ describe('Foot pod accuracy', () => {
     expect(plain.distance).toBe(rawPlain.distance);
     expect(plain.podCorrection).toBeUndefined();
 
-    // Switched off: both as recorded again.
-    await writeSettings(folder, { schemaVersion: 1, podCorrection: false });
+    expect((await judged(plainId))?.basis).toBe('watch');
+    // A rebuild of the folder gives the same.
     await recomputeEverything(folder);
+    expect((await runFile(podId)).distance).toBeCloseTo(pod.distance, 6);
+
+    // The runner's calibration factor on the pod: taken instead of the GPS's, the same at every speed.
+    await writeGear(folder, [{ ...stryd, calibration: 95 }]);
+    await refreshContext(folder);
+    const manual = await runFile(podId);
+    expect(manual.podCorrection).toMatchObject({ basis: 'manual', podId: 'stryd' });
+    expect(manual.distance / rawPod.distance).toBeCloseTo(0.95, 3);
+    expect((await judged(podId))!.measured!).toBeCloseTo(pod.podCorrection!.error, 3);
+
+    // The run set to the watch's own speed (requirement "Speed source of a run"): as recorded.
+    await saveRunTag(folder, podId, { footPodOverride: NO_FOOT_POD });
+    await refreshContext(folder);
+    expect((await runFile(podId)).distance).toBe(rawPod.distance);
+    expect((await index()).find((r) => r.id === podId)!.footPodId).toBeUndefined();
+    await saveRunTag(folder, podId, {});
+    await refreshContext(folder);
+    expect((await runFile(podId)).podCorrection?.basis).toBe('manual');
+
+    // Switched off: as recorded again, with no rebuild.
+    await writeSettings(folder, { schemaVersion: 1, podCorrection: false });
+    await refreshContext(folder);
     expect((await runFile(podId)).distance).toBe(rawPod.distance);
     expect((await runFile(podId)).podCorrection).toBeUndefined();
+    expect((await index()).find((r) => r.id === podId)!.distance).toBe(rawPod.distance);
   });
 });

@@ -3,7 +3,7 @@ import { type RunFile, type RunIndexRow, type RunsIndex, ALGORITHM_VERSION, type
 import { LOAD_SUMMARY_VERSION, formSeries, runLoads, summariesCurrent, summarizeLoad, type LoadSummary, type RunLoad } from '@/lib/load';
 import { MEASURED_KINDS, readSettings, valuesAtOf, valuesOn, type SettingsFile } from '@/lib/settings';
 import { computeDayStates, type DayState } from './dayState';
-import { dayOf, gearOn, readGear, type Gear, readRunTags, type RunTagsFile } from '@/lib/gear';
+import { dayOf, footPodOf, gearOn, readGear, type Gear, readRunTags, type RunTagsFile } from '@/lib/gear';
 
 
 export function contextFor(row: RunIndexRow, gear: Gear[], tags: RunTagsFile, days: Record<string, DayState>, loads: Record<string, RunLoad> = {}, log?: SettingsFile): RunContext {
@@ -14,6 +14,7 @@ export function contextFor(row: RunIndexRow, gear: Gear[], tags: RunTagsFile, da
   const override = tag.shoesOverride ? gear.find((g) => g.id === tag.shoesOverride && g.type === 'shoes') ?? null : null;
   const shoes = override ?? gearOn(gear, 'shoes', day);
   const sensor = gearOn(gear, 'hrSensor', day);
+  const { pod } = footPodOf(gear, tag.footPodOverride, day);
   const ds = days[day];
   return {
     shoesId: shoes?.id ?? null,
@@ -21,6 +22,7 @@ export function contextFor(row: RunIndexRow, gear: Gear[], tags: RunTagsFile, da
     shoesOverridden: override !== null,
     hrSensorId: sensor?.id ?? null,
     heartRateSource: sensor ? sensor.name : `wrist (${row.device})`,
+    ...(pod ? { footPodId: pod.id, footPod: pod.name } : {}),
     title: tag.title ?? null,
     workoutType: tag.workoutType ?? null,
     techniqueCue: tag.techniqueCue ?? null,
@@ -90,7 +92,8 @@ export async function joinContext(folder: DataFolder): Promise<RunsIndex | null>
   const withLoad = index.runs.map((r) => ({ startTime: r.startTime, duration: r.duration, load: loads[r.id]?.load ?? null }));
   const forms = Object.fromEntries(formSeries(withLoad.map((r) => ({ startTime: r.startTime, load: r.load ?? r.duration / 60 })), settings.performance).map((d) => [d.date, Math.round(d.form)]));
   const days = computeDayStates(withLoad, [], forms);
-  index.runs = index.runs.map((r) => ({ ...r, ...contextFor(r, gear, tags, days, loads, settings) }));
+  // The context's fields written only when they hold something go first: a foot pod or tags taken off a run were kept.
+  index.runs = index.runs.map(({ footPodId: _pod, footPod: _name, tags: _tags, measured: _measured, loadEstimated: _estimated, ...r }) => ({ ...r, ...contextFor(r, gear, tags, days, loads, settings) }));
   await writeJson(folder, PATHS.runsIndex, index);
   await writeJson(folder, PATHS.dayState, { algorithmVersion: ALGORITHM_VERSION, days });
   return index;

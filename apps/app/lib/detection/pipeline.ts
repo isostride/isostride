@@ -27,9 +27,9 @@ interface SegmentsFile {
 /** What the detection keeps to do next time only what changed (derived/blocks-cache.json). */
 interface BlocksCache {
   algorithmVersion: number;
-  /** each run's facts for the suggestions, by run id */
+  /** each run's facts for the suggestions, by the run as read (its id and its figures) */
   facts: Record<string, RunFacts>;
-  /** the paces of a run's passes over a suggested route, by `${route}|${run}` */
+  /** the paces of a run's passes over a suggested route, by `${route}|${run as read}` */
   paces: Record<string, number[]>;
   /** the instances of a suggestion a run gives that meet its conditions, by `${suggestion}|${run as detection reads it}` */
   accepted: Record<string, number>;
@@ -54,14 +54,19 @@ function fingerprint(text: string): string {
 
 /** A run as detection reads it: its id and the fields a rule's filter or a suggestion looks at. */
 // The runner's own kinds of tag only when a run has one: the keys of runs without stay as they were.
-const runKey = (r: IndexedRun) => fingerprint(JSON.stringify([r.id, r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps, ...(r.tags ? [r.tags] : []), ...(r.measured ? [r.measured] : [])]));
+/**
+ * A run by its id and its figures: a run's figures change when the foot pod's correction changes (lib/footpod rewrites its
+ * file, its distance with it), and what was kept of the run before is then of another run.
+ */
+const asRead = (r: Pick<IndexedRun, 'id' | 'distance'>) => `${r.id}@${Math.round(r.distance * 10) / 10}`;
+const runKey = (r: IndexedRun) => fingerprint(JSON.stringify([asRead(r), r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps, ...(r.tags ? [r.tags] : []), ...(r.measured ? [r.measured] : [])]));
 /**
  * A run as one block reads it: its id (its figures do not change) and the values of the dimensions the
  * block's filter checks, only those (lib/blocks/dimensions; a suggestion filters by none but a workout
  * type: new shoes leave its counts).
  */
 function runKeyFor(def: BlockDefinition, r: IndexedRun): string {
-  return fingerprint(JSON.stringify([r.id, ...runKeyParts(asRule(def.params, def.tolerances).runs, r)]));
+  return fingerprint(JSON.stringify([asRead(r), ...runKeyParts(asRule(def.params, def.tolerances).runs, r)]));
 }
 
 /** A block as detection reads it: what it selects and how. */
@@ -177,12 +182,12 @@ export async function runBlocks(folder: DataFolder): Promise<BlocksReport> {
       const run = await fileOf(id);
       if (run) detected.set(`${def.id}|${id}`, detectInstances(def, run, row, track));
     }
-    if (!cache.facts[id]) {
+    if (!cache.facts[asRead(row)]) {
       const run = await fileOf(id);
-      if (run) cache.facts[id] = factsOf(run);
+      if (run) cache.facts[asRead(row)] = factsOf(run);
     }
     for (const { seg, route } of routes) {
-      const k = `${route}|${id}`;
+      const k = `${route}|${asRead(row)}`;
       if (cache.paces[k]) continue;
       const run = findPasses(seg.track, track).length ? await fileOf(id) : null;
       cache.paces[k] = run ? passPaces(seg, run, track) : [];
@@ -199,14 +204,14 @@ export async function runBlocks(folder: DataFolder): Promise<BlocksReport> {
   await writeJson(folder, PATHS.blockInstances, { algorithmVersion: ALGORITHM_VERSION, instances } satisfies BlockInstancesFile);
 
   // The suggestions, from each run's facts and the paces of its passes.
-  const facts: RunFacts[] = runIds.flatMap((id) => (cache.facts[id] ? [cache.facts[id]] : []));
+  const facts: RunFacts[] = runIds.flatMap((id) => { const k = asRead(byId.get(id)!); return cache.facts[k] ? [cache.facts[k]] : []; });
   const usedPaces = new Set<string>();
   const usedAccepted = new Set<string>();
   const paces = new Map<RouteSegment, number[]>();
   for (const { seg, route } of routes) {
     const out: number[] = [];
     for (const id of runIds) {
-      const k = `${route}|${id}`;
+      const k = `${route}|${asRead(byId.get(id)!)}`;
       usedPaces.add(k);
       out.push(...cache.paces[k]);
     }
@@ -244,7 +249,7 @@ export async function runBlocks(folder: DataFolder): Promise<BlocksReport> {
   await writeJson(folder, RECOMMENDATIONS_PATH, { algorithmVersion: ALGORITHM_VERSION, recommendations });
 
   // What is kept: the facts of the runs there are, the paces and counts used now.
-  const present = new Set(runIds);
+  const present = new Set(runIds.map((id) => asRead(byId.get(id)!)));
   await writeJson(folder, PATHS.blocksCache, {
     algorithmVersion: ALGORITHM_VERSION,
     facts: Object.fromEntries(Object.entries(cache.facts).filter(([id]) => present.has(id))),

@@ -11,6 +11,8 @@ export interface RunTag {
   extra?: Record<string, string>;
   /** id of the shoes worn instead of the ones assigned by date */
   shoesOverride?: string;
+  /** the foot pod the speed and distance came from instead of the one of the date: its id, or 'none' for the watch's own */
+  footPodOverride?: string;
   note?: string;
 }
 

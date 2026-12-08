@@ -34,7 +34,7 @@ export function EditGlyph({ kind }: { kind: EditKind }) {
  * saved before Save; Enter saves, Esc or a click beside it cancels; the first field takes the focus
  * and Tab stays within the dialog. Deleting asks first: the caller's onDelete does.
  */
-export function EditDialog({ kind, kindLabel, title, children, onSave, onCancel, onDelete, saveLabel, canSave = true }: {
+export function EditDialog({ kind, kindLabel, title, children, onSave, onCancel, onDelete, saveLabel, canSave = true, wide = false }: {
   kind: EditKind;
   /** the kind as read above the name, e.g. "Shoes", "Workout type" */
   kindLabel: string;
@@ -48,6 +48,8 @@ export function EditDialog({ kind, kindLabel, title, children, onSave, onCancel,
   /** the Save button's word, already in the language in use; Save by default */
   saveLabel?: string;
   canSave?: boolean;
+  /** wide, for a thing shown with what is known of it under its fields (a piece of gear) */
+  wide?: boolean;
 }) {
   const box = useRef<HTMLFormElement>(null);
   const cancel = useRef(onCancel);
@@ -67,7 +69,7 @@ export function EditDialog({ kind, kindLabel, title, children, onSave, onCancel,
   }, []);
   return (
     <div className="edit-backdrop" onClick={onCancel}>
-      <form ref={box} tabIndex={-1} className="edit-dialog" role="dialog" aria-modal="true" aria-label={t('Edit {name}', { name: title })}
+      <form ref={box} tabIndex={-1} className={`edit-dialog${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={t('Edit {name}', { name: title })}
         onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (canSave) onSave(); }}>
         <header className="edit-head">
           <EditGlyph kind={kind} />
