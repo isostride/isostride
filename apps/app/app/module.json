@@ -9,15 +9,16 @@
     "lib/coros",
     "lib/curve",
     "lib/dashboard",
-    "lib/format",
     "lib/footpod",
+    "lib/format",
     "lib/fs",
     "lib/gear",
     "lib/i18n",
     "lib/kernel",
     "lib/load",
     "lib/log",
-    "lib/settings"
+    "lib/settings",
+    "lib/stats"
   ],
   "runs": "main"
 }

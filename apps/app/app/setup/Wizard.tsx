@@ -31,7 +31,7 @@ const paceOf = (t: string): number | null | undefined => {
   const m = t.trim().match(/^(\d{1,2}):([0-5]\d)$/);
   return m ? fromPace(Number(m[1]) * 60 + Number(m[2])) : undefined;
 };
-const GEAR_NAME: Record<GearType, string> = { shoes: msg('Shoes'), hrSensor: msg('Heart rate strap') };
+const GEAR_NAME: Record<GearType, string> = { shoes: msg('Shoes'), hrSensor: msg('Heart rate strap'), footPod: msg('Foot pod') };
 /** A day of the gear (yyyy-mm-dd), in the language in use, read as a local day. */
 const day = (d: string) => dateText(`${d}T00:00`, { day: 'numeric', month: 'short', year: 'numeric' });
 /** The model whose name a hint shows, as the load models name it. */

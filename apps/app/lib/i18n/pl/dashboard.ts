@@ -54,12 +54,6 @@ export const DASHBOARD: Dictionary = {
   'Gear name': 'Nazwa sprzętu',
   'Name, e.g. Shoes A': 'Nazwa, np. Buty A',
   'Gear type': 'Rodzaj sprzętu',
-  '{n} runs by its dates. Runs get the gear in use on their day.': {
-    one: '{n} bieg według jego dat. Biegi dostają sprzęt używany w ich dniu.',
-    few: '{n} biegi według jego dat. Biegi dostają sprzęt używany w ich dniu.',
-    many: '{n} biegów według jego dat. Biegi dostają sprzęt używany w ich dniu.',
-    other: '{n} biegu według jego dat. Biegi dostają sprzęt używany w ich dniu.',
-  },
   'To (empty: in use)': 'Do (puste: w użyciu)',
   // Settings › Tags.
   'Delete this tag?': 'Usunąć ten tag?',

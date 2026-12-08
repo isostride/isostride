@@ -9,6 +9,7 @@ import { distanceUnit, elevationText, elevationUnit, msg, number, paceUnit, sign
 import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@/lib/gear';
 import { PATHS, readJson, readRunFile, markRunsSeen } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
+import type { FootpodFile, PodBasis } from '@/lib/footpod';
 import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, workLaps, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
 import { date, duration, km, pace, time } from '@/lib/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
@@ -123,6 +124,8 @@ function RunPage() {
   const [title, setTitle] = useState<string | null>(null);
   /** the run's workout type, technique cue and note, as the index holds them */
   const [tagged, setTagged] = useState<{ workoutType: string | null; techniqueCue: string | null; tags: string[]; note: string | null }>({ workoutType: null, techniqueCue: null, tags: [], note: null });
+  /** what the run's pace and distance come from (requirement "Speed source of a run"): its foot pod, as judged, or the watch */
+  const [source, setSource] = useState<{ pod: string | null; basis: PodBasis; error: number | null } | null>(null);
   /** the tags and the gear, read when the editor of the run's tags opens */
   const [tagEdit, setTagEdit] = useState<{ file: RunTagsFile; gear: Gear[] } | null>(null);
   /** read again after the run's tags are saved */
@@ -367,8 +370,10 @@ function RunPage() {
 
   useEffect(() => {
     readRunFile(folder, id).then(setRun).catch(() => setRun(null));
-    Promise.all([readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex)]).then(([s, idx]) => {
+    Promise.all([readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), readJson<FootpodFile>(folder, PATHS.footpod)]).then(([s, idx, pods]) => {
       const row = idx?.runs.find((r) => r.id === id);
+      const judged = pods?.runs.find((r) => r.id === id)?.judged;
+      setSource(row ? { pod: row.footPod ?? null, basis: judged?.basis ?? (row.footPod ? 'none' : 'watch'), error: judged?.error ?? null } : null);
       // The zones that applied on the run's day (lib/settings/measurements), not those of today.
       setZones(row ? valuesAtOf(s)(row.startTime).zones : s.zones);
       setTitle(row?.title ?? null);
@@ -627,6 +632,7 @@ function RunPage() {
         </div>
         <span className="spacer" />
         <span className="chip">{run.device}</span>
+        {source && <SourceChip source={source} corrected={run.podCorrection?.error ?? null} />}
         <span className="chip">{tn(run.laps.length, '{n} lap', '{n} laps')}</span>
         {run.temperature !== null && <span className="chip">{number(run.temperature)} °C</span>}
         {[...new Set([tagged.workoutType, tagged.techniqueCue, ...tagged.tags].filter(Boolean))].map((tag) => <span key={tag} className="chip run-tag">{tag}</span>)}
@@ -920,4 +926,23 @@ function SideHead({ title, count, open, toggles, controls, onOpen }: { title: st
 /** The mark of a figure that says little here, its reason told on hover and to a screen reader. */
 function FigureWarn({ text }: { text: string }) {
   return <span className="fig-warn" role="img" aria-label={text}>ⓘ</span>;
+}
+
+/** An error as the runner reads it: "+6.8 %", its sign written. */
+const signed = (share: number) => `${share >= 0 ? '+' : '−'}${number(Math.round(Math.abs(share) * 1000) / 10)} %`;
+
+/**
+ * What the run's pace and distance come from, by the watch's name (the runner's "w kadym biegu pokazuj co jest zrodlem
+ * predkosci i dystansu - stryd czy zegarek .... daj mozliwosc nadpisania"): the foot pod with its error and whether it
+ * is corrected, the GPS when the watch took the speed from it, or the watch. A label only (the runner's "usun mozliwosc
+ * klikniecia": Tags and note has its button), where another pod, or none, is set for the run.
+ */
+function SourceChip({ source, corrected }: { source: { pod: string | null; basis: PodBasis; error: number | null }; corrected: number | null }) {
+  const { pod, basis, error } = source;
+  const text = !pod || basis === 'watch' ? t('Pace from the watch')
+    : basis === 'gpsSpeed' ? t('Pace from GPS · {pod} worn', { pod })
+    : corrected !== null ? t('Pace from {pod} · corrected {error}', { pod, error: signed(corrected) })
+    : error !== null ? t('Pace from {pod} · off by {error}, not corrected', { pod, error: signed(error) })
+    : t('Pace from {pod}', { pod });
+  return <span className="chip run-source" title={t('What the pace and distance come from: change it in Tags and note')}>{text}</span>;
 }

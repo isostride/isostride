@@ -1,0 +1,67 @@
+import { correctionOf, corrected, judgeAll, needsRewrite, podRun, type FootpodFile, type PodRun } from '@/lib/footpod';
+import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
+import { dayOf, footPodOf, readGear, readRunTags } from '@/lib/gear';
+import { indexRow, parseFit, runFileOf } from '@/lib/ingest';
+import { ALGORITHM_VERSION, type RunFile, type RunsIndex } from '@/lib/kernel';
+import { buildWindows } from '@/lib/prepare';
+import { readSettings } from '@/lib/settings';
+
+/**
+ * Each run's speed and distance as its foot pod says (requirements "Foot pod judged against GPS", "Foot pod in the
+ * gear", "Speed source of a run"): the pod the gear lists on the run's day, or the one set on the run, judged with
+ * its calibration factor or by the GPS; the run's file written again only where the correction it holds is not the
+ * one it is judged to take (the setting switched, a pod added, its factor changed, the run set to another), from its
+ * FIT file when it held another. The index's rows of those runs follow. The ids of the runs written again.
+ */
+export async function applyFootPods(folder: DataFolder): Promise<string[]> {
+  const file = await readJson<FootpodFile>(folder, PATHS.footpod);
+  const index = await readJson<RunsIndex>(folder, PATHS.runsIndex);
+  if (!file || !index) return [];
+  const [gear, tags, settings] = await Promise.all([readGear(folder), readRunTags(folder), readSettings(folder)]);
+  const runs = await current(folder, file.runs, index);
+  const judged = judgeAll(runs, (r) => footPodOf(gear, tags.tags[r.id]?.footPodOverride, dayOf(r.startTime)));
+  const on = settings.podCorrection === true;
+  const rows = new Map(index.runs.map((r, i) => [r.id, i]));
+  const done: string[] = [];
+  const next: PodRun[] = [];
+  for (const r of runs) {
+    const j = judged.get(r.id)!;
+    const want = on ? correctionOf(j) : null;
+    const seen = { basis: j.basis, podId: j.podId, error: j.error, ...(j.measured !== undefined ? { measured: j.measured } : {}) };
+    if (!needsRewrite(r.applied, want) || !rows.has(r.id)) { next.push({ ...r, judged: seen }); continue; }
+    const k = rows.get(r.id)!;
+    const was = await readJson<RunFile>(folder, PATHS.runFile(r.id));
+    if (!was) { next.push({ ...r, judged: seen }); continue; }
+    // A file corrected before is read again from its FIT file: the correction taken from what was recorded.
+    const raw = was.podCorrection ? runFileOf(parseFit(await folder.readBytes(was.file)), was.file) : was;
+    const c = want ? corrected(raw, want.line) : null;
+    const written: RunFile = c ? { ...raw, ...c, windows: buildWindows(c.samples), podCorrection: want! } : raw;
+    await writeJson(folder, PATHS.runFile(r.id), written);
+    index.runs[k] = { ...index.runs[k], ...indexRow(written) };
+    const { applied: _applied, ...rest } = r;
+    next.push({ ...rest, ...(want ? { applied: want } : {}), judged: seen });
+    done.push(r.id);
+  }
+  if (done.length) await writeJson(folder, PATHS.runsIndex, index);
+  await writeJson(folder, PATHS.footpod, { algorithmVersion: ALGORITHM_VERSION, runs: next } satisfies FootpodFile);
+  return done;
+}
+
+/**
+ * The runs of the folder in derived/footpod.json: one imported before the foot pod was judged on every run (only the
+ * Stryd's were) read from its file once, so a watch's runs with a pod added to the gear later are judged too.
+ */
+async function current(folder: DataFolder, runs: PodRun[], index: RunsIndex): Promise<PodRun[]> {
+  const known = new Map(runs.map((r) => [r.id, r]));
+  const out: PodRun[] = [];
+  for (const row of index.runs) {
+    const had = known.get(row.id);
+    if (had) { out.push(had); continue; }
+    const f = await readJson<RunFile>(folder, PATHS.runFile(row.id));
+    if (!f) continue;
+    // A file holding a correction is judged by what was recorded.
+    const raw = f.podCorrection ? runFileOf(parseFit(await folder.readBytes(f.file)), f.file) : f;
+    out.push({ ...podRun(raw), ...(f.podCorrection ? { applied: f.podCorrection } : {}) });
+  }
+  return out;
+}

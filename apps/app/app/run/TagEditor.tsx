@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { EditDialog } from '@/components';
-import { tagKindsOf, tagValue, withTagValue, type Gear, type RunTag, type RunTagsFile } from '@/lib/gear';
+import { NO_FOOT_POD, tagKindsOf, tagValue, withTagValue, type Gear, type RunTag, type RunTagsFile } from '@/lib/gear';
 import { t } from '@/lib/i18n';
 
 /**
- * What the runner says about one run: its title, the shoes worn when not those of the date, the
+ * What the runner says about one run: its title, the shoes worn when not those of the date, its pace's source, the
  * workout type, the technique cue, the runner's own kinds of tag and a note; on the Runs list and on the Run screen ("dolozenie
  * tagu, notatki jest dostepne tylko z widoku listy runs"), in the app's one editor, a dialog in the
  * middle of the screen (ADR "One way to add, edit and delete"): nothing saved before Save.
@@ -44,6 +44,16 @@ export function TagEditor({ title, tag, gear, dictionary, onSave, onCancel }: {
           {gear.filter((g) => g.type === 'shoes').map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
       </label>
+      {/* The source of the run's pace and distance (the runner's "daj mozliwosc nadpisania"): the pod of the date, another, or none. */}
+      {(gear.some((g) => g.type === 'footPod') || draft.footPodOverride) && (
+        <label className="edit-field">{t('Pace and distance from')}
+          <select className="select" value={draft.footPodOverride ?? ''} onChange={(e) => set('footPodOverride', e.target.value)}>
+            <option value="">{t('As by the date')}</option>
+            {gear.filter((g) => g.type === 'footPod').map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+            <option value={NO_FOOT_POD}>{t('The watch (no foot pod)')}</option>
+          </select>
+        </label>
+      )}
       <label className="edit-field">{t('Note')}<textarea className="input" rows={3} value={draft.note ?? ''} onChange={(e) => set('note', e.target.value)} /></label>
     </EditDialog>
   );

@@ -5,10 +5,13 @@
     "lib/context",
     "lib/demo",
     "lib/detection",
+    "lib/footpod",
     "lib/fs",
+    "lib/gear",
     "lib/i18n",
     "lib/ingest",
     "lib/kernel",
+    "lib/prepare",
     "lib/settings"
   ],
   "runs": "worker"

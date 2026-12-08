@@ -1253,6 +1253,15 @@
     ] },
     { "element": "96a77bac-c304-4b2d-a1c5-44582ecc8c12", "name": "Corrected pod matches the GPS", "tests": [
       "apps/app/tests/integration/footpod.test.ts › Foot pod accuracy › Foot pod run corrected"
+    ] },
+    { "element": "641b5aed-6635-4c5c-84c5-162c3fb87373", "name": "Foot pod tied to the gear", "tests": [
+      "apps/app/tests/unit/footpod.test.ts › Foot pod accuracy › Foot pod tied to the gear"
+    ] },
+    { "element": "049c0809-7948-4177-a75a-994355d2f74a", "name": "Speed source shown and set", "tests": [
+      "apps/app/e2e/footpod.spec.ts › Foot pod accuracy › Foot pod correction switched in Settings"
+    ] },
+    { "element": "1967c672-d7f0-47ea-9dba-c24e20fed16f", "name": "Stryd opened from the gear", "tests": [
+      "apps/app/e2e/footpod.spec.ts › Foot pod accuracy › Foot pod correction switched in Settings"
     ] }
   ]
 }

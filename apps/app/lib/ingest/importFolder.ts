@@ -1,7 +1,7 @@
 import { ALGORITHM_VERSION, KNOWN_METRICS, SCHEMA_VERSION, type MetricInfo, type MetricsFile, type Windows, type Lap, type Samples, type RunFile, type RunIndexRow, type RunsIndex } from '@/lib/kernel';
 import { IMPORT_REASONS, PATHS, importReason, isLastingReason, listFitFiles, readJson, writeJson, type DataFolder, emptyManifest, readManifest, writeManifest, type Manifest } from '@/lib/fs';
 import { buildWindows } from '@/lib/prepare';
-import { corrected, judgeAll, podRun, type FootpodFile, type PodRun } from '@/lib/footpod';
+import { podRun, type FootpodFile } from '@/lib/footpod';
 import { FitImportError, parseFit, runId, type ParsedRun } from './parseFit';
 
 /**
@@ -39,11 +39,6 @@ export interface ImportOptions {
    * reading of it gives): the file is not read and decoded again. Undefined for a file: it is read.
    */
   parsed?: (file: string) => ParsedRun | undefined;
-  /**
-   * The foot pod's speed and distance corrected by its error against the GPS (requirement "Foot pod correction in
-   * Settings"): the runs of a pod not corrected yet are, once every new run is judged.
-   */
-  podCorrection?: boolean;
 }
 
 /**
@@ -119,26 +114,9 @@ export async function importRuns(folder: DataFolder, opts: ImportOptions = {}): 
       } else {
         const id = runId(run.startTime);
         const windows = buildWindows(run.samples);
-        const runFile: RunFile = {
-          schemaVersion: SCHEMA_VERSION,
-          algorithmVersion: ALGORITHM_VERSION,
-          id,
-          startTime: run.startTime,
-          file,
-          device: run.device,
-          distance: run.distance,
-          duration: run.duration,
-          elapsed: run.elapsed,
-          temperature: run.temperature,
-          sources: run.sources,
-          metrics: run.metrics,
-          laps: run.laps,
-          samples: run.samples,
-          windows,
-        };
+        const runFile = runFileOf(run, file, windows);
         await writeJson(folder, PATHS.runFile(id), runFile);
-        const pod = podRun(runFile);
-        if (pod) pods.set(id, pod);
+        pods.set(id, podRun(runFile));
         const row = indexRow(runFile);
         index.runs.push(row);
         keep(run.metrics);
@@ -160,38 +138,33 @@ export async function importRuns(folder: DataFolder, opts: ImportOptions = {}): 
   }
 
   await commit();
-  if (opts.podCorrection && (await correctPods(folder, index, pods))) await commit();
   opts.onProgress?.({ done, total: todo.length, file: '' });
   return report;
 }
 
-/**
- * The runs of a foot pod not corrected yet, corrected (requirement "Foot pod correction in Settings"): each judged
- * among every run of a pod (lib/footpod: by its GPS, or by the model of its watch's runs nearest in time), its
- * speed, distance and laps taken from the corrected speed, its windows and its row of the index again. Once every
- * new run is in, so the model of a run reads them all. Whether any run was corrected.
- */
-async function correctPods(folder: DataFolder, index: RunsIndex, pods: Map<string, PodRun>): Promise<boolean> {
-  const todo = [...pods.values()].filter((p) => !p.corrected);
-  if (!todo.length) return false;
-  const judged = judgeAll([...pods.values()]);
-  const rows = new Map(index.runs.map((r, i) => [r.id, i]));
-  for (const p of todo) {
-    const j = judged.get(p.id)!;
-    const file = await readJson<RunFile>(folder, PATHS.runFile(p.id));
-    // Nothing to judge by, or the speed from the GPS: as recorded.
-    if (!file || !j.line || j.basis === 'none' || j.basis === 'gpsSpeed' || j.error === null) { pods.set(p.id, { ...p, corrected: true }); continue; }
-    const c = corrected(file, j.line);
-    const next: RunFile = { ...file, ...c, windows: buildWindows(c.samples), podCorrection: { error: j.error, basis: j.basis } };
-    await writeJson(folder, PATHS.runFile(p.id), next);
-    const k = rows.get(p.id);
-    if (k !== undefined) index.runs[k] = { ...index.runs[k], ...indexRow(next) };
-    pods.set(p.id, { ...p, corrected: true });
-  }
-  return true;
+/** A run's file as its FIT file gives it, recorded as is (the foot pod's correction, lib/pipeline applyFootPods, comes after). */
+export function runFileOf(run: ParsedRun, file: string, windows: Windows = buildWindows(run.samples)): RunFile {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    algorithmVersion: ALGORITHM_VERSION,
+    id: runId(run.startTime),
+    startTime: run.startTime,
+    file,
+    device: run.device,
+    distance: run.distance,
+    duration: run.duration,
+    elapsed: run.elapsed,
+    temperature: run.temperature,
+    sources: run.sources,
+    metrics: run.metrics,
+    laps: run.laps,
+    samples: run.samples,
+    windows,
+  };
 }
 
-function indexRow(r: RunFile): RunIndexRow {
+/** A run's row of the index, from its file. */
+export function indexRow(r: RunFile): RunIndexRow {
   const hr = (r.samples.values.heartRate ?? []).filter((v): v is number => v !== null);
   return {
     id: r.id,

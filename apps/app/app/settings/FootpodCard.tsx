@@ -3,99 +3,119 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOpenFolder } from '@/lib/client';
-import { judgeAll, watchSummary, type FootpodFile, type PodRun } from '@/lib/footpod';
+import { podSummary, strydDays, type FootpodFile, type PodBasis, type PodJudgement, type PodRun } from '@/lib/footpod';
 import { PATHS, readJson } from '@/lib/fs';
-import { dateText, number, t } from '@/lib/i18n';
-import { readSettings, writeSettings } from '@/lib/settings';
+import { readGear, type Gear } from '@/lib/gear';
+import { dateText, number, t, tn } from '@/lib/i18n';
+import { readSettings } from '@/lib/settings';
 
-/** What the card shows: every run of a pod, and whether the correction is on. */
-export interface FootpodState { runs: PodRun[]; on: boolean }
+/** What the card shows: every run as its foot pod was judged, the pods of the gear, whether the correction is on. */
+export interface FootpodState { runs: PodRun[]; pods: Gear[]; on: boolean }
 
-/** The runs of a pod (derived/footpod.json) and the correction's setting, read before the Data tab is drawn (layout shift 0). */
+/** The runs (derived/footpod.json), the gear's pods and the correction's setting, read before the Gears tab draws the card (layout shift 0). */
 export async function readFootpod(folder: Parameters<typeof readSettings>[0]): Promise<FootpodState> {
-  const [file, settings] = await Promise.all([readJson<FootpodFile>(folder, PATHS.footpod), readSettings(folder)]);
-  return { runs: file?.runs ?? [], on: settings.podCorrection === true };
+  const [file, settings, gear] = await Promise.all([readJson<FootpodFile>(folder, PATHS.footpod), readSettings(folder), readGear(folder)]);
+  return { runs: file?.runs ?? [], pods: gear.filter((g) => g.type === 'footPod'), on: settings.podCorrection === true };
 }
 
 /** An error as the runner reads it: "+6.8 %", a share to a tenth of a percent, its sign written. */
-const percent = (share: number | null) => (share === null ? '–' : `${share >= 0 ? '+' : '−'}${number(Math.round(Math.abs(share) * 1000) / 10)} %`);
+export const percent = (share: number | null) => (share === null ? '–' : `${share >= 0 ? '+' : '−'}${number(Math.round(Math.abs(share) * 1000) / 10)} %`);
+
+/** What a run's speed was judged by, as the runner reads it. */
+export const basisText = (b: PodBasis): string =>
+  b === 'gps' ? t('the GPS') : b === 'model' ? t('the model') : b === 'manual' ? t('your calibration') : b === 'gpsSpeed' ? t('speed from GPS, not corrected') : b === 'watch' ? t('the watch, no pod') : '–';
+
+/** Whether a run's file holds the correction it is judged to take, by what the pipeline wrote. */
+const waiting = (r: PodRun, on: boolean) => {
+  const wants = on && !!r.judged && (r.judged.basis === 'gps' || r.judged.basis === 'model' || r.judged.basis === 'manual');
+  return wants !== !!r.applied || (wants && r.applied?.podId !== r.judged?.podId);
+};
 
 /**
- * The foot pod's accuracy (need "Foot pod accuracy": "okazuje sie ze stryd zawyza a z niego mam predkosc, dystans i
- * inne metryki ... algorytm ktory ocenia dokladnosc stryda w kontkesicie kazdego biegu i daje mozliwosc w settings
- * aby przeliczac wszystkie metryki"): each watch's pod judged against the GPS of its runs' straight stretches
- * (lib/footpod), each run with its error and its basis, and the switch that rebuilds every run with the pod's speed
- * and distance corrected (requirement "Foot pod correction in Settings").
+ * A foot pod's accuracy, in its window opened from the gear (need "Foot pod accuracy": "okazuje sie ze stryd zawyza a z
+ * niego mam predkosc, dystans i inne metryki ... algorytm ktory ocenia dokladnosc stryda w kontkesicie kazdego biegu i
+ * daje mozliwosc w settings aby przeliczac wszystkie metryki"; "gdy klikne na stryd pojawia sie" it): the pod with each
+ * watch judged against the GPS of its runs' straight stretches (lib/footpod), or by the runner's calibration factor; each
+ * run with its error and basis, and whether it is corrected (the switch is among the pod's fields: requirement "Foot pod
+ * correction in Settings").
  */
-export function FootpodCard({ initial, busy, rebuild }: { initial: FootpodState; busy: boolean; rebuild: (podCorrection: boolean) => Promise<void> }) {
+export function FootpodCard({ initial, busy, podId }: { initial: FootpodState; busy: boolean; podId: string }) {
   const { folder } = useOpenFolder();
-  const [runs, setRuns] = useState<PodRun[]>(initial.runs);
-  const [on, setOn] = useState(initial.on);
-  // Read again when a job ends (a rebuild, an import): the screen drew it whole at first, from what the tab read.
-  const read = useCallback(async () => {
-    const now = await readFootpod(folder);
-    setRuns(now.runs);
-    setOn(now.on);
-  }, [folder]);
+  const [state, setState] = useState<FootpodState>(initial);
+  const read = useCallback(async () => setState(await readFootpod(folder)), [folder]);
+  // Read again when a save of the gear ends: the window drew it whole at first, from what the tab read.
   useEffect(() => { if (!busy) read().catch(() => undefined); }, [read, busy]);
-  const judged = useMemo(() => judgeAll(runs), [runs]);
-  const watches = useMemo(() => watchSummary(runs, judged), [runs, judged]);
-  const corrected = runs.some((r) => r.corrected);
+  const { pods, on } = state;
+  const runs = useMemo(() => state.runs.filter((r) => r.judged?.podId === podId), [state.runs, podId]);
+  const judged = useMemo(() => new Map(runs.map((r): [string, PodJudgement] => [r.id, { ...(r.judged ?? { basis: 'none', podId: null, error: null }), line: null }])), [runs]);
+  const summary = useMemo(() => podSummary(runs, judged), [runs, judged]);
+  const pending = runs.filter((r) => waiting(r, on)).length;
+  const factor = pods.find((p) => p.id === podId)?.calibration;
+  const [shown, setShown] = useState(10);
 
-  const toggle = async (next: boolean) => {
-    setOn(next);
-    await writeSettings(folder, { schemaVersion: 1, podCorrection: next });
-    await rebuild(next);
-  };
 
   return (
-    <section className="card display-card footpod-card" aria-label={t('Foot pod')}>
-      <div className="settings-head">
-        <div>
-          <h2>{t('Foot pod')}</h2>
-          <p className="muted small">{t('A foot pod (a Stryd) gives the watch its pace and distance. Each run of a pod is checked against its GPS on straight stretches, where the GPS line is the distance run; a run with too few is judged by the runs of the same watch nearest in time.')}</p>
-        </div>
-      </div>
-      {runs.length === 0 ? (
-        <p className="muted small">{t('No run of a foot pod in this folder: its runs hold no metric only a Stryd gives (form power, air power).')}</p>
+    <div className="footpod-panel">
+      <p className="muted small">{t('Each run is checked against the GPS on straight stretches, where the GPS line is the distance run; a run with too few is judged by the pod’s runs nearest in time. A calibration factor set on the pod is taken instead.')}</p>
+      {factor !== undefined && <p className="banner footpod-factor">{t('Your calibration factor {factor} is used for its runs; the GPS measures the error below.', { factor: number(factor) })}</p>}
+      {summary.length === 0 ? (
+        <p className="muted small">{t('No run falls on the days of your foot pod.')}</p>
       ) : (<>
-        <div className="table-scroll" tabIndex={0} role="region" aria-label={t('Foot pod of each watch')}>
-        <table className="data footpod-watches">
-          <thead><tr><th>{t('Watch')}</th><th className="num">{t('Runs')}</th><th className="num" title={t('The pod’s distance over the GPS’s, the median of the runs: + too long')}>{t('Error')}</th><th className="num">{t('By the GPS')}</th><th className="num">{t('By the model')}</th><th className="num" title={t('Runs whose watch took the speed from the GPS: nothing to correct')}>{t('Speed from GPS')}</th></tr></thead>
-          <tbody>{watches.map((w) => (
-            <tr key={w.device}><td className="strong">{w.device}</td><td className="num">{number(w.runs)}</td><td className="num strong">{percent(w.error)}</td><td className="num">{number(w.gps)}</td><td className="num">{number(w.model)}</td><td className="num">{number(w.gpsSpeed)}</td></tr>
-          ))}</tbody>
-        </table>
+        <div className="footpod-watch-cards">
+          {summary.map((w) => (
+            <div key={w.device} className="footpod-watch">
+              <div className="footpod-watch-head"><b>{w.device}</b><span className="muted small">{tn(w.runs, '{n} run', '{n} runs')}</span></div>
+              <div className="footpod-error" title={t('The pod’s distance over the GPS’s, the median of the runs: + too long')}>{percent(w.error)}</div>
+              <div className="muted small">{w.error === null ? t('nothing to judge by') : w.error >= 0 ? t('too long against the GPS') : t('too short against the GPS')}</div>
+              <dl className="footpod-bases">
+                <div><dt>{t('By the GPS')}</dt><dd>{number(w.gps)}</dd></div>
+                <div><dt>{t('By the model')}</dt><dd>{number(w.model)}</dd></div>
+                {w.manual > 0 && <div><dt>{t('By your calibration')}</dt><dd>{number(w.manual)}</dd></div>}
+                {w.gpsSpeed > 0 && <div title={t('Runs whose watch took the speed from the GPS: nothing to correct')}><dt>{t('Speed from GPS')}</dt><dd>{number(w.gpsSpeed)}</dd></div>}
+              </dl>
+            </div>
+          ))}
         </div>
-        <div className="display-row">
-          <label htmlFor="pod-correction">
-            <div className="display-name">{t('Correct pace and distance')}</div>
-            <div className="muted small">{t('Rebuilds every run of a pod with its speed divided by its error at that speed: distance, laps, pace, step length, segments, efficiency and everything read from them follow. Power, cadence, ground contact and the FIT files stay as recorded. Off: the runs as the pod recorded them.')}</div>
-          </label>
-          <input id="pod-correction" type="checkbox" className="switch" checked={on} disabled={busy} onChange={(e) => { toggle(e.target.checked).catch(() => undefined); }} />
-        </div>
-        {on && !corrected && !busy && <p className="banner warn">{t('Not applied yet: the runs are rebuilt with the correction.')}</p>}
+        {pending > 0 && !busy && <p className="banner warn">{tn(pending, 'Not applied yet to {n} run.', 'Not applied yet to {n} runs.')}</p>}
         <details className="footpod-runs">
           <summary>{t('Each run ({n})', { n: number(runs.length) })}</summary>
           <div className="table-scroll" tabIndex={0} role="region" aria-label={t('Foot pod of each run')}>
           <table className="data">
-            <thead><tr><th>{t('Run')}</th><th className="num" title={t('At the run’s mean pace')}>{t('Error')}</th><th>{t('Judged by')}</th><th className="num" title={t('Straight GPS stretches of 30 s the run’s error rests on')}>{t('Stretches')}</th><th className="num" title={t('How far the stretches lie from the run’s line, the median')}>{t('Spread')}</th></tr></thead>
-            <tbody>{[...runs].reverse().map((r) => {
-              const j = judged.get(r.id)!;
-              return (
-                <tr key={r.id}>
-                  <td><Link href={`/run?id=${r.id}`}>{dateText(r.startTime, { day: 'numeric', month: 'short', year: 'numeric' })}</Link> <span className="muted small">{r.device}</span></td>
-                  <td className="num strong">{percent(j.error)}</td>
-                  <td>{j.basis === 'gps' ? t('the GPS') : j.basis === 'model' ? t('the model') : j.basis === 'gpsSpeed' ? t('speed from GPS, not corrected') : '–'}</td>
-                  <td className="num">{number(r.stretches)}</td>
-                  <td className="num">{r.spread === null ? '–' : `±${number(Math.round(r.spread * 1000) / 10)} %`}</td>
-                </tr>
-              );
-            })}</tbody>
+            <thead><tr><th>{t('Run')}</th><th className="num" title={t('At the run’s mean pace')}>{t('Error')}</th><th>{t('Judged by')}</th><th className="num" title={t('Straight GPS stretches of 30 s the run’s error rests on')}>{t('Stretches')}</th><th className="num" title={t('How far the stretches lie from the run’s line, the median')}>{t('Spread')}</th><th>{t('Corrected')}</th></tr></thead>
+            <tbody>{[...runs].reverse().slice(0, shown).map((r) => (
+              <tr key={r.id}>
+                <td><Link href={`/run?id=${r.id}`}>{dateText(r.startTime, { day: 'numeric', month: 'short', year: 'numeric' })}</Link> <span className="muted small">{r.device}</span></td>
+                <td className="num strong">{percent(r.judged!.error)}</td>
+                <td>{basisText(r.judged!.basis)}</td>
+                <td className="num">{number(r.stretches)}</td>
+                <td className="num">{r.spread === null ? '–' : `±${number(Math.round(r.spread * 1000) / 10)} %`}</td>
+                <td>{r.applied ? t('yes') : t('no')}</td>
+              </tr>
+            ))}</tbody>
           </table>
           </div>
+          {runs.length > shown && <button type="button" className="btn sm footpod-more" onClick={() => setShown(shown + 30)}>{t('Show more')}</button>}
         </details>
       </>)}
-    </section>
+    </div>
+  );
+}
+
+/**
+ * A folder whose runs hold a Stryd's metrics and whose gear lists no foot pod is offered one, over the days of those runs,
+ * in use when the last run holds them (requirement "Foot pod in the gear": "doloz styda do listy sprzetu").
+ */
+export function StrydSuggestion({ runs, busy, addPod }: { runs: PodRun[]; busy: boolean; addPod: (pod: Omit<Gear, 'id'>) => Promise<void> }) {
+  const stryd = useMemo(() => strydDays(runs), [runs]);
+  if (!stryd) return null;
+  const lastRun = runs.reduce((m, r) => (r.startTime > m ? r.startTime : m), '');
+  const day = (iso: string) => iso.slice(0, 10);
+  const shown = (iso: string) => dateText(iso, { day: 'numeric', month: 'short', year: 'numeric' });
+  return (
+    <div className="banner footpod-suggest" role="status">
+      <span aria-hidden="true" className="footpod-suggest-mark">⚡</span>
+      <span>{t('Your runs from {from} to {to} hold metrics only a Stryd gives (form power, air power). Add it to your gear: its runs are judged against the GPS and can be corrected.', { from: shown(stryd.from), to: shown(stryd.to) })}</span>
+      <button type="button" className="btn primary sm" disabled={busy} onClick={() => void addPod({ name: 'Stryd', type: 'footPod', from: day(stryd.from), to: day(stryd.to) === day(lastRun) ? null : day(stryd.to) })}>{t('Add Stryd to gear')}</button>
+    </div>
   );
 }

@@ -204,6 +204,12 @@
     "targetId": "2a60339a-0a2c-4da8-b12e-4227eba8f4d1"
   },
   {
+    "id": "073620cf-a69c-44e2-b4fc-71feb29ee094",
+    "relationType": "satisfies",
+    "sourceId": "56760cbc-efdb-4b29-a8d7-8d31e99d6377",
+    "targetId": "06719659-4703-4b1f-870b-4190febe62f2"
+  },
+  {
     "id": "073d6213-ee6e-4c9f-8982-bfb5fda53f76",
     "quote": "Auto + ręcznie (Recommended)",
     "relationType": "derives",
@@ -2124,6 +2130,13 @@
     "targetId": "7ea29ed1-8e85-4bfd-b5e9-b7a97f80fdd6"
   },
   {
+    "id": "321b7780-be89-45b5-980f-2ff15f1d7026",
+    "quote": "musi byc to powiazane ze sprzetem\nLiczona + ręczna (Rekomendowane)",
+    "relationType": "derives",
+    "sourceId": "1816d998-5225-4744-b25c-3d99e28a52d0",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
+  },
+  {
     "id": "321c5d5c-162d-4144-99dd-139150f72a07",
     "quote": "chce miec wlasny w aplkacji",
     "relationType": "derives",
@@ -2274,6 +2287,12 @@
     "relationType": "derives",
     "sourceId": "24eaa0d4-dbf7-4b7c-8229-ad197ea5829e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "371415da-4850-4b04-ac4b-aa253097f499",
+    "relationType": "verifies",
+    "sourceId": "049c0809-7948-4177-a75a-994355d2f74a",
+    "targetId": "06719659-4703-4b1f-870b-4190febe62f2"
   },
   {
     "id": "3725d08d-6057-49df-a157-8f7f3590678d",
@@ -3264,6 +3283,13 @@
     "targetId": "50f43965-aa7d-4a46-b639-0ce52c2bfa4d"
   },
   {
+    "id": "4fac3bc7-361d-419e-a05d-c17f6d150585",
+    "quote": "w kadym biegu pokazuj co jest zrodlem predkosci i dystansu - stryd czy zegarek .... daj mozliwosc nadpisania",
+    "relationType": "derives",
+    "sourceId": "06719659-4703-4b1f-870b-4190febe62f2",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
+  },
+  {
     "id": "4fb7e831-c6c7-470d-a455-5971ed10570d",
     "relationType": "verifies",
     "sourceId": "166494b3-11bf-4194-977e-60681fc6cdd8",
@@ -3362,6 +3388,12 @@
     "relationType": "satisfies",
     "sourceId": "49354ed3-2ed2-4462-b304-0688c5ddb16c",
     "targetId": "5b873d31-96b4-406a-8f53-503bb1466f42"
+  },
+  {
+    "id": "5477fbd0-7d7a-41e1-ab3b-8e371d43e255",
+    "relationType": "verifies",
+    "sourceId": "1967c672-d7f0-47ea-9dba-c24e20fed16f",
+    "targetId": "a5bf8f78-aab7-4b71-a287-27998a9beed6"
   },
   {
     "id": "54ad1de7-1ba1-44ed-8125-3dd8def0a342",
@@ -3466,6 +3498,13 @@
     "relationType": "verifies",
     "sourceId": "7d2e2918-4834-4f0a-b59b-c68d630cf02d",
     "targetId": "06b9896e-33c2-4668-b6eb-3f0115d9ceea"
+  },
+  {
+    "id": "5779d66d-efee-4d82-b980-4ba6e90b7a5c",
+    "quote": "wlasnie .... doloz styda do listy sprzetu\nnie chce aby ta kalibracja byla hardcoded\nmusi byc to powiazane ze sprzetem\nLiczona + ręczna (Rekomendowane)\nZe sprzętu + wykrycie GPS (Rekomendowane)",
+    "relationType": "derives",
+    "sourceId": "d576e618-27ef-4105-8583-640c5203683b",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "577ed679-8a9d-49cb-a7ee-e3a166532a8c",
@@ -4158,6 +4197,12 @@
     "targetId": "f266c9f7-6a1e-4cb1-85d6-66de049e38e4"
   },
   {
+    "id": "6a39b959-a4bd-4c91-bab4-924365c41f5c",
+    "relationType": "verifies",
+    "sourceId": "641b5aed-6635-4c5c-84c5-162c3fb87373",
+    "targetId": "d576e618-27ef-4105-8583-640c5203683b"
+  },
+  {
     "id": "6a869d6c-8f33-47a7-a73f-f0624d4f6b5a",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -4707,6 +4752,13 @@
     "relationType": "illustrates",
     "sourceId": "8b8003c2-e262-4787-95d6-4576f080cdf3",
     "targetId": "4f0590be-3281-4ba8-88ac-ec3d079f0825"
+  },
+  {
+    "id": "793fb231-8249-4b69-9efd-42bccaad0f55",
+    "quote": "moze to przeniesc do sperzetu ... w settings ?",
+    "relationType": "derives",
+    "sourceId": "2ee3504e-ad1a-42f2-98f9-985b99467d46",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "7960d79a-5b3b-4fee-af16-ce50d1706b48",
@@ -5922,6 +5974,12 @@
     "relationType": "satisfies",
     "sourceId": "a694fdc9-58ad-462b-a996-c49812b6da79",
     "targetId": "c5829292-1066-494a-9c63-78abe795aa96"
+  },
+  {
+    "id": "972de168-f769-443e-bd00-edbbba159727",
+    "relationType": "satisfies",
+    "sourceId": "56760cbc-efdb-4b29-a8d7-8d31e99d6377",
+    "targetId": "d576e618-27ef-4105-8583-640c5203683b"
   },
   {
     "id": "975d41b6-333d-4441-a337-11610887f19f",
@@ -7903,6 +7961,12 @@
     "targetId": "fd48b0b8-a45e-4495-85f3-4ee021203ffe"
   },
   {
+    "id": "cbe16432-5f51-4038-a7fb-004db413cf99",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "a5bf8f78-aab7-4b71-a287-27998a9beed6"
+  },
+  {
     "id": "cbe8103c-b50a-4e6d-b65b-363ee1d996de",
     "relationType": "illustrates",
     "sourceId": "c6d5b5bc-63e5-4e1d-b3e0-9f4b74617881",
@@ -8231,6 +8295,12 @@
     "targetId": "9643fda7-9e5f-487d-8b69-93dd16db3783"
   },
   {
+    "id": "d2fc0d1d-3005-4bd7-8349-f88200a66c9e",
+    "relationType": "verifies",
+    "sourceId": "9ec40e0e-0d75-463b-9ae7-40d4255c1703",
+    "targetId": "d576e618-27ef-4105-8583-640c5203683b"
+  },
+  {
     "id": "d34370e6-86bf-4327-91dd-efba8cdb9cc1",
     "relationType": "performed-by",
     "sourceId": "689619c1-5a81-4101-820e-2b97bbea2fbe",
@@ -8424,6 +8494,13 @@
     "relationType": "verifies",
     "sourceId": "ac4e19ef-393e-42f4-99a7-9cc6e15c0b0f",
     "targetId": "7379e576-1802-487b-bc76-a9d745b2e2bd"
+  },
+  {
+    "id": "d815d283-604d-45dc-bbfb-2a11b31bc4de",
+    "quote": "ok w sprzecie chce miec mozliwosc klikniacia na sperzecie i zobaczenia w popupie roznych danych zwiaznych ... wtedy\ngdy klikne na stryd pojawia sie \n\n\n\ngdy klikne na but pojawia sie przebieg\nma byc ladne od strony UX\nmam teraz 2 tryby edycji ... przyciskiem pop prawej i klknieciem na nazwe ... ebzsensu\nzostaw tylko przyccsk edytuj po prawej ... klikniecie na nazwe wyglacz",
+    "relationType": "derives",
+    "sourceId": "a5bf8f78-aab7-4b71-a287-27998a9beed6",
+    "targetId": "308d4f8f-16dc-4549-9368-e121151acaee"
   },
   {
     "id": "d81d1d5f-5152-4a36-85d9-ade04aaa7c6c",
@@ -9743,6 +9820,13 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "b4b221e2-9bf4-4166-b055-d255f8e0b444"
+  },
+  {
+    "id": "f90b2b16-2ec1-46ce-b83c-68acc2e23b2c",
+    "quote": "klikniecie na \notwircie tagi i notatka ... ale przeciez juz mam przycisk do tego usun mozliwosc kliknaia",
+    "relationType": "derives",
+    "sourceId": "06719659-4703-4b1f-870b-4190febe62f2",
+    "targetId": "308d4f8f-16dc-4549-9368-e121151acaee"
   },
   {
     "id": "f936ba49-0d7e-44a4-8432-c1b9f47eefcb",
