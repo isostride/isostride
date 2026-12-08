@@ -49,6 +49,13 @@ describe('Statistics of a selection', () => {
     expect(part.metrics.speed!.avg).toBeCloseTo((part.moving / part.distance!) * 1000, 6);
     expect(part.metrics.speed!.avg).toBeCloseTo(240 * 1.01, 0);
 
+    // A selection whose edges fall inside 10 s windows (0:13–1:25 on 9 Dec 2026): its moving time from the samples, not whole
+    // windows, never longer than the selection, and its mean pace the pace run there, not 4:04 /km against 3:36–3:40 on the chart.
+    const odd = rangeStats(run, 613, 685);
+    expect(odd.moving).toBeLessThanOrEqual(odd.seconds);
+    expect(odd.moving).toBeCloseTo(72, 0);
+    expect(odd.metrics.speed!.avg).toBeCloseTo(240, 0);
+
     // A stretch with only stops has no metrics.
     const stopped = syntheticRun(120, () => ({ speed: 0, heartRate: 100 }));
     expect(rangeStats(stopped, 0, 120).metrics).toEqual({});

@@ -7605,6 +7605,13 @@
     "targetId": "7b3e4237-0133-4605-9a4b-c44539577d82"
   },
   {
+    "id": "bca4386b-f530-479e-abf8-d9891c398efb",
+    "quote": "zle liczysz srednie tempo selection",
+    "relationType": "derives",
+    "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
     "id": "bca8e258-a410-4cd5-b1c3-6062c7eae4e3",
     "label": "Instances / click a point",
     "relationType": "navigates-to",

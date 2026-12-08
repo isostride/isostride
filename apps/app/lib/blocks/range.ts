@@ -209,6 +209,29 @@ export function paceVariationOf(run: RunFile, from: number, to: number, keep: bo
   return Math.sqrt(sp.reduce((a, b) => a + (b - mean) ** 2, 0) / sp.length) / mean;
 }
 
+/**
+ * The seconds of movement in [from, to) from the samples, second by second, as the distance is taken (the runner's "zle liczysz
+ * srednie tempo selection": the 10 s windows whose centre lay in a selection of 1:12 made 1:20 of movement, and its 330 m read
+ * 4:04 /km where the chart showed 3:36–3:40); a sample slower than a walk is a stop, a gap over SAMPLE_GAP a pause. Null with no samples.
+ */
+function movingSeconds(run: RunFile, from: number, to: number): number | null {
+  const { t } = run.samples;
+  const speed = run.samples.values.speed;
+  let total = 0;
+  let any = false;
+  for (let k = 0; k < t.length; k++) {
+    if (t[k] >= to) break;
+    const next = k + 1 < t.length ? t[k + 1] : t[k] + 1;
+    const a = Math.max(t[k], from);
+    const b = Math.min(next, to, t[k] + SAMPLE_GAP);
+    if (b <= a) continue;
+    any = true;
+    if (speed && (speed[k] ?? 0) < STOPPED_SPEED) continue;
+    total += b - a;
+  }
+  return any ? total : null;
+}
+
 /** The cumulative distance at a time: that of the last sample by then, the run's distance past its last sample. */
 function distanceAt(run: RunFile, at: number): number | null {
   const { t, distance } = run.samples;
@@ -341,7 +364,7 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
     prevKept = true;
   }
   // By values, the time is that of the windows kept, all of them moving.
-  const movingTime = lap ? lap.duration : moving;
+  const movingTime = lap ? lap.duration : keep ? moving : movingSeconds(run, from, to) ?? Math.min(moving, to - from);
   const distance = lap ? lap.distance : keep ? kept : a !== null && b !== null ? b - a : null;
   // The mean pace is the distance over the moving time, as the figures beside it and the laps give it (the runner's "dlaczego
   // mam srednie tempo podane 3:52 a w statystykach 3:55": a watch's speed field can run 1 % off its own distance, so the mean of
