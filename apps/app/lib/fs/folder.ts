@@ -42,13 +42,13 @@ export async function writeJson(folder: DataFolder, path: string, value: unknown
 }
 
 /**
- * The paths of the .isostride/ layout (spec section 7): the app's own data in the runner's folder (the
- * runner's request of 23 Nov 2026: ".isostride"; strideprism/ before, moved by lib/legacy).
+ * The paths of the .isostride/ layout (spec section 7): the app's own data in the runner's folder (named
+ * .isostride at the runner's request; strideprism/ before, moved by lib/legacy).
  */
 export const PATHS = {
   fit: 'fit',
   root: '.isostride',
-  /** with the rest of what is computed from the FIT files (the author's request of 21 Nov 2026) */
+  /** with the rest of what is computed from the FIT files (as the author asked) */
   manifest: '.isostride/derived/manifest.json',
   /** where versions before 21 Nov 2026 kept it; moved into derived/ on first reading */
   legacyManifest: '.isostride/manifest.json',
@@ -77,7 +77,7 @@ export const PATHS = {
   runs: '.isostride/derived/runs',
   runFile: (id: string) => `.isostride/derived/runs/${id}.json`,
   runsIndex: '.isostride/derived/runs-index.json',
-  /** a run's track every 10 m, for the route segments and the route blocks without its whole file (the review of 24 Nov 2026) */
+  /** a run's track every 10 m, for the route segments and the route blocks without its whole file (from a review of the app's speed) */
   tracks: '.isostride/derived/tracks',
   trackFile: (id: string) => `.isostride/derived/tracks/${id}.json`,
   /** what the detection of the blocks kept to do only what changed: the facts of each run, the paces and counts of the suggestions */
@@ -178,8 +178,8 @@ export class KeptRuns {
 }
 
 /**
- * The run files read last, kept in memory by the Processing Worker that stays (the review of 24 Nov
- * 2026: Compare's jobs one after another each read every run file again). Off unless keepRunFiles is
+ * The run files read last, kept in memory by the Processing Worker that stays (a review found Compare's
+ * jobs one after another each read every run file again). Off unless keepRunFiles is
  * called.
  */
 const shared = new KeptRuns(0);

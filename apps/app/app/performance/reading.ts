@@ -9,7 +9,7 @@ const fitted = () => t("Fitness and fatigue are the loads before each day decaye
 
 /**
  * How to read each model's figures and chart: shown under its "Why?", not under the chart (the
- * author's request of 21 Nov 2026: "wszystkie dodatkowe informacje powinny byc jako why"). Each text
+ * author asked for every extra detail to sit behind "Why?"). Each text
  * is read when shown, in the language in use.
  */
 export const READING = {

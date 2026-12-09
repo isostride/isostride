@@ -4,7 +4,7 @@ import { msg, t } from '@/lib/i18n';
 
 /**
  * How a chart shows its data: over the run (or the dates), each metric's distribution, one metric against another; on the Run
- * screen also lap by lap (the runner's "brakuje mozliwosci porownywania lapow w biegu").
+ * screen also lap by lap, so that a run's laps can be compared.
  */
 export type ChartKind = 'time' | 'dist' | 'rel' | 'laps';
 
@@ -25,11 +25,10 @@ function ChartKindIcon({ kind }: { kind: ChartKind }) {
 }
 
 /**
- * The chart's kinds as icons one under another at the chart's left (the runner's "jako ikony ... na lewo od wykresow", "ok
- * wertykalnie", near its top: "ma byc np. u gory ale nie przy samej krawedzi"), each named when pointed at; on the Run screen
- * and on Compare ("w compare chce uzyc tego samego co zrobilem dla runa"). `timeName` names the first (Over the dates on Compare).
+ * The chart's kinds as icons one under another at the chart's left, near its top but not at its very edge, each named when
+ * pointed at; on the Run screen and on Compare, which uses the same as the Run screen. `timeName` names the first (Over the dates on Compare).
  */
-export function ChartKindSwitch({ kind, onKind, timeName, vertical = true, off = [], kinds = THREE }: { kind: ChartKind; onKind: (k: ChartKind) => void; timeName?: string; /** the kinds offered, in order */ kinds?: ChartKind[]; /** the kinds greyed out, of no sense for what is shown (a saved analysis's) */ off?: ChartKind[]; /** a column at the charts' left (the Run screen), or the screen's tabs over them (Compare: "daj horyzontalnie nad wykresami", "chodzi mi o to": as Performance's) */ vertical?: boolean }) {
+export function ChartKindSwitch({ kind, onKind, timeName, vertical = true, off = [], kinds = THREE }: { kind: ChartKind; onKind: (k: ChartKind) => void; timeName?: string; /** the kinds offered, in order */ kinds?: ChartKind[]; /** the kinds greyed out, of no sense for what is shown (a saved analysis's) */ off?: ChartKind[]; /** a column at the charts' left (the Run screen), or the screen's tabs over them (Compare: laid out horizontally over the charts, as Performance's) */ vertical?: boolean }) {
   const name = (k: ChartKind, n: string) => (k === 'time' && timeName ? timeName : t(n));
   if (!vertical) {
     return (

@@ -6,8 +6,8 @@ import { contextFieldsOf, fieldLabel, fieldValue } from '@/lib/compare';
 import type { IndexedRun } from '@/lib/kernel';
 
 /**
- * Kinds of tag of the runner's own (the runner's "dodaj mi mozliwosc dokladania nowych typow tagow ... teraz mam 2 hardcoded",
- * 1 Dec 2026; answered "Jedna wartość", "Wszędzie jak wbudowane", "Zostają, można zmienić nazwę").
+ * Kinds of tag of the runner's own (new kinds of tag beside the two built in;
+ * one value per run, usable everywhere the built-in ones are, and the built-in two kept but renamable).
  */
 describe('Tag kinds of the runner', () => {
   const empty: RunTagsFile = { dictionary: { ...DEFAULT_DICTIONARY }, tags: {} };

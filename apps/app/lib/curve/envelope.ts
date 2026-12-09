@@ -1,9 +1,9 @@
 import { nelderMead } from '@/lib/stats';
 
 /**
- * How every model of the curve is fitted to the bests (the runner's "idz ta metoda", 25 Nov 2026, after
- * "myslalem ze dopasowanie krzywej polega na tym ze dopasowujesz sie do pomiarow i liczysz przez to
- * parametry modelu"): the parameters come from the measurements alone, by least squares with an error
+ * How every model of the curve is fitted to the bests (the method the runner chose, a fit to the
+ * measurements that yields the model's parameters, rather than a correction made afterwards): the
+ * parameters come from the measurements alone, by least squares with an error
  * that says what a best is. A best is a lower bound of what the runner can do: one can always run slower
  * than one's most, never faster. So a best above the curve costs ENVELOPE_WEIGHT times more than one
  * just below it, and one far below it (an easy run, no all-out effort) stops pulling: its cost levels off

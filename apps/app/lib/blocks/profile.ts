@@ -1,9 +1,8 @@
 import { runningGap, type RunFile } from '@/lib/kernel';
 
 /**
- * The profile of a stretch of a run, by distance (the runner's request of 22 Nov 2026: "czasami to
- * dokladnie ta sama trasa, czasami trasa jest inna ale profil biegu", the profile being
- * "Dystans + teren + tempo"; requirement "Similar stretches of a selection"): its distance, the
+ * The profile of a stretch of a run, by distance (the runner's request: sometimes the same route, sometimes
+ * another route of the same profile, the profile being distance, terrain and pace; requirement "Similar stretches of a selection"): its distance, the
  * elevation over it and the shape and level of its pace, and how alike two such profiles are.
  */
 
@@ -20,8 +19,8 @@ const LEVEL_SCALE = 0.2;
 /** The parts' weights (model's choice): terrain and the pace's shape alike, its level less. */
 const WEIGHTS = { terrain: 0.4, shape: 0.4, level: 0.2 } as const;
 /**
- * A like effort runs at a like pace (the runner's report of 22 Nov 2026: a part run at 4:12 /km brought
- * "mnostwo biegow np po 5:23"): within this share of the reference's pace, on the same route and of
+ * A like effort runs at a like pace (the runner reported that a part run at 4:12 /km brought
+ * many runs at about 5:23): within this share of the reference's pace, on the same route and of
  * the same profile alike (model's choice).
  */
 export const SIMILAR_PACE_WITHIN = 0.1;

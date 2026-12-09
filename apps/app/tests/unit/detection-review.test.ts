@@ -11,7 +11,7 @@ const at = (north: number, east: number, heading: number): RefPoint => ({ lat: 4
 const track = (pts: RefPoint[], from = 0): TrackPoint[] => pts.map((p, i) => ({ ...p, d: (from + i) * 10, t: (from + i) * 3 }));
 
 /**
- * The review of the segments' detection (26 Nov 2026, the runner's "zmergowane, zrob kolejna iteracje"): each
+ * The review of the segments' detection (another round, after the last one was merged): each
  * fault with the behaviour that replaces it.
  */
 describe('Detection reviewed', () => {

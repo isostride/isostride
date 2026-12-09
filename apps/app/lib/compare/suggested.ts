@@ -4,8 +4,8 @@ import { formatItems } from './analysis';
 import { fieldValue, valueOf, type ContextField } from './select';
 
 /**
- * Analyses offered to add to the saved ones, as the suggested tags are (the runner's "stworz mi kilka domyslnych ... ale do
- * dodania .. tak jak zrobiles z tagami ... np. porownaj buty"): each a way of looking at one of the runner's segments, made a
+ * Analyses offered to add to the saved ones, as the suggested tags are (a few defaults the runner adds when wanted, such
+ * as a comparison of shoes): each a way of looking at one of the runner's segments, made a
  * saved analysis by a click, then gone from the suggestions (its id the suggestion's), back if the analysis is deleted.
  */
 

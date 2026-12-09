@@ -2,7 +2,7 @@ import { estimate, expand, type Anchors, type WorkoutEstimate } from './estimate
 import { isStructured, type Applied, type PlanFile, type Planned, type TrainingPlan, type Workout } from './types';
 
 /**
- * The calendar of the planner (the runner's "Log + ekran Plan": the planned workouts in the Log's calendar, the
+ * The calendar of the planner (the Log plus a Plan screen: the planned workouts in the Log's calendar, the
  * days gone by with the plan against what was run): a workout put on a day, moved, copied, changed and
  * removed there; a plan applied from a Monday and taken off again; the planned workouts matched with the runs
  * of their day.
@@ -133,8 +133,8 @@ export interface DoneRun { id: string; day: string; distance: number; duration: 
 
 /**
  * The run each planned workout of the given ones was done with: of the runs of its day one lapped once a step of it
- * first (a watch laps a run at each step of the workout it follows; the runner's "tak zrob 1,2,3,4", the fourth
- * of the proposal), then the one nearest in distance, each run once (the longest planned taking the longest run); a sport
+ * first (a watch laps a run at each step of the workout it follows; the fourth part of the proposal
+ * the runner took), then the one nearest in distance, each run once (the longest planned taking the longest run); a sport
  * without steps takes none.
  */
 export function matchRuns(planned: Planned[], runs: DoneRun[], anchors: Anchors): Map<string, DoneRun | null> {
@@ -202,8 +202,8 @@ export interface WeekProgress {
 }
 
 /**
- * How an application of a plan went, week by week up to this week (the model's suggestion "Realizacja nałożonego
- * planu"): the workouts due, done as planned, short, beyond and missed, and the distance planned against the
+ * How an application of a plan went, week by week up to this week (the model proposed showing how an applied plan
+ * is carried out): the workouts due, done as planned, short, beyond and missed, and the distance planned against the
  * distance run; the runs matched over the whole calendar, as the Log matches them.
  */
 export function appliedProgress(file: PlanFile, appliedId: string, runs: DoneRun[], anchors: Anchors, today: string): WeekProgress[] {
@@ -256,7 +256,7 @@ export interface PlanNow {
 }
 
 /**
- * The plans today (the runner's "pusto pod planem ... moze jakies dane - procent ralizacji"): of the application
+ * The plans today (the space under the plan was empty; it shows how much is done): of the application
  * whose weeks today falls in (the latest started when two do), the workouts due by today and those run (done as
  * planned, short or beyond: all but the missed), as the Plans tab counts them; and the next workout planned.
  */

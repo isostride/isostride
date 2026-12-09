@@ -10,7 +10,7 @@ const touch = (cdp: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd', p
 
 test.describe('Run chart by finger', () => {
   test('A part of a run selected and zoomed by finger', async ({ page }) => {
-    // The runner's "to zrob: Zaznaczanie i zoom fragmentu biegu dotykiem na telefonie": the chart took the mouse alone.
+    // A part of a run selected and zoomed by finger on a phone: the chart took the mouse alone.
     await openWithFolder(page, await fitFiles(3, '2026-11-09'));
     await importAll(page);
     await openRun(page);

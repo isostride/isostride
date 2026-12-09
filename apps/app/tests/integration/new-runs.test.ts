@@ -32,7 +32,7 @@ describe('New runs marked new', () => {
   });
 
   it('A run not opened stays new a week at most', async () => {
-    // "Do otwarcia, najdłużej 7 dni": marked now, new for 7 days, then no longer.
+    // New until opened, 7 days at most: marked now, new for 7 days, then no longer.
     const folder = await makeDataFolder([]);
     const now = Date.UTC(2026, 10, 24, 12);
     await markRunsNew(folder, ['20261123-195626'], now);

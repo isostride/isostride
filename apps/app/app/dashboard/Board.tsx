@@ -56,8 +56,8 @@ interface Data {
 }
 
 /**
- * The Dashboard, first in the menu (the runner's request of 22 Nov 2026: "dodaj jeszcze jedna sekcje
- * na sama gore - dashboard ... tam uzytkownik bedzie mogl zobaczyc najwazniejsze dla niego rzeczy";
+ * The Dashboard, first in the menu (the runner asked for one more section at the very top, where the
+ * user sees the things that matter most to them;
  * requirement "Dashboard of the runner's tiles"): the tiles the runner chose, in their order — this
  * week, the weekly distance, the last run, the form, recent runs, a segment's trend, a saved
  * analysis, a model's value, what to do for the models; Customize adds, orders and removes them,
@@ -100,7 +100,7 @@ export function DashboardPage() {
   /**
    * A tile's frame: its title, and in Customize its moves, its width and its removal. A tile takes
    * a third of the row, two or the whole row, by its kind or as the runner set it; the grid fills
-   * the gaps with the tiles after (the runner's "lepiej ukladaj widgety na dashboardzie").
+   * the gaps with the tiles after (the runner asked for a better layout of the widgets).
    */
   // A tile with a chart has Expand in its head (components/Expandable: the tile on the whole screen); not while the
   // tiles are being arranged, when the head holds their tools.

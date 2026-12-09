@@ -38,8 +38,8 @@ function levelOf(run: RunFile, from: number, to: number, distance: number): numb
 export const speedLevel = (run: RunFile): number => levelOf(run, -Infinity, Infinity, run.distance);
 
 /**
- * A run with its paces (speed, effort pace) levelled to its distance, for the Run screen (the runner's "caly wykres jest powyzej
- * linii srednia": a COROS PACE 4's speed field ran 0.7–1.4 % over its distance on every lap, so the pace line lay above the mean
+ * A run with its paces (speed, effort pace) levelled to its distance, for the Run screen (the whole chart lay above the mean
+ * line: a COROS PACE 4's speed field ran 0.7–1.4 % over its distance on every lap, so the pace line lay above the mean
  * pace, the distance over the time, the whole way): each lap to its own distance as the watch gives it, the time no lap covers to
  * the whole run's, so that the line, its min and max and the mean tell one pace. The run as it is when nothing is to be scaled.
  */
@@ -98,7 +98,7 @@ export interface RangeStats {
 }
 
 /**
- * The pace's variation over which a stretch is uneven and its HR drift says little (the runner's "ok wariant": the drift greyed
+ * The pace's variation over which a stretch is uneven and its HR drift says little (the variant the runner chose: the drift greyed
  * out with why): the demo's easy runs vary about 3 % (up to 18 % with strides), long runs up to 13 %, tempo runs with their
  * warm-up 14–22 %, races 17–28 %, intervals 24–34 %.
  */
@@ -107,7 +107,7 @@ export const UNEVEN_PACE = 0.15;
 const WINDOW = 10;
 /** The least stretch with a trend, s. */
 const TREND_MIN = 60;
-/** The end of a stretch, s of movement (the runner's "w interwalach wazne nie jest srednie tetno tylko tetno z ostatnich 30 sekund"). */
+/** The end of a stretch, s of movement (in intervals the heart rate of the last 30 s matters, not the mean). */
 export const END_SECONDS = 30;
 /** A sample slower than this, m/s, is a stop, as a window is (lib/prepare STOPPED_SPEED). */
 const STOPPED_SPEED = 0.5;
@@ -128,13 +128,13 @@ function windowValue(run: RunFile, m: RangeMetric, i: number): number | null {
 
 /**
  * The ranges of values a selection keeps, by metric, in the units the chart shows (pace in s/km): a bound left out or null
- * is none (the runner's "na kazdym wykresie chce miec mozlisoc przesuwania linii poziomowej, gora i dol, tak aby przyciac
- * selection ... nie w osi x tylko y", 1 Dec 2026, answered "Filtr wartości", "Wszystkie naraz (i)").
+ * is none (on every chart a horizontal line moved up or down trims the selection on the y axis, not the x: a filter
+ * of values, on every metric at once).
  */
 export interface ValueRange { min: number | null; max: number | null }
 /**
- * Each metric's values kept: one range or several (zones picked one by one, the runner's "klikniecie powodu zaznaczenie, kolejne
- * usuniecie zaznaczenia ... dzieki temu moge zaznaczyc kilka"), in order, apart from one another.
+ * Each metric's values kept: one range or several (zones picked one by one: a click selects, the next
+ * click clears, so several can be selected), in order, apart from one another.
  */
 export type ValueRanges = Record<string, ValueRange[]>;
 
@@ -220,7 +220,7 @@ export function trendPer10Min(t: number[], v: number[]): number | null {
 }
 
 /**
- * Pa:HR decoupling over [from, to), % ("linie tredu ?"): the mean speed per mean heart rate of the
+ * Pa:HR decoupling over [from, to), %: the mean speed per mean heart rate of the
  * windows with movement of the first half against the second; null with fewer than 3 windows in a half.
  */
 export function decouplingOf(run: RunFile, from: number, to: number, keep: boolean[] | null = null): number | null {
@@ -255,8 +255,8 @@ export function paceVariationOf(run: RunFile, from: number, to: number, keep: bo
 }
 
 /**
- * The seconds of movement in [from, to) from the samples, second by second, as the distance is taken (the runner's "zle liczysz
- * srednie tempo selection": the 10 s windows whose centre lay in a selection of 1:12 made 1:20 of movement, and its 330 m read
+ * The seconds of movement in [from, to) from the samples, second by second, as the distance is taken (the selection's mean pace
+ * was computed wrong: the 10 s windows whose centre lay in a selection of 1:12 made 1:20 of movement, and its 330 m read
  * 4:04 /km where the chart showed 3:36–3:40); a sample slower than a walk is a stop, a gap over SAMPLE_GAP a pause. Null with no samples.
  */
 function movingSeconds(run: RunFile, from: number, to: number): number | null {
@@ -328,8 +328,8 @@ export function endOf(run: RunFile, m: RangeMetric, from: number, to: number, ke
 }
 
 /**
- * How far the heart rate fell over the first minute of the rest after an effort ending at `end`, bpm (HR recovery, the runner's
- * "ok dodaj oba"): its mean over the 5 s before the end less that over the 5 s at a minute after; null when the rest lasts under a
+ * How far the heart rate fell over the first minute of the rest after an effort ending at `end`, bpm (HR recovery, added beside
+ * the end): its mean over the 5 s before the end less that over the 5 s at a minute after; null when the rest lasts under a
  * minute (`restEnd`) or the heart rate is missing there.
  */
 export function hrRecovery(run: RunFile, end: number, restEnd: number): number | null {
@@ -349,8 +349,8 @@ export function hrRecovery(run: RunFile, end: number, restEnd: number): number |
 }
 
 /**
- * The statistics of [from, to) s of a run, for the Run screen's selection ("po zaznaczeniu
- * pokazuje mi statystyki metryk w danym zaznaczeniu - min, max, avg"): each metric over the 10 s
+ * The statistics of [from, to) s of a run, for the Run screen's selection (a selection
+ * shows its metrics' min, max and avg): each metric over the 10 s
  * windows with movement whose centre lies in the stretch, as the statistic of a block is taken;
  * pace in s/km, its min the fastest window, its avg the windows' mean speed, the line's mean, so that it lies between them
  * (a whole lap and the whole run their distance over their time, as the watch gives them), not the mean of the paces.
@@ -379,8 +379,8 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
     } else avg = v.reduce((x, y) => x + y, 0) / v.length;
     if (avg !== null) metrics[m] = { min, avg, max, minAt: t[lo], maxAt: t[hi], trend: trendPer10Min(t, v), end: endOf(run, m, from, to, keep) };
   }
-  // A whole lap: its distance, moving time and pace as the watch gives them, as the list of laps shows them (the runner's "wartosc
-  // powinny byc takie same": the windows' mean speed, their 10 s edges off the lap's and their stops told otherwise, differed by
+  // A whole lap: its distance, moving time and pace as the watch gives them, as the list of laps shows them (the values
+  // must be the same: the windows' mean speed, their 10 s edges off the lap's and their stops told otherwise, differed by
   // up to 4 s/km).
   const lap = keep ? undefined : run.laps.find((l) => l.start === from && l.end === to && l.distance > 0 && l.duration > 0);
   const a = distanceAt(run, from);
@@ -412,9 +412,9 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
   const movingTime = lap ? lap.duration : keep ? moving : movingSeconds(run, from, to) ?? Math.min(moving, to - from);
   const distance = lap ? lap.distance : keep ? kept : a !== null && b !== null ? b - a : null;
   // The mean pace of a selection is the chart's: the mean speed of the windows the line is drawn from, so that it lies between
-  // their min and max (the runner's "moze w selection ... licz srednia z wykresu ?", after "caly wykres jest powyzej linii
-  // srednia": the distance over the moving time read 3:56 against a line of 3:50–3:56). A whole lap and the whole run as the
-  // watch gives them, as the list of laps shows them (the runner's "dlaczeo mam srednie tempo podane 3:52 a w statystykach 3:55").
+  // their min and max (the selection's mean taken from the chart, after the whole chart lay above the mean
+  // line: the distance over the moving time read 3:56 against a line of 3:50–3:56). A whole lap and the whole run as the
+  // watch gives them, as the list of laps shows them (a mean pace of 3:52 had read 3:55 in the statistics).
   const whole = !keep && from <= 0 && to >= (run.samples.t[run.samples.t.length - 1] ?? 0) && run.distance > 0 && run.duration > 0;
   const meanSpeed = whole ? run.distance / run.duration : lap ? lap.distance / lap.duration : null;
   if (metrics.speed && meanSpeed !== null) metrics.speed = { ...metrics.speed, avg: secondsPerKm(meanSpeed)! };
@@ -428,7 +428,7 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
 
 /**
  * The share of the moving time a metric spends in each of n zones over [from, to), from its 10 s
- * windows with movement ("popraw widget selection ... malo tam informacji"); `zoneOf` places a value
+ * windows with movement (the selection widget had too little in it); `zoneOf` places a value
  * (pace in s/km) in its zone, 0 for Z1. Null when the metric has no value there.
  */
 export function zoneShares(run: RunFile, metric: RangeMetric, n: number, zoneOf: (v: number) => number, from: number, to: number, keep: boolean[] | null = null): number[] | null {

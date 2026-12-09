@@ -4,8 +4,8 @@ import { newId } from './schedule';
 import { type Intensity, type IntensityMetric, type Section, type Step, type StepKind, type Workout } from './types';
 
 /**
- * A workout's steps and a run's laps as one structure (the runner's "czy trening to nie jest rodzaj segmentu? .. zastanawiam sie
- * nad ujednoliceniem", answered "tak zrob 1,2,3,4"): a watch laps a run at each step of the workout it follows, so the steps
+ * A workout's steps and a run's laps as one structure (the runner saw a workout as a kind of segment and
+ * wanted the two unified; the four-part proposal was taken): a watch laps a run at each step of the workout it follows, so the steps
  * written out are the layout of laps the segments of Analysis find runs by (lib/blocks PatternLap, the same shape), and a run's
  * laps read back are a workout's steps.
  */
@@ -158,7 +158,7 @@ function zoneBounds(b: number[] | undefined, z: number): [number | null, number 
 const ordered = (a: number | null, b: number | null): [number | null, number | null] => (a !== null && b !== null && a > b ? [b, a] : [a, b]);
 
 /**
- * The values a step's intensity asks for (the fourth of the proposal the runner took, "tak zrob 1,2,3,4"): its range as it is, a percent of the
+ * The values a step's intensity asks for (the fourth part of the proposal the runner took): its range as it is, a percent of the
  * threshold (heart rate of the lactate threshold, the threshold pace, the threshold power), or a zone of Settings; null when the
  * basis does not tell it.
  */

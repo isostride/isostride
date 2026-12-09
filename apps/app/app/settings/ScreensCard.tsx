@@ -10,14 +10,14 @@ import { distanceUnit, fromPace, msg, number, t, toPace } from '@/lib/i18n';
 import { DEFAULT_BINS, DEFAULT_HEAT, DEFAULT_RUN_FIGURES, HEAT_SCALES, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, writeScreens, type FigureInfo, type HeatScale, type ScreensFile } from '@/lib/settings';
 
 /**
- * Settings, Screens (the runner's "w settings chce zakladke screens .... i w niej kategoria run w ktorej bede
- * mogl configurowac co ma byc wyswietlane", 1 Dec 2026): what each screen shows. Run: the figures of its
- * statistics, of the whole run or of the selection ("chce aby wszystko bylo na dole"), each on or off and in
+ * Settings, Screens (a Screens tab with a Run category where the runner sets what is shown): what each screen
+ * shows. Run: the figures of its statistics, of the whole run or of the selection (all of them at the bottom),
+ * each on or off and in
  * their order, saved at once in the data folder. A figure that is a metric of a segment says it is compared on
  * the Compare screen; one of the whole run or of a selection only says so.
  */
 /**
- * The screens, a page each (the runner's "podziel teraz screens na podstrony"): a small switch at the left, as the
+ * The screens, a page each (Screens split into sub-pages): a small switch at the left, as the
  * views of a group of Performance ("Views inside the card"), not a second row of tabs; the one shown in the link (view=).
  */
 const SCREENS = [['run', msg('Run')], ['compare', msg('Compare')]] as const;
@@ -82,7 +82,7 @@ function Badges<K extends string>({ f }: { f: FigureInfo<K> }) {
 }
 
 /**
- * A list of figures to show, in two columns (the runner's "popracuj nad aspektem wizualnym settings->screens"): those shown,
+ * A list of figures to show, in two columns (the look of Settings, Screens reworked): those shown,
  * numbered in their order, each moved up or down or taken off; those not shown, each added at the end with +. Default brings
  * back the app's.
  */
@@ -154,8 +154,8 @@ function FigureList<K extends string>({ id, title, about, all, defaults, shown, 
 }
 
 /**
- * The resolution of Compare's distributions, a metric's width of a bin (the runner's "daj do ustawien w settings", after "tetno
- * co 1 uderzenie, moc co 1 wat"): each metric of the segments its width in its unit (a pace seconds per km or mile); left empty,
+ * The resolution of Compare's distributions, a metric's width of a bin (set in Settings, after bins such as one beat of
+ * heart rate or one watt of power): each metric of the segments its width in its unit (a pace seconds per km or mile); left empty,
  * Auto, an eighth of its zones' typical width, the value it comes to shown greyed. Kept in the data folder with the screens.
  */
 function BinsCard({ bins, onChange }: { bins: Record<string, number>; onChange: (next: Record<string, number>) => void }) {
@@ -221,7 +221,7 @@ function hexOf(c: string): string {
 }
 
 /**
- * The two colours of Compare's heatmap (the runner's "heatmapa powinna byc 2 kolorowa... ustawiana w settingsach"): a scale of
+ * The two colours of Compare's heatmap (a scale of two colours, set in Settings): a scale of
  * the theme's (following light and dark), or the runner's own two, the cells between mixed by how many points they hold.
  */
 function HeatCard({ heat, onChange }: { heat: HeatScale; onChange: (next: HeatScale) => void }) {

@@ -76,7 +76,7 @@ describe('Phone reads from a copy', () => {
   });
 
   it('The kept results of the jobs in the copy alone', async () => {
-    // "zrob a i b": a write to the folder took seconds on the phone; the kept results can be made again.
+    // A write to the folder took seconds on the phone; the kept results can be made again.
     const runner = await makeDataFolder([FILES.pace4]);
     await importFolder(runner);
     const copy = new NodeFolder(await fs.mkdtemp(path.join(os.tmpdir(), 'copy-')));

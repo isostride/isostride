@@ -32,7 +32,7 @@ test.describe('Library in the browser', () => {
     try {
       const page = context.pages()[0] ?? await context.newPage();
       // No folder of the disk, so the runner's FIT files are copied into the browser, and where they will be is
-      // said before anything is copied ("chce abys za kazdym razem informowal gdzie leza dane").
+      // said before anything is copied (every time, the app says where the data are).
       await page.goto('/');
       await expect(page.getByRole('heading', { name: 'Keep your runs in this browser' })).toBeVisible();
       await expect(page.getByText('Where your data will be:')).toBeVisible();

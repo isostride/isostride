@@ -1,6 +1,6 @@
 /**
  * How a run's samples stand for time, shared by the windows (prepare) and the segments (detection): the
- * two disagreed, and a watch that records smart lost every segment (the review of 26 Nov 2026).
+ * two disagreed, and a watch that records smart lost every segment (found in a review).
  */
 
 /**
@@ -21,7 +21,7 @@ const GAPS = new WeakMap<number[], number>();
  * watch that records every second, MAX_SAMPLE_COVER for one that records smart (its samples lie 1 to 7 s
  * apart, and every gap over 2 s read as a pause left its segments with no moving sample at all). By the
  * share of the run's gaps over a second: by their median, a run with just under half its gaps of 3 to 6 s
- * was one recorded every second, and all of it stopped (the review of 26 Nov 2026).
+ * was one recorded every second, and all of it stopped (found in a review).
  */
 export function pauseGap(t: number[]): number {
   const known = GAPS.get(t);

@@ -7,7 +7,7 @@ import { hash, type Verdict } from './trend';
 
 /**
  * An A/B comparison needs this many runs on each side before it gets a verdict (spec section 5: four;
- * counted in runs since the review of 26 Nov 2026: the efforts of one run share its day, its heat and
+ * counted in runs since a review: the efforts of one run share its day, its heat and
  * its fatigue, and counted one by one, five reps of three runs a side read "change" in a third of the
  * comparisons of the same thing).
  */
@@ -141,8 +141,8 @@ export const INTERLEAVED_WITHIN = 1;
  * Whether the two groups take turns in time: their mean days lie no further apart than INTERLEAVED_WITHIN
  * standard deviations of the days inside the groups (pooled). Groups that rotate share their mean day;
  * one group wholly before the other lies several deviations away, and one stray run of A among the runs
- * of B does not bring them together (the review of 26 Nov 2026: "more than one switch between them"
- * passed on a single stray effort).
+ * of B does not bring them together (a review found the former rule, more than one switch between
+ * them, passed on a single stray effort).
  */
 export function interleaved(a: string[], b: string[]): boolean {
   if (!a.length || !b.length) return false;

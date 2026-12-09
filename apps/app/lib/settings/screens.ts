@@ -2,15 +2,15 @@ import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
 import { msg } from '@/lib/i18n';
 
 /**
- * What the screens show, as the runner set it in Settings, Screens (the runner's "w settings chce zakladke
- * screens .... i w niej kategoria run w ktorej bede mogl configurowac co ma byc wyswietlane", 1 Dec 2026):
+ * What the screens show, as the runner set it in Settings, Screens (a Screens tab in Settings with a Run
+ * category, where the runner sets what is shown):
  * the figures of a run's statistics, in their order; kept in the data folder (user/screens.json), as the
  * Dashboard's tiles are.
  */
 
 /**
- * A figure of a run's statistics: of the whole run with nothing selected, of the selection with one ("chce aby
- * wszystko bylo na dole... jesli nie ma selection to statystyki sa z biegu jesli jest selection to z selection").
+ * A figure of a run's statistics: of the whole run with nothing selected, of the selection with one (all of
+ * them at the bottom: with no selection the statistics are the run's, with one the selection's).
  */
 export type RunFigure = 'distance' | 'moving' | 'time' | 'pace' | 'heartRate' | 'maxHeartRate' | 'elevation' | 'hrDrift' | 'efficiency' | 'cadence' | 'power' | 'load' | 'form' | 'laps' | 'share';
 
@@ -18,7 +18,7 @@ export interface FigureInfo<K extends string> {
   key: K;
   /** its name, shown with t() */
   name: string;
-  /** the metric of a segment it is, compared on the Compare screen (the runner's "te statystyki tez powinny byc gotowe do porownania w modelu analizy") */
+  /** the metric of a segment it is, compared on the Compare screen (these statistics are ready to be compared in an analysis too) */
   metric?: string;
   /** shown only for the whole run (the run's load), or only for a selection (its laps, its share of the run) */
   only?: 'run' | 'selection';
@@ -50,11 +50,11 @@ export interface ScreensFile {
   /** the figures of a run's statistics, in their order */
   run: RunFigure[];
   /**
-   * The width of a bin of each metric's distribution on Compare (the runner's "daj do ustawien w settings"), in the metric's
+   * The width of a bin of each metric's distribution on Compare (set by the runner in Settings), in the metric's
    * own unit (a pace s/km); a metric left out bins by its zones (Auto).
    */
   bins: Record<string, number>;
-  /** the two colours of Compare's heatmap, its fewest and its most (the runner's "heatmapa powinna byc 2 kolorowa... ustawiana w settingsach") */
+  /** the two colours of Compare's heatmap, its fewest and its most (a heatmap of two colours, set in Settings) */
   heat: HeatScale;
 }
 
@@ -80,7 +80,7 @@ export function parseHeat(v: unknown): HeatScale {
   return h && typeof h.low === 'string' && typeof h.high === 'string' && COLOUR_OF_SCALE.test(h.low) && COLOUR_OF_SCALE.test(h.high) ? { low: h.low, high: h.high } : { ...DEFAULT_HEAT };
 }
 
-/** The widths of a bin with nothing set: a beat of heart rate, a watt of power (the runner's "tetno co 1 uderzenie, moc co 1 wat"). */
+/** The widths of a bin with nothing set: a beat of heart rate, a watt of power (as the runner asked). */
 export const DEFAULT_BINS: Record<string, number> = { heartRate: 1, power: 1 };
 
 /** The widths kept: each a positive number; none given, the default. */

@@ -4,8 +4,7 @@ import { useFolder } from '@/lib/client';
 import { number, t } from '@/lib/i18n';
 
 /**
- * The demo said on every screen (the runner's "nie chozdi o to aby ukrywac ze nie jest to realny
- * zawodnik"): the data are a sample runner's, with the way out to the visitor's own; while the earlier
+ * The demo said on every screen (not hiding that it is not a real runner): the data are a sample runner's, with the way out to the visitor's own; while the earlier
  * history is still being made behind the app, how far it is.
  */
 export function DemoBar() {

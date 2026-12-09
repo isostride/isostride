@@ -22,8 +22,8 @@ const day = (iso: string) => {
 
 /**
  * The best efforts the curve models are fitted to (requirement "Model assumptions checked"): for
- * each length the best pace and the best power of the last 90 days in one row (the runner's "tak"
- * to one table: "czy to nie to samo"), how hard it was and the run it comes from (the link opens the
+ * each length the best pace and the best power of the last 90 days in one row (one table, since the
+ * runner saw the two as the same thing), how hard it was and the run it comes from (the link opens the
  * run with the stretch selected). Where pace and power are one stretch the row says it once; where
  * they come from two efforts (uphill the power is high and the pace slow) it says each. What
  * "all-out" rests on is behind the view's "Why?".
@@ -93,8 +93,8 @@ export function EffortsTab({ now, runs, model }: { now: PerformanceNow; runs: Ru
 }
 
 /**
- * Your curve now (the runner's "tak" to it: "czy krzywa mocy i predkosci powinna byc w performance
- * czy w analysis"; Compare keeps the curves side by side): the bests of each length of the last 90
+ * Your curve now (the runner agreed the pace and power curve belongs on Performance rather than in
+ * Analysis; Compare keeps the curves side by side): the bests of each length of the last 90
  * days as points, pace or power, each opening its run, and the curve fitted to them with the
  * critical speed and D′ (or the critical power and W′) it gives, by the function Compare fits with.
  * A row of the table under the pointer is ringed on it.
@@ -120,7 +120,7 @@ function Curve({ now, runs, metric, onMetric, focus, model }: { now: Performance
   return (
     <div className="card chart">
       <div className="curve-head">
-        {/* Pace or power at the left, before the title (the runner's "toggle power/pace .... po lewej stronie daj"), as the views' switch of Performance. */}
+        {/* Pace or power at the left, before the title (where the runner wanted the power/pace toggle), as the views' switch of Performance. */}
         {onMetric && (
           <div className="segmented" role="group" aria-label={t('Curve of')}>
             <button type="button" className={!power ? 'on' : ''} aria-pressed={!power} onClick={() => onMetric('speed')}>{t('Pace')}</button>

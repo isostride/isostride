@@ -6,7 +6,7 @@ import { DEFAULT_PERFORMANCE, invalidPerformance, parsePerformance } from '@/lib
 const PREFS: RunView = { range: null, slots: ['speed', 'heartRate'], focus: null, layout: 'overlay', axis: 'time', smooth: true, blocks: true, map: null };
 const KEYS = { has: () => true };
 
-/** The review of the settings and of the screens (26 Nov 2026, "tak zacznij od poczzatku ... i przejdz przez wszystkie"). */
+/** The review of the settings and of the screens (from the start, through every part). */
 describe('Settings and screens reviewed', () => {
   it('Values of the model that cannot be saved', () => {
     const typed = { restHr: 50, maxHr: 185, thresholdPace: 270, thresholdPower: null, fitnessDays: 42, fatigueDays: 7 };

@@ -16,7 +16,7 @@ import { LibraryPicker, SetupSteps, useMetrics } from '@/components';
 import { minSec } from '@/lib/kernel';
 
 const STEPS = [msg('Your runs'), msg('You'), msg('Zones'), msg('Gear'), msg('Load model'), msg('Look & feel'), msg('Done')] as const;
-/** The zones in groups, every metric's shown ("chodzi mi tez o strefy ... np. vertical oscillation, ground contact"). */
+/** The zones in groups, every metric's shown (the zones of such metrics as vertical oscillation and ground contact too). */
 const ZONE_GROUPS: [string, string[]][] = [
   [msg('Heart rate and pace'), ['heartRate', 'speed', 'effortPace']],
   [msg('Power'), ['power']],
@@ -58,9 +58,8 @@ interface Have {
 }
 
 /**
- * The setup wizard (the runner's request of 23 Nov 2026: "chcialbym wizard ... ktory bedzie dostepny
- * z poziomu settings oraz tez bedzie uruchamial sie na poczatku ... ustawienia, wybor modelu, import
- * katalogu itp"; requirement "Setup wizard"): the runs of the folder imported, the runner's heart
+ * The setup wizard (reached from Settings and also started at the beginning, for the settings, the
+ * choice of model, the folder's import and the like; requirement "Setup wizard"): the runs of the folder imported, the runner's heart
  * rates, the zones, the load model, then all saved at once and the loads recomputed. It opens by
  * itself on a folder nothing was set in, and from Settings at any time, filled with what is saved;
  * Skip leaves everything as it is.

@@ -112,7 +112,7 @@ export function definitionFromRoute(track: RefPoint[], pace: number | null = nul
   return {
     id: newDefinitionId(), origin: 'manual', status: 'active', createdAt: now.toISOString(),
     name: routeSegmentName(length, heading, band),
-    // The pace band is the rule's own condition, shown and changed in the editor ("jak klikne edit to wszystko jest puste").
+    // The pace band is the rule's own condition, shown and changed in the editor (Edit once opened it empty).
     params: { type: 'rule', ...ruleOf({ type: 'route', track, length, heading }), conditions: conditionsFromStored(band ?? {}) },
     tolerances: { ...RULE_TOLERANCES },
   };

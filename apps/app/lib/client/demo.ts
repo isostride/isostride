@@ -4,8 +4,8 @@ import { DEMO_KEY, DEMO_LEFT } from './demoChoice';
 import { demoPart, inBrowserStorage, setCopyId, shownJob } from './worker';
 
 /**
- * The demo (the runner's request of 26 Nov 2026: "chce na stronie umiesicc opcje demo ... czyli
- * mozliwosc otwara isostride z przykladowymi danymi"): the app opened on a folder of a sample runner
+ * The demo (the runner's request for a demo on the site: IsoStride
+ * opened on sample data): the app opened on a folder of a sample runner
  * in place of the visitor's own. The folder is one in the browser's private storage, which gives the
  * same kind of handle as a folder picked on the disk, so every screen and the Processing Worker read it
  * as they read any folder; nothing is picked and no permission asked. This script is loaded only when

@@ -18,8 +18,8 @@ export interface CorosActivity {
 /** The activities in querySportRecords' answer ("1. Outdoor Run — 2026-11-23 … LabelId: 4819… | SportType: 100"). */
 export function readSportRecords(text: string): CorosActivity[] {
   // Each activity by its LabelId line, its day the last one written before it: whatever the line
-  // breaks (COROS sends this list as a quoted text, its breaks written out as \n: the runner's
-  // "pobral mi tylko 1 plik" when the list was read line by line).
+  // breaks (COROS sends this list as a quoted text, its breaks written out as \n: only one file was
+  // fetched when the list was read line by line).
   const plain = unquoted(text);
   const out: CorosActivity[] = [];
   let from = 0;

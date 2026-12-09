@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_SERIES, OTHER, aggregate, binWidthOf, bucketOf, seriesByValue, trendOf, type SeriesEffort } from '@/lib/compare';
 
 /**
- * Compare's series and what a point is (the runner's "series i aggregated by", answered: no verdict, every view aggregated,
+ * Compare's series and what a point is (the runner's choices: no verdict, every view aggregated,
  * up to 6 series and the rest "other").
  */
 describe('Series and aggregation', () => {

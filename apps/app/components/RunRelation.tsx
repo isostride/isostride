@@ -42,19 +42,18 @@ export interface RelationGroup {
 interface Bin { a: number; b: number; mean: number; sd: number; n: number }
 
 /**
- * One metric against another (the runner's "2. zaleznosc metryki od metryki ... os x - metryka np. power, os y metryka predkosc",
- * the points asked as "srednia i odchylenie"; on Compare too, a group a segment or A and B of a split: "czy a i b ... mozna
- * pokazac na widoku zaleznosci?"): the x axis cut into round bins, each group's mean of y in each bin with its standard deviation
+ * One metric against another (a metric on the x axis, such as power, another on the y, such as speed; the points as a mean
+ * and a deviation; on Compare too, a group a segment or A and B of a split shown in the relation): the x axis cut into round bins, each group's mean of y in each bin with its standard deviation
  * (a point, its ±SD whiskers, the means joined, the spread a band), its points faint behind; a bin of fewer than `minPerBin`
  * points left out. The two axes the two metrics shown first, swapped by a button; the correlation in the head.
  */
 export function RunRelation({ metrics, xKey, yKey, onSwap, groups, height: asked, minPerBin = 3, countText, about, picks }: {
   /** the metrics of the two axes, and others for their names */
   metrics: RelationMetric[];
-  /** the axes: the two metrics shown first (the runner's "przy wybranych 2 metrykach wykres x-y automatycznie je wybiera"); none without two */
+  /** the axes: the two metrics shown first, taken by the x-y chart by itself; none without two */
   xKey: string | null;
   yKey: string | null;
-  /** the two axes swapped ("daj tylko mozliwosc swap") */
+  /** the two axes swapped, the only choice given */
   onSwap: () => void;
   groups: RelationGroup[];
   height: number;
@@ -63,11 +62,11 @@ export function RunRelation({ metrics, xKey, yKey, onSwap, groups, height: asked
   countText: (n: number) => string;
   /** what the bins are, said in the head after the count ("each bin its mean ± SD") */
   about?: string;
-  /** the choices of the axes' metrics, at the y axis (over it) and at the x axis (under it, at its right): Compare's ("przycisk przy osi x i y z wyborami") */
+  /** the choices of the axes' metrics, at the y axis (over it) and at the x axis (under it, at its right): Compare's, a button with the choices at each axis */
   picks?: { x: ReactNode; y: ReactNode };
 }) {
   const [box, width] = useWidth();
-  // The bin of x pointed at, and where ("wartosci po najechaniu myszka"): each group's mean ± SD there.
+  // The bin of x pointed at with the mouse, and where: each group's mean ± SD there.
   const [hover, setHover] = useState<{ a: number; mx: number; my: number } | null>(null);
   // Taller on the whole screen of a card that grows (Compare's); the Run screen gives its own height.
   const height = useExpandedHeight(asked);
@@ -151,7 +150,7 @@ export function RunRelation({ metrics, xKey, yKey, onSwap, groups, height: asked
                 <text x={LEFT - 6} y={drawn.py(v) + 3.5} fontSize="10" textAnchor="end" fill="var(--muted)" className="tnum">{my.tick(v)}</text>
               </g>
             ))}
-            {/* The x axis's grid, ticks and values; the axes' lines ("brakuje znacznikow osi"). */}
+            {/* The x axis's grid, ticks and values; the axes' lines, so the axes are marked. */}
             {drawn.xt.map((v) => (
               <g key={`x${v}`}>
                 <line x1={drawn.px(v)} x2={drawn.px(v)} y1={TOP} y2={TOP + plotH} stroke="var(--grid)" />

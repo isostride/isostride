@@ -6,8 +6,8 @@ import { APP_BUILT, APP_COMMIT, APP_VERSION, RADICAL_URL, releaseNotesUrl, versi
 import { Logo } from './Logo';
 
 /**
- * The splash the logo opens (the runner's request of 24 Nov 2026: "klikniecie na logo pokazuje popup z
- * logiem, krotka informacje o aplikacji i numerem wersji ... taki splash"): the mark, the app's name and
+ * The splash the logo opens (a click on the logo shows a popup with the logo, a short word about the
+ * app and its version): the mark, the app's name and
  * what it is, its version with the commit and the date of its build, and the release notes of the version.
  * Esc, a click beside it or Close closes it; Tab stays within it.
  */

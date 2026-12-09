@@ -1,8 +1,8 @@
 import { linearFit, mean, sd } from '@/lib/stats';
 
 /**
- * Compare's series and what a point of them is (the runner's "split by oraz wykres over time ... czy nie mozna tego
- * zgeneralizowac do ..... series i aggregated by?", answered: no verdict, every view aggregated, up to 6 series and the rest
+ * Compare's series and what a point of them is (split by and the over time chart generalised into series and an
+ * aggregation for every view: no verdict, every view aggregated, up to 6 series and the rest
  * "other"): the efforts of a series gathered by effort, run, week or month, each gathering a point with the mean of each metric
  * and its standard deviation.
  */
@@ -99,9 +99,9 @@ export function trendOf(points: SeriesPoint[], metric: string): { t0: number; t1
 }
 
 /**
- * The width of a bin of a metric's own (Auto): the runner's own from Settings, Screens, Compare (the runner's "daj do ustawien w
- * settings"; at first a beat of heart rate, a watt of power: "tetno co 1 uderzenie, moc co 1 wat"); else an eighth of its zones'
- * typical width (their median; "gesciej prosze": a quarter was too coarse), or of the least range its axis shows without zones,
+ * The width of a bin of a metric's own (Auto): the runner's own from Settings, Screens, Compare (set there at the runner's
+ * wish; at first a beat of heart rate, a watt of power); else an eighth of its zones'
+ * typical width (their median; a quarter was too coarse for the runner), or of the least range its axis shows without zones,
  * made round (a pace's whole seconds of its steps; else 1, 2, 2.5, 5 × 10ⁿ), so the bins fall on the zones' boundaries, themselves
  * round. None without either.
  */

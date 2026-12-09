@@ -8,8 +8,8 @@ import type { LoadSummary } from './summary';
 /**
  * How far today's fitness markers may lie from what they are (requirement "Uncertainty of the
  * markers"): each by the jackknife of the runs it rests on, the model fitted again with each run of the
- * window left out in turn, so a value one run decides shows a wide range. By runs, not by bests (the
- * review of 26 Nov 2026): the bests of one hard effort are not separate measurements, a 20-minute effort
+ * window left out in turn, so a value one run decides shows a wide range. By runs, not by bests (as a
+ * review found): the bests of one hard effort are not separate measurements, a 20-minute effort
  * leaves a best of every shorter length, and leaving one length out leaves the effort in. For today only:
  * week by week every week would be fitted n times again.
  */

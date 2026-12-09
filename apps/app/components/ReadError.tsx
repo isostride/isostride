@@ -5,7 +5,7 @@ import { t } from '@/lib/i18n';
 /**
  * Said where a screen could not read its data (a file of the folder damaged or cut short, the folder gone,
  * the browser's leave to read it withdrawn), with a way to try again: the screens stayed empty, or on
- * "Reading…", for good (the review of 26 Nov 2026).
+ * "Reading…", for good (a review found it).
  */
 export function ReadError({ onRetry }: { onRetry: () => void }) {
   return (

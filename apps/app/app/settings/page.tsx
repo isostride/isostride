@@ -47,10 +47,9 @@ function ZoneChips({ m, boundaries }: { m: ZoneMetric; boundaries: number[] }) {
 
 /**
  * The Settings tabs (requirement "Settings in tabs"), kept in the link (tab=models, metrics, gears, tags,
- * language, display, about; Data first, the folder's screen once under the logo: "menu data pod logiem
- * jest bezsensu .. przesun je cale pod settings ... jako pierwzza zakladka"; About a tab of its own:
- * "about to osobny tab"): the zones inside Metrics, as zones are of a metric; the charts inside
- * Display ("metrics (w srodku zones) ... gears ... tags ... displays (w srodku charts) i models").
+ * language, display, about; Data first, the folder's screen once under the logo and moved whole under
+ * Settings as its first tab; About a tab of its own): the zones inside Metrics, as zones are of a
+ * metric; the charts inside Display; then Gears, Tags and Models.
  */
 type Tab = 'data' | 'metrics' | 'screens' | 'gears' | 'tags' | 'display' | 'language' | 'models' | 'about';
 const TABS: [Tab, string][] = [['data', 'Data'], ['models', 'Models'], ['metrics', 'Metrics'], ['gears', 'Gears'], ['tags', 'Tags'], ['screens', 'Screens'], ['display', 'Look & feel'], ['language', 'Language & region'], ['about', 'About']];
@@ -74,7 +73,7 @@ function SettingsPage() {
   const tabParam = params.get('tab');
   const asked = tabParam ? MOVED[tabParam] ?? tabParam : null;
   const tab: Tab = TABS.some(([key]) => key === asked) ? (asked as Tab) : FIRST;
-  // The workouts left Settings for a screen of their own (the runner's "treningi wynies na menu boczne"): an old link goes there.
+  // The workouts left Settings for a screen of their own in the side menu: an old link goes there.
   useEffect(() => {
     if (tabParam !== 'workouts') return;
     const w = params.get('workout');
@@ -125,7 +124,7 @@ function SettingsPage() {
 const WORDS = { higher: msg('Higher is better'), lower: msg('Lower is better'), neutral: msg('Neither (up or down)') } as const;
 
 /**
- * The folder's metrics in one table ("settings metrics - polacz obie tabele nie che tam 2-och"), kept
+ * The folder's metrics in one table (the two tables there joined into one), kept
  * in user/settings.json: for each, its zones (coloured on the run chart; saved with Save) and which way
  * is better (requirement "Metric direction set by the runner": the app's own for the metrics it knows,
  * none for the others until the runner sets it; saved at once). Verdicts word a change as better or

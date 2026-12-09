@@ -4,8 +4,8 @@ import type { LoadRow } from './models';
 import type { LoadSummary } from './summary';
 
 /**
- * How hard the best efforts were (the author's example of 21 Nov 2026: "jesli nigdy nie pobieglem
- * na max na 3 min to krzywa mocy jest bezwartosciowa"; ADR "Models grouped by evidence, assumptions
+ * How hard the best efforts were (with no all-out 3 minutes ever run, the power curve is worthless;
+ * ADR "Models grouped by evidence, assumptions
  * checked"): the curve models take each best for an all-out effort of its length, so each best is
  * classed by the heart rate reached in it, and the bests together by whether they are separate
  * efforts and whether the short ones are clearly faster than the long ones.
@@ -131,8 +131,8 @@ export interface EffortPair {
 }
 
 /**
- * The best pace and the best power of each length in one list (the runner's "tak" to one table:
- * "w capacity best efforts mam osobny graf na pace i power ... czy to nie to samo"): uphill, into the
+ * The best pace and the best power of each length in one list (one table, not a chart each for pace
+ * and power, which looked like the same thing): uphill, into the
  * wind or on soft ground the power is high and the pace slow, so a length's two bests can be two
  * runs; on the flat they are one stretch. A length with neither is left out.
  */

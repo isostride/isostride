@@ -1,8 +1,8 @@
 import type { BlockDefinition } from '@/lib/blocks';
 
 /**
- * Segments shown in Compare before they are saved (the runner's answer "tak" to "Compare these
- * efforts: otwiera Compare z tymi efforts jako trend"): a same route or a same profile from Find
+ * Segments shown in Compare before they are saved (Compare these efforts opens Compare
+ * with those efforts as a trend, as the runner agreed): a same route or a same profile from Find
  * similar is too large for the link, so it waits in this tab of the browser under a short code the
  * link carries (t~…), until it is saved or the tab is closed.
  */

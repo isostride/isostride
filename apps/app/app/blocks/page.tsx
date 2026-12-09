@@ -9,8 +9,8 @@ export default function BlocksRedirectWrapper() {
 }
 
 /**
- * The former Blocks screen: a block is a segment now (the runner's choice of 22 Nov 2026, "uzyj
- * segment + effort"); its links open the Segments screen, with what they asked for (?new=1).
+ * The former Blocks screen: a block is a segment now (the runner chose the words segment and
+ * effort); its links open the Segments screen, with what they asked for (?new=1).
  */
 function BlocksRedirect() {
   const router = useRouter();

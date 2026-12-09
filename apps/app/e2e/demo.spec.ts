@@ -13,7 +13,7 @@ test.describe('Demo', () => {
     // The link of the site: the app opens on the demo with nothing picked, saying what it is making.
     await page.goto('/dashboard?demo');
     await expect(page.getByRole('heading', { name: 'Preparing the demo' })).toBeVisible();
-    // The app on the demo's last months, said to be a sample runner's on every screen (the runner's "nie pisz zmyslony biegacz ... daj przykladowy biegacz"); the link's ?demo is gone.
+    // The app on the demo's last months, said to be a sample runner's on every screen (a sample runner, not a made-up one); the link's ?demo is gone.
     const bar = page.getByRole('complementary', { name: 'Demo data' });
     await expect(bar).toBeVisible({ timeout: 120_000 });
     await expect(bar).toContainText('A sample runner.');
@@ -30,7 +30,7 @@ test.describe('Demo', () => {
     // The runner the demo shows: a critical pace of about 3:15 /km, as the app fits it to the bests.
     await page.goto('/performance?tab=capacity&view=critical');
     await expect(page.locator('.perf-widget').first()).toContainText(/3:1[0-9] \/km/, { timeout: 60_000 });
-    // The planner shown too (the runner's "w demo nie widze planu oraz treningow"): the autumn's plan run, the base ahead, the
+    // The planner shown too (the demo once had no plan or workouts): the autumn's plan run, the base ahead, the
     // library of the workouts of both.
     const facts = page.locator('.sidebar nav');
     await expect(facts.locator('a[href="/workouts"]')).toContainText(/\d\d workouts in the library/);
@@ -59,8 +59,8 @@ test.describe('Demo', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Log' })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('complementary', { name: 'Demo data' })).toBeVisible();
-    // Settings on the demo ("czemu w demo ciagle integracja z corosem dziala?", "czy w demo w settings .. jakies opcje nie
-    // powinny byc wyszarzone"): COROS off, said why; no folder to change.
+    // Settings on the demo (its COROS link once still worked there, and options that make no sense
+    // in it are greyed out): COROS off, said why; no folder to change.
     await page.goto('/settings');
     await expect(page.getByRole('region', { name: 'COROS', exact: true }).getByText('Off in the demo', { exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('button', { name: 'Change folder…' })).toBeDisabled();

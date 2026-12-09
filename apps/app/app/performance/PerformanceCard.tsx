@@ -19,11 +19,11 @@ const parseNum = (t: string): number | null | undefined => (t.trim() === '' ? nu
 
 /**
  * The performance model in Settings › Models (requirement "Load model chosen by the runner"; the
- * runner's "ok wybor modelu chce w settings"): how the load of a run is counted, each choice saying
+ * runner wanted the choice of model in Settings): how the load of a run is counted, each choice saying
  * what it needs and how much of it the runs have, and the values the models rest on, each saying which
  * load model uses it: the time constants of fitness and fatigue, typed here; the heart rates and the
- * thresholds of rTSS and Power TSS, measurements of the runner that change with fitness ("w modelu w
- * settings jest ciagle tetno spoczynkowe i maksymalne ... to tez powinien byc pomiar"), shown as they
+ * thresholds of rTSS and Power TSS, measurements of the runner that change with fitness (the resting and
+ * maximum heart rate are measurements too, not fixed values of the model's settings), shown as they
  * are today and set in the Log, each holding from its day. Saved into user/settings.json, saving
  * recomputes every run's load and the context in the Processing Worker.
  */
@@ -168,7 +168,7 @@ export function PerformanceCard({ onSaved, onReady }: { onSaved?: () => void; on
           </div>
         </div>
       </div>
-      {/* Folded at first, what it holds said on its line (the runner's "thresholds i checks dodaktowo byl trzymal zwiniete"):
+      {/* Folded at first, what it holds said on its line (the runner wanted thresholds and checks kept folded):
           most runners leave them to the runs; open while one is wrong. */}
       <details className="form-section form-fold" open={unfolded} onToggle={(e) => setUnfolded(e.currentTarget.open)}>
         <summary>

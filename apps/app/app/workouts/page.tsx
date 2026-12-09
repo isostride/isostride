@@ -9,8 +9,8 @@ import { t } from '@/lib/i18n';
 const WorkoutLibrary = eager(() => import('../plan/WorkoutLibrary').then((m) => m.WorkoutLibrary));
 
 /**
- * The Workouts screen of the side menu, between Plan and Segments (the runner's "treningi wynies na menu boczne ... w kolejnosci
- * plan -> treningi -> segmemntyu"): the library of workouts, built step by step, put on a day, sent to COROS and compared by the
+ * The Workouts screen of the side menu, between Plan and Segments (moved out of Settings, in the order Plan, Workouts,
+ * Segments): the library of workouts, built step by step, put on a day, sent to COROS and compared by the
  * runs done as them.
  */
 export default function WorkoutsPage() {

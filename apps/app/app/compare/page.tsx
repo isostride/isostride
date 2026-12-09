@@ -36,9 +36,9 @@ const ALL_RUNS = encodeRule(ruleOf({ type: 'run' }));
 
 
 /** The sections of the screen, one at a time (requirement "Analysis sections as tabs"). */
-// No pace or power curve here ("czy krzywa tempa i mocy ma sens w analizie segmentow?" ... "usun"): the Performance screen has the best efforts.
+// No pace or power curve here (it makes no sense in an analysis of segments, so it was removed): the Performance screen has the best efforts.
 /**
- * No tabs (the runner's "zamiast trends, efforts a/b ... przelaczniki roznych wizualizacji"): the kind of view in the link (v=dist,
+ * No tabs (instead of Trends and Efforts A/B, switches between the kinds of view): the kind of view in the link (v=dist,
  * v=rel; over time when left out), a split in two (split=<field>&sa=<value A>&sb=<value B>&ab=<segment>), the axes swapped (sw=1).
  * Links of the tabs of before: tab=ab opens the distribution split in two, the others over time.
  */
@@ -92,10 +92,10 @@ function AnalysisPage() {
   const [adhoc, setAdhoc] = useState<Map<string, BlockInstance[]>>(new Map());
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  // Join points and the trend line: in Settings, Charts ("lacz punkty, linia trenigu ma byc w settingach").
+  // Join points and the trend line: in Settings, Charts (where the runner wanted them).
   const [{ join: joinPoints, trend: trendLine }] = useChartSettings();
   // Each segment's values evened out to the same pace, or as recorded: one choice for Trends and A/B, kept in the
-  // link (pace=raw when off) ("w wielu miejscach mam skorygowana i surowa").
+  // link (pace=raw when off) (corrected and raw were offered in too many places).
   const corrected = params.get('pace') !== 'raw';
   const setCorrected = (on: boolean) => {
     const q = new URLSearchParams(params.toString());
@@ -127,8 +127,8 @@ function AnalysisPage() {
   const reload = useCallback(() => { setFailed(false); load().catch(() => setFailed(true)); }, [load]);
   useEffect(() => { reload(); }, [reload, dataVersion]);
 
-  // The items live in the URL; with none given, none ("powinno byc puste .. ale chce miec mozliwosc
-  // zapisania analiz": a saved analysis opens what it kept), or the segment a link names (def=…).
+  // The items live in the URL; with none given, none (the screen starts empty,
+  // and a saved analysis opens what it kept), or the segment a link names (def=…).
   const items: AnalysisItem[] = useMemo(() => {
     const given = parseItems(params.get('items'));
     if (given.length || params.has('items')) return given.filter((i) => (i.kind === 'block' ? defs.some((d) => d.id === i.id) : i.kind === 'run' ? runs.some((r) => r.id === i.id) : linkDef(i.id) !== null));
@@ -180,7 +180,7 @@ function AnalysisPage() {
   }, [want, handle]);
 
   const all = useMemo(() => [...kept, ...[...adhoc.values()].flat()], [kept, adhoc]);
-  // The runs added whole, on the Efforts tab as one more choice: each run a row, its laps its efforts ("w wysilkach jest pusto").
+  // The runs added whole, on the Efforts tab as one more choice: each run a row, its laps its efforts (the Efforts tab used to be empty).
   const runIds = useMemo(() => items.filter((i) => i.kind === 'run').map((i) => i.id), [items]);
   // i18n-ignore: an id, never shown
 
@@ -257,9 +257,9 @@ function AnalysisPage() {
     if (k === 'time') q.delete('v'); else q.set('v', k);
     router.replace(`/compare?${q.toString()}`);
   };
-  // What the series are and what a point is (the runner's "series i aggregated by"): series=<field> (the items when left out),
+  // What the series are and what a point is (series and aggregation): series=<field> (the items when left out),
   // si=<segment> whose efforts a field splits, agg=run|week|month (each effort when left out). The items by default, whatever a
-  // link of before asked (the runner's "w series - domyslnie bez podzialu na buty": split=, tab=ab of the A/B of before).
+  // link of before asked (by default no split by shoes: split=, tab=ab of the A/B of before).
   const seriesBy = (params.get('series') ?? 'item') as SeriesBy;
   const seriesItem = params.get('si');
   const aggParam = params.get('agg');
@@ -278,8 +278,8 @@ function AnalysisPage() {
     if (v === null) q.delete(k); else q.set(k, v);
     router.replace(`/compare?${q.toString()}`);
   };
-  // The metrics of the axes of a distribution and of a relation, chosen at the axes (the runner's "przycisk przy osi x i y z
-  // wyborami"): dx, dy (a second metric: a heatmap), rx, ry; left out, Over time's first metrics (y the first, x the second; a
+  // The metrics of the axes of a distribution and of a relation, chosen at the axes (a button at the x and y axis
+  // with the choices): dx, dy (a second metric: a heatmap), rx, ry; left out, Over time's first metrics (y the first, x the second; a
   // link of before with sw=1 the other way).
   const metricKey = (v: string | null): BlockMetric | null => (v && METRICS.some((x) => x.key === v) ? v : null);
   const axes: ViewAxes = useMemo(() => {
@@ -321,7 +321,7 @@ function AnalysisPage() {
 
   /** Each metric's trends of the blocks added. */
   // The values evened out to the same pace (the runner's choice, on unless pace=raw), but never in a relation: its axis may be the
-  // pace itself, whose bond with the metric the evening out takes away ("czy ma sens w compare?").
+  // pace itself, whose bond with the metric the evening out takes away (so it makes no sense there).
   const evened = corrected && kind !== 'rel';
   const trendsBy = useMemo(() => new Map(used.map((mt) => [mt, new Map(blocks.map((i) => [i.id, computeTrend(all, i.kind === 'rule' ? ruleId(i.id) : i.id, mt, {}, evened)]))])), [all, blocks, used, evened]);
 
@@ -439,7 +439,7 @@ function AnalysisPage() {
       <div className="page-head">
         <h1>{t('Compare')}</h1>
         <span className="spacer" />
-        {/* What is compared, in the head at the left of Save analysis (the runner's "przenies wyzej na lewo od save analysis"): the
+        {/* What is compared, in the head at the left of Save analysis (moved up, to its left): the
             segments and runs added, each named, edited, saved or taken away. */}
         {items.length > 0 && (
           <div className="items-bar head-items" role="group" aria-label={t('What is compared')}>
@@ -459,7 +459,7 @@ function AnalysisPage() {
         <SavedAnalyses folder={folder} query={params.toString()} labels={items.map(label)} hasItems={items.length > 0} onOpen={(q) => router.replace(`/compare${q ? `?${q}` : ''}`)} />
         {/* There as soon as anything is compared, usable once a segment is: the head's chips never move (Core Web Vitals). */}
         {items.length > 0 && <button className="btn" disabled={!blocks.length} onClick={exportCsv}>{t('Export CSV')}</button>}
-        {/* At the right of the head, as New segment on Segments ("add segment or run daj po prawej tak samo jak w segments"). */}
+        {/* At the right of the head, as New segment on Segments (Add segment or run on the right, the same as there). */}
         <button className="btn primary" disabled={items.length >= MAX_ITEMS || !!busy} onClick={() => setAdding(true)}>{t('+ Add segment or run')}</button>
       </div>
 
@@ -469,13 +469,13 @@ function AnalysisPage() {
         </div>
       )}
 
-      {/* No analysis chosen: no tabs to show nothing ("zobacz co widze gdy nie wybiore zadnej analizy"); the analyses saved, then a start. */}
+      {/* No analysis chosen: no tabs to show nothing; the analyses saved, then a start. */}
       {!items.length && (
         <div className="analysis-empty">
           {finding && <div className="card empty" role="status">{finding}</div>}
           {!similar && (
             <>
-              {/* The analyses saved; none: one line (the head's button starts one, its list makes a new segment too: "czym sie rozni przycisk na dole od tego w prawym gornym rogu?"). */}
+              {/* The analyses saved; none: one line (the head's button starts one, its list makes a new segment too, so the two buttons differ). */}
               <SavedList folder={folder} onOpen={(q) => router.replace(`/compare${q ? `?${q}` : ''}`)}
                 empty={<p className="muted analysis-start">{t('Start an analysis with + Add segment or run.')}</p>} />
             </>
@@ -494,16 +494,16 @@ function AnalysisPage() {
             </span>
           </div>
         )}
-        {/* The kinds of view as the screen's tabs over the card, as Performance's (the runner's "te 3 przyciski ... daj horyzontalnie
-            nad wykresami", "chodzi mi o to"). */}
+        {/* The kinds of view as the screen's tabs over the card, as Performance's (the three buttons laid out
+            horizontally over the charts). */}
         <div className="view-row">
           <ChartKindSwitch vertical={false} kind={kind} onKind={setKind} timeName={t('Over time')} off={ANALYSIS_VIEWS.filter((k) => !views.includes(k))} />
-          {/* The open analysis's description, beside its views ("dodaj opisy do analiz"). */}
+          {/* The open analysis's description, beside its views (analyses carry a description). */}
           {openedAbout && <p className="analysis-about muted small">{openedAbout}</p>}
         </div>
         <div className="analysis-panel">
           {finding && <div className="card empty" role="status">{finding}</div>}
-          {/* One card, its views at its left (the runner's "zamiast trends, efforts a/b ... przelaczniki roznych wizualizacji"). */}
+          {/* One card, its views at its left (switches between the kinds of view, instead of Trends and Efforts A/B). */}
           <Expandable className="card chart pin-host compare-card" title={t('Compare')}>
             <PinButton folder={folder} kind="compare" target={pinQuery} name={t('Over time · {items}', { items: items.map(label).join(', ') })} />
             <CompareViews items={viewItems} metrics={metrics} onToggleMetric={toggleMetric} axes={axes} onAxes={setAxes} kind={kind} onSwap={swap} evened={corrected} onEvened={setCorrected}

@@ -1,11 +1,11 @@
 import { msg } from '@/lib/i18n';
 
 /**
- * The performance model's settings (the author's request of 20 Nov 2026: "chce aby model byl
- * ustawiany przez uzytkownika w ustawieniach"), kept in user/settings.json with the zones.
+ * The performance model's settings (the runner asked that the model be
+ * set by the user in Settings), kept in user/settings.json with the zones.
  */
 
-/** How a run's load is computed (the author chose "TRIMP Edwardsa, TRIMP Banistera, rTSS (tempo), Power TSS (CP)"). */
+/** How a run's load is computed (the runner chose Edwards TRIMP, Banister TRIMP, rTSS from pace and Power TSS from CP). */
 export type LoadModel = 'trimpBanister' | 'trimpEdwards' | 'rtss' | 'powerTss';
 
 /** Each load model: its name and what it is (texts shown through t() where shown), and the unit of its load. */
@@ -17,8 +17,8 @@ export const LOAD_MODELS: { key: LoadModel; name: string; unit: string; about: s
 ];
 
 /**
- * How the curve of the bests is modelled (the runner's "chce moc wybrac model ... ktory pozniej
- * powinien byc uzywany tu i tu", 25 Nov 2026): the curve drawn, the predicted race times, VDOT and what
+ * How the curve of the bests is modelled (the runner chooses the model, and it is then used
+ * everywhere the curve is): the curve drawn, the predicted race times, VDOT and what
  * rests on them follow it; critical speed and power, the thresholds of rTSS and Power TSS, keep the
  * bests of 2–20 minutes whichever is chosen.
  */
@@ -48,7 +48,7 @@ export interface PerformanceSettings {
   /** the runner saved the model: the resting heart rate and the rest are theirs, not the defaults */
   confirmed: boolean;
   /**
-   * The thresholds of the models' checks the runner set ("tak" to setting them in Settings), by the
+   * The thresholds of the models' checks the runner set (the runner agreed they be set in Settings), by the
    * check's key; any other takes its default (lib/load checks each against its range).
    */
   thresholds: Record<string, number>;

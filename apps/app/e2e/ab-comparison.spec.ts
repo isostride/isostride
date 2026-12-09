@@ -39,7 +39,7 @@ test.describe('A/B comparison', () => {
   });
 
   test('Split by a value of the Log on the day', async ({ page }) => {
-    // The runner's "czy moge porownac a i b w zaleznosci od wagi": the weight in the Log, 72 kg from 1 May and 70 kg from 1 June.
+    // A and B compared by the runner's body weight: the weight in the Log, 72 kg from 1 May and 70 kg from 1 June.
     await setUpWithBlock(page);
     const analysis = page.url();
     for (const [day, kg] of [['2026-05-01', '72'], ['2026-06-01', '70']]) {

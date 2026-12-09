@@ -21,9 +21,8 @@ function Choice<T extends string | boolean>({ name, hint, label, value, options,
 }
 
 /**
- * How the run's chart draws (the runner's request of 21 Nov 2026: "ustawienia z charts przenies do
- * settings - charts"; in Settings, Screens, Run since 1 Dec 2026: "zobacz czy cos jeszcze tutaj przeniesc
- * szcegolnie z look& feel"): its lines, their smoothing, its x axis, the kept blocks drawn on it. Kept in
+ * How the run's chart draws (moved from the chart into Settings, then into Settings, Screens, Run with
+ * the rest of the look and feel that belongs there): its lines, their smoothing, its x axis, the kept blocks drawn on it. Kept in
  * this browser; every chart follows a change at once.
  */
 export function RunChartCard() {
@@ -47,7 +46,7 @@ export function RunChartCard() {
 }
 
 /**
- * The Over time charts of Compare ("lacz punkty, linia trenigu ma byc w settingach"), in Settings, Screens,
+ * The Over time charts of Compare (joining the points and the trend line set in Settings), in Settings, Screens,
  * Compare: each segment's efforts joined, its trend line. Kept in this browser.
  */
 export function OverTimeCard() {
@@ -75,8 +74,8 @@ export function OverTimeCard() {
 
 /**
  * The language of the app, and with it its numbers and dates (requirement "Language chosen"), in a tab
- * of its own, Language & region ("wybor jezyka jest w display ... powinnien byc w internationalization
- * ? arbo languages ?"), where other regional choices may come. Kept in this browser.
+ * of its own, Language & region (not under Display, where it was first), where other regional choices
+ * may come. Kept in this browser.
  */
 export function LanguageCard() {
   const [language, setLanguage] = useLanguage();
@@ -84,7 +83,7 @@ export function LanguageCard() {
   return (
     <section className="card display-card" aria-label={t('Language & region')}>
       <div className="settings-head"><div><h2>{t('Language & region')}</h2><p className="muted small">{t('Kept in this browser: they belong to the device, not to the data folder.')}</p></div></div>
-      {/* The language (requirement "Language chosen": "ustawienia jezyka w settings i w wizard"): each named in itself, so it is found whatever the language in use. */}
+      {/* The language (requirement "Language chosen": in Settings and in the wizard): each named in itself, so it is found whatever the language in use. */}
       <div className="display-row">
         <div>
           <div className="display-name">{t('Language')}</div>
@@ -96,15 +95,15 @@ export function LanguageCard() {
           ))}
         </div>
       </div>
-      {/* The units (requirement "Units chosen": "dodaj obsluge innych jednostek mam na mysli mile"): what is shown and typed; the data folder keeps metres and s/km. */}
+      {/* The units (requirement "Units chosen": other units, miles among them): what is shown and typed; the data folder keeps metres and s/km. */}
       <Choice<Units> name={t('Units')} hint={t('Distance, pace and elevation: km, min/km and m, or mi, min/mi and ft. Your data keep metres whatever you choose.')} label={t('Units')} value={units} options={[['metric', t('Kilometres')], ['imperial', t('Miles')]]} onChange={setUnits} />
     </section>
   );
 }
 
 /**
- * How the app looks and what it may fetch (the runner's request of 21 Nov 2026: "ustawienia schema
- * - light/dark i online/offline przenies do settings"): the theme, the map background from the
+ * How the app looks and what it may fetch (the light or dark scheme and online or offline, moved into
+ * Settings): the theme, the map background from the
  * network and the side menu; the language has a tab of its own (LanguageCard). Kept in this browser.
  */
 export function DisplayCard() {

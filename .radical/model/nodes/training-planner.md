@@ -3,49 +3,41 @@ id: "0a27b19d-a418-49b0-a975-8ca588ffe672"
 type: "need"
 label: "Training planner"
 kind: "stakeholder-note"
-source: "The runner, in the chat of 8 Dec 2026, verbatim, in order; the model's questions marked Q, the runner's answers A."
+source: "The runner's requests in the chats of 8–9 Dec 2026, summed up by the model."
 ---
 
-The runner's words, verbatim, in order (questions asked by the model marked Q, the runner's answers A), 8 Dec 2026.
+The runner plans training as well as analysing it. They need workouts and plans of several weeks built in the app, kept in step with COROS and the watch, and checked against the runs actually done.
 
-A: (the runner's question that started it was asked in a chat the model no longer holds) "jesli chodzi o planner, to chce mozliwosc importu z coros hub oraz tworzeniw isostryd bezpisrednio ... jesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub"
-Q: "Planer: czy treningi zaplanowane w isostride mają też trafiać do COROS (na zegarek), czy wystarczy import z COROS do isostride?"
-A: "W obie strony (Rekomendowane)" — "Import harmonogramu, biblioteki i planów z COROS; trening/plan zrobiony w isostride można wysłać do COROS, żeby był na zegarku."
-Q: "Gdzie ma żyć planer w aplikacji?"
-A: "Log + ekran Plan (Rekomendowane)" — "Zaplanowane treningi w kalendarzu Logu (przyszłe dni; przeszłe: plan vs wykonanie), a biblioteka treningów i plany wielotygodniowe na osobnym ekranie Plan."
-Q: "Jakie sporty planujemy? COROS Training Hub ma bieg, trail, rower, pływanie, siłownię, triathlon."
-A: "Bieg + trail (Rekomendowane)" — "Isostride analizuje biegi; rower/pływanie/siła tylko jako wpis w kalendarzu (nazwa, czas, notatka), bez kreatora struktury."
-Q: "To duża funkcja. Jak ją dzielimy na PR-y?"
-A: (no requirement) "Jeden duży PR"
-A: "cce mozliwosc importu i eksprotu ... przez mcp corosa"
-A: (the planner shown at http://localhost:3000/plan) "ok przegladnij wszystko, zaproponuj uproszczenia ..."
-Q: (the model's proposals, among them) "Edycja przez wspólny EditDialog ... Na karcie zostają: Edytuj, wysłanie do COROS i „Zachowaj w bibliotece”." · "„Zrobione biegiem” (ręczny wybór biegu do planu) ... Proponuję wyrzucić." · "„Przenieś/Kopiuj na dzień poniżej” plus pole daty w oknie dnia dublują przeciąganie w kalendarzu ... Proponuję zostawić je w EditDialog jako pole „Dzień” treningu: zmiana daty i Zapisz przenosi trening." · "Rekomenduję zrobić A, B, C, D oraz 14 i 15."
-A: (no requirement) "tak"
-A: (no requirement) "ok kolejne sugestie?"
-Q: (the model's suggestions) "1. Utrata niezapisanych zmian ... w planach zapisywać od razu, bez przycisku Zapisz, i to polecam." · "2. Podwójne nałożenie planu ... Proponuję ostrzeżenie, gdy nowe nałożenie zachodzi na istniejące, z opcją zastąpienia." · "3. Model Radical ... poprawka README" · "4. Prawdziwy COROS" · "5. Commit i PR" · "6. Prognoza formy ... pokazać przewidywaną formę i zmęczenie na dniu startu." · "7. Tempo przy danym tętnie z Twoich biegów." · "8. Przeciąganie w siatce planu, tak jak w kalendarzu Logu: przeniesienie albo kopia z Alt." · "9. Konflikt z COROS ... pokazać, których treningów to dotyczy, i dać wybór „weź wersję z COROS”."
-A: (no requirement) "idz po koleji .. 1,2,3,4,5 i pozniej 6,7,8,9 ... wszystko w 1 pr"
-A: (no requirement) "kolejne punkty?"
-Q: (the model's suggestions) "10. **Szybszy import z COROS.** Przy dużej bibliotece import jest wolny, bo szczegóły każdego treningu są czytane osobno. Proponuję wybór, co importować: kalendarz, bibliotekę albo plany. Domyślnie tylko kalendarz." · "11. **Gotowe treningi w pustej bibliotece.** Na start: spokojny bieg, tempo, interwały i długi bieg." · "12. **„Cofnij” po przeciągnięciu.** Pojawiałoby się w powiadomieniu po przeniesieniu treningu, w kalendarzu Logu i w siatce planu." · "13. **Siatka planu na telefonie.** Ma 9 kolumn, więc na wąskim ekranie trzeba ją sprawdzić i pewnie zmienić układ, np. na listę dni pod tygodniem." · "14. **Dzień startu w planie.** Prognoza formy liczy dziś do ostratniego zaplanowanego dnia, bo planer nie przechowuje daty startu. Plan nakładany „na start” mógłby ją zapamiętać, a prognoza pokazywałaby formę dokładnie na ten dzień, z tapering-iem widocznym na wykresie." · "15. **Realizacja nałożonego planu.** W zakładce Plany przy nałożonym planie byłoby widać, ile z zaplanowanego zrobiłeś: tydzień po tygodniu, zrobione, krótsze i pominięte, oraz km planowane wobec przebiegniętych. Dane już są, bo Log porównuje każdy dzień z biegiem." · "16. **Kalibracja tempa także dla progu.** Dopasowanie tempa do tętna z Twoich biegów przyda się też poza szacunkami. Ekran Fitness może pokazać, jak ta zależność zmienia się w czasie, czyli jakie tempo masz przy np. 150 bpm miesiąc po miesiącu. To dobra miara postępu tlenowego." · "17. **Ostrzeżenie o skoku obciążenia.** Gdy zaplanowany tydzień ma o ponad ok. 30 % większe obciążenie niż średnia z ostatnich 4 tygodni, siatka i Log zaznaczałyby go jako ryzykowny." · "**Polecam kolejność:** 14 i 15, bo domykają planer, potem 13 i 12, a na końcu 10, 11, 16 i 17."
-A: "tak ifdz dalej.. sprawdze za godzine"
-Q: "Czy tak jest dobrze? ... Jak commitować? ... Proponuję wszystko jako kolejny commit do #61."
-A: (no requirement) "wszystko w 1 pr"
-A: (no requirement) "czy jak usune z coros huba to usunie sie z isostide? mam na mysli planowany trening?"
-A: (a screenshot of the workout editor showing "// i18n-ignore: ids, not texts") "to przesun do settings - dane"
-Q: "Co mam przenieść do Ustawienia › Dane?"
-A: "Zakładka COROS z Planu" — "Cała zakładka COROS ekranu Plan (import, wybór co importować, konflikty, wysyłka) trafia do Ustawienia › Dane obok połączenia z COROS; z ekranu Plan znika."
-A: (a screenshot of the empty library, thick dashed frames running out of the card) "usunalem treningi zobacz na ramki"
-A: "przeprojektuj plan ...wykres z trimpami pokaz w zakladce plan, jak sa treningi to tylko treningi"
-A: "kliknalem nowy trening ... nie mam jak go usunac"
-A: (a screenshot of the side menu, nothing under Plan) "pusto pod planem ... moze jakies dane - procent ralizacji ? itp?"
-A: "treningi - tworzenie i zadzadzane ... przenies do settings ...."
-A: (no requirement) "tak wypchnij wszystko jako pr"
-A: (9 Dec 2026) "czy trening to nie jest rodzaj segmentu? .. zastanawiam sie nad ujednoliceniem"
-Q: "Moim zdaniem trening nie jest rodzajem segmentu, ale jego struktura może segment wyznaczać. Ujednoliciłbym tylko wspólną część, czyli opis kroków." · "1. **Jeden model struktury:** kroki i powtórzenia treningu (`Section[]`) stają się źródłem kształtu `pattern`. Segment „z treningu” odwołuje się wtedy do treningu z biblioteki, zamiast trzymać własną kopię układu okrążeń." · "2. **Trening → segment:** w bibliotece przycisk „Porównaj wykonania” tworzy segment z odcinków wszystkich biegów zrobionych tym treningiem, np. każde 6×1 km obok siebie." · "3. **Segment → trening:** z biegu z interwałami albo z segmentu `pattern` da się zrobić „Zapisz jako trening”." · "4. **Lepsze dopasowanie planu:** zaplanowany trening dopasowuje się do biegu po układzie okrążeń. Na ekranie biegu okrążenia dostają nazwy kroków („odcinek 3/6”, „przerwa”), a obok tempa i tętna widać, czy trafiłeś w zadaną intensywność." · "Wolisz ten kierunek, czy myślałeś o pełnym połączeniu, czyli jednej bibliotece „treningów i segmentów”?"
-A: "tak zrob 1,2,3,4"
-A: (no requirement; after the app was shown: a segment of a workout keeps a copy of its layout and its name, not a live link, so that a workout edited keeps the runs done before) "ok wypchnij"
-A: "jeszce jedno treningi wynies na menu boczne ... w kolejnosci plan -> treningi -> segmemntyu"
-A: (no requirement; the Workouts screen shown at http://localhost:3000/workouts) "tak"
-A: (after the Workouts screen was pushed) "strone tez zaktulizowales?"
-A: (after the site was pushed) "w demo nie widze planu oraz treningow ... tak wiec demo nie pokazuje w pelni mozliwosc i"
-A: (model) Proposed and shown at http://localhost:3000/dashboard?demo: the demo's planner made from the demo runner's own days, the eight weeks of autumn races before today as a plan applied and run, the eight weeks after the season (a break, then a base) applied from next Monday, a library of the sessions of both and the easy, easy with strides and long run planned most often.
-A: "ok pr"
+- The runner wants workouts and plans imported from COROS Training Hub and also created in IsoStride directly, with everything COROS Training Hub offers for planning.
+- The runner chose to sync with COROS both ways, through COROS's MCP server: COROS's calendar, library and plans imported, and a workout or plan made in IsoStride sent to COROS so that it is on the watch.
+- The runner chose to keep planned workouts in the Log's calendar, the days ahead planned and the days gone by planned against done, and the library of workouts and the plans of several weeks on a Plan screen of their own.
+- The runner chose to plan runs and trail runs step by step, and other sports only as entries of the calendar.
+- The runner accepted the model's simplifications: one editor for a planned workout, no choosing of the run by hand, and the workout's day changed in that editor to move it.
+- The runner wants plans saved at once, without a Save button, so that no change is lost.
+- The runner wants a warning, with a choice to replace, when a plan is applied over weeks that an applied plan already holds.
+- The runner wants a forecast of form and fatigue on the race day.
+- The runner wants workouts moved in the plan's grid by dragging, or copied with Alt, as in the Log's calendar.
+- The runner wants a workout's estimates to use the pace their own runs held at a given heart rate.
+- The runner wants to see the workouts changed both in IsoStride and on COROS, with a choice to take COROS's version.
+- The runner wants to choose what to import from COROS: the calendar, the library or the plans, the calendar alone by default.
+- The runner wants starter workouts in an empty library: an easy run, a tempo run, intervals and a long run.
+- The runner wants Undo after a workout is dragged, in the Log's calendar and in the plan's grid.
+- The runner wants the plan's grid to work on a phone.
+- The runner wants a plan applied toward a race to keep the race day, with the form forecast for that day.
+- The runner wants to see how much of an applied plan was done, week by week: done, short and missed, and the distance planned against the distance run.
+- The runner wants the Fitness screen to show the pace held at a given heart rate month by month, as a measure of aerobic progress.
+- The runner wants a planned week marked as risky when its load is more than about 30 % above the mean of the 4 weeks before.
+- The runner wants the COROS import and sending, with the choice of what to import and the conflicts, in Settings › Data beside the COROS connection rather than on the Plan screen.
+- The runner wants an empty library or list to look quiet, without heavy frames.
+- The runner wants the Plan screen redesigned, with the chart of the load shown with the plans.
+- The runner wants a new workout they do not keep to be easy to discard.
+- The runner wants the side menu to show facts under the Plan, such as the share of the plan done.
+- The runner wants the creating and managing of workouts out of the Plan screen.
+- The runner wants workouts and segments unified where they share the description of the steps, so that a workout's steps set the layout of laps of a segment.
+- The runner wants a button in the library that compares every run done with a workout, rep by rep.
+- The runner wants a run of intervals saved as a workout.
+- The runner wants a planned workout matched to the run by the layout of its laps, the laps named by the workout's steps on the Run screen and marked by whether they held the intensity asked.
+- A segment made from a workout keeps a copy of its layout, so that a workout edited later keeps the runs done before.
+- The runner wants Workouts as a screen of the side menu, in the order Plan, Workouts, Segments.
+- The runner wants the site updated to show the planner and the workouts.
+- The runner wants the demo to show the planner and the workouts, so that it shows all the app can do.

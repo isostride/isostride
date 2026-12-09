@@ -52,7 +52,7 @@ describe('Site analytics without consent', () => {
     expect(fields).toEqual(expect.arrayContaining(['timestamp', 'cs-uri-stem', 'sc-status', 'sc-content-type', 'cs(Referer)', 'cs(User-Agent)', 'c-country']));
     for (const personal of ['c-ip', 'x-forwarded-for', 'cs(Cookie)', 'cs-uri-query']) expect(fields).not.toContain(personal);
     expect(tf).toContain('resource_arn = module.site.distribution_arn');
-    // The app's distribution with the same fields, into app/ ("liczyc kto kliknal app.isostride.com", "tylko czytanie logow").
+    // The app's distribution with the same fields, into app/ (who opened app.isostride.com, counted by reading the logs only).
     expect(tf).toContain('resource_arn = module.app.distribution_arn');
     expect([...tf.matchAll(/record_fields\s*=\s*local\.site_log_fields/g)]).toHaveLength(2);
     // No script on the site reaches anyone else.

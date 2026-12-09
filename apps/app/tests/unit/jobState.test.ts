@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { JobState } from '@/lib/client/worker';
 
 /**
- * The job the screens are shown (lib/client/worker, the review of 26 Nov 2026): each job running has its
+ * The job the screens are shown (lib/client/worker, after a review): each job running has its
  * own state, so one ending neither hides another still running nor leaves its name on another's progress.
  * The workers here are stand-ins that answer when the test says so.
  */

@@ -65,7 +65,7 @@ export async function loadSummaries(folder: DataFolder, rows: RunIndexRow[]): Pr
 
 /**
  * The values the Log holds on a day, by kind: of the kinds with an entry, the value that held then
- * (the runner's "czy moge porownac a i b w zaleznosci od wagi": a rule chooses its runs by them, so
+ * (so A and B can be compared by, say, body weight: a rule chooses its runs by them, so
  * they are joined to each run as its day's context). A kind never entered is left out, as is one
  * whose entry leaves the value to the runs.
  */

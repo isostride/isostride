@@ -25,7 +25,7 @@ const PHONE_BAND = 96;
 const BAR = 36;
 
 /**
- * The laps of a run one by one (the runner's "brakuje mozliwosci porownywania lapow w biegu", "ok zrob b"): each metric in a band
+ * The laps of a run one by one, so that a run's laps can be compared: each metric in a band
  * of its own, a bar a lap, its average there; the work laps in the metric's colour, the rest between them greyed out; a dashed line
  * through the work laps and, over the band, how the metric moved from the first to the last of them. A lap pointed at tells its
  * values; clicked, it is selected, as in the list of laps.
@@ -44,8 +44,8 @@ export function RunLaps({ lines, laps, labels, part, values, work, recovery, end
   work: boolean[];
   /** of a rest after a work lap, how far the heart rate fell over its first minute, bpm (lib/blocks hrRecovery); else null */
   recovery: (number | null)[];
-  /** each bar a lap's end (its last 30 s), not its mean (the runner's "w interwalach wazne nie jest srednie tetno tylko tetno z
-   * ostatnich 30 sekund") */
+  /** each bar a lap's end (its last 30 s), not its mean (in intervals what matters is the heart rate of the last 30 seconds,
+   * not the mean) */
   end: boolean;
   onEnd: (end: boolean) => void;
   height: number;

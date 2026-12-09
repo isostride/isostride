@@ -6,8 +6,8 @@ import { fitBanister } from './banister';
 import { danielsVdot } from './vo2';
 
 /**
- * What if (the runner's request of 25 Nov 2026: "co gdybym mial takie a nie inne obciazenia; jak by
- * krzywa mocy wyglądała gdybym 20 min przebiegł 3 minuty szybciej"): the models of Performance fed
+ * What if (other loads than those run, or how the power curve would look had 20 minutes been run
+ * 3 minutes faster): the models of Performance fed
  * with an effort or weeks of load that did not happen, beside what they say now. Nothing of it is
  * written to the runs: a scenario only changes what the models are given.
  */
@@ -231,8 +231,8 @@ export interface ResponseWhatIf {
 }
 
 /**
- * The fitted response under a load scenario (requirement "What if on Performance": "What if na
- * dopasowanym modelu odpowiedzi"): Banister's model fitted to the runs alone, as on the Response tab, run
+ * The fitted response under a load scenario (requirement "What if on Performance", on the fitted
+ * response model): Banister's model fitted to the runs alone, as on the Response tab, run
  * forward over the scenario's daily loads and RESPONSE_AFTER days of rest after them, against resting
  * from today. Null without a fit.
  */

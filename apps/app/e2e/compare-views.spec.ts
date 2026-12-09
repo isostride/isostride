@@ -26,7 +26,7 @@ test.describe('Previous workout of a layout', () => {
 
 test.describe('Workouts and segments as one structure', () => {
   test('A run kept as a workout, its runs compared rep by rep', async ({ page }) => {
-    // The runs of 2 to 29 March: two of them 5 min + 25 min + 2 × 3 min, on 2 and 29 March (the runner's "tak zrob 1,2,3,4").
+    // The runs of 2 to 29 March: two of them 5 min + 25 min + 2 × 3 min, on 2 and 29 March.
     await openWithFolder(page, await fitFiles(16, '2026-03-02'));
     await importAll(page);
     // A run of no reps has nothing to keep as a workout.
@@ -76,7 +76,7 @@ test.describe('Values under the pointer', () => {
     const chart = page.getByRole('img', { name: 'Over time · Pace (min/km)' });
     await expect(chart).toBeVisible();
 
-    // The trend line pointed at, away from its points ("na linii trendu chce miec informacje"): its value, its change, its noise.
+    // The trend line pointed at, away from its points (the line itself tells about it): its value, its change, its noise.
     const line = chart.locator('.trend-line').first();
     await expect(line).toBeAttached();
     const box = (await chart.boundingBox())!;

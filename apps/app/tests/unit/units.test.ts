@@ -5,7 +5,7 @@ import { distanceText, elevationText, elevationUnit, fromElevation, fromPace, is
 import { formatBoundaries, parseBoundaries } from '@/lib/settings';
 
 /**
- * The units chosen (requirement "Units chosen": "dodaj obsluge innych jednostek mam na mysli mile"):
+ * The units chosen (requirement "Units chosen": other units, miles above all):
  * what is shown and typed is in km, min/km and m or in mi, min/mi and ft; the data keep metres and s/km.
  */
 describe('Units chosen', () => {

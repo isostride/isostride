@@ -124,17 +124,17 @@ export function Body({ tab: asked, view, embedded = false }: { tab: Tab; view: s
   const curveNoted = ['capacity/efforts', 'capacity/predictions', 'whatif/curve'].includes(`${tab}/${shown.key}`);
   return (
     <>
-      {/* The model in use at the left, the models' checks at the right, on one line (the runner's "w tej samej linii");
+      {/* The model in use at the left, the models' checks at the right, on one line, as the runner asked;
           nothing over a view of no model (the measurements). */}
       {(shown.models.length > 0 || loadNoted || curveNoted) && <div className="view-notes">
         {curveNoted && (
-          // Short, as the load's (the runner's "mozesz mi je skrocic"): what it says in full when pointed at.
+          // Short, as the load's (the runner asked for these notes shorter): what it says in full when pointed at.
           <p className="load-using muted small" role="note" aria-label={t('Curve model in use')} title={t('The curve of your bests and the predicted times come from {model}.', { model: curveName })}>
             {t('Curve by')} <span className="by-load">{curveName}</span> · <Link href="/settings?tab=models">{t('Change it in Settings →')}</Link>
           </p>
         )}
         {loadNoted && (
-          // Said once here, not again by each check beside it (the runner's "czy one sie nie duplikuja ... mozesz mi je skrocic"):
+          // Said once here, not again by each check beside it (the runner saw the notes repeat each other and asked them shorter):
           // what follows the choice and what does not, when pointed at.
           <p className="load-using muted small" role="note" aria-label={t('Load model in use')} title={t('The load of a run is counted as {model}: every model that rests on the load follows that choice; Capacity and Aerobic do not depend on it.', { model: byLoad.name })}>
             {t('Load by')} <span className="by-load">{byLoad.name}</span> · <Link href="/settings?tab=models">{t('Change it in Settings →')}</Link>

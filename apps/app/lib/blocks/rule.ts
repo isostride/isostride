@@ -6,7 +6,7 @@ import { patternName, repsName } from './logical';
 import { STAT_LABEL, TOTALS, type BlockParams, type Bounds, type Check, type Conditions, type MeasureCondition, type Rule, type RuleShape, type RunFilter, type Stat, type Tolerances } from './types';
 
 /**
- * Rule blocks (the author's remodelling of 19 Nov 2026): the pure parts the Analysis screen and
+ * Rule blocks (the author's remodelling): the pure parts the Analysis screen and
  * the detection share: which runs a rule draws from, what a segment must meet on average, the
  * rule in words, the rule as the screen's link carries it, and a statistic over 10 s windows.
  */

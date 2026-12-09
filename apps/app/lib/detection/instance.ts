@@ -7,7 +7,7 @@ const STOPPED_SPEED = 0.5;
 const STOP_MARGIN = 10;
 
 /**
- * The moving part of a fragment (the author's decision of 19 Nov 2026: a stop at the lights
+ * The moving part of a fragment (the author's decision: a stop at the lights
  * does not reject a block, its metrics come from the moving samples). Returns the sample
  * indices that are moving, away from any stop by STOP_MARGIN, the seconds stopped (slow samples
  * plus the gaps of auto-pause), and the time of the last stop.
@@ -89,7 +89,7 @@ export function buildInstance(def: BlockDefinition, run: RunFile, row: IndexedRu
 
   // From the first sample inside that has a distance to the last that has one: a file with records of the heart
   // rate apart from those of the position leaves samples without one, and an effort starting on such a sample
-  // began at 0, the whole run's distance up to its end its own (the review of 26 Nov 2026).
+  // began at 0, the whole run's distance up to its end its own (found in a review).
   const withDistance = idx.filter((i) => s.distance[i] !== null);
   const dist0 = valueAt(s.distance, withDistance[0]) ?? 0;
   // The distance up to the end of the fragment, as its duration runs: to the last sample inside it the
@@ -134,7 +134,7 @@ export function buildInstance(def: BlockDefinition, run: RunFile, row: IndexedRu
   const eff = efficiencyOf(effSpeed, metrics.heartRate ?? null);
   metrics.efficiency = eff === null ? null : round(eff, 4);
   profile.efficiency = (profile.speed ?? []).map((sp, k) => { const e = efficiencyOf(sp, profile.heartRate?.[k] ?? null); return e === null ? null : round(e, 4); });
-  // HR drift (the runner's "brakujaca metryka to hr drift"): the heart rate's drift against the pace over the
+  // HR drift (a metric the runner missed): the heart rate's drift against the pace over the
   // block, % (Pa:HR decoupling), from its heart rate start as its heart rate; one value, no profile.
   if (run.windows.values.speed && run.windows.values.heartRate) {
     const drift = decouplingOf(run, tol.hrSkip !== null ? start + tol.hrSkip : start, end);
@@ -144,7 +144,7 @@ export function buildInstance(def: BlockDefinition, run: RunFile, row: IndexedRu
     reasons.push(say(REASONS.pace, { pace: fmtPace(pace), from: fmtPace(tol.paceMin), to: fmtPace(tol.paceMax) }));
   if (grade > tol.gradeMax) reasons.push(say(REASONS.grade, { grade: pct(grade), limit: pct(tol.gradeMax) }));
   if (cv >= tol.cvMax) reasons.push(say(REASONS.steadiness, { cv: cv.toFixed(2), limit: tol.cvMax }));
-  // One decision per run (the author's decision of 19 Nov 2026): no metric is left out of an
+  // One decision per run (the author's decision): no metric is left out of an
   // instance on its own; a fragment too short for any meaningful mean is rejected as a whole.
   if (duration < MIN_SECONDS.block) reasons.push(say(REASONS.short, { seconds: Math.round(duration), minimum: MIN_SECONDS.block }));
   if (tol.effortBeforeMax !== null) {

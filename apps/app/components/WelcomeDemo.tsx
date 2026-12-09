@@ -4,8 +4,7 @@ import { useFolder } from '@/lib/client';
 import { number, t } from '@/lib/i18n';
 
 /**
- * The demo on the Welcome screen (the runner's request of 26 Nov 2026: "chce na stronie umiesicc opcje
- * demo"): its offer under the choice of a folder, where the browser can make it (a folder in the
+ * The demo on the Welcome screen (a demo offered on the page): its offer under the choice of a folder, where the browser can make it (a folder in the
  * browser's own storage, which Firefox and Safari have too); and, while its last months are made, how
  * far that is (`total` given).
  */

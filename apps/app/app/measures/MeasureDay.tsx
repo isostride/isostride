@@ -50,8 +50,8 @@ function parseValue(kind: MeasureKind, metric: string | undefined, text: string,
 }
 
 /**
- * A day of the Log's measurements (the runner's "zmienic tab runs w callendar i tam dac mozliwosc dodawania pomiarow ...
- * biegi to tez przeciez pomiar"): its entries, each edited, moved to another day or removed, a new one added, and the
+ * A day of the Log's measurements (the Runs tab became a calendar where measurements are added too,
+ * since a run is a measurement as well): its entries, each edited, moved to another day or removed, a new one added, and the
  * values that held on it. A dialog over the Log; Esc or a click beside it closes it.
  */
 export function MeasureDay({ day, settings, runs, catalog, onCommit, onClose, status, add }: {
@@ -147,8 +147,8 @@ function rangeText(kind: Exclude<MeasureKind, 'zones'>): string {
 }
 
 /**
- * What the runner measured, picked from tiles ("popracuj nad UX - menu do wyboru co mierzycm i podaniu
- * wartosci"): the heart rates and thresholds, then the zones that change with fitness, each tile with what
+ * What the runner measured, picked from tiles (a better way to choose what was measured and to give
+ * its value): the heart rates and thresholds, then the zones that change with fitness, each tile with what
  * holds on the day; picked, the form of its value below.
  */
 function AddEntry({ day, held, catalog, zoneMetrics, initial, onSave }: {

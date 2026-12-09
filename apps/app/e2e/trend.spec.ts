@@ -75,9 +75,9 @@ test.describe('Analysis workspace', () => {
     }
     const months = async (c: typeof pace) => (await c.locator('text').allTextContents()).filter((t) => /^[A-Z][a-z]{2}$/.test(t));
     expect(await months(pace)).toEqual(await months(hr));
-    // No table of changes under the charts ("ok usun mi to wogole z dolu").
+    // No table of changes under the charts (removed altogether).
     await expect(page.getByRole('table', { name: 'Changes' })).toHaveCount(0);
-    // Switching off the joined points and the trend line, in Settings, Screens, Compare ("lacz punkty, linia trenigu ma byc w settingach"), hides them on every chart.
+    // Switching off the joined points and the trend line, in Settings, Screens, Compare (both set in Settings), hides them on every chart.
     const charts = async (on: boolean) => {
       await nav(page, 'Settings');
       await page.getByRole('tab', { name: 'Screens' }).click();

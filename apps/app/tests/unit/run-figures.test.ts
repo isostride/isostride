@@ -4,8 +4,8 @@ import { KNOWN_METRICS } from '@/lib/kernel';
 import { DEFAULT_RUN_FIGURES, RUN_FIGURES, parseRunFigures } from '@/lib/settings';
 
 /**
- * The figures of a run's head set in Settings, Screens, and HR drift compared on the Compare screen (the runner's
- * "w settings chce zakladke screens ... kategoria run" and "brakujaca metryka to hr drift", 1 Dec 2026).
+ * The figures of a run's head set in Settings, Screens, and HR drift compared on the Compare screen (a Screens
+ * tab in Settings with a Run category, and HR drift as the metric that was missing).
  */
 describe('Run figures and HR drift', () => {
   it('Figures kept: known ones, once each, in the order given; none saved, the default', () => {

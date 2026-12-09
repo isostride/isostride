@@ -17,8 +17,8 @@ test.describe('Training planner', () => {
     await page.getByRole('heading', { name: 'Plan', exact: true }).waitFor();
     await expect(page.getByRole('region', { name: 'Load, run and planned' })).toBeVisible();
     await expect(page.getByRole('tablist')).toHaveCount(0);
-    // The library a screen of the side menu, between Plan and Segments (the runner's "treningi wynies na menu boczne ... w
-    // kolejnosci plan -> treningi -> segmemntyu"); an old link to Settings' tab goes there.
+    // The library a screen of the side menu, between Plan and Segments (workouts moved to the side menu,
+    // in the order Plan, Workouts, Segments); an old link to Settings' tab goes there.
     const screens = page.getByRole('navigation', { name: 'Screens' }).getByRole('link');
     const hrefs = await screens.evaluateAll((ls) => ls.map((l) => l.getAttribute('href')));
     expect(hrefs.indexOf('/workouts')).toBe(hrefs.indexOf('/plan') + 1);

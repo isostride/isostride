@@ -11,8 +11,8 @@ import { zoneColor } from '@/lib/settings';
 import { METRIC_WORDS, PROBLEM_WORDS, SPORT_WORDS, STEP_WORDS, TARGET_WORDS, loadUnit, paceField, readPace, readTime, timeField } from './words';
 
 /**
- * The builder of a workout (COROS's Training Hub builds one step by step: the runner's "wszystko to co jest w coros
- * hub"): its name, sport and description; for a run or a trail run its steps, warm-up, run, recovery and cool-down,
+ * The builder of a workout (COROS's Training Hub builds one step by step: the runner wanted all the Hub
+ * has): its name, sport and description; for a run or a trail run its steps, warm-up, run, recovery and cool-down,
  * and repeats of them, each ended by a distance, a time, a climb or the lap button and held at a heart rate, a pace,
  * an effort pace or a power, as a zone, a percent of the threshold or a range; for another sport its minutes. Under
  * them what it comes to (time, distance, load) and its steps drawn by their effort, and what COROS would refuse.

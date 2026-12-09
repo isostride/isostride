@@ -12,8 +12,8 @@ import { TimeChart } from './TimeChart';
 const defaultHr = (v: { aerobicHr: number | null; lthr: number | null; maxHr: number | null }) => v.aerobicHr ?? Math.round((lthrOf(v) * 0.85) / 5) * 5;
 
 /**
- * The runner's pace at a heart rate over time (the model's suggestion "jakie tempo masz przy np. 150 bpm miesiąc po
- * miesiącu ... dobra miara postępu tlenowego"): at the end of each month, the planner's calibration of their runs of
+ * The runner's pace at a heart rate over time (suggested by the model as a good measure of aerobic progress: the
+ * pace at, say, 150 bpm month by month): at the end of each month, the planner's calibration of their runs of
  * the 90 days before (a line of speed on heart rate) read at the heart rate given; a faster pace at the same heart
  * rate is aerobic progress.
  */

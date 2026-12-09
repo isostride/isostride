@@ -7,8 +7,8 @@ import { effortIn, mainEffort } from './logical';
 import { findPasses } from './routeMatch';
 
 /**
- * The segments a rule selects in one run (the author's remodelling of 19 Nov 2026: "system
- * wybiera mi wszystkie segmenty i je uzywa"): whole runs, laps, the fastest stretches of a
+ * The segments a rule selects in one run (the author's remodelling: the system picks every
+ * segment by itself and uses it): whole runs, laps, the fastest stretches of a
  * length, or stretches that keep the conditions for a time; each must meet the conditions on
  * average and in every 10 s window, and start the way the rule says.
  */

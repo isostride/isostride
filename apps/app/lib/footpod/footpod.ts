@@ -33,7 +33,7 @@ export const SPEED_REF = 3;
 /** The ratio a correction holds to: a pod outside it is broken, not miscalibrated. */
 const RATIO_LIMITS: [number, number] = [0.85, 1.15];
 /**
- * A run of a Stryd whose watch took the speed from the GPS (the runner's "gdy jutro pobiegnie z gpsem?"): the watch's
+ * A run of a Stryd whose watch took the speed from the GPS (a run with the watch set to GPS speed): the watch's
  * distance then shares the GPS's noise, so its straight stretches lie tight on their line (0.33–0.60 % on the runner's
  * runs without a pod, a Stryd's 0.80–3.2 %) and level with it. At least this many stretches, a spread under GPS_SPREAD
  * and a level within GPS_LEVEL.
@@ -44,8 +44,8 @@ const GPS_LEVEL = 0.015;
 /** The narrowest spread of a run's speeds its own slope is fitted on, m/s. */
 const SLOPE_SPREAD = 0.4;
 /**
- * A step in the pod's level that starts a new calibration period (the runner's "zmienilem kalibracje na 104": the factor
- * changed in the watch, which the FIT file does not say): a run judged by its GPS, and the next one, both more than this
+ * A step in the pod's level that starts a new calibration period (the runner changed the factor in the watch, to 104,
+ * which the FIT file does not say): a run judged by its GPS, and the next one, both more than this
  * off the level of the period's runs before them, on the same side. The model's choice: the runner's runs of one period
  * lie within ±3.5 % of its level, the factor changed on 9 Dec 2026 moved it by −8 %.
  */
@@ -100,7 +100,7 @@ export type PodBasis = 'gps' | 'model' | 'watch' | 'gpsSpeed' | 'none';
 
 /**
  * The foot pod of a run as the gear says (lib/gear footPodOf): its id and name, and whether set on the run; the run's
- * shoes (lib/gear shoesOf), which the run is judged apart by (no factor to type: "nie chce wpisywac aktualnej kalibracji").
+ * shoes (lib/gear shoesOf), which the run is judged apart by (no factor to type: the runner does not want to enter the current calibration).
  */
 export interface PodOfRun {
   pod: { id: string; name: string } | null;
@@ -109,8 +109,8 @@ export interface PodOfRun {
 }
 
 /**
- * The runs a run's pod is judged with (the runner's "kalibracja stryda jest pod buty ... kazdy ma inna", "rozgraniczaj tylko
- * buty i sam licz z gps blad"): those of its pod and watch in the same shoes, and of its calibration period among those.
+ * The runs a run's pod is judged with (a Stryd's calibration is set per pair of shoes, each pair its own, so only the shoes
+ * split the runs and the error comes from the GPS): those of its pod and watch in the same shoes, and of its calibration period among those.
  */
 export interface PodGroup { device: string; shoesId: string | null; period: string }
 
@@ -359,7 +359,7 @@ export interface ShoeSummary {
   error: number | null;
   /**
    * how much to change the factor set in the watch for the distance to be the GPS's, a share: 1 / (1 + error) − 1 (the
-   * distance is the pod's × factor / 100: a pod too short wants a higher factor, the runner's "powinno byc wiecej niz 104");
+   * distance is the pod's × factor / 100: a pod too short wants a higher factor, here more than 104);
    * null with no error
    */
   change: number | null;
@@ -429,7 +429,7 @@ export function corrected(run: { samples: Samples; laps: Lap[]; distance: number
   };
   if (s.values.speed) values.speed = s.values.speed.map((v, i) => (v === null ? null : v / ratio(i, null)));
   for (const k of POD_SPEEDS) if (s.values[k]) values[k] = s.values[k]!.map((v, i) => (v === null ? null : v / ratio(i, null)));
-  // The step length the watch takes from the pod's speed (the runner's "dlugosc kroku ?": as the speed × 60 / cadence
+  // The step length the watch takes from the pod's speed (the step length is corrected too: as the speed × 60 / cadence
   // with the Stryd until May 2026, with a constant 13.3 % less since): the corrected speed × 60 / cadence, in mm; where
   // the cadence is missing, the recorded one divided by the ratio. The vertical ratio, the oscillation over it, with it.
   const cadence = metricSeries(s, 'cadence');

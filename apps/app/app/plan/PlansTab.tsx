@@ -30,7 +30,7 @@ function phaseOfWeek(plan: TrainingPlan, week: number): Phase | null {
 }
 
 /**
- * The plans of weeks (COROS's Training Hub's plans: the runner's "wszystko to co jest w coros hub"): a plan's
+ * The plans of weeks (COROS's Training Hub's plans: the runner wanted all the Hub has): a plan's
  * name, overview, weeks and phases, its workouts day by day in a grid of weeks with each week's totals; a week
  * copied to the next; the plan applied to the Log's calendar from a Monday or to end in the week of a race, and
  * taken off again; sent to COROS as a plan of its own from a start day.
@@ -261,7 +261,7 @@ export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; 
 }
 
 /**
- * How a plan applied went so far (the model's suggestion "Realizacja nałożonego planu"): week by week the
+ * How a plan applied went so far (the model's suggestion: how an applied plan is carried out): week by week the
  * workouts due, done as planned, short, beyond and missed, and the distance run against the distance planned.
  */
 function Progress({ weeks }: { weeks: WeekProgress[] }) {

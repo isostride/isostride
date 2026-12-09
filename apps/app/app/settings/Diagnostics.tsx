@@ -26,8 +26,8 @@ function longTasks(): Promise<string> {
 }
 
 /**
- * Diagnostics of this device (the runner's "isostride dziala tam bardzo wolno" on a fast Android
- * phone, "zrob diagnostyka w inny sposb" when its browser could not be inspected from a computer):
+ * Diagnostics of this device (the app ran very slowly on a fast Android phone, and its browser could
+ * not be inspected from a computer, so the diagnosis is done another way):
  * the folder's reads, a job in the background and the device, measured here, as text to copy and send.
  * Nothing leaves the device unless the runner sends it.
  */

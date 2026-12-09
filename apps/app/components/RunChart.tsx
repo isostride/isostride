@@ -69,8 +69,8 @@ interface RunChartProps {
   head: (t: number) => string;
   height?: number;
   /**
-   * The selection by values (the runner's "na kazdym wykresie chce miec mozlisoc przesuwania linii poziomowej, gora i dol, tak
-   * aby przyciac selection ... nie w osi x tylko y"): each metric's range kept, in its line's units; two lines on its band, its
+   * The selection by values (on every chart a horizontal line moved up and down cuts the selection on the y axis, not the
+   * x): each metric's range kept, in its line's units; two lines on its band, its
    * top and its bottom, dragged up and down; dragged back to the band's edge, a bound is none.
    */
   ranges?: Record<string, Range[]>;
@@ -78,7 +78,7 @@ interface RunChartProps {
   onRange?: (key: string, ranges: Range[]) => void;
   /** the stretches every range keeps, lit on the plot */
   kept?: Band[];
-  /** keep the row of the segments' names at the top though none is drawn, so pointing at one moves nothing (the runner's "wybor segmentu powoduje przesuniecie wykresu w dol") */
+  /** keep the row of the segments' names at the top though none is drawn, so pointing at one moves nothing (picking a segment pushed the chart down) */
   nameRow?: boolean;
   /** bands: each line in its own band of the chart, the bands overlapping a little; overlay: every line over the whole height */
   layout?: 'bands' | 'overlay';
@@ -119,8 +119,8 @@ function geometry(width: number, names = 0) {
 const LABEL_GAP = 11;
 
 /**
- * The room between two bands, px: each metric in a lane of its own (the runner's "tez troche odsstaje pod
- * wzgledem iwzualnym", 26 Nov 2026: the bands overlapped by a quarter, so the lines ran through each other
+ * The room between two bands, px: each metric in a lane of its own (it fell short in its look: the bands
+ * overlapped by a quarter, so the lines ran through each other
  * and the zones of four metrics made one patchwork of tints).
  */
 const BAND_GAP = 8;
@@ -198,8 +198,8 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   /** the pointer on a line of a range or on a zone's rail: no values of the point shown under it */
   const [onHandle, setOnHandle] = useState(false);
   /**
-   * The values at the pointer shown, but not while a range is set ("jak zaznaczam zakres ... to juz wyswietla mi sie popup z
-   * parametrami w danym punkcie"): dragging a range's line, selecting a stretch, or pointing at a line or a zone.
+   * The values at the pointer shown, but not while a range is set (setting one showed the popup of the values at the point):
+   * dragging a range's line, selecting a stretch, or pointing at a line or a zone.
    */
   const showValues = !yDrag && drag === null && !onHandle;
   // Room over the plot for the names of the blocks drawn.
@@ -341,8 +341,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   };
   /**
    * Whether the pointer is over the plot itself, not its margins (the values' gutter at the left, the zones at the right): coming
-   * to the chart from aside showed the first or the last point and its values at once (the runner's "przy ruchu myszki z poza
-   * wykresu ... od razu pokazuje sie ostatni punkt i dymek").
+   * to the chart from aside showed the first or the last point and its values at once.
    */
   const overPlot = (e: MouseEvent<SVGSVGElement>) => {
     const r = svg.current!.getBoundingClientRect();
@@ -357,8 +356,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
     if (Math.abs(t - drag) >= Math.min(20, span / 10)) onSelect({ from: Math.min(t, drag), to: Math.max(t, drag) });
   };
   /**
-   * By finger (a phone, a tablet; the runner's "to zrob: Zaznaczanie i zoom fragmentu biegu dotykiem na
-   * telefonie"): a drag sideways selects a part, as the mouse does; two fingers zoom around the point between
+   * By finger (a phone, a tablet; selecting and zooming a part of the run by touch on a phone): a drag sideways selects a part, as the mouse does; two fingers zoom around the point between
    * them and move the range with it; a tap shows the values there, two taps on a lap select it. A drag up or
    * down stays the page's scroll (touch-action: pan-y), and ends what was begun here.
    */
@@ -370,7 +368,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   /**
    * When a finger was last on the chart: the browser follows a touch with mouse events of its own making
    * (over, out, leave), and a "mouse" left elsewhere on the page then "leaves" the chart and took away the
-   * values a tap had just shown (seen where a pointer stood beside the chart, 26 Nov 2026).
+   * values a tap had just shown (seen where a pointer stood beside the chart).
    */
   const fingered = useRef(-Infinity);
   const byFinger = (e: { timeStamp: number }) => e.timeStamp - fingered.current < 1000;
@@ -451,8 +449,8 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
   const blockNames = fitNames(blocks.filter((b) => b.name && inView(b)).map((b) => ({ name: b.name!, x: Math.min(px(b.to), width - laneR) - 4 })), PLOT_L);
   const cx = cursor !== null && cursor >= d0 && cursor <= d1 ? px(cursor) : null;
   const order = [...drawn.filter((d) => d !== scale), ...(scale ? [scale] : [])];
-  // A selection by values set (the runner's "troche lepiej zaznaczaj to co jest wybrane ... linia ... i bloki pionowe"): every
-  // line faint, drawn again in full over the stretches kept, and a bar under the plot; no vertical bands ("usun znaczniki w postaci pionowych pasow").
+  // A selection by values set, what is chosen marked more clearly: every line faint, drawn again in full over the stretches
+  // kept, and a bar under the plot; no vertical bands as markers.
   const byValues = Object.values(ranges).some((list) => list.length > 0);
   const keptIn = kept.filter(inView).map(band);
 
@@ -551,7 +549,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
             const mk = d && marks[d.line.key];
             if (!d || !mk) return null;
             const ya = d.py(mk.avg);
-            // The min and max of the line as drawn ("punktu nie pokrywaja sie z wykresem"): over the
+            // The min and max of the line as drawn (the points did not sit on the chart): over the
             // selection, or else the range shown, so that the points sit on the line.
             const [from, to] = selection ? [selection.from, selection.to] : [d0, d1];
             let lo = -1;
@@ -594,11 +592,9 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
               <text x={PLOT_L + 17} y={d.b0 + BAND_PAD + 8} fontSize="10" fontWeight="650" textAnchor="start" fill="var(--text)" stroke="var(--surface)" strokeWidth="3" paintOrder="stroke">{d.line.short}</text>
             </g>
           ))}
-          {/* A zone clicked at the left, by its boundaries' values (the runner's "gdy klikne na zakres ktory jest pokazany po lewej
-              stronie wykresu to automatycznie tworzy sie selekcja"): its range selected by values; clicked again, taken off. */}
+          {/* A zone clicked at the left of the chart makes a selection at once, by its boundaries' values: its range selected by values; clicked again, taken off. */}
           {onRange && (banded ? drawn : scale ? [scale] : []).flatMap((d) => d.stripes.map((st) => {
-            // Each zone picked or dropped by a click, several of them at once ("klikniecie powodu zaznaczenie, kolejne usuniecie
-            // zaznaczenia ... dzieki temu moge zaznaczyc kilka"); zones next to one another make one range.
+            // Each zone picked or dropped by a click, so several can be picked at once; zones next to one another make one range.
             const list = ranges[d.line.key] ?? [];
             const zone = { min: st.lo, max: st.hi };
             const on = coversRange(list, zone);
@@ -607,15 +603,15 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
             const pick = (e: MouseEvent) => { e.stopPropagation(); onRange(d.line.key, on ? removeRange(list, zone) : addRange(list, zone)); };
             const stop = { onPointerDown: (e: PointerEvent) => e.stopPropagation(), onMouseDown: (e: MouseEvent) => e.stopPropagation(), onMouseUp: (e: MouseEvent) => e.stopPropagation(), onMouseEnter: (e: MouseEvent) => { if (!byFinger(e)) setOnHandle(true); }, onMouseLeave: () => setOnHandle(false) };
             return (
-              // Seen where to click ("nie widze gdzie mam klikac"): a rail of the zones' colours at the band's left edge, wider when
+              // Seen where to click: a rail of the zones' colours at the band's left edge, wider when
               // pointed at, the gutter beside it taking the click too; the rail at the right edge picks the same zone.
               <g key={`zs${d.line.key}${st.z}`} className={`zone-pick ${on ? 'on' : ''}`} data-metric={d.line.key} data-zone={st.z + 1} style={{ cursor: 'pointer' }} {...stop} onClick={pick}
                 role="button" aria-pressed={on} aria-label={name}>
                 <title>{name}</title>
-                {/* Outside the plot, at its left in the gutter (the runner's "zaznaczenie strefy wchodzi na wykres... chce aby bylo poza wykresem"). */}
+                {/* Outside the plot, at its left in the gutter, so that the zone's mark does not run onto the chart. */}
                 <rect className="zone-pick-area" x={laneL} y={st.y} width={Math.max(0, PLOT_L - laneL)} height={st.h} fill="transparent" />
                 <rect className={`zone-pick-rail left${on ? ' on' : ''}`} x={PLOT_L - RAIL_OUT - 2} y={st.y + 1} width={RAIL_OUT} height={Math.max(0, st.h - 2)} rx={2} fill={zoneColor(st.z, st.n)} />
-                {/* The same at the right edge, over the zones' own rail (the runner's "po prawej strony tak samo zaznazenia strefy"). */}
+                {/* The same at the right edge, over the zones' own rail: zones picked there too. */}
                 <rect className="zone-pick-area" x={width - laneR} y={st.y} width={laneR} height={st.h} fill="transparent" />
                 <rect className={`zone-pick-rail right${on ? ' on' : ''}`} x={width - laneR + 2} y={st.y + 1} width={Math.max(2, Math.min(RAIL_OUT, laneR - 4))} height={Math.max(0, st.h - 2)} rx={2} fill={zoneColor(st.z, st.n)} />
               </g>
@@ -679,7 +675,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
                   {on && <line x1={PLOT_L} x2={width - laneR} y1={y} y2={y} stroke={d.line.color} strokeWidth="1.5" strokeDasharray="5 3" />}
                   {/* The grip at the band's right end, its value beside it once set. */}
                   <rect className="y-grip" x={width - laneR - 30} y={y - 3} width={26} height={6} rx={3} fill={on ? d.line.color : 'var(--muted)'} />
-                  {/* The same grip at the left end, past the zones' rail (the runner's "ma byc tez po lewej, tak samo jak po prawej"). */}
+                  {/* The same grip at the left end, past the zones' rail, as at the right. */}
                   <rect className="y-grip left" x={PLOT_L + 4} y={y - 3} width={26} height={6} rx={3} fill={on ? d.line.color : 'var(--muted)'} />
                   {on && <text x={width - laneR - 36} y={edge === 'top' ? y + 11 : y - 4} fontSize="10" textAnchor="end" fill="var(--text)" stroke="var(--surface)" strokeWidth="3" paintOrder="stroke" className="tnum">{d.line.tick(v!)}</text>}
                   <rect className="y-hit" x={PLOT_L} y={y - 5} width={Math.max(0, plotW)} height={10} fill="transparent" style={{ cursor: 'ns-resize', touchAction: 'none' }}
@@ -764,7 +760,7 @@ function Overview({ x, total, line, laps, domain, onDomain, selection, onSelect,
   const zoomed = domain[1] - domain[0] < total;
 
   // The window is the range the chart shows: it grows and shrinks with the zoom
-  // ("zoom powinien automatycznie zwiekszac i zmniejszac okno na dole podgladu"); the selection is marked on its own.
+  // at the bottom of the preview by itself; the selection is marked on its own.
   const current = zoomed ? { from: domain[0], to: domain[1] } : null;
 
   // By mouse or by finger (pointer events): a finger's drag up or down stays the page's scroll, and ends it.
@@ -778,7 +774,7 @@ function Overview({ x, total, line, laps, domain, onDomain, selection, onSelect,
     const sel = selection;
     const inside = !!current && start >= a && start <= b;
     let moved = false;
-    // The range shown moved by `by`, and the selection with it ("zmiana okna ... zmienia selekcje").
+    // The range shown moved by `by`, and the selection with it (a change of the window changes the selection).
     const shift = (by: number) => {
       const d = clampDomain([a + by, b + by], total);
       onDomain(d);

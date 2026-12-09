@@ -16,7 +16,7 @@ const PART_WORDS: Record<ImportPart, string> = { schedule: msg('The calendar'), 
 const PARTS_KEY = 'isostride.corosImportParts';
 
 /**
- * The planner with COROS, in Settings › Data under the COROS account (the runner's "to przesun do settings - dane"):
+ * The planner with COROS, in Settings › Data under the COROS account (moved there, as the runner asked):
  * the planner's file read here, the connection given by the card above it, so connecting there enables it at once.
  */
 export function CorosPlanner({ conn }: { conn: CorosConnection | null }) {
@@ -25,7 +25,7 @@ export function CorosPlanner({ conn }: { conn: CorosConnection | null }) {
 }
 
 /**
- * COROS both ways through its MCP server (the runner's "cce mozliwosc importu i eksprotu ... przez mcp corosa"): the
+ * COROS both ways through its MCP server (the runner wanted import and export through it): the
  * import of its schedule, its library of workouts and its plans, and the export of what is planned here and not on
  * COROS yet, or changed here since; what COROS's tools cannot do (move or remove a workout) said where it matters.
  */

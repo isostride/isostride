@@ -93,7 +93,7 @@ export function t975(df: number): number {
  * analysis of covariance, the groups' difference at one value of z; with x a time, a trend at one z.
  * The standard error is the whole of it: Var(effect) = s² · Szz / (Sxx · Szz − Sxz²), which holds what
  * estimating the covariate's slope from the same points costs. Correcting the values by that slope and
- * then reading them as plain measurements left it out (the review of 26 Nov 2026: with no change at all,
+ * then reading them as plain measurements left it out (a review found it: with no change at all,
  * a trend over runs whose pace drifted read "change" in 3 series of 10, a comparison of groups two
  * spreads apart in pace in 2 of 10, for the 1 in 20 the interval names). Null under 4 points, or when x
  * and z cannot be told apart.

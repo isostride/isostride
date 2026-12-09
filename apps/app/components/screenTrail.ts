@@ -65,7 +65,7 @@ export interface PreviousPage {
 
 /**
  * What was shown before the current page in the tab's history (requirement "Back to the previous
- * screen": "return to tego co bylo wczensiej"), as the back arrow goes: the addresses of the history's
+ * screen": back to what was shown before), as the back arrow goes: the addresses of the history's
  * entries, oldest first (path and query; '' for one of another site), and the current one's index.
  * The current page's own changes of address and addresses that are no screen (a redirect) are passed
  * over; null when nothing of the app is behind.

@@ -54,8 +54,8 @@ function matchFrom(ref: RefPoint[], run: TrackPoint[], start: number, radius: nu
     // The nearest point of the first approach that heads the reference's way. The nearest point whatever its
     // heading was, by a turnaround, one of the way back (3 m to the side), and the reference point then went
     // unmatched: a third of the passes of a stretch ending at a turnaround were missed. And the nearest of the
-    // whole lookahead was, on a loop of 400 m or less, a point a lap ahead: two laps read as one pass (the
-    // review of 26 Nov 2026).
+    // whole lookahead was, on a loop of 400 m or less, a point a lap ahead: two laps read as one pass (found
+    // in a review).
     let bestQ = -1;
     let bestD = Infinity;
     for (let k = q; k < Math.min(run.length, q + LOOKAHEAD); k++) {

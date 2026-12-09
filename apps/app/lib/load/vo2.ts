@@ -6,8 +6,8 @@ import type { LoadRow } from './models';
 import type { LoadSummary } from './summary';
 
 /**
- * VO2max estimated three ways (the author's request of 21 Nov 2026: "szacowanie VO2max z tempa i
- * tetna ... mozesz to zrobic"; ADR "Fitted model and VO2max estimates"), each named with its method.
+ * VO2max estimated three ways (from pace and heart rate among them; ADR "Fitted model and VO2max
+ * estimates"), each named with its method.
  */
 
 /**

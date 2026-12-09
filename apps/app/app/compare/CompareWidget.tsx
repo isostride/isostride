@@ -15,8 +15,8 @@ import { runName, segmentName } from './names';
 const DAY = 86_400_000;
 
 /**
- * Compare's Over time chart for an analysis, as a widget of the Dashboard (the runner's "Pin na
- * kazdej karcie-widgecie": there as on its screen): each segment's efforts with its trend line,
+ * Compare's Over time chart for an analysis, as a widget of the Dashboard (a pin on every
+ * card that is a widget: there as on its screen): each segment's efforts with its trend line,
  * each run's average, for each metric of the analysis. Kept segments read their efforts from the
  * data folder, a rule of the link is computed in the worker; an unsaved segment is not kept, so it
  * is left out with a word saying so.

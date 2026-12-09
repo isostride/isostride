@@ -1,7 +1,7 @@
 /**
  * The app's notices, at the bottom right for a few seconds (components/AutoImport draws them): what an
- * import added, and what a job of a screen did ("takie komunikaty chce jako notification ... w prawym
- * dolnym rogu ... przez chwile ... 10 sekund", "tak samo jak import nowego pliku").
+ * import added, and what a job of a screen did (the runner wanted such messages as notifications at the
+ * bottom right for about 10 seconds, the same as for the import of a new file).
  */
 export interface Notice {
   text: string;

@@ -1,10 +1,10 @@
 /**
- * The training planner (the runner's "jesli chodzi o mozliwosci planowania to wszystko to co jest w coros hub",
- * 8 Dec 2026): workouts built step by step, kept in a library, put on days of the Log's calendar, and plans of
+ * The training planner (the runner wanted everything COROS Training Hub can plan):
+ * workouts built step by step, kept in a library, put on days of the Log's calendar, and plans of
  * weeks applied to the calendar. A workout has the shape of a course of COROS's MCP server (its sections,
- * interval groups, targets and intensities), so that it goes to COROS and comes back from it as it is ("cce
- * mozliwosc importu i eksprotu ... przez mcp corosa"). Running and trail running have their structure; another
- * sport is an entry of the calendar only, its name, minutes and note ("Bieg + trail").
+ * interval groups, targets and intensities), so that it goes to COROS and comes back from it as it is (import
+ * and export through COROS's MCP server). Running and trail running have their structure; another
+ * sport is an entry of the calendar only, its name, minutes and note.
  */
 
 /** What is trained. Running and trail running are built step by step; the others are entries of the calendar. */

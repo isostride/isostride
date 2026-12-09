@@ -7,14 +7,14 @@ test.describe('Accept or reject recommendation', () => {
     await importAll(page);
     await nav(page, 'Compare');
     await clearAnalysis(page);
-    // Add segment or run at the right of the head, as New segment on Segments ("daj po prawej tak samo jak w segments").
+    // Add segment or run at the right of the head, as New segment on Segments.
     const head = page.locator('.page-head');
     const add = head.getByRole('button', { name: '+ Add segment or run' });
     const [headBox, addBox] = [(await head.boundingBox())!, (await add.boundingBox())!];
     expect(headBox.x + headBox.width - (addBox.x + addBox.width)).toBeLessThanOrEqual(24);
     // The blocks found in the runs are offered in the picker; taking one keeps it and shows it.
     let dialog = await openPicker(page);
-    // In the look of the command palette ("panel add compare .. wyglada biednie"): the groups with their counts,
+    // In the look of the command palette (the Add panel of Compare had looked bare): the groups with their counts,
     // each option with the glyph of its kind, the keys and New segment… at its foot.
     await expect(dialog.locator('.cmdk-group').first()).toHaveText(/^Every run\d+$/);
     await expect(dialog.locator('.palette-item').first().locator('.cmdk-icon svg')).toBeVisible();
@@ -113,7 +113,7 @@ test.describe('Definition from selection', () => {
     // Their distribution, the two segments side by side.
     await compareView(page, 'Distribution');
     await expect.poll(async () => new Set(await page.locator('.dist-bar').evaluateAll((bs) => bs.map((b) => b.getAttribute('data-group')))).size, { timeout: 60_000 }).toBe(2);
-    // Its parameters in the editor ("jak klikne edit to wszystko jest puste"): the route taken from the run as
+    // Its parameters in the editor (Edit once opened it empty): the route taken from the run as
     // its part of each run, the pace band around the selection's pace as its condition.
     await route.getByRole('button', { name: /^Edit / }).click();
     const sheet = page.getByRole('dialog', { name: 'Segment' });
@@ -184,9 +184,9 @@ test.describe('Every block on one screen', () => {
     await page.getByRole('button', { name: 'New segment' }).click();
     const dialog = page.getByRole('dialog', { name: 'New segment' });
     const count = dialog.locator('.preview-count');
-    // Two steps ("1. to biegi 2. segment"): the runs, then what is taken of each, each with its conditions.
+    // Two steps (first the runs, then the segment): the runs, then what is taken of each, each with its conditions.
     await expect(dialog.locator('.builder-title')).toHaveText([/^1Runs/, /^2Segment/]);
-    // The dialog holds still while it is used ("popup skacze co chwile po kliknieciu"): its size, its foot.
+    // The dialog holds still while it is used (it once jumped at every click): its size, its foot.
     await expect(count).not.toContainText('Looking for efforts', { timeout: 30_000 });
     await page.waitForTimeout(400);
     const still = async () => JSON.stringify([await dialog.boundingBox(), await dialog.locator('.builder-actions').boundingBox()]);
@@ -223,7 +223,7 @@ test.describe('Every block on one screen', () => {
     await expect(row.getByRole('button', { name: /^Edit / })).toHaveAttribute('title', 'Edit');
     await row.hover();
     expect(await headGap(table.locator('table'))).toBeGreaterThanOrEqual(6);
-    // Opened in Analysis by a click on its row (no Compare button: "poprostu klikam na wiersz"): Segments lists the block's segment, the titled run.
+    // Opened in Analysis by a click on its row (no Compare button: a click on the row is enough): Segments lists the block's segment, the titled run.
     await expect(row.getByRole('link', { name: 'Compare →' })).toHaveCount(0);
     await row.getByRole('cell').nth(2).click();
     const kept = page.locator('.item-chip', { hasText: 'Runs · 0.5–100 km · since 2026-05-25' });
@@ -255,7 +255,7 @@ test.describe('Every block on one screen', () => {
     // the form, the last run, the weekly distance and recent runs; the segment pinned joins them with its efforts' pace.
     const segName = (await table.getByRole('row').nth(1).getByRole('cell').first().evaluate((td) => td.firstChild?.textContent ?? '')).trim();
     await expect(page.locator('.sidebar nav').getByRole('link').first()).toHaveAccessibleName('Dashboard');
-    // Any run pinned from the corner of its chart ("Pin na kazdej karcie-widgecie"), with the metrics it shows.
+    // Any run pinned from the corner of its chart (a Pin on every widget card), with the metrics it shows.
     await nav(page, 'Log');
     await openRun(page, 0);
     const pinRun = page.locator('.run-board').getByRole('button', { name: 'Pin COROS test to the dashboard' });
@@ -264,7 +264,7 @@ test.describe('Every block on one screen', () => {
     await nav(page, 'Dashboard');
     const tiles = page.locator('.dash-tile');
     await expect(tiles.locator('h2')).toHaveText(['This week', 'Form today', 'Last run', 'Weekly distance', 'Recent runs', 'COROS test'], { timeout: 30_000 });
-    // Each tile's way on, a pill at its foot ("linki na widgeta wygladaja kiepsko").
+    // Each tile's way on, a pill at its foot (plain links on a widget looked poor).
     const ways = tiles.locator('a.row-open');
     await expect(ways.first()).toBeVisible();
     for (const style of await ways.evaluateAll((as) => as.map((a) => { const c = getComputedStyle(a); return [c.borderTopLeftRadius, c.borderTopStyle, c.height]; })))
@@ -304,8 +304,8 @@ test.describe('Every block on one screen', () => {
     await table.getByRole('row').nth(1).getByRole('button', { name: /^Edit / }).click();
     await sheet.getByRole('button', { name: 'Close' }).click();
     await expect(sheet).toHaveCount(0);
-    // The list offers Edit and Compare only; a segment is deleted from its editor ("lista segmentow powinna miec
-    // tylko edit i compare, w samym edit jest usuwanie"), asked in the app, not by the browser (requirement
+    // The list offers Edit and Compare only; a segment is deleted from its editor (the list keeps
+    // to Edit and Compare, Delete is in the editor), asked in the app, not by the browser (requirement
     // "Confirmations in the app"): Cancel (or Esc) keeps it, Delete removes it.
     await expect(table.getByRole('row').nth(1).getByRole('button', { name: /^Delete / })).toHaveCount(0);
     const del = sheet.getByRole('button', { name: 'Delete', exact: true });
@@ -333,7 +333,7 @@ test.describe('Every block on one screen', () => {
     const count = dialog.locator('.preview-count');
     const name = dialog.getByLabel('Name', { exact: true });
     const parts = dialog.getByRole('radiogroup', { name: 'Which part' });
-    // The reps wait for a layout of laps, chosen with the runs (step 1, "uklad musi byc w punkcie 1 biegi"): the click on them
+    // The reps wait for a layout of laps, chosen with the runs (step 1, where the layout belongs): the click on them
     // opens its choice there.
     await parts.getByRole('radio', { name: 'The reps' }).click();
     await expect(dialog.getByRole('status')).toContainText('choose a layout of laps for the runs in step 1');
@@ -363,7 +363,7 @@ test.describe('Every block on one screen', () => {
   });
 
   test('Runs chosen by a value of the Log on their day', async ({ page }) => {
-    // The runner's "czy moge porownac a i b w zaleznosci od wagi": the weight in the Log, 72 kg from 2 Nov and 70 kg from 6 Nov,
+    // Runs chosen by the runner's body weight: the weight in the Log, 72 kg from 2 Nov and 70 kg from 6 Nov,
     // over the runs of 2, 2, 4, 6, 7 and 9 Nov; a segment of the runs at 71 kg or less takes the last three.
     await page.setViewportSize({ width: 1440, height: 900 });
     await openWithFolder(page, await fitFiles(6, '2026-11-02'));

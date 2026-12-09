@@ -60,7 +60,7 @@ describe('Metric zones in settings', () => {
 
 describe('Zones coloured on the chart', () => {
   it('Zones coloured green to red', () => {
-    // Five zones: Z1 green, Z2 the lighter green, Z3 yellow, Z4 orange, Z5 red ("od czerwongo do zielonego").
+    // Five zones: Z1 green, Z2 the lighter green, Z3 yellow, Z4 orange, Z5 red (from red to green, as asked).
     expect([0, 1, 2, 3, 4].map((i) => zoneColor(i, 5))).toEqual(['var(--heat-1)', 'var(--heat-2)', 'var(--heat-3)', 'var(--heat-4)', 'var(--heat-5)']);
     // Six end on dark red; three on green, yellow and red; two on green and red; one green.
     expect(zoneColor(5, 6)).toBe('var(--heat-6)');

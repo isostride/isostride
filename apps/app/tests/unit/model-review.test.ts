@@ -4,8 +4,8 @@ import { edwardsTrimp, formSeries, hrVo2max, loadWhatIf, markersOverTime, summar
 import { syntheticRun } from '../support/synthetic';
 
 /**
- * The faults the review of the models found (the runner's "upewnij sie ze sa popranie zimplementowane",
- * then "ok popraw wszystko pokolei", 25 Nov 2026), each with the behaviour that replaces it.
+ * The faults the review of the models found (checking they are implemented correctly,
+ * then every fault fixed in turn), each with the behaviour that replaces it.
  */
 describe('Performance models reviewed', () => {
   it('A best is a stretch of its whole length', () => {

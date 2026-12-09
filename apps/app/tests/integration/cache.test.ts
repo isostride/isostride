@@ -41,7 +41,7 @@ describe('Computed once and cached', () => {
     await bumpStamp(folder);
     expect(await dataStamp(folder)).not.toBe(stamp);
     expect((await cached(folder, 'instances', key, () => instancesOf(folder, [all]))).hit).toBe(false);
-    // A change of the blocks keeps it (the results read the runs, not the blocks: "tak zrob 1-4"), so
+    // A change of the blocks keeps it (the results read the runs, not the blocks), so
     // does an import of no new run.
     await refreshBlocks(folder);
     expect((await cached(folder, 'instances', key, () => instancesOf(folder, [all]))).hit).toBe(true);
@@ -79,7 +79,7 @@ describe('Computed once and cached', () => {
   });
 
   it('A rule by a value of the Log follows the Log', async () => {
-    // The runner's "czy moge porownac a i b w zaleznosci od wagi": the runs of 25 and 27 May and of 9 Nov; a kept segment of the runs at 71 kg or less.
+    // Comparing A and B by body weight: the runs of 25 and 27 May and of 9 Nov; a kept segment of the runs at 71 kg or less.
     const folder = await makeDataFolder([FILES.pace3, FILES.pace4First, FILES.pace4]);
     await importFolder(folder);
     const light = ruleOf({ type: 'run' });
@@ -98,7 +98,7 @@ describe('Computed once and cached', () => {
   });
 
   it('Kept results stand when a change does not touch them', async () => {
-    // The review of 24 Nov 2026 ("tak zrob 1-4"): a note or a block changed dropped every result kept.
+    // A review of repeated computation found: a note or a block changed dropped every result kept.
     const folder = await makeDataFolder([FILES.pace3, FILES.pace4]);
     await importFolder(folder);
     const all = definitionFromRule('All runs', ruleOf({ type: 'run' }));

@@ -11,10 +11,10 @@ const WEB_VITALS = [ROOT, path.resolve(ROOT, '../..')].map((d) => path.join(d, '
 const SITE = 'http://localhost:4174/';
 
 /**
- * The site's home page holds still (the runner's "ustaw ze layout shift ma byc 0"): no layout shift at
+ * The site's home page holds still (a layout shift of 0): no layout shift at
  * all while it loads and while it is read to its end (its screenshots loaded lazily on the way), on a
  * desktop and on a phone, with the system in its light and its dark scheme (the site is light in both:
- * "strone glowna pokazuj tylko w trybie jasnym"); its largest paint within 2500 ms and no serious
+ * the home page shows in the light scheme only); its largest paint within 2500 ms and no serious
  * accessibility violation.
  */
 test.describe('Site without layout shift', () => {

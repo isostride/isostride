@@ -28,8 +28,8 @@ function script(of: string, step: string): string {
 }
 
 /**
- * A tree is checked once (the runner's "chce aby ci/cd dzialal stabilnie ... jesli check przechodzi na
- * branchu to pwinien przechodzic na merge do main", 26 Nov 2026): the check that passes on a pull request
+ * A tree is checked once (the runner wants a stable CI/CD: a check that passes on a
+ * branch passes on its merge to master too): the check that passes on a pull request
  * marks its tree, and the push to master of that tree runs no test again.
  */
 describe('CI/CD pipeline', () => {

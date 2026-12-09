@@ -10,8 +10,8 @@ export const todayText = (today = new Date()): string => dateText(today, { weekd
 /**
  * The Dashboard's head while its data is read: the line of today's date held over the title from the
  * start (the page is built ahead of time, so the date is written once in the browser), so the title
- * does not move down when the tiles come ("tytul dashboard sie przesuwa ... bo chyba data powyzej
- * jest pobierana pozniej").
+ * does not move down when the tiles come (the title used to shift as the date above it came in
+ * later).
  */
 export function DashboardHead() {
   const locale = useLocale();

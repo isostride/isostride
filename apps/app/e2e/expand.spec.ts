@@ -2,8 +2,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fitFiles, importAll, openWithFolder } from './support';
 
 /**
- * Every chart on the whole screen (the runner's "podoba mi sie opcja wykresu full screen i obracania go na telefonie ..
- * che aby kazdy mial taka opcje"): Expand on the card of each chart, the card made the screen, its charts as wide and
+ * Every chart on the whole screen (the full-screen chart, turned sideways on a phone, offered for every chart,
+ * not the run's alone): Expand on the card of each chart, the card made the screen, its charts as wide and
  * as tall as the screen leaves them; Close or Escape, and the focus back on Expand.
  */
 async function expandAndBack(page: Page, card: Locator, name: string) {

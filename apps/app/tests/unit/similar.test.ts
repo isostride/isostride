@@ -81,7 +81,7 @@ describe('Similar stretches', () => {
     const again = similarIn(ref, runs.again, 'Tempo');
     expect(again.route).toHaveLength(1);
     expect(again.route[0].pace).toBeCloseTo(285, -1);
-    // The same line run easy, 20 % slower: no like effort ("mnostwo biegow np po 5:23" for one at 4:12).
+    // The same line run easy, 20 % slower: no like effort (not plenty of runs at 5:23 for one at 4:12).
     expect(similarIn(ref, runs.easy, null).route).toHaveLength(0);
     expect(again.route[0].title).toBe('Tempo');
     expect(again.profile).toBeNull();

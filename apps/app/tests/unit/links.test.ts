@@ -6,7 +6,7 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 
 describe('Settings in tabs', () => {
   it('Links lead to a tab there is', () => {
-    // The tabs of Settings, as its page lists them, in their order (Data first, the folder's screen once under the logo: "przesun je cale pod settings ... jako pierwzza zakladka"; then Models).
+    // The tabs of Settings, as its page lists them, in their order (Data first, the folder's screen once under the logo, moved whole into Settings as its first tab; then Models).
     const page = fs.readFileSync(path.join(ROOT, 'app/settings/page.tsx'), 'utf8');
     const tabs = [...page.match(/const TABS: \[Tab, string\]\[\] = \[(.*)\];/)![1].matchAll(/\['(\w+)', '([^']+)'\]/g)].map((m) => [m[1], m[2]]);
     expect(tabs).toEqual([['data', 'Data'], ['models', 'Models'], ['metrics', 'Metrics'], ['gears', 'Gears'], ['tags', 'Tags'], ['screens', 'Screens'], ['display', 'Look & feel'], ['language', 'Language & region'], ['about', 'About']]);

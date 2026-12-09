@@ -1,5 +1,5 @@
-# The check of the pipeline (the runner's request of 23 Nov 2026: "chce przeniesc wszystko na pipleline i
-# miec poprawne ci/cd", the test FIT files in "Prywatny bucket S3"): the runner's FIT files, kept out of
+# The check of the pipeline (the runner asked to move everything onto a pipeline with a proper
+# CI/CD, the test FIT files in a private S3 bucket): the runner's FIT files, kept out of
 # the public repository, in a private bucket that the check job reads with a role of its own.
 
 data "aws_caller_identity" "me" {}

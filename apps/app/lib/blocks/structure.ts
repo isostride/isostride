@@ -18,7 +18,7 @@ const PRESSED_SHARE = 0.2;
  * True when the run's laps are the watch's auto-laps: all but the last of the same round distance, but
  * for a few cut short by a press of the lap button (the watch then counts the next from there). A lap
  * longer than the round distance is no auto-lap's (a warm-up before reps). One press made an easy 10 km
- * a workout of 1 km reps (the review of 26 Nov 2026).
+ * a workout of 1 km reps (a review found).
  */
 export function isAutoLapRun(laps: Lap[]): boolean {
   if (laps.length < 3) return false;
@@ -47,8 +47,8 @@ function lapFits(lap: Lap): { time: number | null; distance: number | null } {
  * half-minute, or a distance when within 1 % of a whole half-kilometre. A lap that
  * reads both ways (1 km run in 4:01) is read as the other reps of its set are (the
  * run's laps within a fifth of its time and of its distance), those that read one
- * way only; with as many of each, or none, by the closer of the two (the review of
- * 26 Nov 2026: time came first, so about one rep of a kilometre in six was taken out
+ * way only; with as many of each, or none, by the closer of the two (a review found
+ * that with time coming first, about one rep of a kilometre in six was taken out
  * of its session for a lap of minutes, by its own time). Laps of auto-lap runs, the
  * last lap of a run and short laps are no structure.
  */

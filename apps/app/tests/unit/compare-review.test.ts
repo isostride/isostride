@@ -11,8 +11,8 @@ const split = byField('shoes', 'Shoes A', 'Shoes B');
 const shoe = (which: 'A' | 'B') => ({ shoes: `Shoes ${which}` });
 
 /**
- * The review of the comparisons (26 Nov 2026, the runner's "przegladnij aplikacje raz jeszcze ... pod katem
- * modeli ale nie tylko", then "tak zacznij od poczzatku ... i przejdz przez wszystkie"): each fault with the
+ * The review of the comparisons (the app reviewed once more, the models and more besides, from
+ * the start and through every part): each fault with the
  * behaviour that replaces it.
  */
 describe('Comparisons reviewed', () => {

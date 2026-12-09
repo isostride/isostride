@@ -8,8 +8,8 @@ const KEYS = new Set(['speed', 'heartRate', 'cadence']);
 const PREFS: RunView = { range: null, slots: ['speed', 'heartRate', 'cadence', null], focus: null, layout: 'bands', axis: 'time', smooth: true, blocks: false, map: null };
 
 /**
- * A selection by values on the Run screen (the runner's "na kazdym wykresie chce miec mozlisoc przesuwania linii poziomowej,
- * gora i dol, tak aby przyciac selection ... nie w osi x tylko y", 1 Dec 2026, answered "Filtr wartości", "Wszystkie naraz (i)").
+ * A selection by values on the Run screen (a horizontal line on every chart, moved up and
+ * down, cuts the selection along y rather than x; it filters by value, on all the metrics at once).
  */
 describe('Selection by values', () => {
   // 5 minutes at 5:00 /km and 140 bpm, 5 at 4:00 /km and 160 bpm, 5 more at 5:00 /km and 145 bpm.

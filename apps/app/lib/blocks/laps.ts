@@ -1,5 +1,5 @@
 /**
- * The laps of a run one by one (the runner's "brakuje mozliwosci porownywania lapow w biegu", answered "ok zrob b": a kind of the
+ * The laps of a run one by one (laps compared within a run, the option the runner chose: a kind of the
  * run chart with a bar a lap): which laps are the work and which the rest between, and how a metric moved over the work laps.
  */
 

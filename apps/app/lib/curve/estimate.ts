@@ -31,16 +31,16 @@ export interface CurveEstimate {
 const rateOf = (metric: CurveMetric, value: number) => (metric === 'power' ? value : 1000 / value);
 
 /**
- * The estimated curve from the measured one (the author's request of 19 Nov 2026: "dodaj
- * estymowana ... bazujac na researchu"): Riegel's power law (Riegel 1981, "Athletic records and
+ * The estimated curve from the measured one (an estimate grounded in the research literature):
+ * Riegel's power law (Riegel 1981, "Athletic records and
  * human endurance": time grows with distance to the power 1.06, that is speed falls with time to
  * the power about −0.06), its exponent fitted by least squares in log–log to the best stretches
  * of 3 minutes and more, and the critical speed model (Monod & Scherrer 1965; Hill 1993; Jones &
  * Vanhatalo 2017), v = CS + D′/t, fitted to the bests of 2–20 minutes. Both fitted as an envelope
- * (envelope.ts: the runner's "idz ta metoda"): every parameter from the bests, by least squares with
+ * (envelope.ts): every parameter from the bests, by least squares with
  * an error that lets no best lie above the curve and no easy run pull it down; started from the
  * ordinary least-squares fit (log–log for the law, distance against time for the critical model). For
- * power (the author's request of 20 Nov 2026: "krzywe z wyborem predkosci i mocy") the same law of
+ * power (the curve offered for speed or for power) the same law of
  * power over time, and the critical power model (Monod & Scherrer 1965; Moritani et al. 1981),
  * P = CP + W′/t, in place of critical speed; no race times. Null with fewer than MIN_FIT_POINTS bests.
  */
@@ -87,9 +87,8 @@ export const CURVE_AXIS = [120, 180, 300, 600, 900, 1200, 1800, 3600];
 const hyperbolic = (e: CurveEstimate) => !!e.critical && e.critical.rate > 0 && e.critical.reserve > 0;
 
 /**
- * The fitted value at a length of time (the runner's question of 25 Nov 2026: "czy krzywa tempa i mocy
- * jest napewno prostolinijna?", answered "ok" to the hyperbola within 2–20 minutes and the power law,
- * marked as an extrapolation, past them): within CS_RANGE the critical model, rate = CS + D′/t (or
+ * The fitted value at a length of time (the curve is not a straight line: the hyperbola within 2–20
+ * minutes and the power law, marked as an extrapolation, past them, as the runner agreed): within CS_RANGE the critical model, rate = CS + D′/t (or
  * CP + W′/t), the curve critical speed and D′ come from, bending towards CS; elsewhere, or when the
  * critical model has no positive rate and reserve, Riegel's power law, the predicted times' model.
  * A pace in s/km, or a power in W.
@@ -115,8 +114,8 @@ export function curveOfEstimate(e: CurveEstimate): { estimate: { duration: numbe
   return {
     estimate: sampleFitted(e, CS_RANGE[0], CS_RANGE[1]),
     extrapolate: Array.from({ length: 9 }, (_, k) => { const d = CS_RANGE[1] * Math.pow(EXTRAPOLATE_TO / CS_RANGE[1], k / 8); return { duration: d, value: estimatedValue(e, d) }; }),
-    // Under 2 minutes neither the critical model nor Riegel's law describes a best (the runner's "ponizej 2
-    // min ... nie liczyc roznicy"): no value, so no gap is measured there.
+    // Under 2 minutes neither the critical model nor Riegel's law describes a best (no gap is to be counted
+    // there): no value, so no gap is measured there.
     at: (d) => (d < CS_RANGE[0] ? Number.NaN : fittedValue(e, d)),
   };
 }

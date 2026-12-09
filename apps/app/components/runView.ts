@@ -1,5 +1,5 @@
 /**
- * The view of a run kept in its link ("chce aby wszystko bylo endkodowane w url"): the range shown
+ * The view of a run kept in its link (everything encoded in the URL): the range shown
  * (the selection), the metrics in their colour slots, the metric whose scale shows, the lines, the
  * x axis, the smoothing, the blocks drawn and the camera of a map moved by hand.
  */
@@ -24,8 +24,8 @@ export interface RunView {
   /** the map moved by hand; null: it follows the chart */
   map: MapCamera | null;
   /**
-   * how the chart shows the run (the runner's "dodaj mozliwosc zmiany wykresu ... 1. distribution ... 2. zaleznosc metryki od
-   * metryki"): over time (or distance), each metric's distribution, or one metric against another (its two metrics)
+   * how the chart shows the run (the runner asked to switch the chart's kind: a distribution, or one
+   * metric against another): over time (or distance), each metric's distribution, or one metric against another (its two metrics)
    */
   chart?: { kind: 'time' | 'dist' | 'rel' | 'laps'; x?: string; y?: string; /** of the laps: each lap's end (its last 30 s), not its mean */ end?: boolean };
   /** the selection by values: each metric's ranges kept, in the chart's units (pace in s/km); none left out */

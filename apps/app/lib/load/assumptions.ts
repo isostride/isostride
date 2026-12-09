@@ -13,8 +13,8 @@ import { HR_VO2_MEDIAN_DAYS, HR_VO2_MIN_RESERVE, HR_VO2_MIN_SECONDS, VDOT_MIN_SE
 
 /**
  * What each model of the Performance screen rests on and assumes, checked against the runner's data
- * (the author's request of 21 Nov 2026: "chce wiedziec jakie sa zalezenia ... np. jesli nigdy nie
- * pobieglem na max na 3 min to krzywa mocy jest bezwartosciowa"; requirement "Model assumptions
+ * (what each model depends on: with no all-out 3 minutes ever run, the power curve is worthless;
+ * requirement "Model assumptions
  * checked", ADR "Models grouped by evidence, assumptions checked").
  */
 
@@ -142,7 +142,7 @@ export const THRESHOLDS = {
 export type Thresholds = typeof THRESHOLDS;
 
 /**
- * The thresholds the runner can set in Settings, Models (the runner's "tak" to setting them there):
+ * The thresholds the runner can set in Settings, Models (set there as the runner agreed):
  * each by its key (a pair's ends as .0 and .1), in the unit shown (scale: the unit per stored value),
  * within a range that keeps the check meaningful. Its group, label and unit are shown through t().
  */
@@ -554,8 +554,8 @@ export function performanceReport(input: ReportInput): { now: PerformanceNow; mo
 }
 
 /**
- * The models the chosen load model changes (the runner's "myslalem ze w zaleznosci od wybranego
- * modelu banister etc ... inne metryki beda dostepne a inne nie"): the load of a run and every model
+ * The models the chosen load model changes (which metrics are available depends on the load model
+ * chosen, Banister's or another): the load of a run and every model
  * resting on it, directly or through another; the rest (the best efforts, the aerobic ones) do not
  * move when it is changed.
  */

@@ -27,8 +27,8 @@ export interface ViewItem {
 }
 
 /**
- * The metrics of the axes of a distribution and of a relation (the runner's "przesun wybor metryk pod konkretne widoki ... w
- * distribution na osie ... przycisk przy osi x i y z wyborami ... tak samo x-y", the y of a distribution a second metric):
+ * The metrics of the axes of a distribution and of a relation (the metrics chosen in each view, at its axes: a button at the x and
+ * y axis with the choices, the same in x-y, the y of a distribution a second metric):
  * dx and dy (none: the share of the efforts, a histogram; one: a heatmap), rx and ry.
  */
 export interface ViewAxes {
@@ -42,9 +42,9 @@ export interface ViewAxes {
 export type SeriesBy = 'item' | ContextField;
 
 /**
- * Compare's views of the segments' efforts (the runner's "w compare chce uzyc tego samego co zrobilem dla runa ... zamiast trends,
- * efforts a/b ... przelaczniki roznych wizualizacji"): over the dates, each metric's distribution, one metric against another, the
- * kinds as icons at the left. Their series and what a point is (the runner's "series i aggregated by", answered: no verdict, every
+ * Compare's views of the segments' efforts (the same as on the Run screen: instead of Trends and Efforts A/B tabs,
+ * switches between the kinds of view): over the dates, each metric's distribution, one metric against another, the
+ * kinds as icons at the left. Their series and what a point is (what the series and the aggregation are: no verdict, every
  * view aggregated, up to 6 series and the rest "other"): the items, or each value of a field of the context of one segment's
  * efforts (shoes, sensor, watch, tags); each effort, each run, each week or each month a point, its metrics' means.
  */
@@ -92,13 +92,13 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
   // The names of the kinds of tag (the runner's own, the built-in ones renamed), for the series' choice.
   const [kindNames, setKindNames] = useState<Record<string, string>>({});
   useEffect(() => { readRunTags(folder).then((f) => setKindNames(Object.fromEntries(tagKindsOf(f.dictionary).map((k) => [k.id, k.own ?? t(k.name)])))).catch(() => undefined); }, [folder]);
-  // The zones of the metrics, for the distribution's bins of the metric's own width (the runner's "domyslna rozdzielczosc jako
-  // auto musi brac pod uwage metryke ..... i jej zakres ... mozesz to wziac ze stref").
+  // The zones of the metrics, for the distribution's bins of the metric's own width (the auto resolution
+  // must follow the metric and its range, which the zones give).
   const [zones, setZones] = useState<Record<string, number[]>>({});
   useEffect(() => { readSettings(folder).then((s) => setZones(s.zones)).catch(() => undefined); }, [folder]);
-  // The widths of a bin the runner set in Settings, Screens, Compare (the runner's "daj do ustawien w settings"); read again on a change.
+  // The widths of a bin the runner set in Settings, Screens, Compare (the runner wanted them in Settings); read again on a change.
   const [ownBins, setOwnBins] = useState<Record<string, number>>({});
-  // The heatmap's two colours, set there too ("heatmapa powinna byc 2 kolorowa... ustawiana w settingsach").
+  // The heatmap's two colours, set there too (a heatmap of two colours, chosen in Settings).
   const [heat, setHeat] = useState<HeatScale>(DEFAULT_HEAT);
   useEffect(() => {
     const read = () => { readScreens(folder).then((f) => { setOwnBins(f.bins); setHeat(f.heat); }).catch(() => undefined); };
@@ -109,7 +109,7 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
   /** The series hidden by a click on their key */
   const [hidden, setHidden] = useState<Set<string>>(new Set());
 
-  // The charts take the height the window leaves under their top (the runner's "wykres ma wypelniac caly ekran").
+  // The charts take the height the window leaves under their top (the chart fills the whole screen).
   const main = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(480);
   useEffect(() => {
@@ -135,7 +135,7 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
   // Every dimension of the registry (ADR "OLAP over flat facts") its efforts hold two values of or more.
   const fields = useMemo(() => contextFieldsOf(segmentInstances, runs).filter((f) => new Set(segmentInstances.map((i) => fieldValue(f, i, runs)).filter((v) => v !== null && v !== '')).size >= 2), [segmentInstances, runs]);
   const field = seriesBy !== 'item' && fields.includes(fieldKey(seriesBy)) ? fieldKey(seriesBy) : null;
-  // A dimension of numbers splits in two (the runner's "czy moge porownac a i b w zaleznosci od wagi"): at the cut given, else the median.
+  // A dimension of numbers splits in two (so A and B can be compared by, say, body weight): at the cut given, else the median.
   const range = !!field && isRange(field);
   const median = useMemo(() => (field && range ? cutOf(field, segmentInstances, runs) : null), [field, range, segmentInstances, runs]);
   const at = range ? cut ?? median : null;
@@ -150,8 +150,8 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
         .sort((a, b) => (range ? +(b.key === BELOW) - +(a.key === BELOW) : 0))
         .map((s) => ({ key: s.key, label: s.key === OTHER ? t('other') : s.key ? splitName(field, s.key, at, kindNames) : t('not set'), efforts: s.efforts }))
       : items.map((i) => ({ key: i.id, label: i.label, efforts: effortsOf(i), color: i.color, shape: i.shape }));
-    // A distribution's values each effort (its choice the histogram's resolution, the runner's "nie zastepuje wartosci ... ale
-    // rozdzielczosc histogramu"); the other views' points as gathered.
+    // A distribution's values each effort (its choice sets the histogram's resolution, not
+    // what the values are); the other views' points as gathered.
     const gather: Aggregate = kind === 'dist' ? 'effort' : by;
     return raw.map((s, k) => ({ ...s, color: s.color ?? COLORS[k % COLORS.length], shape: s.shape ?? SHAPES[k % SHAPES.length], points: aggregate(s.efforts, used, gather) }));
   }, [field, range, at, runs, kindNames, segmentEfforts, instanceOf, items, effortsOf, used, by, kind]);
@@ -174,8 +174,8 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
       options={[...(none ? [{ key: '', label: none }] : []), ...known.blockKeys.filter((k) => k !== leave).map((k) => ({ key: k, label: view(k).name }))]} />
   );
   /**
-   * How fine a view is, one name in every view (the runner's "aggregated tez zmien na resolution dla spojnosci"), at the card's
-   * bottom left ("resolution daj w dolnym lewym rogu"): over time and in a relation what a point is (each effort, run, week or
+   * How fine a view is, one name in every view (Aggregated renamed Resolution for consistency), at the card's
+   * bottom left: over time and in a relation what a point is (each effort, run, week or
    * month); in a distribution, its histogram's bins.
    */
   const resolution = kind === 'dist' ? (
@@ -190,10 +190,10 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
 
   return (
     <div className="compare-views">
-      {/* What a point is, then what the series are with their keys beside them (the runner's "series przenies na prawo od
-          aggregated by ... i itemy z series po prawej od przycisku series"): one row. */}
+      {/* What a point is, then what the series are with their keys beside them (Series moved to the right of
+          the aggregation, and the series' items to the right of the Series button): one row. */}
       <div className="toolbar compare-split">
-        {/* The series and their keys a section of their own, apart from the aggregation by a line ("rozdziel wizualnie te 2 sekcje"). */}
+        {/* The series and their keys a section of their own, apart from the aggregation by a line (the two sections set apart to the eye). */}
         <label className="compare-pick compare-series">{t('Series')}
           <select className="select small" value={field ?? 'item'} onChange={(e) => { setHidden(new Set()); onSeriesBy(e.target.value as SeriesBy); }}>
             <option value="item">{t('Segments and runs added')}</option>
@@ -228,8 +228,8 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
       <div className="run-chart-wrap">
         <div ref={main} className="run-chart-main">
           {computing && <div className="chart-loading muted small" style={{ height: room }}>{t('Reading the runs…')}</div>}
-          {/* Over time's metrics chosen at its y axis as in the other views, several at once, a chart each (the runner's "w series ...
-              zrob tak samo jak w pozostalych .. y series ... mozesz przyjmowac kilka wartosci, wtedy kilka wykresow"). */}
+          {/* Over time's metrics chosen at its y axis as in the other views, several at once, a chart each (done as in the
+              other views: the y axis may take several metrics, and then there are several charts). */}
           {kind === 'time' && (
             <div className="axis-pick-row y">
               <AxisMenu axis="y" multi name={t('Y axis')} chosen={metrics} onPick={onToggleMetric} options={known.blockKeys.map((k) => ({ key: k, label: view(k).name }))} />
@@ -254,7 +254,7 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
           {!computing && kind === 'time' && <div className="axis-pick-row x">{resolution}{paceEven}</div>}
           {/* What Over time's lines are, under them and drawn with them: nothing moves when they come (Core Web Vitals). */}
           {!computing && kind === 'time' && <div className="chart-note">{t("Thin line: the points in date order. Thick line: the fitted trend through the runs, its band the noise about it (±1 standard deviation of the runs from the line). Click a point to open its run.")}</div>}
-          {/* A distribution of the metric at x: none on y (the runner's "nie lepiej dac none?"), a histogram of the efforts' shares; a second metric, a heatmap. */}
+          {/* A distribution of the metric at x: none on y (None offered there), a histogram of the efforts' shares; a second metric, a heatmap. */}
           {!computing && kind === 'dist' && (
             <div className="dist-view">
               <div className="axis-pick-row y">{axisPick('y', axes.dy, (k) => onAxes({ dy: k }), t('None'), axes.dx)}{evened && <EvenedMark />}</div>
@@ -286,7 +286,7 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
 }
 
 /**
- * A choice of an axis's metric (the runner's "menu dolne ... kiepsko sie rozwija": the browser's own list, at the window's foot,
+ * A choice of an axis's metric (the menu at the bottom unfolded badly as the browser's own list, at the window's foot,
  * opened cut and scrolled): a button naming those chosen, opening their list, under the y axis's button, over the x axis's (at the
  * card's foot); one picked closes it; of several (Over time's y: a chart each), each on or off and the last one staying.
  */
@@ -330,7 +330,7 @@ function AxisMenu({ axis, name, options, chosen, onPick, multi = false, align = 
   );
 }
 
-/** What evening out to the same pace does, said where it is chosen and where it is on (the runner's "zaznacz tez co to oznacza"). */
+/** What evening out to the same pace does, said where it is chosen and where it is on (the runner asked to say what it means). */
 const EVENED_ABOUT = msg('Each value is shown as it would be at its segment’s mean pace. How the metric goes with the pace is learnt from that segment’s runs, beside its change over the days, so the trend itself stays. What is left is what the pace does not explain: form, technique. It matters most for cadence, ground contact, step length, oscillation and power, which change with the pace. The pace itself is never moved, nor anything when pace and time cannot be told apart; in Relation it is off, as the pace may be an axis there.');
 
 /** Over the values evened out: a mark beside the y axis, naming it, its meaning in its title. */

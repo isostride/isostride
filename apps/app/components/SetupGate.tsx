@@ -7,8 +7,8 @@ import { readSetup, setupWanted } from '@/lib/settings';
 import { SETUP_CONTINUE } from './SetupSteps';
 
 /**
- * The setup wizard opened by itself (requirement "Setup wizard": "tez bedzie uruchamial sie na
- * poczatku", "przy starcie pierwszym powinien uruchamiac wizarda"): once a folder is open, if the wizard
+ * The setup wizard opened by itself (requirement "Setup wizard": it starts at the beginning, at the
+ * first start): once a folder is open, if the wizard
  * was neither gone through nor skipped in it, the app goes to it, a folder set up before included
  * (its steps filled with what is saved); and always when the folder was just picked on the Welcome
  * screen, the wizard's first step. Looked at once per folder.
@@ -22,7 +22,7 @@ export function SetupGate({ folder, demo = false }: { folder: DataFolder; demo?:
     looked.current = folder;
     // A folder picked on the Welcome screen, the setup's first step: the wizard goes on, whatever the folder holds.
     let picked = false;
-    // Not the demo: a folder chosen and the picker cancelled, then the demo tried, opened the wizard over its runner (the review of 26 Nov 2026).
+    // Not the demo: a folder chosen and the picker cancelled, then the demo tried, opened the wizard over its runner (a review found it).
     try { picked = !demo && sessionStorage.getItem(SETUP_CONTINUE) === '1'; sessionStorage.removeItem(SETUP_CONTINUE); } catch { /* no session storage */ }
     readSetup(folder).then((setup) => {
       if ((picked || setupWanted(setup)) && !path.startsWith('/setup')) router.replace('/setup');

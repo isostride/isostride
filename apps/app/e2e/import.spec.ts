@@ -12,7 +12,7 @@ test.describe('Pick data folder', () => {
     await page.goto('/');
     await putFitFiles(page, await fitFiles(1));
     await expect(page.getByRole('button', { name: 'Choose data folder' })).toBeVisible();
-    // The folder is the wizard's first step ("uruchomilem w incognito i dalej pyta o folder"): its steps ahead.
+    // The folder is the wizard's first step (in a private window it is asked for again): its steps ahead.
     await expect(page.getByRole('list', { name: 'Steps' }).getByRole('listitem')).toHaveText(['1Data folder', '2Your runs', '3You', '4Zones', '5Gear', '6Load model', '7Look & feel', '8Done']);
     await expect(page.getByRole('heading', { name: 'Choose your data folder' })).toBeVisible();
     expect(await violations(page)).toEqual([]);
@@ -22,7 +22,7 @@ test.describe('Pick data folder', () => {
     await expect(page).toHaveURL(/\/setup$/);
     await expect(page.getByRole('list', { name: 'Steps' }).getByRole('listitem')).toHaveText(['✓Data folder', '2Your runs', '3You', '4Zones', '5Gear', '6Load model', '7Look & feel', '8Done']);
     const step = (name: string) => page.getByRole('region', { name, exact: true });
-    // The runs import by themselves, no button to press ("myslalem ze aplikacja sama pobierze wszystkie pliki z folderu").
+    // The runs import by themselves, no button to press (the app takes every file of the folder by itself).
     await expect(step('Your runs').getByRole('button', { name: /^Import/ })).toHaveCount(0);
     await expect(step('Your runs')).toContainText(/FIT files\s*1\s*Runs imported\s*1/, { timeout: 60_000 });
     await expect(step('Your runs').getByRole('status')).toHaveText(/^Imported: each new file/);

@@ -8,9 +8,9 @@ import type { ProfileKey } from './profile';
 export type BlockType = 'route' | 'structure' | 'steady' | 'effort' | 'tag' | 'pattern' | 'rule' | 'profile';
 
 /**
- * A block defined in Analysis by a rule (the author's remodelling of 19 Nov 2026: "wybieram dane
- * - czyli tworze np bloki - najszybsze 5 min przy tetnie powyzej 160 ... system wybiera mi
- * wszystkie segmenty i je uzywa"): which runs, the shape of a segment within them, the conditions
+ * A block defined in Analysis by a rule (the author's remodelling: the runner picks the data, a
+ * block such as the fastest 5 min with heart rate over 160, and the system finds every such
+ * segment and uses it): which runs, the shape of a segment within them, the conditions
  * a segment must meet, how many per run, and the statistic its metrics are read by.
  */
 
@@ -29,8 +29,8 @@ export interface RunFilter {
 }
 
 /**
- * The stretch of each run a block takes (the one model of a block, the runner's request of 22 Nov
- * 2026: "ujednolic model ... nie chce tworzyc blokow na 5 roznych sposob"): the whole run, each lap
+ * The stretch of each run a block takes (the one model of a block, the runner's request to unify
+ * it rather than make blocks in five different ways): the whole run, each lap
  * (or only the laps set up as a length), the fastest stretch of a length (or only when it was run as
  * an effort), a stretch that keeps the conditions for a time, the main effort of the run, the effort
  * laps of runs with one layout of laps, every pass over a stretch of route, or the stretch most like
@@ -42,16 +42,16 @@ export type RuleShape =
   | { type: 'fastest'; kind: 'time' | 'distance'; /** s or m */ target: number; /** only when it was run as an effort */ effort?: boolean }
   | { type: 'steady'; /** s */ minDuration: number }
   /**
-   * a part of every run by its position in it (the runner's "wymiar biegu (czasowy, dystansowy) ... na tej podstawie moge wybrac
-   * segment"): from a time or a distance from its start to another, or to its end; a run that does not reach it has none
+   * a part of every run by its position in it (a segment chosen by the run's time or distance
+   * dimension): from a time or a distance from its start to another, or to its end; a run that does not reach it has none
    */
   | { type: 'span'; kind: 'time' | 'distance'; /** s or m from the run's start */ from: number; /** s or m; null: to the run's end */ to: number | null }
   | { type: 'main' }
   | {
     type: 'pattern'; laps: PatternLap[]; tolerance: number; /** the runs of the same laps (identical, as when left out) or of the same reps in any layout (similar) */ match?: LayoutMatch;
     /**
-     * the name of the workout of the library the layout is its steps of (lib/plan workoutLayout; the runner's "czy trening to nie
-     * jest rodzaj segmentu? .. zastanawiam sie nad ujednoliceniem", "tak zrob 1,2,3,4"): named by it
+     * the name of the workout of the library the layout is its steps of (lib/plan workoutLayout; a workout
+     * being a kind of segment, the two unified): named by it
      */
     workout?: string;
   }
@@ -117,7 +117,7 @@ export const TOTALS: readonly string[] = ['distance', 'duration'];
 export type Pick = 'best' | 'all';
 
 /**
- * The statistic a segment's metrics are read by ("avg, min, max, mediana"): the average over its
+ * The statistic a segment's metrics are read by (avg, min, max, median): the average over its
  * moving samples, or the median, minimum or maximum over its 10 s windows with movement, so one
  * odd sample is no extreme.
  */
@@ -132,7 +132,7 @@ export interface Rule {
   conditions: Conditions;
   pick: Pick;
   stat: Stat;
-  /** a measure aggregated otherwise than by stat (the runner's "opcji jak agregowac measures"), by its key */
+  /** a measure aggregated otherwise than by stat (a choice of how each measure is aggregated), by its key */
   stats?: Record<string, Stat>;
 }
 

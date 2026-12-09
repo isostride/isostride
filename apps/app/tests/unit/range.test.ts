@@ -45,8 +45,8 @@ describe('Statistics of a selection', () => {
     // distance 6389 m): the mean pace is the distance over the moving time, the whole run's as the watch gives them, not 1 % faster.
     const off = { ...run, distance: 4500 / 1.01, duration: 1200, samples: { ...run.samples, distance: run.samples.distance!.map((d) => (d === null ? null : d / 1.01)) } };
     expect(rangeStats(off, 0, 1200).metrics.speed!.avg).toBeCloseTo((1200 / (4500 / 1.01)) * 1000, 6);
-    // A selection's mean pace is the chart's, the windows' mean speed, between the line's min and max (the runner's "moze w
-    // selection ... licz srednia z wykresu ?"); levelled to the distance, the line and its mean 1 % slower.
+    // A selection's mean pace is the chart's, the windows' mean speed, between the line's min and max (the selection's mean
+    // taken from the chart); levelled to the distance, the line and its mean 1 % slower.
     const part = rangeStats(off, 600, 1200).metrics.speed!;
     expect(part.avg).toBeCloseTo(240, 0);
     expect(part.avg - part.min).toBeGreaterThan(-1e-9);
@@ -61,7 +61,7 @@ describe('Statistics of a selection', () => {
     expect(odd.metrics.speed!.avg).toBeCloseTo(240, 0);
 
     // Levelled to its distance, the speed field tells the pace the mean does: the line no longer lies all above the mean
-    // (the runner's "caly wykres jest powyzej linii srednia", 9 Dec 2026).
+    // (the runner saw the whole chart above the mean line).
     expect(speedLevel(off)).toBeCloseTo(1 / 1.01, 3);
     const level = rangeStats(levelledRun(off), 600, 1200).metrics.speed!;
     expect(level.min).toBeCloseTo(level.avg, 0);

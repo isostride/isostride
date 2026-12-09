@@ -7,8 +7,8 @@ import type { LoadRow } from './models';
 import type { LoadSummary } from './summary';
 
 /**
- * What helps to judge performance beyond the form (the author's request of 21 Nov 2026: "dodaj
- * brakujace elementy .. ktore pomoga w ocenie wydajnsoci"; ADR "Performance markers from
+ * What helps to judge performance beyond the form (the missing pieces that help to judge it; ADR
+ * "Performance markers from
  * summaries"): fitness markers over time, weekly load with monotony and strain, the intensity
  * distribution and aerobic efficiency, all from the runs' summaries.
  */
@@ -33,7 +33,7 @@ export interface LoadWeek {
 /**
  * The weeks up to today's of a list of weeks that holds only those with something in them: the last `n`
  * weeks of the calendar, not the last `n` of the list (after a break those reached back before it: a
- * spring of hard running read as the intensity of now; the review of 26 Nov 2026).
+ * spring of hard running read as the intensity of now; found in a review).
  */
 export function weeksUpTo<T extends { start: string }>(weeks: T[], today: string, n: number): T[] {
   const last = weekOf(today);
@@ -46,8 +46,8 @@ export function weeksUpTo<T extends { start: string }>(weeks: T[], today: string
  * of 7 days: the week's own, or, when the series ends before its Sunday, the 7 days up to the last day
  * (Foster's week ending today: over its days so far alone a Monday of 100 and a Tuesday of 90 read a
  * monotony of 19). None while the series holds fewer than those 7 days: a history of two days read the
- * same 19, and a first week begun on a Thursday counted three days of rest before the first run (the
- * reviews of 26 Nov 2026). The first week's ramp counts from the end of its first day: the averages start
+ * same 19, and a first week begun on a Thursday counted three days of rest before the first run (found
+ * in reviews). The first week's ramp counts from the end of its first day: the averages start
  * from the mean load of the first weeks (form.ts), not from zero.
  */
 export function weeklyLoad(days: FormDay[]): LoadWeek[] {

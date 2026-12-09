@@ -1,10 +1,9 @@
 import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
 
 /**
- * The setup wizard (the runner's request of 23 Nov 2026: "chcialbym wizard ... ktory bedzie dostepny
- * z poziomu settings oraz tez bedzie uruchamial sie na poczatku ... ustawienia, wybor modelu, import
- * katalogu itp"): whether it was gone through or skipped in a folder, kept in the folder, so that it
- * opens by itself once in each folder ("przy starcie pierwszym powinien uruchamiac wizarda"), on a
+ * The setup wizard (the runner asked for a wizard reachable from Settings that also
+ * runs at the start: the settings, the choice of model, the folder's import and the like): whether it was gone through or skipped in a folder, kept in the folder, so that it
+ * opens by itself once in each folder (it runs at the first start), on a
  * folder set up before too, filled with what is saved there.
  */
 export interface SetupFile {

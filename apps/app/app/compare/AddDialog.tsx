@@ -41,7 +41,7 @@ export function AddDialog({ defs, recs, runs, items, allRuns, onAdd, onAccept, o
   useFocusTrap(box);
   return (
     // The look of the command palette (components/CommandPalette): a search with its glyph, groups with
-    // their counts, each option with the glyph of its kind ("panel add compare .. wyglada biednie").
+    // their counts, each option with the glyph of its kind (the plain picker looked too poor).
     <div className="palette-backdrop cmdk-backdrop" onClick={onClose}>
       <div ref={box} className="cmdk add-picker" role="dialog" aria-modal="true" aria-label={t('Add segment or run')} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
         <ListTab defs={defs} recs={recs} runs={runs} items={items} allRuns={allRuns} onAdd={onAdd} onAccept={onAccept} onDismiss={onDismiss} onClose={onClose} />

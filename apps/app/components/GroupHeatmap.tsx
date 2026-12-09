@@ -49,11 +49,11 @@ function cellsOf(lo: number, hi: number, width: number | undefined, asked: numbe
 const mix = (scale: { low: string; high: string }, f: number) => `color-mix(in oklab, ${scale.high} ${Math.round(100 * Math.sqrt(f))}%, ${scale.low})`;
 
 /**
- * The distribution of two metrics at once (the runner's "w distribution na osie ... przycisk przy osi x i y z wyborami", the
+ * The distribution of two metrics at once (each axis of a distribution its metric chosen at a button by the axis, the
  * y axis a second metric): a two-dimensional histogram, each cell how many of a series' points fall in it, in the two colours set
- * in Settings ("heatmapa powinna byc 2 kolorowa... ustawiana w settingsach"), from the fewest to the most, its scale over it; a
- * panel a series, side by side, on the same axes, its grid and ticks; a cell pointed at says its ranges and its efforts
- * ("wartosci po najechaniu myszka").
+ * in Settings, from the fewest to the most, its scale over it; a
+ * panel a series, side by side, on the same axes, its grid and ticks; a cell pointed at with the mouse says its ranges and
+ * its efforts.
  */
 export function GroupHeatmap({ x, y, groups, height, bins, scale, countText }: {
   x: HeatAxis;

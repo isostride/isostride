@@ -1,10 +1,10 @@
-# Analytics of the site (the runner's request of 30 Nov 2026: "dodaj mi prosta analityke na stronie, ale nie
-# taka ktora wymaga consent screena", then "Tylko CloudFront, bez skryptu"): no script, cookie or third party
+# Analytics of the site (the runner asked for simple analytics on the site, none that would
+# need a consent screen, and chose CloudFront alone, with no script): no script, cookie or third party
 # on the site, only CloudFront's access logs of its distribution (standard logging v2), without the
 # visitor's IP address, in a private bucket. `npm run analytics` (infra/analytics.mjs) sums them up.
 #
-# The app's distribution is logged the same way, into app/ of the bucket (the runner's "chce ... liczyc kto kliknal
-# app.isostride.com", then "tylko czytanie logow z claudfront"): who came into the app from the site, by the site's page.
+# The app's distribution is logged the same way, into app/ of the bucket (to count who opened
+# app.isostride.com, by reading CloudFront's logs only): who came into the app from the site, by the site's page.
 #
 # The delivery source of a CloudFront distribution lives in us-east-1, and so do its destination and the
 # bucket.

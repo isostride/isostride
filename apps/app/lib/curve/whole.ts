@@ -2,8 +2,8 @@ import { ENVELOPE_REACH, envelopeGaps, fitEnvelope } from './envelope';
 import type { CurveMetric } from './curve';
 
 /**
- * A model of the whole curve, from a sprint to two hours (the runner's request of 25 Nov 2026: "zrob
- * Peronnet–Thibault albo dla mocy model omni-domain (Puchowicz 2020)"): the bests of every length are
+ * A model of the whole curve, from a sprint to two hours (Péronnet–Thibault for pace and the omni-domain
+ * model (Puchowicz 2020) for power, as the runner asked): the bests of every length are
  * fitted together, where the critical model holds only for 2–20 minutes and Riegel's law only from 3.
  *
  * Pace: Péronnet & Thibault (1989), in the mechanical form without the resting metabolism, with speed
@@ -17,7 +17,7 @@ import type { CurveMetric } from './curve';
  * W′ spent no faster than the sprint power Pmax allows, the critical power falling log-linearly after
  * TCPmax. Both fitted as an envelope, as every model of the curve (envelope.ts).
  *
- * The decline A is the runner's own only when a long best shows it (the review of 26 Nov 2026: every run
+ * The decline A is the runner's own only when a long best shows it (a review found it: every run
  * of half an hour leaves a best of 30 minutes, and a curve with a free decline bent down to the easy
  * long runs: a marathon of 2:55 read as 3:14 to 4:18, the maximal aerobic speed 10 % too high). The
  * curve is fitted first with Riegel's 1.06 for the decline (A = RIEGEL_DECLINE · MAS, or · CP: running
@@ -38,8 +38,8 @@ export const PT_ANAEROBIC = -0.233;
  * per unit of ln t, when the bests do not settle it: Riegel's law (Riegel 1981), T ∝ D^1.06, which is
  * speed ∝ t^(−0.0566). The model's decline is a straight line in ln t, the law a power: a line of 0.052
  * a unit lies within 0.3 % of the law from 7 minutes to 4 hours. The exponent's own 0.06, used before,
- * is the law's slope at its start only, and read the marathon 3.5 % slower than the law (the review of
- * 26 Nov 2026).
+ * is the law's slope at its start only, and read the marathon 3.5 % slower than the law (found in a
+ * review).
  */
 export const RIEGEL_DECLINE = 0.052;
 export const PT_RIEGEL_DECLINE = RIEGEL_DECLINE;
@@ -123,7 +123,7 @@ export function fitWholeCurve(points: { duration: number; value: number }[], met
     if (decline) {
       // Fitted to the bests that passed, the long ones of easy runs left out: with them a curve resting on the
       // easy long bests under a higher MAS cost no more than the true one, and one all-out half hour opened the
-      // way to it (the review of 26 Nov 2026: a marathon of 3:21 read as 4:09, the MAS 6 % too high).
+      // way to it (a review found a marathon of 3:21 read as 4:09, the MAS 6 % too high).
       const passed = pts.filter(allOut);
       const own = (x: number[]) => ({ mas: Math.exp(x[0]), s: Math.exp(x[1]), a: Math.exp(x[2]) });
       p = own(fitEnvelope('pt', passed, (x, t) => ptRate(own(x), t), [Math.log(p.mas), Math.log(p.s), Math.log(p.a)], [0.1, 0.5, 1]));

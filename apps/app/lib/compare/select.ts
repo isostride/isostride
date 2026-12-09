@@ -174,7 +174,7 @@ export interface PaceFit {
  * and no fit.
  *
  * The slope must not hold what is being compared, and what it costs to estimate belongs in the interval
- * of what is compared (the reviews of 26 Nov 2026). So the metric is fitted on what is compared and on
+ * of what is compared (as reviews found). So the metric is fitted on what is compared and on
  * pace together, the run the unit (each run once: the means of its efforts):
  * - with `groupOf` (A/B), the group and the pace: the slope inside the groups (over both together a
  *   difference between them that goes with a difference of pace became "the effect of pace" and was
