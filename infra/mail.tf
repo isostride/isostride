@@ -1,5 +1,5 @@
-# Mail at the domain (the runner's request of 27 Nov 2026: "chce dolozyc adres mailowy
-# contact@isostride.com ... mam zoho mail", then "przez terraform"): Zoho Mail's records, their values in
+# Mail at the domain (the runner asked for the address
+# contact@isostride.com on their Zoho Mail, set up through Terraform): Zoho Mail's records, their values in
 # mail.json. Zoho's DKIM key is set there ("dkim": { "selector": "zmail", "value": "v=DKIM1; k=rsa; p=…" })
 # once Zoho shows it; until then no DKIM record is made.
 

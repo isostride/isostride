@@ -129,7 +129,7 @@ export function runFromMessages(messages: Record<string, unknown[] | undefined>)
   const to = from + ((num(session.totalElapsedTime) ?? num(session.totalTimerTime) ?? 0) + 1) * 1000;
   // A file of one session is read whole, but for records far outside it: a watch whose clock was set
   // during the run (a flat battery, then the first GPS fix) dates a record a year on, and the run then
-  // had 3 million windows and took the memory the import had (the review of 26 Nov 2026).
+  // had 3 million windows and took the memory the import had (found in a review).
   const elapsed = num(session.totalElapsedTime) ?? num(session.totalTimerTime) ?? 0;
   const latest = from + (elapsed > 0 ? elapsed + OUTSIDE_SESSION : LONGEST_RUN) * 1000;
   const inSession = (at: unknown) => (sessions.length === 1

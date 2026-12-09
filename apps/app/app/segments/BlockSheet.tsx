@@ -8,8 +8,8 @@ import { msg, t } from '@/lib/i18n';
 import { RuleBuilder, type BuilderOptions } from './RuleBuilder';
 
 /**
- * The one editor of a block (the runner's request of 22 Nov 2026: "nie chce tworzyc blokow na 5
- * roznych sposob"; requirement "One way to make a block"): which runs, the stretch of each, the
+ * The one editor of a block (the runner wanted one way to make a block, not five; requirement
+ * "One way to make a block"): which runs, the stretch of each, the
  * conditions, how many per run and the statistic, with the segments counted as it changes, and the
  * matching checks. A new block, one kept, a suggestion or one taken from a run all open here.
  */
@@ -48,8 +48,8 @@ export function BlockSheet({ def, kept, options, handle, onClose, onSave, onDele
   const [confirmDialog, confirm] = useConfirm();
   const remove = async () => { if (onDelete && (await confirm({ title: t('Delete this segment?'), message: t('“{name}” and its efforts go. If it came from a suggestion, the suggestion is offered again.', { name }), confirm: t('Delete'), danger: true }))) onDelete(def); };
   return (
-    // In the middle of the screen, as every editor of the app ("edit zawsze pokazuje popup na srodku ...
-    // edytowane segmentow tez tam przenies"; ADR "One way to add, edit and delete"): Cancel or Esc closes it.
+    // In the middle of the screen, as every editor of the app (an edit always opens a dialog in the middle,
+    // the segments' too; ADR "One way to add, edit and delete"): Cancel or Esc closes it.
     <>
     <div className="edit-backdrop" onClick={onClose}>
       <div ref={box} tabIndex={-1} className="edit-dialog wide block-dialog" role="dialog" aria-modal="true" aria-label={t(title)} onClick={(e) => e.stopPropagation()}>
@@ -64,7 +64,7 @@ export function BlockSheet({ def, kept, options, handle, onClose, onSave, onDele
         <div className="edit-body">
         <RuleBuilder initial={rule as Rule} initialName={kept || def.name ? def.name : undefined} options={options} handle={handle} tolerances={tol} footer={(s) => (
           <>
-            {/* Delete, Cancel and Save, the words of every editor of the app ("delete segment -> tekst ujednolic .. poprostu delete"; ADR "One way to add, edit and delete"). */}
+            {/* Delete, Cancel and Save, the words of every editor of the app (plain Delete, not Delete segment; ADR "One way to add, edit and delete"). */}
             {kept && onDelete && <button type="button" className="btn danger edit-delete" onClick={remove}>{t('Delete')}</button>}
             <button type="button" className="btn" onClick={onClose}>{t('Cancel')}</button>
             <button type="button" className="btn primary" disabled={!s.segments} onClick={() => onSave({ ...one, name: s.name, params: { type: 'rule', ...s.rule }, tolerances: tol })}>{t('Save')}</button>

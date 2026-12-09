@@ -73,7 +73,7 @@ export async function fetchCorosRuns(folder: DataFolder, call: CallTool, opts: F
   const record = await readCorosRecord(folder);
   // From FIRST_FETCH_DAYS before the last full fetch, not from its day: a run the watch gave COROS days
   // after it was run (the phone left at home, no network) is dated before fetches that found nothing and
-  // moved the day past it, and was never listed again (the review of 26 Nov 2026). The list costs none of
+  // moved the day past it, and was never listed again (found in a review). The list costs none of
   // the day's files, and what the folder holds is not downloaded again.
   const from = daysBefore(record.since && record.since < today ? record.since : today, FIRST_FETCH_DAYS);
   const report: FetchReport = { missing: 0, files: [], stopped: null };

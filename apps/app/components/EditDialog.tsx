@@ -29,8 +29,8 @@ export function EditGlyph({ kind }: { kind: EditKind }) {
 }
 
 /**
- * The one editor of the app (ADR "One way to add, edit and delete"; the runner's "edit zawsze pokazuje
- * popup na srodku w ktorym moge edytowac lub tez usuwac"): a dialog in the middle of the screen. Its
+ * The one editor of the app (ADR "One way to add, edit and delete": Edit always opens a popup in the
+ * middle to edit or delete in): a dialog in the middle of the screen. Its
  * head says what is edited (a glyph, its kind, its name) and closes it; its body holds the fields; its
  * foot Delete (when it can be deleted) apart on the left, Cancel and Save on the right. Nothing is
  * saved before Save; Enter saves, Esc or a click beside it cancels; the first field takes the focus
@@ -96,8 +96,7 @@ export function EditDialog({ kind, kindLabel, title, children, onSave, onCancel,
 }
 
 /**
- * The Edit of a row or a chip, as an icon (the runner's "wszedzie jest slowo edit .... i to biednie
- * wyglada .. moze jakas ikonka?"): a pencil, the same on every list, named "Edit <name>" and titled
+ * The Edit of a row or a chip, as an icon (the word Edit everywhere looked poor): a pencil, the same on every list, named "Edit <name>" and titled
  * Edit; it opens the thing's EditDialog. Small in a chip, 32 px in a row (24 px at least either way).
  */
 export function EditButton({ name, onClick, disabled = false, small = false }: { name: string; onClick: (e: MouseEvent<HTMLButtonElement>) => void; disabled?: boolean; small?: boolean }) {

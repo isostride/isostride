@@ -55,11 +55,11 @@ const modelLine = (key: string, label: string, color: string, points: Point[], t
 const last = <T,>(xs: T[]): T | undefined => xs[xs.length - 1];
 
 /**
- * What the runner measured of themself over time (the runner's "gdzie najlepiej dac mozliwosc wgladu jak dane
- * typu waga itp sie zmienialy w czasie?", "ok daj w performance jako pomiary"): the Log's entries of each
+ * What the runner measured of themself over time (the runner wanted to see how values such as weight changed
+ * over time, and chose a tab of measurements on Performance for it): the Log's entries of each
  * value as a line that holds from one entry to the next, the entries marked, the value now and since when.
- * A value not measured is shown as a model gives it, and said so ("zaznacz ze jest zmierzone albo
- * wydedukowane z modelu ... np lactate threshold"): the thresholds from the critical speed and power of the
+ * A value not measured is shown as a model gives it, and said so (marked as measured or deduced by a
+ * model, the lactate threshold for one): the thresholds from the critical speed and power of the
  * runs, the lactate thresholds as Seiler's shares of the maximum, VO2max from heart rate, the maximum from
  * the runs; a model's line is dashed. A mark clicked opens its day in the Log.
  */

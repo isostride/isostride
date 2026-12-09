@@ -8,7 +8,7 @@ import { watchJob } from '@/lib/client';
  * it was started (one the app started by itself included: requirement "New runs imported by themselves"):
  * a screen that reads the runs on its own reads them again when it changes. The segments' (blocks) too: a
  * segment saved and Compare opened before its efforts are found shows them once they are
- * ("stworzylem segmenty 10 minutowe ... seria po serii porownanie nie dziala").
+ * (10-minute segments just made showed nothing in Compare's series).
  */
 export function useDataVersion(): number {
   const [version, setVersion] = useState(0);

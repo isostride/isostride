@@ -7,8 +7,8 @@ import { importFolder } from '@/lib/pipeline';
 import { FILES, addFile, makeDataFolder } from '../support/fixtures';
 
 /**
- * The review of the data path (26 Nov 2026, the runner's "przegladnij aplikacje raz jeszcze ... pod katem
- * modeli ale nie tylko", then "tak zacznij od poczzatku ... i przejdz przez wszystkie").
+ * The review of the data path (the app reviewed once more, the models and more besides, from
+ * the start and through every part).
  */
 describe('Data path reviewed', () => {
   it('An import cut off is finished by the next one', async () => {

@@ -4,10 +4,9 @@ import { metricSeries, runningGap, type RunFile, type RunsIndex } from '@/lib/ke
 
 /**
  * The curves of Analysis: for each length of time, the best stretch of that length inside the
- * segments of an Analysis item, whichever run it comes from. Speed (the author's request of 19 Nov
- * 2026: "os x czas, os y - tempo ... ze wszystkich prob"): the fastest stretch, as a pace. Power
- * (the author's request of 20 Nov 2026: "krzywe z wyborem predkosci i mocy"): the highest average
- * power.
+ * segments of an Analysis item, whichever run it comes from. Speed (time on x, pace on y, from every
+ * attempt): the fastest stretch, as a pace. Power (the curve offered for speed or for power): the
+ * highest average power.
  */
 
 /** What a curve measures: speed (its value a pace, s/km, the lower the better) or power (W, the higher the better). */

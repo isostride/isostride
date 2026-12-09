@@ -6,8 +6,7 @@ import type { CallTool } from './mcp';
 import { idIn, nextCursor, readCourses, readPlanDetails, readPlanLibrary, readSchedule, readWorkoutLibrary, type CorosScheduled, type FoundCourse } from './planText';
 
 /**
- * The planner with COROS through its MCP server, both ways (the runner's "cce mozliwosc importu i eksprotu ...
- * przez mcp corosa", 8 Dec 2026):
+ * The planner with COROS through its MCP server, both ways (import and export, as the runner asked):
  * - import: the workouts on COROS's schedule (four weeks back, 90 days ahead), the library of workouts and the
  *   plans, each with its steps, into the planner's file. What is changed here since it came from COROS (or was
  *   sent there) is kept as it is here; what COROS no longer has, and was not changed here, goes.
@@ -46,8 +45,8 @@ function corosWorkout(course: Course | null, name: string, ref: Omit<CorosRef, '
 }
 
 /**
- * A workout or a plan changed here and on COROS since it was last as one (the runner's go-ahead to "Konflikt z
- * COROS ... dać wybór „weź wersję z COROS”"): kept as it is here by the import, COROS's version with it to take.
+ * A workout or a plan changed here and on COROS since it was last as one (a conflict, with a choice to take
+ * COROS's version): kept as it is here by the import, COROS's version with it to take.
  */
 export type PlanConflict =
   | { kind: 'scheduled'; id: string; name: string; day: string; theirs: Workout }

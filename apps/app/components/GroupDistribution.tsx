@@ -37,11 +37,10 @@ export interface DistBand {
 }
 
 /**
- * The distribution of each metric's values over the groups (the runner's Compare: "zamiast trends, efforts a/b ... przelaczniki
- * roznych wizualizacji"): a histogram a band, each group's bars side by side in a bin, their heights the group's share (a group of
+ * The distribution of each metric's values over the groups (Compare's switches between views, in place of trends and efforts
+ * A/B): a histogram a band, each group's bars side by side in a bin, their heights the group's share (a group of
  * more efforts no taller for it), the share's axis at the left with its grid, each group's mean a line of its colour; the axes
- * marked ("brakuje znacznikow osi"); a bin pointed at says its range and each group's share and count ("wartosci po najechaniu
- * myszka").
+ * marked with ticks; a bin pointed at with the mouse says its range and each group's share and count.
  */
 export function GroupDistribution({ bands, bandHeight: asked = 150, bins, heads = true, countText }: {
   bands: DistBand[];

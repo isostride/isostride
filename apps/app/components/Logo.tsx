@@ -1,6 +1,5 @@
 /**
- * The mark (the runner's request of 21 Nov 2026: "popracuj nad logo ... chodzi mi o to co jest w
- * nim i kolor"): a faceted prism heading up and forward, three faces in three strengths of white,
+ * The mark (the logo reworked, what it shows and its colour): a faceted prism heading up and forward, three faces in three strengths of white,
  * with three lines of speed behind it, the stride, on a tile of the brand's colours (indigo, violet,
  * magenta), the same in both themes. app/icon.svg is the same drawing for the browser's tab.
  */

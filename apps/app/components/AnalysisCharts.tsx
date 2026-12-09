@@ -72,7 +72,7 @@ export function OverTimeChart({ groups, format, tick, invert, markers, minSpan =
   const [box, width] = useWidth();
   const router = useRouter();
   const [hover, setHover] = useState<{ x: number; y: number; g: OverTimeGroup; p: OverTimeGroup['points'][number] } | null>(null);
-  // A trend line pointed at (the runner's "na linii trendu chce miec informacje"), away from any point: where, and its fit.
+  // A trend line pointed at says what it is, away from any point: where, and its fit.
   const [trend, setTrend] = useState<{ x: number; y: number; g: OverTimeGroup; f: OverTimeGroup['fits'][number] } | null>(null);
   // Taller on the whole screen (components/Expandable).
   const H = useExpandedHeight(height);
@@ -140,7 +140,7 @@ export function OverTimeChart({ groups, format, tick, invert, markers, minSpan =
           </g>
         ))}
         <line x1={M.l} x2={width - M.r} y1={H - M.b} y2={H - M.b} stroke="var(--axis)" />
-        {/* The axes marked ("brakuje znacznikow osi"): the value axis's line, a tick a month. */}
+        {/* The axes marked with ticks: the value axis's line, a tick a month. */}
         <line x1={M.l} x2={M.l} y1={lane} y2={H - M.b} stroke="var(--axis)" />
         {monthTicks(t0, t1, width - M.l - M.r).map((m) => (
           <g key={m}>

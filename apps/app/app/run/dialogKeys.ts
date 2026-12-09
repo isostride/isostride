@@ -9,7 +9,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * opens, Tab stays among what the dialog holds, Esc closes it, and as it closes the focus goes back to
  * where it was (the button that opened it). Listened to once for the dialog's life, whatever the screen
  * under it draws again: with `onClose` an effect's dependency, every drawing of that screen took the
- * focus back to the close button (the review of 26 Nov 2026: three dialogs let Tab out to the page behind).
+ * focus back to the close button (a review found three dialogs let Tab out to the page behind).
  */
 export function useDialogKeys(dialog: RefObject<HTMLElement | null>, first: RefObject<HTMLElement | null>, onClose: () => void): void {
   const close = useRef(onClose);

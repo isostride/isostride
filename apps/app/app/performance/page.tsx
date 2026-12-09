@@ -15,8 +15,8 @@ export default function PerformancePageWrapper() {
 }
 
 /**
- * Performance (the author's requests of 21 Nov 2026: "form na zewnatrz analytics", then "chce tam
- * dane w bardziej ustrukturyzowany sposob ... chce wiedziec jakie sa zalezenia"): the models grouped
+ * Performance (the author asked for form outside Analytics, then for its data more structured, with
+ * the dependencies between the models shown): the models grouped
  * by the evidence they rest on — an overview, a tab per group with its views, and the settings —
  * the tab and the view kept in the link (tab=…, view=…).
  */
@@ -45,10 +45,9 @@ function PerformancePage() {
         ))}
       </div>
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {/* A group's views are a second level, not a second row of tabs ("w performance w roznych zakladkach
-            mam 2 poziomy tabow", answered "Views inside the card"): the group's card, a small switch of its
-            views at the left of its head ("chce to po lewej stronie"), its name not said again under the
-            tab that says it ("powtarzasz tytul"), the view under them. */}
+        {/* A group's views are a second level, not a second row of tabs (two levels of tabs on Performance were
+            too many; the runner chose views inside the card): the group's card, a small switch of its views at
+            the left of its head, its name not said again under the tab that says it, the view under them. */}
         {def.views.length > 0 ? (
           <section className="perf-views-card" aria-label={t(def.name)}>
             <header className="perf-views-head">

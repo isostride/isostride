@@ -5,7 +5,7 @@ import { fromPace, toPace } from '@/lib/i18n';
 import { parseMeasurements, withLatest, type MeasurementsPart } from './measurements';
 
 /**
- * The zones of the runner's metrics ("w settingsach chce podawac zakresy"): the boundaries between
+ * The zones of the runner's metrics (the runner sets their ranges in Settings): the boundaries between
  * zones of each metric, in the unit the run chart draws it (pace in s/km), kept in
  * user/settings.json. Z1 is the easiest zone: the lowest values, for pace the slowest.
  */
@@ -56,9 +56,9 @@ export interface SettingsFile extends MeasurementsPart {
 }
 
 /**
- * The zones that apply until the runner saves their own, for trying the app ("dodaj domyslne
- * strefy ... do testow"): heart rate at 60–90 % of a maximum of 190, common pace and cadence zones;
- * then ("chodzi mi tez o strefy ... np. vertical oscillation, ground contact", "dodaj domyslne") the
+ * The zones that apply until the runner saves their own, for trying the app (default zones
+ * to test with): heart rate at 60–90 % of a maximum of 190, common pace and cadence zones;
+ * then (defaults for the running form too, such as vertical oscillation and ground contact) the
  * ground contact time and the vertical oscillation in the five bands of Garmin's running dynamics,
  * drawn from many runners (ground contact under 218, 218–248, 249–277, 278–308, over 308 ms; vertical
  * oscillation under 6.4, 6.4–8.1, 8.2–9.7, 9.8–11.5, over 11.5 cm).
@@ -90,8 +90,8 @@ export function zoneRanges(metric: string, boundaries: number[]): { lo: number |
 }
 
 /**
- * The colour of zone i of n, wherever zones are drawn (the runner's request of 23 Nov 2026: "kolory stref
- * ... chce aby byly od czerwonego do zielonego"): the ramp of the route's map (tokens --heat-1 to
+ * The colour of zone i of n, wherever zones are drawn (the runner asked for zone colours
+ * running from green to red): the ramp of the route's map (tokens --heat-1 to
  * --heat-6), Z1 green, five zones ending on red, six on dark red.
  */
 const ZONE_STEPS: Record<number, number[]> = { 1: [0], 2: [0, 4], 3: [0, 2, 4], 4: [0, 2, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
@@ -138,8 +138,8 @@ function parseOne(text: string, pace: boolean): number | null {
  * The boundaries the runner typed, separated by commas, semicolons or spaces (pace as m:ss); null if one
  * does not read. A comma is the decimal sign where it cannot be a separator: with semicolons between the
  * boundaries ("9,5; 10,5"), or in each of several boundaries set apart by spaces ("9,5 10,5"). Split at
- * every comma, a Polish "9,5; 10,5; 11,5" was saved as the zones 5, 9, 10, 11 without a word (the review
- * of 26 Nov 2026).
+ * every comma, a Polish "9,5; 10,5; 11,5" was saved as the zones 5, 9, 10, 11 without a word (a review
+ * found it).
  */
 export function parseBoundaries(metric: string, text: string): number[] | null {
   const pace = PACES.has(metric);

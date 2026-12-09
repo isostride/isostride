@@ -22,7 +22,7 @@ test.describe('Performance model', () => {
     const settings = (await screens.last().boundingBox())!;
     const performance = (await screens.nth(6).boundingBox())!;
     expect(side.y + side.height - (settings.y + settings.height)).toBeLessThan(40);
-    // Where the data are, right over Settings ("daj to ponad settings").
+    // Where the data are, right over Settings.
     const place = (await page.locator('.sidebar nav').getByRole('link', { name: /^Your data/ }).boundingBox())!;
     expect(settings.y - (place.y + place.height)).toBeLessThan(12);
     expect(place.y - (performance.y + performance.height)).toBeGreaterThan(60);
@@ -54,12 +54,12 @@ test.describe('Performance model', () => {
     // its range cannot be saved; set, it is kept in the data folder with the performance model.
     await page.getByRole('tab', { name: 'Models' }).click();
     const thresholds = page.getByRole('region', { name: 'Thresholds of the checks' });
-    // Folded at first ("thresholds i checks dodaktowo byl trzymal zwiniete"): opened by its line.
+    // Folded at first (thresholds and checks kept folded): opened by its line.
     await expect(thresholds.getByText(/^all \d+ at their defaults$/)).toBeVisible();
     await thresholds.getByText('Show the thresholds').click();
     const strap = thresholds.getByLabel('A heart rate strap in at least');
     await expect(strap).toHaveAttribute('placeholder', '80');
-    // Save shows only when something is changed and not saved ("powinien sie pojawic gdy cos jest zmienione ale nie zapisane").
+    // Save shows only when something is changed and not saved.
     await expect(thresholds.getByRole('button', { name: 'Save' })).toHaveCount(0);
     // Cancel goes back to what is saved (ADR "One way to add, edit and delete").
     await strap.fill('70');
@@ -80,7 +80,7 @@ test.describe('Performance model', () => {
     // A tag renamed (requirement "Gear and tags renamed"): in its place, in the folder's dictionary.
     const tagsCard = page.getByRole('region', { name: 'Tags' });
     // Edited as everything kept in the folder (ADR "One way to add, edit and delete"): Esc leaves it as it was.
-    // Its editor a dialog in the middle of the screen ("edit zawsze pokazuje popup na srodku").
+    // Its editor a dialog in the middle of the screen, as every Edit opens.
     const tagDialog = (name: string) => page.getByRole('dialog', { name: `Edit ${name}` });
     await tagsCard.getByRole('button', { name: 'Edit tempo' }).click();
     await tagDialog('tempo').getByRole('textbox', { name: 'Name' }).fill('nothing');
@@ -96,7 +96,7 @@ test.describe('Performance model', () => {
     await expect(tagsCard.getByRole('button', { name: 'Edit threshold' })).toBeVisible();
     await expect(tagsCard.getByRole('button', { name: 'Edit tempo' })).toHaveCount(0);
     await expect.poll(savedTypes).toEqual(['easy', 'long', 'threshold', 'intervals', 'race']);
-    // Deleted from its editor ("w samym edit jest usuwanie"), after asking in the app's own dialog; Cancel keeps it.
+    // Deleted from its editor (Delete lives in the editor), after asking in the app's own dialog; Cancel keeps it.
     await expect(tagsCard.getByRole('button', { name: 'Delete race' })).toHaveCount(0);
     const ask = page.getByRole('alertdialog', { name: 'Delete this tag?' });
     await tagsCard.getByRole('button', { name: 'Edit race' }).click();
@@ -111,7 +111,7 @@ test.describe('Performance model', () => {
     await tagsCard.getByRole('textbox', { name: 'New value of Workout type' }).fill('hills');
     await tagsCard.getByRole('group', { name: 'Workout type' }).getByRole('button', { name: 'Add', exact: true }).click();
     await expect.poll(savedTypes).toEqual(['easy', 'long', 'threshold', 'intervals', 'hills']);
-    // A kind of tag of the runner's own ("dodaj mi mozliwosc dokladania nowych typow tagow"): named, then given a value in its row.
+    // A kind of tag of the runner's own (new kinds of tags can be added): named, then given a value in its row.
     await tagsCard.getByRole('textbox', { name: 'Name of the new tag type' }).fill('Surface');
     await tagsCard.getByRole('button', { name: 'Add type' }).click();
     await tagsCard.getByRole('textbox', { name: 'New value of Surface' }).fill('trail');
@@ -171,7 +171,7 @@ test.describe('Performance model', () => {
     // Performance is laid out by the evidence its models rest on: an overview, a tab per group, the settings.
     await nav(page, 'Fitness');
     const tabs = page.getByRole('tablist', { name: 'Fitness sections' });
-    // No Model tab ("mam wrazenie ze wszystkie modele sa pomieszane"): the load model is chosen at the top of Load, its values set in Settings › Models.
+    // No Model tab (the models had felt mixed together): the load model is chosen at the top of Load, its values set in Settings › Models.
     await expect(tabs.getByRole('tab')).toHaveText(['Overview', 'Load', 'Capacity', 'Aerobic', 'Response', 'Physiology', 'What if']);
     await expect(tabs.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
     await expect(page).toHaveURL(/\/performance$/);
@@ -204,7 +204,7 @@ test.describe('Performance model', () => {
     await expect(panel('Load of a run')).toContainText('Rough. Your resting heart rate is set: in doubt.');
     await expect(panel('Load of a run').getByRole('list', { name: /^Assumptions of Load of a run/ }).getByRole('listitem').first()).toContainText(/Every run has what the model needs · holds\d+ of \d+ runs measured/);
     for (const part of ['Assumptions', 'Rests on', 'What it is', 'How to read it']) await expect(panel('Load of a run')).toContainText(part);
-    // In a window over the screen ("w performance why wyswietlaj jako popup"): its name and trust at the top; Esc closes it.
+    // In a window over the screen (Performance's "Why?" as a popup): its name and trust at the top; Esc closes it.
     const window_ = page.getByRole('dialog', { name: 'Why: Load of a run' });
     await expect(window_.getByRole('heading', { name: 'Load of a run' })).toBeVisible();
     await expect(window_.getByRole('button', { name: 'Close' })).toBeFocused();
@@ -217,9 +217,9 @@ test.describe('Performance model', () => {
     await page.getByRole('dialog', { name: /^Why:/ }).getByRole('button', { name: 'Close' }).click();
     await expect(page.getByRole('region', { name: /^Why:/ })).toHaveCount(0);
 
-    // No To do any more ("usun todo"): neither its tab nor its address.
+    // No To do any more (removed): neither its tab nor its address.
     await expect(tabs.getByRole('tab', { name: 'To do' })).toHaveCount(0);
-    // Where a setting is made: Settings › Models ("ok wybor modelu chce w settings"): the load model and the values of the models, from Load.
+    // Where a setting is made: Settings › Models (the model chosen in Settings): the load model and the values of the models, from Load.
     await tabs.getByRole('tab', { name: 'Load' }).click();
     await page.getByRole('note', { name: 'Load model in use' }).getByRole('link', { name: 'Change it in Settings →' }).click();
     await expect(page).toHaveURL(/\/settings\?tab=models/);
@@ -254,7 +254,7 @@ test.describe('Performance model', () => {
     await nav(page, 'Fitness');
     await tabs.getByRole('tab', { name: 'Load' }).click();
     await expect(page.getByRole('note', { name: 'Load model in use' })).toContainText('Load by Power TSS');
-    // Beside it, the load's trust, the model not named again ("czy one sie nie duplikuja"); its "Why?" says what it now rests on: the critical power, and through it the best efforts.
+    // Beside it, the load's trust, the model not named again (no duplicate); its "Why?" says what it now rests on: the critical power, and through it the best efforts.
     const bar = page.getByRole('group', { name: 'How far to trust this' });
     await expect(bar.locator('.why-item[data-model="form"] .by-load')).toHaveCount(0);
     await bar.getByRole('button', { name: /^Why\? Load of a run · Power TSS/ }).click();
@@ -283,12 +283,12 @@ test.describe('Performance model', () => {
     await tabs.getByRole('tab', { name: 'Load' }).click();
     await expect(page).toHaveURL(/\/performance\?tab=load$/);
     await expect(page.getByRole('radiogroup', { name: 'Load views' }).getByRole('radio')).toHaveText(['Form', 'Weekly load', 'Intensity']);
-    // The views a second level inside the group's card, not a second row of tabs ("2 poziomy tabow"); its name
-    // not said again under its tab ("powtarzasz tytul").
+    // The views a second level inside the group's card, not a second row of tabs (two levels of tabs); its name
+    // not said again under its tab (no repeated title).
     await expect(page.getByRole('region', { name: 'Load', exact: true }).getByRole('radiogroup', { name: 'Load views' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Load', exact: true }).getByRole('heading', { name: 'Load', exact: true })).toHaveCount(0);
     await expect(page.getByRole('tablist')).toHaveCount(1);
-    // On the left of the card ("chce to po lewej stronie").
+    // On the left of the card.
     const group = page.getByRole('region', { name: 'Load', exact: true });
     const [groupBox, views] = [(await group.boundingBox())!, (await group.getByRole('radiogroup', { name: 'Load views' }).boundingBox())!];
     expect(views.x - groupBox.x).toBeLessThanOrEqual(24);
@@ -297,7 +297,7 @@ test.describe('Performance model', () => {
     const chosen = group.getByRole('radiogroup', { name: 'Load views' }).getByRole('radio', { checked: true });
     expect(await bg(chosen)).toBe(await bg(page.getByRole('tab', { selected: true })));
     expect(await bg(chosen)).toContain('gradient');
-    // The group's card white as every card ("tlo w wewnetrznej ramce powinny byc biale nie szare").
+    // The group's card white as every card (the inner frame's background white, not grey).
     expect(await group.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(await group.locator('.card').first().evaluate((e) => getComputedStyle(e).backgroundColor));
     const chart = page.getByRole('img', { name: 'Form over time' });
     await expect(chart.locator('.form-fitness')).toBeAttached();
@@ -333,7 +333,7 @@ test.describe('Performance model', () => {
     await expect(page.getByLabel('Load this week')).toContainText(/Monotony(\d+\.\d+|–)/);
     await expect(page.getByRole('img', { name: 'Weekly load' }).locator('.tc-bar').first()).toBeAttached();
     expect(await page.getByRole('img', { name: 'Weekly load' }).locator('.tc-bar').count()).toBeGreaterThan(3);
-    // The view is a widget: Pin in its corner ("Pin na kazdej karcie-widgecie") puts it on the Dashboard, kept in the data folder.
+    // The view is a widget: Pin in its corner (a Pin on every widget card) puts it on the Dashboard, kept in the data folder.
     const pin = page.getByRole('button', { name: 'Pin Load · Weekly load to the dashboard' });
     await pin.click();
     await expect(pin).toHaveAttribute('aria-pressed', 'true');
@@ -360,7 +360,7 @@ test.describe('Performance model', () => {
     // Capacity, what you can do: first the best efforts themselves, each with how hard it was and the run it comes from.
     await tabs.getByRole('tab', { name: 'Capacity' }).click();
     await expect(page.getByRole('radiogroup', { name: 'Capacity views' }).getByRole('radio')).toHaveText(['Best efforts', 'Critical speed and power', 'Predictions and VDOT']);
-    // Your curve now above them ("czy krzywa mocy i predkosci powinna byc w performance"): the bests as points, the fitted curve and its critical speed; power on a switch.
+    // Your curve now above them (the pace and power curve belongs in Performance): the bests as points, the fitted curve and its critical speed; power on a switch.
     const curve = page.getByRole('img', { name: 'Your pace curve' });
     await expect(curve).toBeVisible();
     // Riegel and critical speed until another curve model is chosen: the hyperbola up to 20 minutes, Riegel's law past them, dotted.
@@ -373,7 +373,7 @@ test.describe('Performance model', () => {
     await expect(page.getByRole('img', { name: 'Your power curve' })).toBeVisible();
     await expect(page.locator('.chart-note[data-model="riegel"]')).toBeVisible();
     await expect(page.locator('.chart-note').filter({ hasText: /^Critical power \d+ W/ })).toBeVisible();
-    // Pace and power in one table ("czy to nie to samo"): a row a length with both bests; one effort said once, two efforts each.
+    // Pace and power in one table (the two were the same table): a row a length with both bests; one effort said once, two efforts each.
     const efforts = page.getByRole('table', { name: 'Best efforts' });
     await expect(efforts.getByRole('columnheader')).toHaveText([/^length$/i, /^best pace$/i, /^best power$/i, /^effort$/i, /^of max heart rate$/i, /^run$/i], { useInnerText: true });
     expect(await efforts.locator('tbody tr').count()).toBeGreaterThanOrEqual(3);
@@ -463,7 +463,7 @@ test.describe('Performance model', () => {
     // columns from what is measured to what is fitted; every model a link wearing its trust.
     const map = page.getByRole('region', { name: 'Map of the models' });
     await expect(map.locator('.map-node')).toHaveCount(17, { timeout: 60_000 });
-    // Its type light enough to read ("ten bold jest przytlaczajacy"): nothing on it heavier than 620.
+    // Its type light enough to read (the bold was overwhelming): nothing on it heavier than 620.
     const weights = await map.locator('.map-now, .map-name, .map-lane-head > a, .map-col-title, .map-trust, h2').evaluateAll((es) => es.map((e) => Number(getComputedStyle(e).fontWeight)));
     expect(Math.max(...weights)).toBeLessThanOrEqual(620);
     // The overview close to one 1440 × 900 screen: at most a short scroll to see the whole map.
@@ -473,10 +473,10 @@ test.describe('Performance model', () => {
     await expect.poll(() => page.evaluate(() => innerHeight - document.querySelector('.model-map')!.getBoundingClientRect().bottom), { message: 'room under the map' }).toBeLessThanOrEqual(24);
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(map.locator('.map-lane-head a')).toHaveText(['Load', 'Response', 'Aerobic', 'Capacity']);
-    // The lanes' bands apart, not touching ("powinnien byc odstep").
+    // The lanes' bands apart, not touching (a gap between them).
     const bands = await map.locator('.map-lane').evaluateAll((ls) => ls.map((l) => { const r = l.getBoundingClientRect(); return [r.top, r.bottom]; }));
     for (let i = 1; i < bands.length; i++) expect(bands[i][0] - bands[i - 1][1]).toBeGreaterThanOrEqual(8);
-    // Every card inside its lane with room on the right too ("odstep po prawej").
+    // Every card inside its lane with room on the right too.
     const right = await map.evaluate((m) => {
       const lanes = [...m.querySelectorAll('.map-lane')].map((l) => l.getBoundingClientRect());
       return [...m.querySelectorAll('.map-node')].map((n) => {
@@ -587,7 +587,7 @@ test.describe('Performance model', () => {
     await expect(weeks.getByRole('spinbutton')).toHaveCount(4);
     await weeks.getByRole('spinbutton').first().fill('200');
     await expect(page).toHaveURL(/weeks=200/);
-    // The fitted response under these weeks ("What if na dopasowanym modelu odpowiedzi"), or why there is none.
+    // The fitted response under these weeks (What if on the fitted response model), or why there is none.
     await expect(page.getByRole('table', { name: 'Fitted response under the scenario' }).or(page.getByText(/^No fitted response yet/))).toBeVisible();
     // No Pin: a scenario lives in the link.
     await expect(page.locator('.perf-widget .pin-btn, .perf-widget [aria-label^="Pin"]')).toHaveCount(0);
@@ -622,7 +622,7 @@ test.describe('Performance model', () => {
     await page.goto('/performance?tab=capacity&view=predictions');
     await expect(page.getByLabel('Predictions now')).toContainText(/10 km(\d+:)?\d+:\d\d/, { timeout: 60_000 });
     const riegel = await tenKm();
-    // Chosen once in Settings › Models ("chce moc wybrac model ... ktory pozniej powinien byc uzywany tu i tu"), saved to the folder.
+    // Chosen once in Settings › Models (one choice of model, used everywhere after), saved to the folder.
     await page.getByRole('note', { name: 'Curve model in use' }).getByRole('link', { name: 'Change it in Settings →' }).click();
     const card = page.getByRole('region', { name: 'Performance model' });
     const curves = card.getByRole('radiogroup', { name: 'Curve model' });

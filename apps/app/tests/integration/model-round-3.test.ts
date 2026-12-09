@@ -11,8 +11,8 @@ const summary = (extra: Partial<LoadSummary>): LoadSummary => ({ duration: 3600,
 const day = (i: number) => { const d = new Date('2026-01-01T12:00:00'); d.setDate(d.getDate() + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 /**
- * The second review of the models (the runner's "kolejna runda review modelu performance w isostride ....
- * co jest zle co bys jeszcze zmienil", then "zrob wszystkie", 26 Nov 2026): each fault with the behaviour
+ * The second review of the models (another round on IsoStride's performance models, what is wrong
+ * and what else to change, with every fix taken): each fault with the behaviour
  * that replaces it.
  */
 describe('Performance models reviewed again', () => {

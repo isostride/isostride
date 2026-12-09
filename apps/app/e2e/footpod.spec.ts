@@ -12,15 +12,15 @@ test.describe('Foot pod accuracy', () => {
     test.setTimeout(240_000);
     await openWithFolder(page, await fitFiles(3));
     await importDone(page);
-    // The foot pod in Settings › Gears (the runner's "moze to przeniesc do sperzetu ... w settings ?").
+    // The foot pod in Settings › Gears, with the rest of the gear.
     await page.getByRole('tab', { name: 'Gears' }).click();
     const gears = page.getByRole('region', { name: 'Gears' });
-    // No foot pod in the gear yet: the runs holding a Stryd's metrics offer it, with their dates ("doloz styda do listy sprzetu").
+    // No foot pod in the gear yet: the runs holding a Stryd's metrics offer it, with their dates (the Stryd added to the gear list).
     await gears.getByRole('button', { name: 'Add Stryd to gear' }).click();
     await expect(gears.locator('.gear-row').filter({ hasText: 'Stryd' })).toContainText(/no shoes: \+\d+(\.\d)? %/, { timeout: 90_000 });
     expect(JSON.parse(await readText(page, '.isostride/user/gear.json')).gear).toEqual([expect.objectContaining({ name: 'Stryd', type: 'footPod' })]);
-    // The Stryd opened by its pencil ("gdy klikne na stryd pojawia sie" its accuracy), in its one window with its fields
-    // ("mam teraz 2 tryby edycji ... bezsensu", "zostaw tylko przycisk edytuj po prawej"): its runs and its error by the GPS.
+    // The Stryd opened by its pencil to show its accuracy, in its one window with its fields (one way to edit,
+    // not two; only the Edit button at the right): its runs and its error by the GPS.
     await gears.getByRole('button', { name: 'Edit Stryd' }).click();
     const card = page.getByRole('dialog', { name: 'Edit Stryd' });
     await expect(card.getByRole('textbox', { name: 'Name' })).toHaveValue('Stryd');
@@ -29,7 +29,7 @@ test.describe('Foot pod accuracy', () => {
     await expect(watch).toHaveCount(1);
     await expect(watch).toContainText('COROS PACE 4');
     await expect(watch.locator('.footpod-error')).toHaveText(/^\+\d+(\.\d)? %$/);
-    // Each pair of shoes apart ("rozgraniczaj tylko buty i sam licz z gps blad"): here none, its error and how to change the factor.
+    // Each pair of shoes apart, the error worked out from the GPS: here none, its error and how to change the factor.
     await expect(card.locator('.footpod-shoes tbody tr')).toHaveCount(1);
     await expect(card.locator('.footpod-shoes tbody tr')).toContainText(/no shoes.*\+\d+(\.\d)? %.*lower by \d+(\.\d)? %/);
     await card.getByText('Each run (3)').click();

@@ -37,7 +37,7 @@ describe('Gear register', () => {
 
 describe('The Log joined to the runs', () => {
   it('The values the Log holds on a day, by kind', () => {
-    // What a rule chooses runs by (the runner's "czy moge porownac a i b w zaleznosci od wagi"): only the kinds entered, each as it held that day.
+    // What a rule chooses runs by (so A and B can be compared by body weight): only the kinds entered, each as it held that day.
     const log: Measurement[] = [{ day: '2026-05-10', kind: 'weight', value: 72 }, { day: '2026-06-01', kind: 'weight', value: 70 }, { day: '2026-05-10', kind: 'maxHr', value: null }, { day: '2026-05-20', kind: 'restHr', value: 48 }];
     const s = (measurements: Measurement[]): SettingsFile => ({ schemaVersion: 1, zones: {}, performance: DEFAULT_PERFORMANCE, measurements });
     expect(measuredOn(s(log), '2026-05-20')).toEqual({ weight: 72, restHr: 48 });

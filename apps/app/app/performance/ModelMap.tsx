@@ -100,13 +100,13 @@ export function ModelMap({ models, by: models_, says, byLoad }: { models: ModelR
   const [active, setActive] = useState<ModelKey | null>(null);
   const by = useMemo(() => new Map(models.map((m) => [m.key, m])), [models]);
   const { spot, rows } = useMemo(() => place(models), [models]);
-  // Each lane's rows, a row of 8 px between two lanes so their bands do not touch ("taby load, response,
-  // aerobic nakladaja sie ... powinnien byc odstep"): the column titles, then the lanes.
+  // Each lane's rows, a row of 8 px between two lanes so their bands do not touch (the lanes of Load,
+  // Response and Aerobic overlapped without a gap): the column titles, then the lanes.
   const laneStart = rows.map((_, i) => 2 + rows.slice(0, i).reduce((s, n) => s + n, 0) + i);
   const gridRows = ['auto', ...rows.flatMap((n, i) => [...Array<string>(n).fill('minmax(min-content, 1fr)'), ...(i < rows.length - 1 ? ['8px'] : [])])].join(' ');
 
-  // On a wide screen the map takes the rest of the window's height (the runner's request: "chce aby
-  // zajmowalo pelny ekran na wysokosc"); its rows share it, never less than their content needs.
+  // On a wide screen the map takes the rest of the window's height (the runner wanted it to
+  // fill the screen's height); its rows share it, never less than their content needs.
   useLayoutEffect(() => {
     const fit = () => {
       const el = card.current;

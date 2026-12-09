@@ -17,9 +17,9 @@ import { CurveModelNote, drawnCurve, type DrawnCurve } from './curveModel';
 import { FormTab } from './FormTab';
 
 /**
- * What if (the runner's request of 25 Nov 2026: "co gdybym mial takie a nie inne obciazenia; jak by
- * krzywa mocy wygladala gdybym 20 min przebiegl 3 minuty szybciej"; "podoba mi sie what if na ekranie
- * performance"): the models of Capacity and Load fed with an effort or weeks of load that did not
+ * What if (the runner asked what other loads would have done, and how the power curve would look had
+ * a 20 min run been 3 minutes faster; they wanted it on the Performance screen): the models of
+ * Capacity and Load fed with an effort or weeks of load that did not
  * happen, beside what they say now. The scenario lives in the link (effort=…, weeks=…); nothing of it
  * is written to the folder.
  */
@@ -91,7 +91,7 @@ function EffortRow({ effort, best, index, onChange, onRemove }: { effort: WhatIf
 }
 
 /**
- * An effort that did not happen (the runner's example: "gdybym 20 min przebiegl … szybciej"): the
+ * An effort that did not happen (the runner's example: a 20 min run done faster): the
  * pace curve of the last 90 days with it, critical speed and D′, the predicted times and VDOT, each
  * now and with the scenario. The first effort offered is 20 minutes at the best pace of that length.
  */
@@ -195,8 +195,8 @@ export function CurveWhatIfView({ now, runs, summaries, model }: { now: Performa
 const PRESETS: [string, number[]][] = [[msg('As now'), [100, 100, 100, 100]], [msg('Build 3 + 1'), [110, 120, 130, 60]], [msg('Taper'), [80, 60, 40]], [msg('A week off'), [0]]];
 
 /**
- * Weeks of load that did not happen (the runner's example: "co gdybym mial takie a nie inne
- * obciazenia"): each week from tomorrow a share of the last four, spread over the days as they were,
+ * Weeks of load that did not happen (the runner's example: what if the loads had been different):
+ * each week from tomorrow a share of the last four, spread over the days as they were,
  * and fitness, fatigue, form and the acute:chronic ratio over them, in the chart of Form.
  */
 export function LoadWhatIfView({ runs, summaries, performance, unit, today }: { runs: RunsIndex['runs']; summaries: Record<string, LoadSummary>; performance: PerformanceSettings; unit: string; today: string }) {
@@ -205,7 +205,7 @@ export function LoadWhatIfView({ runs, summaries, performance, unit, today }: { 
   const withLoad = useMemo(() => runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), [runs]);
   const r = useMemo(() => loadWhatIf(withLoad, performance, today, weeks), [withLoad, performance, today, weeks.join(',')]);
   const whatIf = useMemo(() => ({ planned: r.planned, from: r.from, until: r.until }), [r]);
-  // The fitted response of each measure that has a fit, run over the scenario's loads ("What if na dopasowanym modelu odpowiedzi").
+  // The fitted response of each measure that has a fit, run over the scenario's loads (What if on the fitted response model).
   const maxHr = performance.maxHr ?? autoMaxHr(Object.values(summaries));
   const responses = useMemo(() => RESPONSE_MEASURES.map(([criterion, name]) => ({
     criterion, name, fit: responseWhatIf(r, performancesFor(criterion, runs, summaries, performance.restHr, maxHr, today)),

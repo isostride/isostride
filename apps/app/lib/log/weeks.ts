@@ -1,7 +1,7 @@
 import type { IndexedRun } from '@/lib/kernel';
 
 /**
- * The training log of the Runs screen ("moze kalendarz ?", "statystyki na tydzien ?"): the runs
+ * The training log of the Runs screen (a calendar, with statistics for each week): the runs
  * grouped into weeks, Monday to Sunday, newest first, each with its days and its totals.
  */
 
@@ -100,7 +100,7 @@ export interface LogMonth {
 }
 
 /**
- * The weeks grouped by month ("miesiac pokazuj lepiej na kalnaderzu ... pogrupowac wiersze"): a week
+ * The weeks grouped by month (the month shown better on the calendar, its rows grouped): a week
  * across two months goes with the month of its Thursday (holding most of its days, as ISO weeks are
  * counted); a month's totals are those of the runs dated in it.
  */

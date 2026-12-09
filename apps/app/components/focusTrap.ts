@@ -26,7 +26,7 @@ export function keepTabInside(e: KeyboardEvent, box: HTMLElement | null): void {
 /**
  * A dialog's Tab kept inside it for as long as it is open, and the focus given back, as it closes, to
  * where it was (the button that opened it). For the dialogs that set their first focus and their Esc
- * themselves (the review of 26 Nov 2026: five of them let Tab out to the page under the backdrop).
+ * themselves (a review found five of them let Tab out to the page under the backdrop).
  */
 export function useFocusTrap(dialog: RefObject<HTMLElement | null>): void {
   useEffect(() => {

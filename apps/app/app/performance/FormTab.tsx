@@ -46,7 +46,7 @@ export function FormTab({ runs, whatIf }: { runs: RunsIndex['runs']; /** a scena
     const q = new URLSearchParams(params.toString());
     if (k === PERIODS[0][0]) q.delete('period'); else q.set('period', k);
     // The page stays where it is: the router scrolls to the top with a new address, and on the Dashboard, where
-    // this view may be far down the page, a press of 1 year threw the runner back to its top (26 Nov 2026).
+    // this view may be far down the page, a press of 1 year used to throw the runner back to its top.
     router.replace(`${path}?${q.toString()}`, { scroll: false });
   };
   const model = LOAD_MODELS.find((m) => m.key === p.load)!;

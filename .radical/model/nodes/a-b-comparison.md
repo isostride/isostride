@@ -4,6 +4,6 @@ type: "requirement"
 label: "A/B comparison"
 action: "show the difference between the groups, its uncertainty interval (bootstrap) and a verdict against the noise threshold"
 ears_type: "event-driven"
-rationale: "F12; scenario 3 (shoes). Since 1 Dec 2026 no screen shows it: Compare shows a split by a field as series side by side, without a verdict (the runner: \"Bez werdyktu\", \"Podział w Rozkładzie\"); the computation stays in lib/compare with its tests."
+rationale: "F12; scenario 3 (shoes). Since 1 Dec 2026 no screen shows it: Compare shows a split by a field as series side by side, without a verdict (the runner chose no verdict, and A/B as a split in the distribution); the computation stays in lib/compare with its tests."
 trigger: "an A/B comparison of an item's instances split by a context field into two sets is computed (lib/compare, computeAb)"
 ---

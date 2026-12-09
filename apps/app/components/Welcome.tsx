@@ -12,8 +12,8 @@ const WelcomeDemo = eager(() => import('./WelcomeDemo').then((m) => m.WelcomeDem
 const WelcomeLibrary = eager(() => import('./WelcomeLibrary').then((m) => m.WelcomeLibrary));
 
 /**
- * Welcome: the setup's first step (the runner's "przy starcie pierwszym powinien uruchamiac wizarda",
- * "uruchomilem w incognito i dalej pyta o folder"): pick the data folder, the wizard's steps shown
+ * Welcome: the setup's first step (the wizard starts at the first start; in a private window the app
+ * still asked for the folder): pick the data folder, the wizard's steps shown
  * ahead; or confirm access to the remembered one; or say the browser is not supported.
  */
 export function Welcome() {

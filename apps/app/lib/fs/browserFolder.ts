@@ -11,8 +11,8 @@ type Change = { kind: 'written' | 'removed'; path: string };
  * DataFolder over a File System Access API directory handle (Chrome, Edge, Opera).
  *
  * Every call to the folder costs a call to the system, and on Android each takes up to a second
- * (the runner's diagnostics of 24 Nov 2026: a 2 KB file read in 5 s, through 4–6 such calls; "Najpierw
- * szybkie poprawki"). So a folder keeps what it learned: the handles of its subfolders and files, and
+ * (the runner's diagnostics: a 2 KB file read in 5 s, through 4–6 such calls; the quick fixes came
+ * first). So a folder keeps what it learned: the handles of its subfolders and files, and
  * the texts it read, given back without asking the system again. What another worker of the app or
  * another tab writes or removes is told on a channel and forgotten here (a folder removed by a
  * recompute takes its handles with it); a call that fails on a handle kept is made again without them.

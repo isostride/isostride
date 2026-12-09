@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { addFromPicker, chooseFolder, fakeFolderPicker, fitFiles, importAll, nav, putFitFiles, recordMeasure } from './support';
 
 /**
- * Every screen and tab of the app holds still (the runner's "ustaw ze layout shift ma byc 0", then
- * "sprawdz na kazdej podstronie"): opened with a data folder, left to load and read to its end, no
+ * Every screen and tab of the app holds still (a layout shift of 0, checked on every
+ * page): opened with a data folder, left to load and read to its end, no
  * layout shift at all. Each shift is recorded with what moved, so a failure names it.
  */
 async function instrument(page: Page) {
@@ -50,7 +50,7 @@ test('Every screen holds still', async ({ page }) => {
   const results = [];
   for (const u of urls) results.push(await measure(page, u));
   // Runs as a list too (the view kept in the browser), and the Dashboard reached from it in the menu
-  // ("jak wchodze na runs to widze shift ... wszystkich kolumn", "tytul dashboard sie przesuwa").
+  // (Runs had shifted all its columns as it opened, and the Dashboard's title moved).
   await page.evaluate(() => localStorage.setItem('strideprism.runsView', 'list'));
   results.push({ ...(await measure(page, '/')), url: '/ (list)' });
   await page.evaluate(() => { (window as any).__shifts = []; });

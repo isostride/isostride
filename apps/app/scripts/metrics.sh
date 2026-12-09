@@ -39,7 +39,7 @@ sense --metric derived.files_without_algorithm_version=/derivedFilesWithoutVersi
 sense --metric ingest.fields.dropped=/ingestFieldsDropped
 sense --metric load.model_change.run_files_read=/loadModelChangeRunFilesRead
 sense --metric cache.repeat.run_files_read=/cachedResultRunFilesRead --metric context.change.run_files_read=/contextChangeRunFilesRead
-# Detection does only what changed; the reading worker keeps the runs it read (the review of 24 Nov 2026).
+# Detection does only what changed; the reading worker keeps the runs it read (from a review of repeated work).
 sense --metric blocks.unchanged.run_files_read=/blocksUnchangedRunFilesRead --metric blocks.new_shoes.run_files_read=/blocksNewShoesRunFilesRead \
   --metric blocks.differing_from_scratch=/blocksDifferingFromScratch --metric import.empty.run_files_read=/emptyImportRunFilesRead
 sense --metric worker.kept_run_file.reads_again=/keptRunFileReadsAgain

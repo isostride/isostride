@@ -20,17 +20,17 @@ export interface RouteMetric {
   zones?: number[];
 }
 
-/** The steps of the ramp, in its own tokens: two greens, a yellow, an orange, two reds ("zacznij od zielonego i przejdz do czerwonego", "2 zielone kolory chce"). */
+/** The steps of the ramp, in its own tokens: two greens, a yellow, an orange, two reds (from green to red, with two greens, as the runner asked). */
 const STEPS = 6;
 
 /**
- * The map of a run made large (the runner's request of 21 Nov 2026: "tryb w ktorym podczas
- * przegladania biegu moge powiekszyc widok mapy ... moge wybrac 1 metryke ktora bedzie rysowana
- * na trasie i zmieniala kolor w zaleznosci od wartosci"; requirement "Route coloured by a metric"):
+ * The map of a run made large (the runner asked to enlarge the map while looking at a run and to
+ * pick one metric drawn on the route, its colour changing with the value; requirement "Route
+ * coloured by a metric"):
  * the route over the window's height, coloured by one metric chosen beside it from green, the low
- * end, to red, the high end (for a pace, red is fast): by the runner's zones in Settings ("chce
- * wartosci z settings"), Z1 green, or by six steps that each hold a sixth of this run ("teraz prawie
- * wszystko jest czerwone na skali"), with the ranges and shares, the metric's lowest, mean and highest. Esc or the close button returns to the run.
+ * end, to red, the high end (for a pace, red is fast): by the runner's zones in Settings (the
+ * values the runner set), Z1 green, or by six steps that each hold a sixth of this run (with fixed
+ * steps nearly everything came out red), with the ranges and shares, the metric's lowest, mean and highest. Esc or the close button returns to the run.
  */
 export function RouteExpanded({ lat, lon, t: times, start, step, metrics, initial, onClose }: {
   lat: (number | null)[];
@@ -44,7 +44,7 @@ export function RouteExpanded({ lat, lon, t: times, start, step, metrics, initia
   onClose: () => void;
 }) {
   const [key, setKey] = useState(metrics.some((m) => m.key === initial) ? initial : metrics[0]?.key);
-  /** the colours by the zones of Settings ("chce wartosci z settings") or by sixths of this run */
+  /** the colours by the zones of Settings (the runner's own values) or by sixths of this run */
   const [by, setBy] = useState<'zones' | 'run'>('zones');
   const close = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -111,7 +111,7 @@ export function RouteExpanded({ lat, lon, t: times, start, step, metrics, initia
       <div ref={dialog} className="route-expanded" role="dialog" aria-modal="true" aria-label={t('Map of the run')}>
         <div className="route-expanded-head">
           <h2>{t('Map')} <span className="muted">· {metric ? metric.title.toLowerCase() : t('the route')}</span></h2>
-          {/* Closed by the icon reverse to the one that opened it ("zamien ikonke close na opdowiednie - odwrotna do fullscreen"). */}
+          {/* Closed by the icon reverse to the one that opened it, not a plain close icon, as the runner asked. */}
           <button ref={close} type="button" className="btn sm chart-expand" onClick={onClose} aria-label={t('Exit full screen')} title={t('Exit full screen (Esc)')}><FullScreenIcon exit /></button>
         </div>
         <div className="route-expanded-map">

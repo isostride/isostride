@@ -105,7 +105,7 @@ export function summarize(records, { from, to, siteHosts = SITE_HOSTS }) {
 }
 
 /**
- * The openings of the app over the days from..to of the given log records (the runner's "liczyc kto kliknal app.isostride.com"):
+ * The openings of the app over the days from..to of the given log records (counting who opened app.isostride.com):
  * a page of the app loaded by a person (the app moves between its screens without loading another, so a load is an opening, or a
  * reload); those whose referrer is the site counted by the site's page, the others by where they came from. The link's query
  * (the demo's ?demo) is not logged, so the demo is not told from the app.

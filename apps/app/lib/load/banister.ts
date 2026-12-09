@@ -2,8 +2,8 @@ import { dayOf } from '@/lib/gear';
 import { SEED_DAYS } from './form';
 
 /**
- * Banister's impulse–response model fitted to the runner's own performances (the author's request
- * of 21 Nov 2026: "dopasowanie wag modelu Banistera do Twoich wynikow ... mozesz to zrobic"; ADR
+ * Banister's impulse–response model fitted to the runner's own performances (its weights fitted to
+ * the runner's results; ADR
  * "Fitted model and VO2max estimates"): performance(t) = p0 + k1·g1(t) − k2·g2(t), where g is the
  * sum of the loads before day t, each decayed by e^(−age/τ) (Banister et al. 1975; Busso 2003).
  */

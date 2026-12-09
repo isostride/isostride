@@ -12,13 +12,13 @@ import { onNotice, type Notice } from './notify';
 
 /** The least time between two looks at the folder, ms: focus and visibility often come together. */
 const SETTLE = 2000;
-/** How long a notice stays, ms ("wystarczy np. 5 sekund i jeszcze dismiss"); × closes it before. */
+/** How long a notice stays, ms (about 5 seconds is enough, with a dismiss); × closes it before. */
 const NOTICE = 5000;
 
 /**
  * Every run of the folder imported by itself (requirements "New runs imported by themselves" and
- * "Import folder" replaced: "czy przycisk import folder ma sens ? myslalem ze aplikacja sama pobierze
- * wszystkie pliki z folderu"): when the app opens on a folder, all its FIT files no import has seen
+ * "Import folder" replaced: no Import folder button, the app takes every file of the folder by
+ * itself): when the app opens on a folder, all its FIT files no import has seen
  * (every one, the first time) and those an import failed on; whenever its window comes back into view,
  * the files no import has seen. In the Processing Worker; only the files to import are read. Returns
  * the notice to show, for a few seconds.
@@ -39,7 +39,7 @@ function useAutoImport(): { notice: Notice | null; folder: DataFolder; dismiss: 
      * summaries of an older version made again. A look that could not (a job was running, the folder could
      * not be read) leaves it standing, and the next one opens the folder again: before, it was given up for
      * the whole session, and a screen that started a job as it opened kept the rebuild from ever running
-     * (the review of 26 Nov 2026).
+     * (a review found it).
      */
     let first = true;
     const look = async () => {
@@ -49,7 +49,7 @@ function useAutoImport(): { notice: Notice | null; folder: DataFolder; dismiss: 
       const opening = first;
       try {
         // Data built by an older algorithm, when the app opens: rebuilt at once, by itself (requirement
-        // "Offer recompute on mismatch": "Czy przeliczanie po zmianie algorytmu ma być samoczynne ... tak").
+        // "Offer recompute on mismatch": the recompute after a change of algorithm runs by itself).
         const files = await filesToImport(folder);
         let rebuilt = false;
         if (opening && files.outdated) {

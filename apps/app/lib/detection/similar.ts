@@ -6,9 +6,8 @@ import { PROFILE_MIN_SCORE, SIMILAR_PACE_WITHIN, bestProfileMatch, efficiencyOf,
 import { findPasses } from './routeMatch';
 
 /**
- * The stretches of other runs like one selected on a run (the runner's request of 22 Nov 2026:
- * "otwieram wczorajszy bieg, zaznaczam fragment i klikam przycisk... mam podglad innych segmentow w
- * innych biegach z ktorymi moge porownac"; requirement "Similar stretches of a selection"): those over
+ * The stretches of other runs like one selected on a run (open a run, select a stretch, press a button
+ * and see the stretches of other runs to compare it with; requirement "Similar stretches of a selection"): those over
  * the same route, at any pace, and those of the same profile (distance, terrain and pace) on other routes.
  */
 
@@ -69,7 +68,7 @@ export function similarIn(ref: { track: RefPoint[]; key: ProfileKey | null }, ru
     const pts = resample(run.samples.lat, run.samples.lon, run.samples.t, 10);
     for (const p of findPasses(ref.track, pts)) {
       const s = stretchOf(run, title, tr, pts[p.from].t, pts[p.to].t);
-      // At a like pace only ("mnostwo biegow np po 5:23" for a part at 4:12 /km).
+      // At a like pace only (else plenty of runs at, say, 5:23 /km turn up for a part at 4:12 /km).
       if (s && (!ref.key || Math.abs(s.pace / ref.key.pace - 1) <= SIMILAR_PACE_WITHIN)) route.push(s);
     }
   }
@@ -122,7 +121,7 @@ export async function similarOf(folder: DataFolder, q: SimilarQuery, onProgress?
 
 /**
  * The figures of stretches of runs, each [from, to) s of its run, for the overlay of the Efforts tab
- * (the runner's "tak" to the overlay of any segment's efforts by distance): each run read once; a
+ * (the overlay of any segment's efforts by distance, as the runner agreed): each run read once; a
  * stretch without distance is left out. Keyed `${runId}:${from}`.
  */
 export async function figuresOf(folder: DataFolder, stretches: SimilarQuery[], onProgress?: (p: { done: number; total: number; file: string }) => void): Promise<Record<string, EffortFigures>> {
@@ -158,7 +157,7 @@ export interface EffortSeries {
 /** The figures of an effort and its windows, for the chart of the Efforts tab. */
 export type EffortFigures = SimilarStretch & { series: EffortSeries };
 
-/** The windows of [from, to) s of a run, as the chart of the Efforts tab draws them ("maja byc tak rozbudowane jak w sekcji runs"). */
+/** The windows of [from, to) s of a run, as the chart of the Efforts tab draws them (as full as the Run screen's charts). */
 export function seriesOf(run: RunFile, tr: Track, from: number, to: number): EffortSeries {
   const w = run.windows;
   const step = w.start.length > 1 ? w.start[1] - w.start[0] : 10;

@@ -95,7 +95,7 @@ export interface ChartSettings {
   smooth: boolean;
   axis: 'time' | 'distance';
   blocks: boolean;
-  /** on the Over time charts of Compare: the points joined in date order, and the fitted trend line ("lacz punkty, linia trenigu ma byc w settingach") */
+  /** on the Over time charts of Compare: the points joined in date order, and the fitted trend line, both set in Settings */
   join: boolean;
   trend: boolean;
 }
@@ -119,8 +119,8 @@ export function readChartSettings(): ChartSettings {
 }
 
 /**
- * The chart settings (the runner's request of 21 Nov 2026: "ustawienia z charts przenies do settings -
- * charts"): set in Settings, Charts; every chart follows a change at once.
+ * The chart settings (the runner asked to move them from the charts into Settings,
+ * Charts): set in Settings, Charts; every chart follows a change at once.
  */
 export function useChartSettings(): [ChartSettings, (change: Partial<ChartSettings>) => void] {
   // Read at once in the browser (the screens that use it render there only, once the folder is open): no first frame in the defaults.

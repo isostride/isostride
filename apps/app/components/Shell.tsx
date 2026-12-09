@@ -25,8 +25,7 @@ const DemoBar = eager(() => import('./DemoBar').then((m) => m.DemoBar), () => <a
 const AboutSplash = eager(() => import('./AboutSplash').then((m) => m.AboutSplash));
 
 /**
- * Back and forward through the screens seen in this tab (the runner's request: "dodaj back/forward
- * buttons"), each usable only when the browser can go that way (the Navigation API, in the
+ * Back and forward through the screens seen in this tab (back and forward buttons), each usable only when the browser can go that way (the Navigation API, in the
  * Chromium browsers the app runs in; without it both stay usable).
  */
 function HistoryNav() {
@@ -81,12 +80,12 @@ const NAV = [
   { href: '/dashboard', label: msg('Dashboard'), ico: ICONS.dashboard },
   { href: '/', label: msg('Log'), ico: ICONS.runs },
   { href: '/plan', label: msg('Plan'), ico: ICONS.plan },
-  // Plan, then its workouts, then the segments (the runner's "treningi wynies na menu boczne ... w kolejnosci plan -> treningi -> segmemntyu").
+  // Plan, then its workouts, then the segments: the workouts moved to the side menu, in that order.
   { href: '/workouts', label: msg('Workouts'), ico: ICONS.workouts },
   { href: '/segments', label: msg('Segments'), ico: ICONS.blocks },
   { href: '/compare', label: msg('Compare'), ico: ICONS.analysis },
   { href: '/performance', label: msg('Fitness'), ico: ICONS.performance },
-  // At the bottom of the side menu ("na sam dol przenies settings").
+  // Settings moved to the very bottom of the side menu.
   { href: '/settings', label: msg('Settings'), ico: ICONS.settings, end: true },
 ];
 
@@ -107,13 +106,11 @@ function ScreenTrail() {
 /**
  * App Shell: the sidebar (folder, search, screens) and the page; the Welcome screen until the data
  * folder is open. On a phone the same elements are laid out by the stylesheet as a slim top bar
- * (logo, search) and a bottom tab bar of the screens (the author's request of 21 Nov 2026: "layout
- * ma byc responsywny ... mobile devices"). The theme and the map background are set in Settings
- * ("ustawienia schema - light/dark i online/offline przenies do settings"); the shell applies the theme.
- * The logo opens a splash, the app and its version ("klikniecie na logo pokazuje popup z logiem, krotka
- * informacje o aplikacji i numerem wersji ... taki splash"); the folder, its import and its integrations
- * are the first tab of Settings ("menu data pod logiem jest bezsensu .. przesun je cale pod settings");
- * back and forward sit beside the logo.
+ * (logo, search) and a bottom tab bar of the screens (a responsive layout for mobile devices). The
+ * theme and the map background are set in Settings (light or dark, online or offline, moved there);
+ * the shell applies the theme. The logo opens a splash: the logo, a short word about the app and its
+ * version; the folder, its import and its integrations are the first tab of Settings (the Data menu
+ * under the logo made no sense and moved whole under Settings); back and forward sit beside the logo.
  */
 export function Shell({ children }: { children: ReactNode }) {
   // The app in its language from the first paint (requirement "Language chosen"); the menu follows a change.
@@ -159,7 +156,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav className="nav" aria-label={t('Screens')}>
           {NAV.map((n) => (
             <Fragment key={n.href}>
-            {/* Where the data are, right over Settings ("daj to ponad settings"), which stays at the very bottom ("na sam dol przenies settings"). */}
+            {/* Where the data are, right over Settings, which stays at the very bottom. */}
             {'end' in n && <DataPlace name={state.folder.name} demo={!!state.demo} library={!!state.library} />}
             {/* Named by the screen alone (its facts hidden from the name); the facts describe it. */}
             <Link href={n.href} className={`nav-item ${active(n.href) ? 'active' : ''} ${'end' in n ? 'nav-end' : ''}`} title={t(n.label)} aria-describedby={facts[n.href] ? `nav-sub-${n.label}` : undefined} aria-current={active(n.href) ? 'page' : undefined}>

@@ -73,8 +73,8 @@ function planTiles(schedule: Planned[], runs: DoneRun[], anchors: Anchors | null
 }
 
 /**
- * The Log (the Runs screen until the runner's "zmienic tab runs w callendar i tam dac mozliwosc dodawania pomiarow ... biegi
- * to tez przeciez pomiar", named "Log"): the runs and the runner's measurements, by day, in a calendar or a list.
+ * The Log (the Runs screen until it became a calendar where measurements are added too, a run being a measurement
+ * as well, named "Log"): the runs and the runner's measurements, by day, in a calendar or a list.
  */
 export default function RunsPageWrapper() {
   return <Suspense><RunsPage /></Suspense>;
@@ -111,7 +111,7 @@ function RunsPage() {
   useEffect(() => { try { if (localStorage.getItem(MEASURES_KEY) === 'off') setShowMeasures(false); } catch { /* the default */ } }, []);
   const toggleMeasures = (on: boolean) => { setShowMeasures(on); try { localStorage.setItem(MEASURES_KEY, on ? 'on' : 'off'); } catch { /* not kept */ } };
   const { catalog } = useMetrics();
-  // The planner's workouts on the calendar (need "Training planner": "Log + ekran Plan").
+  // The planner's workouts on the calendar (need "Training planner": in the Log and on a Plan screen).
   const planner = usePlanner(index);
   const [planDay, setPlanDay] = useState<string | null>(null);
   const [showPlan, setShowPlan] = useState(true);
@@ -129,7 +129,7 @@ function RunsPage() {
   const [view, setView] = useState<'calendar' | 'list'>('calendar');
   useEffect(() => { try { if (localStorage.getItem(VIEW_KEY) === 'list') setView('list'); } catch { /* the default */ } }, []);
   const choose = (v: 'calendar' | 'list') => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* not kept */ } };
-  // The search of the runs, kept in the link ("wyszukiwaniem treningow").
+  // The search of the runs, kept in the link.
   const [search, setSearch] = useState<RunSearch>(() => searchFromParams(new URLSearchParams(params.toString())));
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -142,7 +142,7 @@ function RunsPage() {
 
   // Everything the screen shows read first, then set at once: the list and its columns drawn once, not
   // widening as the gear, the tags and the load's unit come in one after another (layout shift 0:
-  // "jak wchodze na runs to widze shift ... wszystkich kolumn").
+  // the runner saw all the columns shift on entering Runs).
   const load = useCallback(async () => {
     const [i, m, g, tg, s, n] = await Promise.all([readJson<RunsIndex>(folder, PATHS.runsIndex), readManifest(folder), readGear(folder), readRunTags(folder), readSettings(folder), readNewRuns(folder)]);
     setIndex(i);
@@ -208,8 +208,8 @@ function RunsPage() {
   // Back to the first measurement too, when it is older than every run.
   const firstMeasure = showMeasures ? measures?.measurements?.[0]?.day : undefined;
   const weeks = useMemo(() => weeksOf(index?.runs ?? [], undefined, firstMeasure, lastPlanned), [index, firstMeasure, lastPlanned]);
-  // The weeks to come whose load jumps over the 4 weeks before (the model's suggestion "Ostrzeżenie o skoku
-  // obciążenia"): a week gone by stands at its runs' load, this week and those after at the planned, or the run when more.
+  // The weeks to come whose load jumps over the 4 weeks before (the model's suggestion of a warning
+  // of a jump in load): a week gone by stands at its runs' load, this week and those after at the planned, or the run when more.
   const jumps = useMemo(() => {
     const out = new Map<string, number>();
     if (!showPlan || !planner.anchors) return out;
@@ -292,7 +292,7 @@ function RunsPage() {
           const p = before?.schedule.find((x) => x.id === id);
           if (!before || !p) return;
           void planner.save(copy ? copyPlanned(before, id, day) : movePlanned(before, id, day));
-          // Taken back with Undo in the notice (the model's suggestion "Cofnij").
+          // Taken back with Undo in the notice (the model's suggestion).
           const what = { name: p.workout.name || t('Workout'), day: shortDate(day) };
           notify({ text: copy ? t('{name} copied to {day}.', what) : t('{name} moved to {day}.', what), undo: () => { void planner.save(before); } });
         }} /> : (
@@ -356,7 +356,7 @@ function RunsPage() {
 }
 
 /**
- * The weeks at a glance ("statystyki na tydzien ?"): this week against the average of the 4 weeks
+ * The weeks at a glance (statistics per week): this week against the average of the 4 weeks
  * before, all the runs, and the distance of the last 12 weeks as bars, the current one marked.
  */
 function WeeksAtAGlance({ weeks, runs, totalKm, since }: { weeks: LogWeek[]; runs: number; totalKm: number; since: string }) {
@@ -415,7 +415,7 @@ function WeeksAtAGlance({ weeks, runs, totalKm, since }: { weeks: LogWeek[]; run
 }
 
 /**
- * The calendar of runs ("moze kalendarz ?"): a row per week, newest first, Monday to Sunday, each
+ * The calendar of runs: a row per week, newest first, Monday to Sunday, each
  * run a tile in its day opening the run, the month named where it begins, the week's totals at the end.
  */
 function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog, onDay, plan, onPlanDay, onDropPlanned, jumps, races }: {
@@ -438,7 +438,7 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog,
 }) {
   const [over, setOver] = useState<string | null>(null);
   const now = todayOf();
-  // The weeks grouped by month ("miesiac pokazuj lepiej ... pogrupowac wiersze").
+  // The weeks grouped by month (the month shown better, its rows grouped).
   const months = monthsOf(weeks);
   return (
     <section className="card calendar" aria-label={t('Calendar of runs')}>
@@ -542,12 +542,12 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog,
 }
 
 /**
- * The search and the browsing of the runs ("doloz podstawowe sprawy dotyczace z przesukiwaniem
- * kalendarza i wyszuiwaniem treningow"): words, a workout type, a distance range, the count found,
+ * The search and the browsing of the runs (the basics of browsing the
+ * calendar and searching the workouts): words, a workout type, a distance range, the count found,
  * and on the calendar a month to go to and today.
  */
 /**
- * A bound of the distance (the runner's "wpisywanie dystansu nie dziala dobrze"): the text as typed is kept, a dot or a comma
+ * A bound of the distance (typing a distance did not work well): the text as typed is kept, a dot or a comma
  * for the decimals ("10.5", "10,5"), so "10." or "10," does not lose its mark nor empty the field; the filter takes the number
  * once it is one, none while the field is empty. A change from outside (Clear, a link) writes the field anew.
  */
@@ -571,8 +571,8 @@ interface FilterKind { id: string; name: string; values: string[] }
 
 function RunsToolbar({ search, onSearch, found, total, kinds, months }: { search: RunSearch; onSearch: (s: RunSearch) => void; found: number; total: number; kinds: FilterKind[]; months: string[] }) {
   const set = (patch: Partial<RunSearch>) => onSearch({ ...search, ...patch });
-  // The bar stays at the top while the calendar scrolls ("filtr powinien zostac przy przesuwaniu
-  // kalendarza"); its height tells the calendar's sticky heads where to stay, under it.
+  // The bar stays at the top while the calendar scrolls, as the runner
+  // asked; its height tells the calendar's sticky heads where to stay, under it.
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = bar.current;
@@ -585,8 +585,8 @@ function RunsToolbar({ search, onSearch, found, total, kinds, months }: { search
   const goTo = (month: string) => document.querySelector(`.cal-month[data-month="${month}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const today = () => document.querySelector('.cal-week.current')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
-    // What narrows the runs at the left, what was found and where the calendar goes at the right (the runner's "popraw ten pasek
-    // filtrowania w runs pod wzgledem UX"): the words with their icon, a tag, the distance named as one group, the tags chosen
+    // What narrows the runs at the left, what was found and where the calendar goes at the right (the filter bar of Runs reworked
+    // for its UX): the words with their icon, a tag, the distance named as one group, the tags chosen
     // as chips; then the count with Clear, and the calendar's month and Today apart, as they move and do not filter.
     <div ref={bar} className="runs-toolbar card" role="search" aria-label={t('Search runs')}>
       <div className="runs-filters">
@@ -594,7 +594,7 @@ function RunsToolbar({ search, onSearch, found, total, kinds, months }: { search
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input className="runs-q" type="search" aria-label={t('Search words')} placeholder={t('Search title, note, tag, shoes, date…')} value={search.text} onChange={(e) => set({ text: e.target.value })} />
         </label>
-        {/* Any tag, of any kind (the runner's "czy w runs moge filtrowac po tagach?"): picked from one list grouped by kind, each
+        {/* Any tag, of any kind (the runs filtered by tags too): picked from one list grouped by kind, each
             a chip of the filter, all of them asked at once; a second value of a kind takes the first's place (a run has one). */}
         <select className="runs-tag-select" aria-label={t('Filter by tag')} value="" onChange={(e) => {
           const v = e.target.value;

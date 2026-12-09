@@ -18,10 +18,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const dayOf = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 
 /**
- * What fills the side menu (the runner's request of 22 Nov 2026: "menu ... chce je wizualnie
- * rozszerzyc ... bo pusto w menu jest"; requirement "Side menu with the data"): a line of facts
- * under each screen, handed to the menu (this week's running under them taken out: "w miedzyczasie
- * usun"). Read from the data folder's files when the data or the screen change; loaded after the
+ * What fills the side menu (the menu looked empty and is filled out; requirement "Side menu with the
+ * data"): a line of facts under each screen, handed to the menu (this week's running under them
+ * taken out for now). Read from the data folder's files when the data or the screen change; loaded after the
  * screen, so no screen's script grows. It draws nothing itself.
  */
 export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; path: string; onFacts: (facts: Record<string, string>) => void }) {
@@ -55,7 +54,7 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
       // The form today, as the Dashboard and Performance compute it.
       const days = formSeries(runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), settings.performance, localToday());
       const form = days.length ? days[days.length - 1].form : null;
-      // The plans today: how much of the plan running now was run, and the next workout (the runner's "procent ralizacji").
+      // The plans today: how much of the plan running now was run, and the next workout (the share of the plan done).
       const day = todayDay();
       const recent = recentRuns(runs, day);
       const anchors = anchorsOf(valuesOn(settings, day), { load: settings.performance.load, sex: settings.performance.sex, runPace: usualPace(recent), runs: recent });

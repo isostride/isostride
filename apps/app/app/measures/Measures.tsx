@@ -138,8 +138,8 @@ export const measureHref = (what?: string) => {
 };
 
 /**
- * Where the values that change with fitness are set, wherever they are shown ("informacja ze dodaj do
- * dziennika powinna byc lepiej wyswietlana nie tylko prosty tekst"): a callout with the way to the Log.
+ * Where the values that change with fitness are set, wherever they are shown (the hint to add them in
+ * the Log deserves more than plain text): a callout with the way to the Log.
  */
 export function LogCallout({ text }: { text: string }) {
   return (

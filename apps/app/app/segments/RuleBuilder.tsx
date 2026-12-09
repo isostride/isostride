@@ -133,7 +133,7 @@ export interface BuilderState {
 
 /**
  * The segment editor (requirement "Blocks defined in Analysis"), one screen: a segment is an aggregation of the facts of OLAP
- * (the runner's "segment - to jest poprostu agregacja na poziomie olapa", after "uprosc mi to tworzenie segmentu"): its level
+ * (as the runner put it, asking for a simpler way to make a segment): its level
  * (the whole run, each lap, the reps of a layout, the fastest stretch of a length), the filter (the period, any dimension of the
  * runs, any measure of the segment) and the aggregation (the statistic of each, the fastest one of a run or every one); the
  * segments it selects are counted and listed as it changes.
@@ -200,20 +200,20 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
   // The level (what one segment is): the whole run, each lap, the reps of a layout of laps, the fastest stretch of a length.
   const layout: LayoutFilter | null = shape.type === 'pattern' ? { laps: shape.laps, match: shape.match ?? 'identical' } : null;
   const setReps = (v: LayoutFilter | null) => { if (v) setShapeTo({ type: 'pattern', laps: v.laps, tolerance: 0.03, match: v.match }, { layout: undefined }); };
-  // The layout of laps is chosen once, with the runs (the runner's "uklad musi byc w punkcie 1 biegi ... po co tutaj powtarzac"): the
+  // The layout of laps is chosen once, with the runs (it belongs to the runs, step 1, not repeated here): the
   // reps are those of the layout the runs are chosen by, and are offered once one is.
   const runsLayout: LayoutFilter | null = layout ?? f.layout ?? null;
   const repsLayout = runsLayout;
-  // Two levels (the runner's "1. caly bieg 2. czesc biegu - i w srodku dystans i czas, a pozniej najszybszy czy kazdy"): the whole
+  // Two levels (the whole run, or a part with its distance or time, then the fastest or every one, as the runner set out): the whole
   // run, or a part of it; which part is chosen under it: a stretch of a length, a lap or the reps of a layout of laps.
   const PARTS: [string, string, RuleShape | null][] = [
     ...(reference && reference.type !== 'pattern' ? [['ref', shapeName(reference), reference] as [string, string, RuleShape]] : []),
     ['fastest', t('A length'), shape.type === 'fastest' ? shape : { type: 'fastest', kind: 'time', target: 300 }],
     ['lap', t('Laps'), planned ? { type: 'lap', planned } : { type: 'lap' }],
     ['reps', t('The reps'), repsLayout ? { type: 'pattern', laps: repsLayout.laps, tolerance: 0.03, match: repsLayout.match } : null],
-    // A part by its position in the run, the same stretch of each run (the runner's "czas biegu od 14:00 minuty do 18:19").
+    // A part by its position in the run, the same stretch of each run (say from minute 14:00 to 18:19 of the run).
     ['span', t('From–to'), shape.type === 'span' ? shape : { type: 'span', kind: 'time', from: 0, to: 1200 }],
-    // As long as a range is held (the runner's "dopoki trzymam zakres": a tempo run's stretch, however long): every unbroken stretch
+    // As long as a range is held (for as long as the runner holds a range: a tempo run's stretch, however long): every unbroken stretch
     // in which the conditions checked at every moment hold, of a least length.
     ['steady', t('While a range is held'), shape.type === 'steady' ? shape : { type: 'steady', minDuration: 600 }],
   ];
@@ -232,8 +232,8 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
   const chooseLevel = (s2: RuleShape) => setShapeTo(s2, s2.type === 'pattern' ? { layout: undefined } : layout ? { layout } : {});
 
   // The dimensions (lib/blocks/dimensions; the runner's kinds of tag in their place, the layout of laps the runs follow, the
-  // position in the run), all listed by their group, each with its choice: the runner's "w popupie tworzenia segmentu chce miec
-  // liste dimensions .. i opcji jak agregowac measurres". One a kept segment checks shows though no run offers it now.
+  // position in the run), all listed by their group, each with its choice: the runner wanted the list of dimensions and
+  // the ways to aggregate the measures in the segment's dialog. One a kept segment checks shows though no run offers it now.
   const kindOf = (d: Dimension) => (d.key.startsWith(TAG) ? options.kinds?.find((k) => TAG + k.id === d.key) : undefined);
   const membersOf = (d: Dimension): string[] => [...(d.members ?? kindOf(d)?.values ?? ({ workoutType: options.workoutTypes, techniqueCue: options.techniqueCues, shoes: options.shoes, heartRateSource: options.heartRateSources, device: options.devices, year: options.years ?? [] } as Record<string, string[]>)[d.key] ?? [])];
   const labelOf = (d: Dimension) => kindOf(d)?.name ?? options.kindNames?.[d.key] ?? t(d.name);
@@ -295,7 +295,7 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
     );
   };
 
-  // The chips (the runner's "tak" to a pivot table's field list as chips): only what is set shows, each opening its choice below
+  // The chips (a pivot table's field list as chips, as the runner agreed): only what is set shows, each opening its choice below
   // the chips; the fields to add listed by their names, the dimensions by their group, the measures, with a search.
   const [open, setOpen] = useState<string | null>(null);
   /** true once the reps were asked for with no layout of laps chosen yet: the layout's choice is open in step 1 */
@@ -538,7 +538,7 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
 
   return (
     <div className="builder olap">
-      {/* The runs first, then what is taken of each (the runner's "zmien kolejnosc .. 1. to biegi 2. segment"). */}
+      {/* The runs first, then what is taken of each (this order, runs then segment, as the runner asked). */}
       <section className="builder-section" aria-label={t('Runs')}>
         <h3 className="builder-title"><span className="step-no">1</span>{t('Runs')}<span className="step-hint">{t('which runs are looked at')}</span></h3>
         <div className="segment-conditions">
@@ -626,7 +626,7 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
             </div>
           </div>
         )}
-        {/* Its conditions here, as the runs' are with the runs ("warunki segmentu dodaj do segmentu tak samo jak warunki biegu do biegu"). */}
+        {/* Its conditions here, as the runs' are with the runs, as the runner asked. */}
         <div className="segment-conditions">
           <span className="segment-conditions-head">{t('Conditions')}</span>
           {chipBody('segment', t('Segment conditions'), segmentKeys, t('every one found'), segmentGroups)}

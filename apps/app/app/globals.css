@@ -2,11 +2,11 @@
  * The look: one quiet neutral surface system, ink buttons, a single accent for selection, the
  * categorical series colours reserved for data. Hairline lines, not boxes in boxes; type set
  * tight with tabular numbers; charts with recessive chrome and a gradient wash under each line.
- * Since 21 Nov 2026 ("super nowoczesny ... layout ma byc responsywny"): capsule controls and pill
+ * Then a very modern look with a responsive layout: capsule controls and pill
  * tabs, larger cards with a soft layered shadow, translucent bars that stay in view, a faint wash
  * behind the page; and one layout from a phone to a wide screen (the last section of this file).
  * Bolder twice since: a gradient of the accent and a second hue, a floating menu and tab bar, tiles,
- * and ("jeszcze odwazniejszy") a deep blue rail, headings in the brand's hues, a grid of dots.
+ * and, bolder still, a deep blue rail, headings in the brand's hues, a grid of dots.
  */
 
 /* Geist Sans and Geist Mono (SIL Open Font License, public/fonts/LICENSE.txt), served with the app: no font is fetched from the network. */
@@ -217,7 +217,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 /* The scrollbar's room kept when a page is short too: a page that grows as its data come does not narrow (layout shift 0). */
-/* The gutter is painted in the page's own colour (the runner's "widzisz pionowy pasek po prawej?": with the scrollbars always
+/* The gutter is painted in the page's own colour (a vertical strip showed on the right: with the scrollbars always
    shown, the room kept was a strip of another colour beside the wash of the top right). */
 html { -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; scrollbar-gutter: stable; background-color: var(--bg); }
 body {
@@ -403,10 +403,10 @@ table.data tr.row:hover .btn { border-color: var(--line-strong); background: var
 .overview { margin-top: 2px; }
 .chart-foot { margin: 8px 0 0; gap: 6px 12px; font-size: 11.5px; }
 .zoom-tools { display: flex; gap: 4px; align-items: center; }
-/* A metric's colour a line under its name, inside the pill (the runner's "pasek metryk sie przesuwa przy zaznaczeniu ... ma byc
-   nieruchomy linia ponizej ... ale tez nie przesuwac wykresu w dol"): turned on, no pill grows wider or taller. */
+/* A metric's colour a line under its name, inside the pill (the bar of metrics moved on a selection: it must stay
+   still, a line below, and not push the chart down): turned on, no pill grows wider or taller. */
 .metric-picker .pill { position: relative; overflow: hidden; }
-/* The whole bottom of the pill, its round ends following the pill's ("moze wypelniac .... caly dol tabletki?"). */
+/* The whole bottom of the pill, its round ends following the pill's (it fills the pill's whole bottom). */
 .metric-picker .pill .key-line { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 4px; border-radius: 0; margin: 0; }
 .metric-picker .pill:disabled { opacity: 0.45; cursor: not-allowed; }
 .range-stats { padding: 12px 0 0; }
@@ -522,7 +522,7 @@ svg text { font-family: var(--mono); }
 .tabs button.on { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), var(--shadow); }
 .analysis-tabs, .page-tabs { margin: 4px 0 16px; }
 .analysis-tabs button, .page-tabs button { height: 34px; padding: 0 16px; font-size: 13.5px; }
-/* A screen's tabs (Settings, Performance) across the page's whole width, each as wide as its name allows (the runner's "mowie o menu ustawienia": the row stood as wide as its names). */
+/* A screen's tabs (Settings, Performance) across the page's whole width, each as wide as its name allows (the Settings menu's row stood only as wide as its names). */
 .tabs.page-tabs { width: 100%; }
 .tabs.page-tabs button { flex: 1 1 auto; }
 .tabs-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 16px; }
@@ -559,7 +559,7 @@ svg text { font-family: var(--mono); }
 details.result > summary { cursor: pointer; font-size: 13px; color: var(--text-2); font-weight: 500; }
 details.result[open] > summary { margin-bottom: 10px; }
 .items-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-/* Compare's items in its head, at the left of Save analysis ("przenies wyzej na lewo od save analysis"), wrapping to the right. */
+/* Compare's items in its head, at the left of Save analysis, moved up there, wrapping to the right. */
 .page-head .items-bar.head-items { margin: 0 6px 0 0; justify-content: flex-end; min-width: 0; }
 .item-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 500; box-shadow: var(--shadow); }
 .item-remove { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; }
@@ -586,11 +586,11 @@ table.data.changes th { position: static; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .page.run-page { max-width: none; padding: 18px 24px 20px; }
 .run-head { margin-bottom: 12px; gap: 10px 14px; flex-wrap: wrap; }
-/* The back link above, the name, the actions and the labels centred on one line under it (the runner's "wyrownaj w osi
-   napisy": the buttons and the labels stood centred on the back link and the name together, above the name's axis). */
+/* The back link above, the name, the actions and the labels centred on one line under it (the texts aligned on one
+   axis: the buttons and the labels stood centred on the back link and the name together, above the name's axis). */
 .run-title { display: contents; }
 .run-head > .run-title > .eyebrow { flex: 1 1 100%; margin-bottom: -8px; }
-/* The run's tags and note in its head, edited there as on the Runs list ("dolozenie tagu, notatki ... tylko z widoku listy runs"). */
+/* The run's tags and note in its head, edited there as on the Runs list (not only from the list of runs). */
 .run-note { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .run-board { padding: 10px 16px 12px; }
 .run-board .metrics-bar { position: static; margin-bottom: 4px; }
@@ -629,7 +629,7 @@ table.stats-grid td, table.stats-grid th { padding-top: 6px; padding-bottom: 6px
 .settings-head .spacer { flex: 1; }
 .zone-rows { display: grid; }
 .zone-row { display: grid; grid-template-columns: 200px minmax(240px, 360px) minmax(0, 1fr) 230px; gap: 14px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--line); }
-/* One table of the metrics: their zones and which way is better ("polacz obie tabele"). */
+/* One table of the metrics: their zones and which way is better (the two tables joined). */
 .zone-head { padding-top: 8px; padding-bottom: 8px; font-weight: 600; }
 .zone-name .chip { margin-left: 8px; }
 .zone-direction .select { width: 100%; }
@@ -657,13 +657,13 @@ table.stats-grid td, table.stats-grid th { padding-top: 6px; padding-bottom: 6px
 /* A zone at the left of its band, picked as the range of its values: its rail in the zone's colour, wider and with the gutter
    tinted when pointed at. */
 .run-plot svg .zone-pick-rail { opacity: 0.75; }
-/* Pointed at, a zone's rails grow outward, away from the plot (the runner's "niech te kolory sie rozciagaja jak najade myszka
-   ... ale tylko na zewnatrz nie na wykres"): the left one to the left, the right one to the right. */
+/* Pointed at, a zone's rails grow outward, away from the plot (the colours stretch under the mouse, but
+   only outward, not over the chart): the left one to the left, the right one to the right. */
 .run-plot svg .zone-pick-rail { transform-box: fill-box; transition: transform 0.12s, opacity 0.12s; }
 .run-plot svg .zone-pick-rail.left { transform-origin: right center; }
 .run-plot svg .zone-pick-rail.right { transform-origin: left center; }
 .run-plot svg .zone-pick:hover .zone-pick-rail { opacity: 1; transform: scaleX(1.6); }
-/* A zone picked: its rails in full and kept wide ("moze niech zostana rozszerzone?"), no outline. */
+/* A zone picked: its rails in full and kept wide, no outline. */
 .run-plot svg .zone-pick-rail.on { opacity: 1; transform: scaleX(1.6); }
 .run-plot svg .zone-pick:hover .zone-pick-area { fill: var(--text); fill-opacity: 0.05; }
 
@@ -706,7 +706,7 @@ table.stats-grid td, table.stats-grid th { padding-top: 6px; padding-bottom: 6px
 .sel-figures > div { display: flex; flex-direction: column-reverse; min-width: 0; }
 .sel-figures dt { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sel-figures dd { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; overflow-wrap: anywhere; }
-/* A figure's unit smaller than its number, under it when the column is narrow ("napis wychodzi za linie"). */
+/* A figure's unit smaller than its number, under it when the column is narrow (the text ran past the line). */
 .fig-num { white-space: nowrap; }
 .fig-unit { font-size: 12px; font-weight: 550; color: var(--text-2); }
 .zone-bars { display: grid; gap: 5px; }
@@ -734,7 +734,7 @@ table.stats-grid td { white-space: nowrap; }
 .laps-panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .laps-head { display: flex; align-items: baseline; gap: 6px; padding: 8px 12px 6px; }
 .laps-head h3 { margin: 0; font-size: 12.5px; }
-/* The laps and the segments as an accordion ("tu daj akordeon"): a closed panel only its head, the open one the height left. */
+/* The laps and the segments as an accordion: a closed panel only its head, the open one the height left. */
 .side-toggle { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; align-items: center; }
 /* Only a closed panel's head lit under the pointer: the open one's would run into its table's grey head. */
 .side-toggle[aria-expanded='false']:hover { background: var(--surface-2); }
@@ -760,7 +760,7 @@ table.stats-grid td { white-space: nowrap; }
 .lap-pace-bar { flex: 1; min-width: 16px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .lap-pace-bar i { display: block; height: 100%; border-radius: 3px; background: var(--series-1); opacity: 0.75; }
 
-/* Runs: the weeks at a glance and the calendar of runs ("moze kalendarz ?", "statystyki na tydzien ?"). */
+/* Runs: the weeks at a glance and the calendar of runs. */
 .glance { display: grid; grid-template-columns: auto minmax(280px, 1fr); gap: 24px; align-items: center; padding: 16px 20px; margin-bottom: 16px; }
 .glance-figures { display: flex; gap: 32px; align-items: flex-end; flex-wrap: wrap; }
 .glance-now { display: flex; flex-direction: column; gap: 2px; }
@@ -804,7 +804,7 @@ table.stats-grid td { white-space: nowrap; }
 }
 .page.wide-page { max-width: none; }
 
-/* Runs: the search and browsing bar ("przesukiwaniem kalendarza i wyszuiwaniem treningow"). */
+/* Runs: the search and browsing bar (browsing the calendar, searching the workouts). */
 .runs-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 12px; position: sticky; top: var(--topbar); z-index: 4; border-top-left-radius: 0; border-top-right-radius: 0; box-shadow: var(--shadow); background: var(--glass-card); backdrop-filter: blur(16px) saturate(1.5); }
 .runs-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 520px; min-width: 0; }
 .runs-meta { display: flex; align-items: center; gap: 8px; padding-left: 16px; border-left: 1px solid var(--line); }
@@ -819,7 +819,7 @@ table.stats-grid td { white-space: nowrap; }
 .runs-km { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
 .runs-km.on { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .runs-km-label { font-size: 12.5px; color: var(--muted); }
-/* Each bound a small field of its own inside the group, so it is plain where to type (the runner's "poprostu nie wiadomo gdzie wpisac"). */
+/* Each bound a small field of its own inside the group, so it is plain where to type (it was not clear where to type). */
 .runs-km input { width: 58px; height: 24px; box-sizing: border-box; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); outline: none; color: var(--text); font: inherit; font-size: 13px; text-align: center; cursor: text; }
 .runs-km input:hover { border-color: var(--line-strong); }
 .runs-km input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 2px var(--accent-soft); }
@@ -925,12 +925,12 @@ table.stats-grid td { white-space: nowrap; }
 .why-wrap { margin-bottom: 12px; }
 /* Above a view of Performance: the model in use at the left, the checks of its models at the right, on one line while they fit. */
 .view-notes { display: flex; align-items: center; gap: 6px 24px; margin-bottom: 12px; }
-/* Both on one line, each breaking in its own part of it (the runner's "musisz miec mozliwosc lamania pierwszej i 2go tekstu"):
+/* Both on one line, each breaking in its own part of it (both texts must be able to wrap):
    the note two fifths, the checks three, right-aligned, on as many lines as they need. */
 .view-notes > .load-using { flex: 2 1 0; min-width: 0; margin: 0; }
 .view-notes > .why-wrap { flex: 3 1 0; min-width: 0; margin: 0; }
 .view-notes .why-bar { row-gap: 4px; }
-/* The models' checks at the right, over the card's corner (the runner's "testy: wyrownaj do prawej"); on a phone, a row scrolled from the left. */
+/* The models' checks at the right, over the card's corner (the checks aligned right); on a phone, a row scrolled from the left. */
 .why-bar { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; justify-content: flex-end; }
 .why-item { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
 .why-name { font-weight: 550; }
@@ -950,11 +950,11 @@ table.stats-grid td { white-space: nowrap; }
 /* A group of Performance with views: one card, its name and the switch of its views in its head, the view's
    own cards inside it ("Views inside the card"). */
 .perf-views-card { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
-/* The views' switch apart from the view under it ("zwieksz odstep pomiedzy wewnetrznym menu a trescia ... sie zlewa"): a line across the card and room on both sides of it. */
+/* The views' switch apart from the view under it (the inner menu blended into the content): a line across the card and room on both sides of it. */
 .perf-views-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 2px 2px 16px; margin: 0 -14px 18px; padding-left: 16px; padding-right: 16px; border-bottom: 1px solid var(--line); }
 .perf-views-card .perf-views { padding: 2px; border: 1px solid var(--line); }
 .perf-views-card .perf-views button { height: 28px; padding: 0 12px; font-size: 12.5px; }
-/* The view chosen in the blue of the tabs ("uzyj tez tego niebieskiego koloru aby pokazac ktory tab jest wybrany"). */
+/* The view chosen in the blue of the tabs, which marks the tab chosen. */
 .perf-views-card .perf-views button.on { background: var(--grad); color: var(--on-accent); box-shadow: 0 6px 14px -10px var(--accent); }
 .perf-views-card > .card:last-child, .perf-views-card .perf-widget > .card:last-child { margin-bottom: 0; }
 .model-map > .why-panel .why-reason { padding-top: 10px; }
@@ -990,7 +990,7 @@ table.stats-grid td { white-space: nowrap; }
   .efforts-table .effort-run { gap: 4px; }
 }
 
-/* ---------- polish (21 Nov 2026: "super nowoczesny, zgodny z trendami") ---------- */
+/* ---------- polish (a very modern look, in line with current trends) ---------- */
 /* Motion: quick, eased, and off for those who ask for less. */
 .btn, .pill, .nav-item, .run-tile, .perf-model, .item-chip, .legend-item, .lap-bar, .why-btn { transition-timing-function: var(--ease); }
 .run-tile { transition: transform 0.16s var(--ease), border-color 0.16s var(--ease), background 0.16s var(--ease), box-shadow 0.16s var(--ease); }
@@ -1014,7 +1014,7 @@ table.stats-grid td { white-space: nowrap; }
 .collapsed .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .collapsed .nav-item.active::before { left: -12px; }
 
-/* ---------- a bolder look (21 Nov 2026: "chce aby ui byl bardziej nowoczesny") ---------- */
+/* ---------- a bolder look (a more modern UI) ---------- */
 /* The side menu floats: a glass panel of its own, off the edges of the window. */
 .shell { grid-template-columns: 262px minmax(0, 1fr); }
 .shell.collapsed { grid-template-columns: 90px minmax(0, 1fr); }
@@ -1068,7 +1068,7 @@ table.stats-grid td { white-space: nowrap; }
 .cal-total b { font-size: 17px; letter-spacing: -0.02em; }
 .welcome { background: radial-gradient(900px 520px at 20% -10%, var(--wash-1), transparent 60%), radial-gradient(800px 480px at 90% 0%, var(--wash-2), transparent 55%), var(--bg); }
 
-/* ---------- bolder still (21 Nov 2026: "jeszcze odwazniejszy ui") ---------- */
+/* ---------- bolder still ---------- */
 /* A fine grid of dots behind the top of the page, fading down. */
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(var(--dot) 1px, transparent 1.5px); background-size: 22px 22px; -webkit-mask-image: linear-gradient(to bottom, black, transparent 460px); mask-image: linear-gradient(to bottom, black, transparent 460px); }
 /* The heading of a screen: large, heavy, its letters running from ink into the brand's hues. The run's heading keeps its plain ink. */
@@ -1107,7 +1107,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
   .sidebar .search { background: var(--rail-end); }
 }
 
-/* ---------- charts in the current look (21 Nov 2026: "popracuj teraz nad wykresami i diagramiami") ---------- */
+/* ---------- charts in the current look (the charts and diagrams reworked) ---------- */
 /* The tooltip: a dark card, the moment on top, a row per series with its key, its name and its value. */
 .tooltip { padding: 9px 12px 10px; border-radius: 14px; font-size: 12px; line-height: 1.35; box-shadow: var(--shadow-float); min-width: 150px; }
 .tooltip .tip-value { font-family: var(--font); font-size: 12.5px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.01em; }
@@ -1187,7 +1187,7 @@ svg text.tc-end-label { font-family: var(--font); letter-spacing: -0.01em; }
 .model-map-head .map-legend { margin-left: auto; padding: 0; gap: 4px 12px; font-size: 11px; }
 .model-map-grid { row-gap: 4px; padding: 4px 14px 6px 8px; grid-template-columns: 140px 10px repeat(2, minmax(180px, 1fr) 42px) minmax(180px, 1fr); }
 .map-col-title { font-size: 10px; padding-bottom: 2px; }
-/* The band past the last column's cards on the right, as it is past the first on the left ("odstep po prawej"). */
+/* The band past the last column's cards on the right, as it is past the first on the left (room on the right). */
 .map-lane { margin: -3px -8px -3px 0; border-radius: 14px; }
 .map-lane-head { gap: 1px; padding: 4px 0 4px 10px; font-size: 11px; line-height: 1.3; }
 .map-lane-head > a { font-size: 13px; }
@@ -1201,7 +1201,7 @@ svg text.tc-end-label { font-family: var(--font); letter-spacing: -0.01em; }
 .map-side { gap: 3px; }
 .map-trust { font-size: 10px; }
 .map-side .why-btn { height: 18px; padding: 0 5px; font-size: 11.5px; line-height: 18px; }
-/* The map's type lighter ("ten bold jest przytlaczajacy"): the value of a model the strongest, at a medium
+/* The map's type lighter (the bold was overwhelming): the value of a model the strongest, at a medium
    weight; its name, the lanes, the columns and the trust quieter; less ink, the same order. */
 .model-map-head h2 { font-weight: 620; }
 .map-lane-head > a { font-weight: 600; letter-spacing: -0.01em; }
@@ -1220,7 +1220,7 @@ svg text.tc-end-label { font-family: var(--font); letter-spacing: -0.01em; }
 }
 @media (prefers-reduced-motion: reduce) { .map-node, .map-edge { transition: none; } .map-node:hover, .map-node.on { transform: none; } .map-edge.lit { animation: none; stroke-dasharray: none; } }
 
-/* ---------- tables in the current look (21 Nov 2026: "popraw teraz tabele ... wygladaja biednie pod katem ui") ---------- */
+/* ---------- tables in the current look (the tables looked poor) ---------- */
 /* The head a rounded band; rows taller, their lines faint; the row under the pointer a tinted pill. */
 table.data { border-collapse: separate; border-spacing: 0; }
 .card > table.data { width: calc(100% - 16px); margin: 8px; }
@@ -1228,8 +1228,8 @@ table.data thead th { padding: 10px 14px; background: color-mix(in srgb, var(--s
 table.data thead th:first-child { border-radius: 12px 0 0 12px; }
 table.data thead th:last-child { border-radius: 0 12px 12px 0; }
 table.data thead th:only-child { border-radius: 12px; }
-/* A gap under the head, so a row's highlight never touches it ("ramka zachodzi na header ... sprawdz we
-   wszystkich tabelach"): its background kept to its padding, a clear border below it. */
+/* A gap under the head, so a row's highlight never touches it (a row's frame ran over the head, in
+   every table): its background kept to its padding, a clear border below it. */
 table.data thead th { background-clip: padding-box; border-bottom: 6px solid transparent; }
 table.data td { border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); transition: background 0.12s var(--ease); }
 /* Taller rows, but not those of the run's compact tables (the run fits one screen). */
@@ -1265,7 +1265,7 @@ table.data.changes td { padding-top: 14px; padding-bottom: 14px; }
 
 /* The notice of runs imported by themselves: a dark card at the bottom right, over the page; on a phone above the tab bar. */
 .toast-region { position: fixed; right: 20px; bottom: calc(var(--tabbar) + 20px); z-index: 30; display: grid; gap: 8px; pointer-events: none; }
-/* A light card with the accent ("Jasna karta z akcentem"): its stripe and icon in the accent, its text as the page's. */
+/* A light card with the accent: its stripe and icon in the accent, its text as the page's. */
 .toast { display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100vw - 40px)); padding: 12px 14px 12px 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 14px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float); animation: toast-in 0.22s var(--ease); }
 .toast > svg { color: var(--accent); }
 @keyframes toast-in { from { transform: translateY(8px); } to { transform: none; } }
@@ -1370,7 +1370,7 @@ table.data.changes td { padding-top: 14px; padding-bottom: 14px; }
 .cmdk-foot > span { display: inline-flex; align-items: center; gap: 4px; }
 .cmdk-foot-end { margin-left: auto; }
 .cmdk-kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; background: var(--surface); color: var(--text-2); font: 600 10.5px/1 var(--mono); }
-/* Compare's Add segment or run, in the look of the command palette ("panel add compare .. wyglada biednie"):
+/* Compare's Add segment or run, in the look of the command palette (the plain panel looked poor):
    each kind of option in its colour, a suggestion's Dismiss beside it. */
 .add-picker .palette-row { display: flex; align-items: center; gap: 6px; }
 .add-picker .palette-row.add-rule { --c: var(--accent); }
@@ -1478,7 +1478,7 @@ a.crumbs:hover b { color: var(--text); }
 .welcome h1 { letter-spacing: -0.04em; }
 
 /* The run's map made large: the route over the window's height, coloured by one metric chosen beside it. */
-/* At the map's top right, as Expand stands at the chart's (the runner's "w pamie daj powieksz tak samo ... po prawej stronie"). */
+/* At the map's top right, as Expand stands at the chart's (Expand on the map too, on the right). */
 .map-expand { position: absolute; top: 8px; right: 8px; z-index: 2; }
 /* The value under the pointer, beside the point of the route nearest it. */
 .route-tip { z-index: 3; }
@@ -1517,7 +1517,7 @@ a.crumbs:hover b { color: var(--text); }
   .route-metric-option { height: 36px; }
 }
 
-/* ---------- one layout from a phone to a wide screen (21 Nov 2026: "layout ma byc responsywny ... mobile devices") ---------- */
+/* ---------- one layout from a phone to a wide screen (a responsive layout, for mobile devices too) ---------- */
 @media (max-width: 820px) {
   :root { --topbar: calc(52px + env(safe-area-inset-top, 0px)); --tabbar: calc(80px + env(safe-area-inset-bottom, 0px)); }
 
@@ -1641,7 +1641,7 @@ a.crumbs:hover b { color: var(--text); }
   .tabs button, .analysis-tabs button, .page-tabs button { height: 38px; padding: 0 16px; }
   .select, .select.small, .runs-toolbar select, .runs-search, .runs-km, .runs-toolbar .btn.sm { height: 40px; }
   /* 16 px in the fields a phone zooms into when one under it is touched: the native ones only; a button looking like one (the
-     app's own menus of an axis or a resolution) zooms nothing and keeps the size of the rest ("zobacz co sie dzieje z fontami"). */
+     app's own menus of an axis or a resolution) zooms nothing and keeps the size of the rest (the fonts changed size on a phone). */
   input[type='text'], input:not([type]), input[type='date'], input[type='number'], .field input, .palette > input, select, select.select, select.select.small { font-size: 16px; }
   button.select { font-size: 13px; }
   input[type='checkbox'] { width: 20px; height: 20px; }
@@ -1697,7 +1697,7 @@ a.crumbs:hover b { color: var(--text); }
 .tag-kind-new h3 { margin: 0; font-size: 15px; font-weight: 650; }
 .tag-kind-new p { margin: -6px 0 0; }
 .gear-title { margin: 0 0 12px; font-size: 14px; }
-/* A piece of gear's name: text that wraps ("nazwa sie nie miesci"). */
+/* A piece of gear's name: text that wraps (a long name did not fit). */
 .gear-name-row { display: flex; align-items: flex-start; gap: 6px; font-weight: 550; }
 .gear-name-text { min-width: 0; overflow-wrap: anywhere; }
 .gear-row { display: grid; grid-template-columns: minmax(190px, 260px) minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 10px; }
@@ -1774,7 +1774,7 @@ a.crumbs:hover b { color: var(--text); }
 .confirm-dialog p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
 /* The one editor of the app, a dialog in the middle of the screen (ADR "One way to add, edit and delete";
-   "popracuj nad wygladem tego popupa .. wyglada biednie"): a head saying what is edited, the fields, a foot
+   the popup reworked, it looked poor): a head saying what is edited, the fields, a foot
    with Delete apart from Cancel and Save; under a confirmation, which stands over it. */
 /* The splash the logo opens: the mark, the name, what the app is, its version. */
 .splash { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(420px, 100%); padding: 32px 28px 24px; text-align: center; background: linear-gradient(170deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface) 55%); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-float); animation: edit-in 0.18s var(--ease); }
@@ -1823,7 +1823,7 @@ a.crumbs:hover b { color: var(--text); }
 .edit-foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px 12px 20px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); }
 .edit-foot .spacer { flex: 1; }
 .edit-foot .btn { height: 36px; padding: 0 16px; }
-/* Edit as an icon, the same on every list ("wszedzie jest slowo edit ... moze jakas ikonka?"). */
+/* Edit as an icon, the same on every list (an icon instead of the word Edit everywhere). */
 .edit-btn { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; vertical-align: middle; transition: background 0.12s, color 0.12s, border-color 0.12s; }
 .edit-btn.small { width: 24px; height: 24px; border-radius: 7px; }
 .edit-btn:hover, tr:hover .edit-btn, .saved-item:hover .edit-btn { color: var(--text); }
@@ -1835,7 +1835,7 @@ a.crumbs:hover b { color: var(--text); }
 .btn.danger-solid:hover { background: color-mix(in srgb, var(--err) 88%, var(--ink)); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---------- larger hit areas (the runner's request: "przyciski po prawej stronie zwieksz obszar czulosci") ----------
+/* ---------- larger hit areas (the buttons on the right made easier to hit) ----------
    Small buttons and the links of table rows catch a click about 40 px high, beyond what they draw;
    the row links look like buttons at rest, not only under the pointer. */
 /* At no weight (:where), so a button placed on its own (the map's Expand and Fit route) keeps its position. */
@@ -1861,7 +1861,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .ref-chip { margin-left: 8px; font-size: 11px; font-weight: 600; }
 .row-actions { white-space: nowrap; }
 
-/* ---------- the chart of the Efforts tab ("maja byc tak rozbudowane jak w sekcji runs") ---------- */
+/* ---------- the chart of the Efforts tab (as full as on the Run screen) ---------- */
 .effort-chart { margin: 12px 16px; padding: 12px 0 8px; }
 .effort-chart-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 14px 8px; }
 .effort-chart-metrics { padding: 0 14px 8px; }
@@ -1877,7 +1877,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .effort-figures td { vertical-align: middle; }
 .effort-range { display: block; font-weight: 400; }
 
-/* ---------- a model's "Why?" in a window ("w performance why wyswietlaj jako popup") ---------- */
+/* ---------- a model's "Why?" in a window (shown as a popup on Performance) ---------- */
 .why-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: var(--scrim-strong); backdrop-filter: blur(3px); }
 .why-dialog { width: min(860px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-float); padding: 16px 20px 20px; }
 .why-dialog-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
@@ -1899,19 +1899,19 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .models-default { text-align: right; }
 @media (max-width: 760px) { .models-row { grid-template-columns: 1fr auto; } .models-default { grid-column: 1 / -1; text-align: left; } }
 
-/* ---------- the side menu with the data ("menu ... chce je wizualnie rozszerzyc ... bo pusto w menu jest") ---------- */
+/* ---------- the side menu with the data (filled out, as it looked empty) ---------- */
 @media (min-width: 821px) {
   .sidebar .nav-item { height: auto; min-height: 40px; padding: 7px 10px; align-items: center; }
   .nav-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .nav-sub { font-size: 11px; font-weight: 450; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0; }
   .nav-item.active .nav-sub { color: var(--text-2); }
-  /* Settings at the bottom of the side menu ("na sam dol przenies settings"). */
+  /* Settings at the bottom of the side menu. */
   .sidebar .nav { flex: 1; }
   .sidebar .nav-end { margin-top: auto; }
 }
 @media (max-width: 820px) { .nav-sub { display: none; } }
 
-/* The logo and the search, larger ("powieksz logo i search"). */
+/* The logo and the search, larger. */
 @media (min-width: 821px) {
   .sidebar .brand { font-size: 18px; gap: 12px; padding: 4px 6px; }
   .sidebar .search { height: 44px; font-size: 14px; border-radius: 14px; padding: 0 14px; gap: 10px; }
@@ -1942,7 +1942,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .dash-last-title { font-weight: 700; font-size: 15px; color: var(--text); }
 .dash-spark { width: 100%; height: 60px; display: block; }
 .dash-run-pace { height: 48px; }
-/* Pin to the Dashboard, in the corner of a card ("tylko pin na poziomie widgetu"). */
+/* Pin to the Dashboard, in the corner of a card (a pin per widget only). */
 .pin-host { position: relative; }
 .pin-btn { position: absolute; top: 8px; right: 8px; z-index: 3; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; }
 .pin-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--line); }
@@ -1965,11 +1965,11 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .dash-run, .dash-compare { display: flex; flex-direction: column; gap: 8px; }
 .dash-tile .row-open:last-child, .dash-tile .dash-more { margin-top: auto; }
 /* A tile's way on (Performance →, Open the run →, All runs →): a quiet pill at its foot, in the accent when
-   pointed at, as the rows' Compare → were ("linki na widgeta wygladaja kiepsko pod wzgledem ui"). */
+   pointed at, as the rows' Compare → were (the widgets' links looked poor). */
 .dash-tile a.row-open { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text-2); font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color 0.12s, border-color 0.12s, background 0.12s; }
 .dash-tile a.row-open:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
 .dash-tile a.row-open:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
-/* The tiles as the app's front page (26 Nov 2026: "widgety ... wygladaja biednie a jest to przeciec wizytkowa"): a
+/* The tiles as the app's front page (they looked poor, yet they are the app's calling card): a
    figure to lead each, read against something of the runner's own, and its chart on a scale. */
 .dash-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; align-self: stretch; }
 .dash-hero-value { display: flex; align-items: baseline; gap: 6px; margin: 0; color: var(--text-2); font-size: 14px; font-weight: 550; line-height: 1; }
@@ -2029,7 +2029,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 @container (max-width: 560px) { .dash-tile, .dash-tile.size-2, .dash-tile.size-3 { grid-column: span 12; } }
 
 
-/* Settings › Models as one readable column ("popraw settings dla modelu .. jest nieczytelny"): a card per
+/* Settings › Models as one readable column (the models' settings were hard to read): a card per
    purpose, a section per group, each value a row: its name and what it is for on the left, its field and
    unit in one aligned column on the right. */
 /* Cards stacked in one tab (Models; Display and About). */
@@ -2076,7 +2076,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 }
 .form-row-input .small { white-space: nowrap; min-width: 118px; }
 
-/* The setup wizard ("chcialbym wizard"): the steps as a numbered line, a card per step, Back and Next under it. */
+/* The setup wizard: the steps as a numbered line, a card per step, Back and Next under it. */
 .setup-steps { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .setup-steps li { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 550; }
 .setup-steps li.on { color: var(--text); }
@@ -2141,7 +2141,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 /* Its two choices: a quiet label beside each list, the lists of one width. */
 .compare-pick { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
 .compare-pick + .compare-pick { margin-left: 10px; }
-/* The series at the card's right (the runner's "przycisk series ... wyrownaj do prawej strony widgeta"), their keys after them. */
+/* The series at the card's right (the Series button aligned to the widget's right), their keys after them. */
 .compare-pick.compare-series { margin-left: auto; min-height: 30px; }
 .compare-split .select.small { min-width: 150px; height: 30px; }
 /* The series' keys as chips, beside the choice of the series: each shown or hidden by a click. */
@@ -2176,19 +2176,19 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .dist-verdict { font-size: 12px; color: var(--text-2); }
 .dist-verdict.is-change { color: var(--accent); font-weight: 600; }
 .relation-keys { display: inline-flex; gap: 10px; font-size: 12px; }
-/* The chart's kinds as icons in a column at the chart's left, the chart beside them ("na lewo od wykresow", "wertykalnie"). */
+/* The chart's kinds as icons in a column at the chart's left, the chart beside them (vertical, at the charts' left). */
 .run-chart-wrap { display: flex; align-items: flex-start; gap: 8px; }
 .run-chart-main { position: relative; flex: 1 1 auto; min-width: 0; }
 .segmented.chart-kind.vertical { flex: none; align-self: flex-start; margin-top: 34px; flex-direction: column; flex-wrap: nowrap; border-radius: 12px; }
-/* The view shown in the page's main colour, as its primary buttons (the runner's "aktualnie zaznaczony ma miec main color strony"). */
+/* The view shown in the page's main colour, as its primary buttons (the one chosen in the page's main colour). */
 .segmented.chart-kind button.on, .segmented.chart-kind button.on:hover { background: var(--grad); color: var(--on-accent); box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--accent) 70%, transparent); }
 /* Compare's kinds of view as the screen's tabs (as Performance's), each its icon and name; as wide as they need, not the page's
-   width ("nie az takie dlugie"). */
+   width (not as long as that). */
 .tabs.page-tabs.chart-kind-tabs { width: fit-content; }
 .tabs.page-tabs.chart-kind-tabs button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; }
 .segmented.chart-kind.vertical button { flex: none; display: grid; place-items: center; width: 34px; height: 30px; padding: 0; border-radius: 9px; }
 /* The chart's kind at the left of its tools; the relation's two axes and what its points are above it. */
-/* Compare's choices at the axes (the runner's "przycisk przy osi x i y z wyborami"): y over the plot at its left, x under it at its right. */
+/* Compare's choices at the axes (a button at the x and y axis with the choices): y over the plot at its left, x under it at its right. */
 .axis-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
 .axis-pick-name { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 .axis-pick-row { display: flex; align-items: center; min-height: 32px; }
@@ -2231,7 +2231,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .run-chart:hover .y-handle .y-grip, .y-handle:focus-within .y-grip { opacity: 0.6; }
 .y-handle.on .y-grip, .y-handle.dragging .y-grip { opacity: 1; }
 .chart-overlay-note { position: absolute; top: 4px; left: 8px; margin: 0; padding: 3px 8px; font-size: 11.5px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line); border-radius: 7px; pointer-events: none; }
-/* The Welcome screen ("popraw panel"): the brand on the left, the setup's first step on the right; stacked on a phone. */
+/* The Welcome screen (its panel reworked): the brand on the left, the setup's first step on the right; stacked on a phone. */
 .welcome .card.welcome-card { width: min(920px, 100%); padding: 0; text-align: left; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); overflow: hidden; }
 .welcome-brand { padding: 40px 36px; display: flex; flex-direction: column; gap: 10px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), color-mix(in srgb, var(--accent) 3%, var(--surface))); border-right: 1px solid var(--line); }
 .welcome-brand h1 { margin: 8px 0 0; }
@@ -2259,7 +2259,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 }
 .welcome-brand .brand-mark { margin: 0; }
 
-/* ---------- the phone, screen by screen (24 Nov 2026: "przegladnij cala aplikacje pod katem telefonu ... sporo elementow sie nie miesci .. np. wizard") ---------- */
+/* ---------- the phone, screen by screen (the whole app checked on a phone: many elements, the wizard among them, did not fit) ---------- */
 @media (max-width: 820px) {
   /* Tables: the columns a row's own screen shows anyway left out, so the rest fits the phone's width. */
   .wide-col { display: none; }
@@ -2328,7 +2328,7 @@ html[data-lang-pending] body { visibility: hidden; animation: lang-reveal 0s 1.5
 
 
 /* The segment editor as a wizard (requirement "Segment editor as a wizard"): the steps down the left with what
-   each sets ("moze kafelki w pionie a nie w poziomie"), the count of the efforts under them (its runs listed when
+   each sets (tiles down, not across), the count of the efforts under them (its runs listed when
    opened), the step on the right; nothing beside the steps changes their place. */
 .builder.wizard { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 24px; align-items: start; }
 .builder.wizard .builder-actions { grid-column: 1 / -1; }
@@ -2367,10 +2367,10 @@ html[data-lang-pending] body { visibility: hidden; animation: lang-reveal 0s 1.5
 }
 
 .reps-table .reps-label, .reps-table thead th:first-child { position: sticky; left: 0; z-index: 1; background-color: var(--surface); }
-/* The head's first cell in the head's own tint, clipped above its gap as every head cell ("ramki najezdzaja na siebie"). */
+/* The head's first cell in the head's own tint, clipped above its gap as every head cell (the frames overlapped). */
 .reps-table thead th:first-child { background-color: color-mix(in srgb, var(--surface-2) 75%, var(--surface)); }
-/* Efforts by run (requirement "Workouts compared rep by rep"; "a co jak bedzie 50 serii"): the summary rows on a tint, each run's drift beside its mean, its efforts opened under it. */
-/* The summary rows on the card, bold, a firmer line under the last: no second grey band against the head's ("ramki najezdzaja na siebie"). */
+/* Efforts by run (requirement "Workouts compared rep by rep"; it holds up with 50 series too): the summary rows on a tint, each run's drift beside its mean, its efforts opened under it. */
+/* The summary rows on the card, bold, a firmer line under the last: no second grey band against the head's (the frames overlapped). */
 .reps-table .reps-summary td { font-weight: 600; }
 .reps-table .reps-summary + tr:not(.reps-summary) td { border-top: 2px solid var(--line); }
 .reps-table .reps-drift { font-size: 11px; color: var(--muted); white-space: nowrap; }
@@ -2382,10 +2382,10 @@ html[data-lang-pending] body { visibility: hidden; animation: lang-reveal 0s 1.5
 .reps-table .reps-rep-row.on td { background: var(--accent-soft); }
 .reps-table .reps-rep-row .similar-pick { margin-right: 6px; }
 .reps-metrics { margin: 4px 0 8px; flex-wrap: wrap; }
-/* A change within the noise: its size, neither better nor worse, in grey ("czy jest sens czy usunac ?"). */
+/* A change within the noise: its size, neither better nor worse, in grey (kept, not removed). */
 .kpi-v.within-noise { color: var(--muted); font-weight: 550; }
 
-/* Compare: what is compared in a panel of its own, labelled rows, apart from the tabs that show it ("filtry sie zlewaja z podstronami"). */
+/* Compare: what is compared in a panel of its own, labelled rows, apart from the tabs that show it (the filters blended into the subpages). */
 .analysis-filters { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; margin-bottom: 18px; }
 .analysis-filters .filter-row { display: flex; align-items: flex-start; gap: 14px; }
 .analysis-filters .filter-row + .filter-row { padding-top: 8px; border-top: 1px solid var(--line); }
@@ -2394,7 +2394,7 @@ html[data-lang-pending] body { visibility: hidden; animation: lang-reveal 0s 1.5
 .analysis-filters .item-chip { box-shadow: none; }
 .analysis-filters .metric-picker { flex: 1; min-width: 0; flex-wrap: wrap; }
 .analysis-filters .pace-even { flex: none; padding-top: 6px; white-space: nowrap; }
-/* Its tabs as every screen's ("chce aby wygladaly jak w reszcie"). */
+/* Its tabs as every screen's. */
 @media (max-width: 760px) {
   .analysis-filters .filter-row { flex-wrap: wrap; gap: 6px; }
   .analysis-filters .filter-label { width: 100%; padding-top: 0; }
@@ -2408,7 +2408,7 @@ html[data-lang-pending] body { visibility: hidden; animation: lang-reveal 0s 1.5
 .saved-table .saved-row { min-height: 0; padding: 0; border-radius: 0; font-weight: 600; }
 .saved-table .saved-row:hover { color: var(--accent); }
 .saved-table .row-actions { width: 1%; text-align: right; }
-/* Efforts by run sorted by a click on a column's head ("sortowanie na headerze kolumn"). */
+/* Efforts by run sorted by a click on a column's head. */
 .reps-table th.sortable .sort-head { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .reps-table th.sortable .sort-head:hover, .reps-table th[aria-sort='ascending'] .sort-head, .reps-table th[aria-sort='descending'] .sort-head { color: var(--text); }
 .reps-table .sort-arrow { font-size: 9px; min-width: 9px; }
@@ -2442,7 +2442,7 @@ table.data.reps-table th.num .sort-head { align-items: flex-end; }
 .whatif-table input.whatif-percent { width: 64px; padding: 3px 6px; text-align: right; }
 .whatif-table td { vertical-align: middle; }
 
-/* ---------- the demo (26 Nov 2026: "chce na stronie umiesicc opcje demo"): said on every screen, offered on the Welcome screen ---------- */
+/* ---------- the demo (offered on the site): said on every screen, offered on the Welcome screen ---------- */
 /* One line of one height, whatever it holds (layout shift 0: its placeholder, its text, the history's progress coming and going). */
 .demo-bar { display: flex; align-items: center; flex-wrap: nowrap; gap: 12px; box-sizing: border-box; height: 43px; padding: 10px 36px 0; font-size: 12.5px; color: var(--text-2); }
 .demo-bar > * { flex: none; }
@@ -2461,7 +2461,7 @@ table.data.reps-table th.num .sort-head { align-items: flex-end; }
   .demo-more, .demo-history-what { display: none; }
 }
 
-/* ---------- the run chart on the whole screen (26 Nov 2026: "na telfonie kiepsko to wylada.. fullscreen?") ---------- */
+/* ---------- the run chart on the whole screen (it looked poor on a phone) ---------- */
 /* The chart's own line over it: how it is set at the left, Expand at its right corner, a pill as the map's. */
 .chart-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; margin-bottom: 2px; }
 .chart-tools { flex-wrap: wrap; }
@@ -2474,7 +2474,7 @@ table.data.reps-table th.num .sort-head { align-items: flex-end; }
 .chart-full-stats { flex: none; margin-top: auto; border-top: 1px solid var(--line); padding: 8px 4px 2px; }
 .chart-full-stats-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; font-size: 13px; }
 /* The run's figures on the left, a hairline between each; the chart's metrics on the right, apart from them, each a tile
-   marked in its line's colour, its range under its average ("graficznie rozdzielic metryki, teraz sie to zlewa"). */
+   marked in its line's colour, its range under its average (the metrics set apart, as they blended together). */
 .chart-full-stats-body { display: flex; align-items: stretch; gap: 16px; }
 .chart-full-figures { flex: 1 1 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px 0; margin: 0; min-width: 0; }
 .chart-full-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; min-width: 0; padding: 2px 12px; border-left: 1px solid var(--line); }
@@ -2503,7 +2503,7 @@ html.chart-full-open .dashboard-page { container-type: normal; }
   .run-chart-col.full .chart-legend, .run-chart-col.full .overview { display: none !important; }
 }
 
-/* ---------- the run's actions apart from what the run is (26 Nov 2026: "te grupy przyciskow zlewaja sie z iiny mi") ---------- */
+/* ---------- the run's actions apart from what the run is (the groups of buttons blended with the rest) ---------- */
 /* What the run is (the watch, the laps, the weather, its tags): flat labels with squarer corners, not pills among the buttons. */
 .run-head .chip { border-radius: 7px; }
 /* What can be done with it: a row of its own under a rule, each button led by its icon. */
@@ -2513,7 +2513,7 @@ html.chart-full-open .dashboard-page { container-type: normal; }
 .run-actions .btn { height: 32px; padding: 0 13px 0 11px; gap: 7px; font-size: 13px; }
 .run-actions .btn svg { flex: none; color: var(--accent); }
 
-/* ---------- a phone: where the buttons stand (26 Nov 2026: "przegladnij wogole wersje pobile ... zobacz na pozycje przecyskow") ---------- */
+/* ---------- a phone: where the buttons stand (the mobile version checked for the buttons' places) ---------- */
 @media (max-width: 820px) {
   /* A screen's head: its name and its one main button on the first line, the other buttons on a line of their own under it
      (Compare: Save analysis stood beside the name, Export CSV and Add under it, in no order). */
@@ -2531,14 +2531,14 @@ html.chart-full-open .dashboard-page { container-type: normal; }
   .run-head .run-note { flex: 1 1 100%; max-width: none; }
 }
 
-/* ---------- every chart on the whole screen (26 Nov 2026: "che aby kazdy mial taka opcje") ---------- */
+/* ---------- every chart on the whole screen (each chart offers it) ---------- */
 /* Expand at the card's top right, left of Pin where it has one; the card's head keeps clear of it. */
-/* Expand is its arrows alone, a square as Pin is (the runner's "zostaw strzalki ... usun tekst expand"). */
+/* Expand is its arrows alone, a square as Pin is (the arrows kept, the word Expand removed). */
 .chart-expand, .map-expand { width: 30px; padding: 0; justify-content: center; }
 .expandable { position: relative; }
 .expandable > .expand-body { display: contents; }
 .expand-corner { position: absolute; top: 8px; right: 8px; z-index: 3; }
-/* Beside Pin, as close as two icons of one group ("zmniejsz odstep pomiedzy ikonami"). */
+/* Beside Pin, as close as two icons of one group. */
 .pin-host > .expand-corner { right: 40px; }
 .perf-widget > .expand-corner { top: 10px; right: 42px; }
 .expandable > .expand-body > .chart-title { padding-right: 86px; }
@@ -2572,8 +2572,8 @@ html.chart-full-open .dashboard-page { container-type: normal; }
   .expandable.expanded { gap: 2px; }
   .expand-head { min-height: 32px; }
 }
-/* Full screen and back drawn as Pin is beside them (the runner's "zmien ta ikone na odpowiadajaca reszcie ... zobacz ikone
-   pina do dashboardu", "ta sama ikona przy wykresie biegu i mapie"): one quiet square everywhere, its icon in the muted ink, lit under the pointer. */
+/* Full screen and back drawn as Pin is beside them (an icon matching the rest, like the
+   Dashboard's pin, the same at the run's chart and its map): one quiet square everywhere, its icon in the muted ink, lit under the pointer. */
 .btn.chart-expand, .btn.map-expand, .btn.chart-icon { width: 32px; height: 32px; min-width: 32px; padding: 0; display: inline-grid; place-items: center; gap: 0; border-radius: 9px; border: 1px solid transparent; background: transparent; box-shadow: none; color: var(--muted); }
 .btn.chart-expand:hover, .btn.map-expand:hover, .btn.chart-icon:hover { color: var(--text); background: var(--surface-2); border-color: var(--line); }
 .btn.chart-expand svg, .btn.map-expand svg, .btn.chart-icon svg { width: 16px; height: 16px; stroke-width: 1.8; }
@@ -2586,7 +2586,7 @@ html.chart-full-open .dashboard-page { container-type: normal; }
 .clear-corner { position: absolute; top: 8px; right: 40px; z-index: 3; }
 .run-board.pin-host > .metrics-bar { padding-right: 84px; }
 
-/* ---------- where the data are, on every screen ("chce abys za kazdym razem informowal gdzie leza dane") ---------- */
+/* ---------- where the data are, said on every screen ---------- */
 .data-place { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--text-2); text-decoration: none; min-width: 0; }
 /* In the side menu: over Settings, the two of them at the bottom; the one of the top bar is a phone's. */
 .data-place-top { display: none; }
@@ -2622,7 +2622,7 @@ html.chart-full-open .dashboard-page { container-type: normal; }
 .radical-link { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
 .radical-link img { border-radius: 4px; }
 
-/* The laps fit the side column's width, none scrolled sideways (the runner's "tu sie nie miesci na szerokosc"): narrower gaps
+/* The laps fit the side column's width, none scrolled sideways (they did not fit the width): narrower gaps
    than a page's table, the pace's bar giving way first; its head a pill inset from the panel's edges, as a card's table is.
    Here at the end, after table.data's own rules, and as specific as they are, so that these hold. */
 .laps-panel > .run-list { padding: 0 6px 6px; }
@@ -2631,15 +2631,15 @@ table.data.laps-table td { padding-left: 8px; padding-right: 8px; white-space: n
 table.data.laps-table thead th:first-child, table.data.laps-table td:first-child { padding-left: 10px; }
 table.data.laps-table thead th:last-child, table.data.laps-table td:last-child { padding-right: 10px; }
 
-/* On a phone the run chart's kinds a row over the chart, not a column with room above it (the runner's "zobacz co sie dzieje z
-   przyciskami"): here after the rule of the column, which stood after the phone's own and won over it. */
+/* On a phone the run chart's kinds a row over the chart, not a column with room above it (the buttons misbehaved
+   there): here after the rule of the column, which stood after the phone's own and won over it. */
 @media (max-width: 600px) {
   .run-chart-wrap > .segmented.chart-kind.vertical { flex-direction: row; margin-top: 0; align-self: flex-start; }
 }
 
 /* Under 1100 px the side is under the chart, of no height of its own: each panel as tall as its contents (the open one's list at
-   most 260 px), not a share of a height there is none of, which left the opened panel with none ("akordeon wcale sie nie rozwija
-   w mobile"). Here after the panels' own rule, which stood after the narrow screen's and won over it. */
+   most 260 px), not a share of a height there is none of, which left the opened panel with none (the accordion did not open
+   on a phone). Here after the panels' own rule, which stood after the narrow screen's and won over it. */
 @media (max-width: 1100px) {
   .run-side > .laps-panel { flex: none; }
 }
@@ -2649,7 +2649,7 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .fig-uneven { cursor: help; }
 .fig-warn { margin-left: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
 
-/* The run lap by lap ("ok zrob b"): a run of one lap says so in the chart's place; a lap's tooltip names it over its values. */
+/* The run lap by lap (the option the runner chose): a run of one lap says so in the chart's place; a lap's tooltip names it over its values. */
 .chart-empty { display: grid; place-items: center; text-align: center; padding: 0 24px; border-radius: 12px; background: var(--surface-2); }
 .run-laps .tooltip { min-width: 190px; pointer-events: none; }
 .run-laps .tip-head { margin-bottom: 4px; font-size: 12px; }
@@ -2726,8 +2726,8 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .measure-note { flex: 1; min-width: 160px; }
 .measure-form .input[aria-invalid='true'] { border-color: var(--err); }
 
-/* The segment editor on one screen (the runner's "uprosc mi to tworzenie segmentu", "segment - to jest poprostu agregacja na
-   poziomie olapa"): its level, its filter and its aggregation, a section each, the count and the name above Save. */
+/* The segment editor on one screen (making a segment made simpler: a segment is just an aggregation
+   at a level of the OLAP cube): its level, its filter and its aggregation, a section each, the count and the name above Save. */
 .builder.olap { display: flex; flex-direction: column; gap: 4px; }
 .builder.olap .builder-section { padding: 0 0 10px; border-bottom: 1px solid var(--line); }
 .builder.olap .builder-title { margin: 10px 0 6px; }
@@ -2735,7 +2735,7 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .builder.olap .builder-result { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 8px; }
 .builder.olap .builder-result .preview { flex: 1 1 260px; margin: 0; padding: 8px 12px; }
 .builder.olap .builder-result .field.stacked { flex: 2 1 320px; margin: 0; }
-/* The fields of the cube as chips (the runner's "tak" to a pivot table's field list as chips): only what is set shows, as a chip
+/* The fields of the cube as chips (a pivot table's field list, as the runner agreed): only what is set shows, as a chip
    that opens its choice below; the fields to add by their names under them. */
 .olap-chips .chip-line, .olap-fields .chip-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .chip-head { min-width: 64px; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -2762,20 +2762,20 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .field-chip { padding: 2px 10px; border: 1px dashed var(--line); border-radius: 999px; background: none; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; }
 .field-chip:hover { border-color: var(--accent); color: var(--text); }
 .field-chip.on { border-style: solid; border-color: var(--accent); color: var(--accent); }
-/* The editor's three questions, numbered (the runner's "kroki sie powielaja i wykluczaja ... popraw go"): what a segment is, which
+/* The editor's three questions, numbered (its steps overlapped and contradicted each other): what a segment is, which
    runs, which of the segments found; a condition is added from one list under its section, and shows once, as its chip. */
 .builder.olap .builder-title { display: flex; align-items: baseline; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
 .step-no { flex: none; align-self: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; line-height: 20px; text-align: center; }
 .step-hint { font-size: 12px; font-weight: 400; color: var(--muted); }
 .field-chip.add { border-style: solid; color: var(--accent); line-height: 20px; }
 .chip-panel.add-menu { align-items: stretch; }
-/* The editor keeps its place and its size while a condition opens, a list unfolds or the count changes ("popup skacze co chwile po
-   kliknieciu"): a fixed height, what does not fit scrolls inside, the count, the name and Save stay at the bottom. */
+/* The editor keeps its place and its size while a condition opens, a list unfolds or the count changes (the popup jumped after
+   every click): a fixed height, what does not fit scrolls inside, the count, the name and Save stay at the bottom. */
 .edit-dialog.block-dialog { height: min(780px, calc(100dvh - 32px)); }
 .block-dialog .edit-body { flex: 1; display: flex; flex-direction: column; scrollbar-gutter: stable; }
 .block-dialog .builder.olap { flex: 1 0 auto; }
 @media (max-width: 720px) { .edit-dialog.block-dialog { height: calc(100dvh - 16px); } }
-/* The editor's look ("nowoczesniejszy UI"): the three steps down a rail, the level as cards, a condition's choice a card of its
+/* The editor's look (a more modern UI): the three steps down a rail, the level as cards, a condition's choice a card of its
    own, and one bar at the bottom with the count, the name and the buttons. */
 .builder.olap { gap: 0; }
 .builder.olap .builder-section { position: relative; padding: 0 0 22px 40px; border-bottom: 0; }
@@ -2860,7 +2860,7 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .chip-panel.add-menu .input[type='search'] { width: 200px; }
 .chip-panel.add-menu .field-list { margin: 4px 0; }
 
-/* ---------- a piece of gear opened from Settings, Gears (the runner's "klikniacia na sperzecie ... w popupie", "ma byc ladne od strony UX") ---------- */
+/* ---------- a piece of gear opened from Settings, Gears (a click on gear opens it in a popup, with care for its UX) ---------- */
 /* A piece of gear in the list: its kind's mark in its colour, its runs and distance under its name. */
 .gear-mark { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; background: color-mix(in srgb, var(--tone) 15%, transparent); }
 .gear-name-row:has(.gear-mark) { align-items: center; gap: 8px; }
@@ -3055,7 +3055,7 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
   .plan-split, .load-ahead { grid-template-columns: minmax(0, 1fr); }
   .plan-items { max-height: 280px; }
 }
-/* The plan's grid on a phone (the model's suggestion "Siatka planu na telefonie"): a week a block, its name and
+/* The plan's grid on a phone (the model's suggestion): a week a block, its name and
    totals on top, its days one under the other, each named. */
 @media (max-width: 760px) {
   .plan-grid-head { display: none; }

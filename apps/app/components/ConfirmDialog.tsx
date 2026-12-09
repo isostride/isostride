@@ -14,9 +14,8 @@ export interface ConfirmOptions {
 }
 
 /**
- * The app's own confirmation instead of the browser's (the runner's request of 22 Nov 2026:
- * "usuwanie elementow powoduje pokazanie sie wbudowanego popupa chrome ... chce miec wlasny w
- * aplikacji"; requirement "Confirmations in the app"): a dialog over the screen in the app's look,
+ * The app's own confirmation instead of the browser's (deleting showed Chrome's built-in popup,
+ * the app's own wanted instead; requirement "Confirmations in the app"): a dialog over the screen in the app's look,
  * Cancel focused first, Esc or a click beside it cancelling, Tab kept within it.
  */
 function ConfirmDialog({ options, onAnswer }: { options: ConfirmOptions; onAnswer: (yes: boolean) => void }) {

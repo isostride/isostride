@@ -29,8 +29,8 @@ function newBlock(): BlockDefinition {
 interface Tally { segments: number; runs: number; latest: string | null }
 
 /**
- * Blocks, a screen after Runs (the runner's request of 22 Nov 2026: "dodatkowo chce ekran w ktorym
- * mam wszystkie bloki", "osobna sekcja po runs"; requirement "Every block on one screen"): every
+ * Blocks, a screen after Runs (the runner asked for one screen with every block, a section of its own
+ * after Runs; requirement "Every block on one screen"): every
  * kept block with the stretch it takes, its segments, the runs they are in and the latest, opened in
  * Analysis or changed in the one editor; the blocks the app found in the runs, to keep or dismiss;
  * a new block made in the same editor (requirement "One way to make a block"); a block deleted from its row.
@@ -96,7 +96,7 @@ function BlocksPage() {
     return keep(kept ? t('Saving {name}', { name }) : t('Adding {name}', { name }), (all) => (kept ? all.map((x) => (x.id === d.id ? d : x)) : [...all, d]));
   };
   const remove = (d: BlockDefinition) => { setEditing(null); return keep(t('Deleting {name}', { name: nameOf(d) }), (all) => all.filter((x) => x.id !== d.id)); };
-  /** Deleted from its row ("dodaj mozliwosc usuwania moich blokow"), once the runner confirms: its segments go with it; a suggestion it came from returns. */
+  /** Deleted from its row (the runner's own blocks can be deleted), once the runner confirms: its segments go with it; a suggestion it came from returns. */
   const dismiss = (r: Recommendation) => keep(t('Dismissing {name}', { name: shownSuggestionName(r) }), (all) => [...all, fromRecommendation(r, 'rejected')]);
 
   const stretchOf = (d: BlockDefinition) => shapeName(asRule(d.params, d.tolerances).shape);
@@ -143,7 +143,7 @@ function BlocksPage() {
                   const rest = restOf(d);
                   const name = nameOf(d);
                   return (
-                    // The row opens the segment in Compare ("przycisk open sa bezsensu ... poprostu klikam na wiersz"); its name the link for the keyboard.
+                    // The row opens the segment in Compare (no Open buttons, a click on the row is enough); its name the link for the keyboard.
                     <tr key={d.id} className="row" onClick={() => router.push(`/compare?items=b:${d.id}:0`)}>
                       <td className="strong"><Link className="row-link" href={`/compare?items=b:${d.id}:0`} aria-label={t('{name} in Compare', { name })} onClick={(e) => e.stopPropagation()}>{name}</Link>{rest && name !== rest && <span className="muted small block-rest">{rest}</span>}</td>
                       <td>{stretchOf(d)}</td>

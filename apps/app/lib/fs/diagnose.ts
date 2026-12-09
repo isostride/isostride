@@ -2,7 +2,7 @@ import type { RunsIndex } from '@/lib/kernel';
 import { PATHS, listFitFiles, type DataFolder } from './folder';
 
 /**
- * The diagnostics of this device (the runner's "isostride dziala tam bardzo wolno", on a fast Android
+ * The diagnostics of this device (the app ran very slowly for the runner on a fast Android
  * phone where the browser's tools could not be reached): how long the folder takes to list and its
  * files to read and parse, measured here, for the runner to copy and send. A fresh folder (no texts
  * kept) is read first, the same one again after, so the reading kept shows too.

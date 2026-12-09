@@ -27,8 +27,8 @@ function ticksOf(lo: number, hi: number, steps: number[] | undefined, count: num
 }
 
 /**
- * The distribution of each metric shown on the Run screen (the runner's "1. distribution .... dystrybucja wartosci metryki ...
- * rozklad?", answered "Każda w swoim paśmie", "Tylko zaznaczenie"): a histogram in each metric's band, its bars the time spent at
+ * The distribution of each metric's values shown on the Run screen (each metric in its own band, over the selection only): a
+ * histogram in each metric's band, its bars the time spent at
  * each value over the selection (the whole run with none), coloured by the metric's zones where it has them; its average and
  * its median marked. A pace runs faster to the right.
  */

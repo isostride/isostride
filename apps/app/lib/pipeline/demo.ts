@@ -7,8 +7,8 @@ import { bumpStamp } from './cache';
 import { addedRuns } from './importFolder';
 
 /**
- * The demo folder made (the runner's request of 26 Nov 2026: "chce na stronie umiesicc opcje demo ...
- * czyli mozliwosc otwara isostride z przykladowymi danymi aby pokazac mozliwosci rozwiazania"): the runs
+ * The demo folder made (a demo option on the site: IsoStride opened on sample data
+ * to show what it can do): the runs
  * of the demo runner (lib/demo) written into the folder as FIT files and imported as any folder is, with
  * what the runner would have entered. Made in the browser, in parts, so the app opens after seconds:
  * first the last four months (what today's figures rest on), then the rest of the two years, newest first.

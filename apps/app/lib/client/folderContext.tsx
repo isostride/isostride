@@ -158,7 +158,7 @@ export function FolderProvider({ children }: { children: ReactNode }) {
       setRemembered(handle);
       const perm = await handle.queryPermission?.({ mode: 'readwrite' });
       // A folder that cannot be opened (moved, renamed, deleted, its disk not connected) is said so, with the
-      // choice of a folder: left unanswered, the app stayed on an empty page at every opening (the review of 26 Nov 2026).
+      // choice of a folder: left unanswered, the app stayed on an empty page at every opening (found in a review).
       if (perm === 'granted') setState(await opened(handle).catch((): FolderState => ({ status: 'not-chosen', lost: handle.name })));
       else setState({ status: 'access-pending', name: handle.name });
     })().catch(() => setState({ status: 'not-chosen' }));

@@ -7,8 +7,8 @@ import { t } from '@/lib/i18n';
 
 /**
  * What the runner says about one run: its title, the shoes worn when not those of the date, its pace's source, the
- * workout type, the technique cue, the runner's own kinds of tag and a note; on the Runs list and on the Run screen ("dolozenie
- * tagu, notatki jest dostepne tylko z widoku listy runs"), in the app's one editor, a dialog in the
+ * workout type, the technique cue, the runner's own kinds of tag and a note; on the Runs list and on the Run screen (tags and
+ * notes were once only on the Runs list), in the app's one editor, a dialog in the
  * middle of the screen (ADR "One way to add, edit and delete"): nothing saved before Save.
  */
 export function TagEditor({ title, tag, gear, dictionary, onSave, onCancel }: {
@@ -26,7 +26,7 @@ export function TagEditor({ title, tag, gear, dictionary, onSave, onCancel }: {
     <EditDialog kind="run" kindLabel={t('Tags and note')} title={title} onSave={() => onSave(draft)} onCancel={onCancel}>
       <label className="edit-field">{t('Title')}<input className="input" value={draft.title ?? ''} placeholder={t('e.g. COROS test')} onChange={(e) => set('title', e.target.value)} /></label>
       {/* A choice for every kind of tag: the two built-in ones (by the names the runner gave them) and the runner's own
-          ("dodaj mi mozliwosc dokladania nowych typow tagow"), one value each. */}
+          (the runner can add new kinds of tags), one value each. */}
       <div className="edit-row edit-kinds">
         {tagKindsOf(dictionary).map((k) => (
           <label key={k.id} className="edit-field">{k.own ?? (k.id === 'workoutType' ? t('Type') : t(k.name))}
@@ -44,7 +44,7 @@ export function TagEditor({ title, tag, gear, dictionary, onSave, onCancel }: {
           {gear.filter((g) => g.type === 'shoes').map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
       </label>
-      {/* The source of the run's pace and distance (the runner's "daj mozliwosc nadpisania"): the pod of the date, another, or none. */}
+      {/* The source of the run's pace and distance (the runner can override it): the pod of the date, another, or none. */}
       {(gear.some((g) => g.type === 'footPod') || draft.footPodOverride) && (
         <label className="edit-field">{t('Pace and distance from')}
           <select className="select" value={draft.footPodOverride ?? ''} onChange={(e) => set('footPodOverride', e.target.value)}>

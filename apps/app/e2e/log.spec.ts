@@ -82,8 +82,8 @@ test.describe('Measurements in the Log', () => {
     await expect(rest).toContainText('since Nov 9, 2026');
     await expect(page.getByRole('group', { name: 'Maximum heart rate' })).toContainText('190 bpm');
 
-    // Performance › Physiology: the values measured over time, beside the other kinds of evidence ("ok daj w performance
-    // jako pomiary"): the heart rates as lines that hold from entry to entry, the value now and since when; a view with
+    // Performance › Physiology: the values measured over time, beside the other kinds of evidence (shown in Performance
+    // as measurements): the heart rates as lines that hold from entry to entry, the value now and since when; a view with
     // nothing measured leads to the Log.
     await nav(page, 'Fitness');
     await page.getByRole('tab', { name: 'Physiology' }).click();
@@ -91,7 +91,7 @@ test.describe('Measurements in the Log', () => {
     const now = measured.getByLabel('Measured now');
     await expect(now).toContainText('Resting heart rate59 bpmmeasured · since Nov 9, 2026');
     await expect(now).toContainText('Maximum heart rate190 bpmmeasured · since Nov 9, 2026');
-    // A value not measured is the model's, and said so ("zaznacz ze jest zmierzone albo wydedukowane z modelu"): the lactate thresholds as Seiler's shares of the maximum.
+    // A value not measured is the model's, and said so (each marked measured or deduced from a model): the lactate thresholds as Seiler's shares of the maximum.
     await expect(now.locator('[data-origin="model"]')).toHaveText(['Lactate threshold heart rate165 bpmfrom the model87 % of your maximum heart rate (Seiler)', 'Aerobic threshold heart rate156 bpmfrom the model82 % of your maximum heart rate (Seiler)']);
     await expect(measured.getByRole('img', { name: 'Heart rates over time' })).toBeVisible();
     await measured.getByRole('radio', { name: 'Thresholds' }).click();

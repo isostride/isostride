@@ -7,7 +7,7 @@ import { FitImportError, parseFit, runId, type ParsedRun } from './parseFit';
 /**
  * The index and the manifest are written each time this many files are handled, and at the end: an import
  * of a thousand files cut off (the tab closed, the phone asleep) goes on from its last such point and not
- * from its first file (the review of 26 Nov 2026).
+ * from its first file (found in a review).
  */
 export const IMPORT_CHECKPOINT = 50;
 

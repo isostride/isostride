@@ -5,8 +5,8 @@ import { useEffect } from 'react';
 import { t } from '@/lib/i18n';
 
 /**
- * The former Gear and tags screen (the author's request of 21 Nov 2026: "settings oraz gears and
- * tags ... w osobnych tabach"): gear and tags are tabs of Settings, so its links open there.
+ * The former Gear and tags screen (the author asked for settings and gear and
+ * tags in separate tabs): gear and tags are tabs of Settings, so its links open there.
  */
 export default function GearRedirect() {
   const router = useRouter();

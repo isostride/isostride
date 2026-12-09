@@ -36,10 +36,9 @@ function reasonText(reason: string): string {
 }
 
 /**
- * The Data tab of Settings, its first (the runner's requests of 21 Nov 2026: "kwestie zwiazane z
- * folderem, recompute import daj w popupie ktory sie otworzy po klikieniu na ikone stideprism", then
- * "pod logiem nie chce popup ale normalna strone", and of 24 Nov 2026: "menu data pod logiem jest
- * bezsensu .. przesun je cale pod settings ... jako pierwzza zakladka"): the folder and what it holds,
+ * The Data tab of Settings, its first (the runner asked for the folder, recompute and import in one
+ * place, first a popup from the logo, then a normal page rather than a popup, and at last the whole
+ * Data menu moved under Settings as its first tab): the folder and what it holds,
  * the recompute of all, another folder, the files that could not be imported, the integrations and a
  * warning when the data were built by an older algorithm. A job runs in the Processing Worker: the tab
  * may be left while it works, and says what it did.
@@ -122,12 +121,12 @@ export function DataTab() {
             <span className="muted small">{demo ? t('The demo: runs of a sample runner, kept in this browser') : library ? t('Kept in {browser} on this device only, not in a folder you can open', { browser }) : t('FIT files in this folder or its fit/ subfolder')}</span>
           </div>
           {facts && facts.unseen > 0 && <span className="folder-new tnum">{tn(facts.unseen, '{n} new file', '{n} new files')}</span>}
-          {/* Another folder, a choice of its own ("change folder daj osobny niebieskim kolorem"). */}
+          {/* Another folder, a choice of its own, set apart in blue. */}
           {/* Greyed in the demo: it has no folder to change; Use your own data, in the bar at the top, leaves it for one. */}
           {!library && <button type="button" className="btn primary folder-change" onClick={() => pick().catch(() => undefined)} disabled={busy || demo} title={demo ? t('The demo has no folder to change: “Use your own data”, at the top, leaves it for a folder of yours.') : undefined}>{t('Change folder…')}</button>}
         </div>
         {library && (
-          // Where the data are, said where they are added ("chce abys za kazdym razem informowal gdzie leza dane").
+          // Where the data are, said wherever they are added, every time.
           <div className="library-place">
             <div className="banner warn data-place-note">
               <span aria-hidden="true">ⓘ</span>
@@ -158,7 +157,7 @@ export function DataTab() {
             <div className="progress"><div style={{ width: job!.total ? `${(100 * job!.done) / job!.total}%` : '3%' }} /></div>
           </div>
         )}
-        {/* Logs ("to daj do zakladki rozwijanej jako logs"): how the import works, the files that could not be
+        {/* Logs, a section folded away: how the import works, the files that could not be
             read and the duplicates, and Recompute everything for a repair, folded away until opened. */}
         <details className="folder-logs">
           <summary>
@@ -192,11 +191,11 @@ export function DataTab() {
         </details>
       </section>
 
-      {/* The sources the runs can come from besides the folder itself ("w data ... wyszczegolni sekcje integracje ... i tam daj coros"). */}
+      {/* The sources the runs can come from besides the folder itself: an Integrations section of Data, COROS in it. */}
       <section className="integrations" aria-labelledby="integrations-title">
         <h2 id="integrations-title" className="section-title">{t('Integrations')} <span className="muted">· {t('services your runs can be fetched from into this folder')}</span></h2>
         {/* No service in the demo: an account connected in this browser would put the visitor's own runs among the sample ones.
-            The card stays, greyed (the runner's "czy w demo w settings .. jakies opcje nie powinny byc wyszarzone"): what the app can do is seen, and that it is off here. */}
+            The card stays, greyed (options the demo lacks are greyed out in its Settings): what the app can do is seen, and that it is off here. */}
         <CorosCard initial={demo ? null : coros ?? null} busy={busy} onChange={setCoros} off={demo ? t('Integrations are off in the demo: runs fetched from your account would mix with the sample ones. Connect COROS once you use your own folder.') : undefined} />
         <h3 className="coros-planner-title">{t('Workouts and plans with COROS')}</h3>
         <CorosPlanner conn={demo ? null : coros ?? null} />

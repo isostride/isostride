@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { APP_HOST, APP_URL, REPO_URL } from './links';
 
 /**
- * The site in English and Polish (the runner's request of 24 Nov 2026: "chce tez polskiej wersji
- * jezykowej glownej strony"; requirement "Site in English and Polish"): the same page, each text in
+ * The site in English and Polish (the runner asked for a Polish version
+ * of the home page too; requirement "Site in English and Polish"): the same page, each text in
  * both languages, English at /, Polish at /pl.
  */
 export type Lang = 'en' | 'pl';
@@ -42,7 +42,7 @@ export interface Content {
   };
   metrics: { h2: string; lead: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
   models: { h2: string; lead: string; what: string; method: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
-  /** the training log beside the analysis ("isostride to nie tylko platforma analityczna ... troche jest z dziennika ... dalej nacisk jest na analityke ale log tez jest") */
+  /** the training log beside the analysis (IsoStride is not only for analysis: it is partly a log too, though the weight stays on the analysis) */
   log: { h2: string; lead: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
   open: {
     h2: string; lead: string; rows: [string, ReactNode][];

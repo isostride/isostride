@@ -63,8 +63,8 @@ function RestsOn({ m, by }: { m: ModelReport; by: Models }) {
 }
 
 /**
- * "Why?" of a model (the author's request of 21 Nov 2026: "wszystkie dodatkowe informacje powinny
- * byc jako why"): the screen shows its name, number and trust; the button opens the rest.
+ * "Why?" of a model (the author asked for every extra detail to sit behind "Why?"): the screen
+ * shows its name, number and trust; the button opens the rest.
  */
 export function WhyButton({ m, open, onToggle }: { m: ModelReport; open: boolean; onToggle: () => void }) {
   return (
@@ -98,8 +98,8 @@ export function WhyPanel({ m, by }: { m: ModelReport; by: Models }) {
 }
 
 /**
- * A model's "Why?" in a window over the screen (the runner's request of 22 Nov 2026: "w performance
- * why wyswietlaj jako popup"): its name and trust, then all its "Why?" holds; closed by its button,
+ * A model's "Why?" in a window over the screen (on Performance it opens as a popup, as the runner
+ * asked): its name and trust, then all its "Why?" holds; closed by its button,
  * Esc or a click beside it, the focus going back where it was.
  */
 export function WhyDialog({ m, by, onClose }: { m: ModelReport; by: Models; onClose: () => void }) {

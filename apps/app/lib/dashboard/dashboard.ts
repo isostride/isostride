@@ -3,8 +3,7 @@ import { msg } from '@/lib/i18n';
 import type { IndexedRun, Series } from '@/lib/kernel';
 
 /**
- * The Dashboard (the runner's request of 22 Nov 2026: "dodaj jeszcze jedna sekcje na sama gore -
- * dashboard ... tam uzytkownik bedzie mogl zobaczyc najwazniejsze dla niego rzeczy"; requirement
+ * The Dashboard (a section at the very top where the runner sees what matters most to them; requirement
  * "Dashboard of the runner's tiles"): the tiles the runner chooses, in their order, kept in the data
  * folder (user/dashboard.json), and the figures of the tiles of running by week.
  */
@@ -12,7 +11,7 @@ import type { IndexedRun, Series } from '@/lib/kernel';
 /**
  * The kinds of tile; a run, a segment, an analysis and a model tile name the one it shows (ref); a
  * view of Performance (perf) names its tab and view ("load/form"), a chart of Compare (compare) the
- * analysis' query. A widget pinned from its card (the runner's "Pin na kazdej karcie-widgecie") shows
+ * analysis' query. A widget pinned from its card (every card that can be a widget has a Pin) shows
  * there as it does on its screen.
  */
 export type TileKind = 'week' | 'weekly' | 'last' | 'form' | 'run' | 'segment' | 'analysis' | 'model' | 'recent' | 'perf' | 'compare';
@@ -62,7 +61,7 @@ export const TILE_KINDS: { kind: TileKind; title: string; of?: 'run' | 'segment'
   { kind: 'perf', title: msg('A chart of Fitness'), of: 'perf' },
 ];
 
-/** The tiles of a dashboard the runner has not set (the runner's \"tak\" to them). */
+/** The tiles of a dashboard the runner has not set (the defaults the runner agreed to). */
 export const DEFAULT_TILES: Tile[] = (['week', 'form', 'last', 'weekly', 'recent'] as const).map((kind) => ({ id: kind, kind }));
 
 /** The tiles kept, or the defaults when none are; a tile of an unknown kind is left out. */
@@ -124,7 +123,7 @@ export function weekFigures(runs: Pick<IndexedRun, 'startTime' | 'distance' | 'd
 }
 
 /**
- * What this week's distance is read against (the runner's "widgety ... wygladaja biednie", 26 Nov 2026):
+ * What this week's distance is read against (the widgets looked bare with the figure alone):
  * last week's up to the same day of the week (a week half run against a whole one always reads behind),
  * and the mean of the four whole weeks before this one; null where there is none to compare with.
  */

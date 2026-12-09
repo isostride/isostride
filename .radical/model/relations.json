@@ -7,7 +7,7 @@
   },
   {
     "id": "002eeed6-f4da-4a26-ac55-3880d7af6dbb",
-    "quote": "czy te rzeczy w why sa hardcodowane?",
+    "quote": "The runner wants the thresholds behind the Why? checks of the Performance models not hardcoded but set in Settings.",
     "relationType": "derives",
     "sourceId": "1671bc8b-68a5-4128-89a5-690b8a0989a5",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -82,7 +82,7 @@
   },
   {
     "id": "024ad3ba-ac73-4966-88a3-a0407d47d28d",
-    "quote": "dodaj opisy do analiz .... sczegolnie jest to istotne w zapisanych analizach\"",
+    "quote": "The runner wants a description of each analysis, above all of the saved ones.",
     "relationType": "derives",
     "sourceId": "fe3fefd2-c524-4a8a-abc2-90a4bcff0240",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
@@ -95,7 +95,7 @@
   },
   {
     "id": "02a047ae-e5e9-47bc-81f7-c80db205df38",
-    "quote": "w wielu elementach apliakcji mozna cos edytowac, usuwac i dodawac ... upewnij sie ze wszedzie jest spojny mechanism pod wzgledem UI",
+    "quote": "The runner wants one consistent way to add, edit and delete things across the app.",
     "relationType": "derives",
     "sourceId": "ecf2e2e1-ad11-4e0b-8b48-7a2dc4edd702",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -151,14 +151,14 @@
   },
   {
     "id": "0539615a-eec1-46f6-ba3b-259d9fbc108c",
-    "quote": "szacowanie VO2max z tempa i tętna: opiera się na wzorach populacyjnych, a CS liczę z Twoich własnych najlepszych odcinków.\nmozesz to zrobic\nzrob je\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
+    "quote": "The runner asked for VO2max estimated from pace and heart rate on the Performance screen, beside the critical speed taken from their own best efforts.",
     "relationType": "derives",
     "sourceId": "2ee5b387-72f8-482a-95d0-9159fd6bb065",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "05918d0d-e12a-4cb8-9cd2-2e3eb92963c2",
-    "quote": "Zapis na kartę ma zawsze priorytet nad Bluetooth — żadna operacja BLE nie może przerwać nagrania.\nprzy przepełnieniu bufora BLE pakiety podglądu są odrzucane",
+    "quote": "Writing to the card always takes priority over Bluetooth — no BLE operation may interrupt a recording.\nwhen the BLE buffer overflows, the preview packets are dropped",
     "relationType": "derives",
     "sourceId": "1d7029a7-d422-429c-8116-b7d4166d05e2",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -231,7 +231,7 @@
   },
   {
     "id": "073d6213-ee6e-4c9f-8982-bfb5fda53f76",
-    "quote": "Auto + ręcznie (Recommended)",
+    "quote": "For comparing a workout with the previous one of the same lap layout, the runner chose the pair found automatically from the Run screen, with runs also addable by hand.",
     "relationType": "derives",
     "sourceId": "8fb79d8d-79eb-4aba-80b4-9d59d5d7bb0c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -245,7 +245,7 @@
   },
   {
     "id": "079612cf-5e6d-4f26-98ff-d442480faeeb",
-    "quote": "Dopasowanie tempa do tętna z Twoich biegów przyda się też poza szacunkami. Ekran Fitness może pokazać, jak ta zależność zmienia się w czasie\nmiesiąc po miesiącu. To dobra miara postępu tlenowego.\ntak ifdz dalej.. sprawdze za godzine",
+    "quote": "The runner wants the Fitness screen to show the pace held at a given heart rate month by month, as a measure of aerobic progress.",
     "relationType": "derives",
     "sourceId": "a37ea0fb-d539-4778-8100-8f141e5bf889",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -258,7 +258,7 @@
   },
   {
     "id": "07c8ce6b-9efc-46ee-bfce-9408f85457f5",
-    "quote": "doloz podstawowe sprawy dotyczace z przesukiwaniem kalendarza i wyszuiwaniem treningow",
+    "quote": "The runner wants the basics of browsing the calendar of runs and of searching for runs on the Runs screen.",
     "relationType": "derives",
     "sourceId": "5745b107-b2ee-4266-9c18-4e5286ed032c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -303,14 +303,14 @@
   },
   {
     "id": "0876bb51-316d-4330-b304-c7138da84e46",
-    "quote": "runs entirely in the browser\nThere is no server and no database, and the data never leaves the computer.\nlocally on their own computer",
+    "quote": "The app runs entirely in the browser on the runner's own computer, with no server and no database, so the data never leaves the computer.",
     "relationType": "derives",
     "sourceId": "505e6fba-5b0d-4595-8792-d8e0cf2751c0",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "089e0809-2d27-43fb-a825-a8f49168e540",
-    "quote": "ok przesun wybor metryk pod konkretne widoki ... w series .. tak jak teraz / w distribution na osie ... przycisk przy osi x i y z wyborami ... tak samo x-y\"\n  Q: What does the button at the distribution's Y axis choose? A: \"A second metric\". Q: Where do Over time's metric pills go? A: \"Above the charts in the view (Recommended)\".",
+    "quote": "The runner wants each view's metrics chosen at its axes: Over time's above its charts, the distribution's by a button at the x axis and at the y axis for a second metric, and the relation's the same.",
     "relationType": "derives",
     "sourceId": "62fbb21f-afe7-4bc8-a566-5a86a6480fed",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
@@ -330,7 +330,7 @@
   },
   {
     "id": "091a96f5-ddd1-48a5-b123-0aad4f6c861e",
-    "quote": "zmien tez naglowek Po co  - powinno byc dlaczego",
+    "quote": "The runner wants the Polish site's heading of the section on why IsoStride exists to ask plainly why, not what for.",
     "relationType": "derives",
     "sourceId": "94c0358a-e500-4a46-915b-1c5bc0b2dd38",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -420,7 +420,7 @@
   },
   {
     "id": "0aa230aa-7140-4f65-a70c-57efc4813cbe",
-    "quote": "nie ma problemu pod warunkiem ze wszystkie runy w bloku beda mialy tak samo ...... zaznacz to jako atrybut bloku",
+    "quote": "For a block whose efforts start early in the run, the runner accepts heart rate measured from a later minute of the block, provided every run of the block is treated the same way, kept as an attribute of the block.",
     "relationType": "derives",
     "sourceId": "a68e5272-8d6d-4b4e-b4c9-69e5daeeedbe",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -433,7 +433,7 @@
   },
   {
     "id": "0b375525-2052-4afa-be29-3f93a6ee4d16",
-    "quote": "nie mam opcji usuwania blokow",
+    "quote": "The runner wants to be able to delete blocks.",
     "relationType": "derives",
     "sourceId": "b719ad21-3e91-4ed0-bf3d-319783d781db",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -446,7 +446,7 @@
   },
   {
     "id": "0bb68255-f0b5-4a67-aea2-89fb440c034b",
-    "quote": "popracuj nad skala ... aby wyjkresy wyghladaly dobrze na jednym wykresie",
+    "quote": "The runner wants the scales of the run chart worked out so that several metrics read well together on one chart.",
     "relationType": "derives",
     "sourceId": "697a7cbb-6919-4961-a069-35f06b45d08d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -472,7 +472,7 @@
   },
   {
     "id": "0bea26e0-3369-4508-bd50-a28f85a5b4da",
-    "quote": "zapisuje surowe dane 833–1666 Hz na kartę\n833 Hz (domyślnie), 1666 Hz na stopach, 416 Hz na miednicy\nprosto z FIFO czujnika: akcelerometr, żyroskop, znacznik czasu, znaczniki własne",
+    "quote": "records raw data at 833–1666 Hz to the card\n833 Hz (default), 1666 Hz on the feet, 416 Hz on the pelvis\nstraight from the sensor's FIFO: accelerometer, gyroscope, timestamp, custom tags",
     "relationType": "derives",
     "sourceId": "7850d4b4-2b01-455b-8663-26f9f506bea9",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -485,14 +485,14 @@
   },
   {
     "id": "0c419fbc-6e9f-4ea0-bddb-361175dc50dc",
-    "quote": "czy ma sens w compare?\" (Even out to the same pace) — \"momemnet ... a czy teraz tego same nie przeanlaizuje przy pomocy efficiency?\" — \"ok ... znaznacz tez co to zonacza\"",
+    "quote": "The runner wants the evening out to the same pace kept in Compare, with what it means explained.",
     "relationType": "derives",
     "sourceId": "55f8995a-5776-49c9-a7cd-021da33a7793",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
   },
   {
     "id": "0c494a88-7619-4694-abc3-992af07e465b",
-    "quote": "zamien ikonke close na opdowiednie - odwrotna do fullscreen",
+    "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -505,7 +505,7 @@
   },
   {
     "id": "0c873aad-ed9b-4706-beb3-ca060f32900d",
-    "quote": "zaznaczony min, max i linie avg?",
+    "quote": "the min and max marked with an average line",
     "relationType": "derives",
     "sourceId": "5728343f-2b0f-43e8-8c7b-2709cf92e3d6",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -548,7 +548,7 @@
   },
   {
     "id": "0d241330-84b1-45ee-ae95-817c18a3cb69",
-    "quote": "A: Effort from a standing start: Like a time trial or test: the block starts from a stop (standing still or auto-pause just before it), not on the move. A block attribute 'start: standing / flying'; with 'standing', an instance must begin right after a stop, and every instance of the block starts the same way.",
+    "quote": "The runner wants blocks of efforts from a standing start, like a time trial or a test, with the start (standing or flying) as a block attribute that every instance of the block shares.",
     "relationType": "derives",
     "sourceId": "72290154-1cea-4ab3-87ce-510728d1f077",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -561,7 +561,7 @@
   },
   {
     "id": "0d396480-bb55-4386-b923-15d3ab433ba0",
-    "quote": "zoom myszka nie dziala",
+    "quote": "The runner needs the mouse wheel to zoom the run chart visibly, on any mouse.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -637,7 +637,7 @@
   },
   {
     "id": "0f848260-7113-4cc1-af65-b698f59a8aac",
-    "quote": "Nowe pole „tytuł” biegu: Dowolny tekst nadawany biegowi na ekranie Runs; kryterium = fragment tytułu (zawiera „coros test”).",
+    "quote": "Since COROS FIT files carry no workout name, the runner chose a new free-text title field of a run, given on the Runs screen, so that a block criterion can match a fragment of the title.",
     "relationType": "derives",
     "sourceId": "2f20802d-6d6a-4eac-9620-f016383fc5be",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -706,14 +706,14 @@
   },
   {
     "id": "10821af7-9912-44e4-88b0-c4574e08e093",
-    "quote": "czy w demo w settings .. jakies opcje nie powinny byc wyszarzone",
+    "quote": "In the demo the COROS integration must not work, and the Settings options that do not apply to the demo are greyed out.",
     "relationType": "derives",
     "sourceId": "feb88f6f-7f4a-4c10-8b16-3df1103b3e5a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "10a740ae-7ce4-48c1-a748-9e7d2b34f8b9",
-    "quote": "usun kalendarz z settings\nw modelu w settings jest ciagle tetno spoczynkowe i maksymalne ... to tez powinien byc pomiar\ninformacja ze dodaj do dziennika powinna byc lepiej wyswietlana nie tyko prosty tekst\nusun z setting modelu - to nie ma sensu",
+    "quote": "The runner wants the resting and maximum heart rate in Settings › Models to be measurements too.",
     "relationType": "derives",
     "sourceId": "84e60a9e-2172-4e84-81a2-9c85a500db0d",
     "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
@@ -726,7 +726,7 @@
   },
   {
     "id": "11115193-04fe-4d62-888d-f98cc3cfe4d0",
-    "quote": "dodaj wersjonowanie do aplikacji, w tym momencie to 0.1",
+    "quote": "The runner wants the app versioned, 0.1 for now, the version shown in Settings, in the data folder, in the site's footer and beside the logo in the sidebar.",
     "relationType": "derives",
     "sourceId": "2bdfee86-5b8d-4650-a0b1-f547bf6df2f4",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -745,7 +745,7 @@
   },
   {
     "id": "11e6db8e-641e-4028-9207-b4e933197111",
-    "quote": "usun przycisk whole run ...  ... zamknieci selelckji na dole wraca do calego treningu",
+    "quote": "The runner wants the Whole run button removed, closing the selection at the bottom bringing the run chart back to the whole run.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -764,7 +764,7 @@
   },
   {
     "id": "12103489-f5f1-4727-9317-081101f81ab8",
-    "quote": "1. Okres - filtrowanie biegow po dacie ... tak jaj jest teraz ... ale nie nazywaj to biegi 2. Schemat biegu - tutaj lapy itp 3. Segment - calybieg, czas lub dystans 4. dodaktowe warunki - tagi, buty it p\nW kroku 2 Schemat biegu\nPiąty krok „Nazwa i zapis”",
+    "quote": "The runner laid out the segment editor's steps: Period (the runs filtered by date), Run layout (the laps, where the reps are chosen), Segment (the whole run, a time or a distance), Further conditions (tags, shoes and the like), and a fifth step Name and save.",
     "relationType": "derives",
     "sourceId": "400ec5b1-5434-4245-b147-aa3648c52c95",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -828,14 +828,14 @@
   },
   {
     "id": "12eeb9db-9fa6-4781-b395-aae96894f22d",
-    "quote": "chcialbym wizard ... ktory bedzie dostepny z poziomu settings oraz tez bedzie uruchamial sie na pocatku",
+    "quote": "The runner wants a setup wizard, opened from Settings and run at the start, covering the settings, the choice of the load model and the import of the folder.",
     "relationType": "derives",
     "sourceId": "22398764-dd5b-45b9-9d1e-db0474ec13dc",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "1311b618-c327-4eb3-b284-1994f58eb3e2",
-    "quote": "dodaj back/forward buttons",
+    "quote": "The runner wants Back and Forward buttons in the app.",
     "relationType": "derives",
     "sourceId": "50f43965-aa7d-4a46-b639-0ce52c2bfa4d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -854,7 +854,7 @@
   },
   {
     "id": "13c6ead7-24ff-44db-9b97-7a5f840b73f4",
-    "quote": "jesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nBieg + trail (Rekomendowane)\nUtrata niezapisanych zmian\nTempo przy danym tętnie z Twoich biegów.\nkliknalem nowy trening ... nie mam jak go usunac\ntreningi - tworzenie i zadzadzane ... przenies do settings ....",
+    "quote": "with everything COROS Training Hub offers for planning",
     "relationType": "derives",
     "sourceId": "a62f3fbb-b422-4207-ad91-2126d0cc888f",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -967,21 +967,21 @@
   },
   {
     "id": "156ec22f-f51a-4f02-ac57-a7bd5851b7d0",
-    "quote": "zaplanowany trening dopasowuje się do biegu po układzie okrążeń",
+    "quote": "a planned workout matched to the run by the layout of its laps",
     "relationType": "derives",
     "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "16114dbf-6d28-4b70-b2bd-c0413fd47d38",
-    "quote": "1. zamien trend na analysis , 2. w analysis chce miec mozliwosc dodania bloku lub blokow, biegu i biegow .. 3. w analysis porownuje dane ... na tych samych wykresach",
+    "quote": "The runner wants the Trend screen replaced by an Analysis screen where one or several blocks and runs are added and compared on the same charts.",
     "relationType": "derives",
     "sourceId": "f6e6082a-1b7a-49e5-8f92-3bca3c726419",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "162a7980-52aa-4464-8df6-c78590d2851e",
-    "quote": "Gdzie mają być dostępne nowe metryki?\n(użytkownik) Wszędzie\nczy gdy metryk bedzie mniej lub wiecej w plikach to aplikacja sie dostosuje ?",
+    "quote": "The runner wants every metric the files hold offered everywhere in the app, the app adapting when the files hold fewer or more metrics.",
     "relationType": "derives",
     "sourceId": "d02fd861-20a1-4567-98d7-a603d612429d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1006,7 +1006,7 @@
   },
   {
     "id": "16bd8283-f18f-4eed-ad94-c0596c3cef67",
-    "quote": "By hand, release notes (Recommended): You decide when it is 0.2: one command bumps package.json, adds a CHANGELOG entry and a git tag v0.2 on merge",
+    "quote": "The runner chose to raise the version by hand: one command sets the version in package.json, adds a changelog entry and tags the release on merge.",
     "relationType": "derives",
     "sourceId": "f266c9f7-6a1e-4cb1-85d6-66de049e38e4",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1025,7 +1025,7 @@
   },
   {
     "id": "16f2b729-9698-4167-a59c-0a7a820e28b4",
-    "quote": "czy trening to nie jest rodzaj segmentu? .. zastanawiam sie nad ujednoliceniem\nw bibliotece przycisk „Porównaj wykonania” tworzy segment z odcinków wszystkich biegów zrobionych tym treningiem",
+    "quote": "The runner wants a button in the library that compares every run done with a workout, rep by rep.",
     "relationType": "derives",
     "sourceId": "8cf1c005-f4b2-4f81-bb4c-c03e064266fd",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -1038,7 +1038,7 @@
   },
   {
     "id": "1747d64a-c34c-49ff-9af2-76d0d06b0b91",
-    "quote": "teraz isostride to nie tylko platforma analiztyczne ... troche jest z dziennika ... przegladnij strony itp i zaktualizj ... dalej nacisk jest na analityke ale log tez jest\na screenshoty ? staret sa ... teksty po porlsku i aneiglsku na stronie wygladaja sztucznie ...\nza duzo tekstu mam na mysli tekst na stronie nad przyciskiem demo",
+    "quote": "The runner wants the site to say that IsoStride is for analysis first with a training log beside it, with fresh screenshots, natural texts in both languages and less text above the demo button.",
     "relationType": "derives",
     "sourceId": "46457428-4cce-44d6-9d89-b95f84507ac3",
     "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
@@ -1107,7 +1107,7 @@
   },
   {
     "id": "18679f4a-307d-4c6c-b819-b787660ed02d",
-    "quote": "zoom powinien automatycznie zwiekszac i zmniejszac okno na dole podgladu",
+    "quote": "The runner wants every zoom of the run chart to grow or shrink the window of the overview strip under it.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1194,7 +1194,7 @@
   },
   {
     "id": "19b75d70-9723-461b-8bef-4d002095ef29",
-    "quote": "wyszukiwanie i łączenie do 5 modułów, przypisanie ról, status i bateria, START/STOP wszystkich naraz, konfiguracja\nBLE: status, bateria, START/STOP, konfiguracja, IDENTIFY; aplikacja: lista modułów\nmruganie diodą przez 5 s",
+    "quote": "scanning for and connecting up to 5 modules, assigning roles, status and battery, START/STOP of all at once, configuration\nBLE: status, battery, START/STOP, configuration, IDENTIFY; app: module list\nblink the LED for 5 s",
     "relationType": "derives",
     "sourceId": "4a505b0a-85aa-48d7-88dc-748a60da8680",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -1219,7 +1219,7 @@
   },
   {
     "id": "1a035a07-5b1e-4f8f-8ed0-759a14abc8c6",
-    "quote": "GPS tracks → RouteSegment\nreference track every 10 m, length, number of runs",
+    "quote": "Route segments are derived from the runs' GPS tracks, each with a reference track sampled every 10 m, its length and the number of runs that pass it.",
     "relationType": "derives",
     "sourceId": "3a807173-78c6-4e65-a07c-6d1aed8a072b",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1257,7 +1257,7 @@
   },
   {
     "id": "1abbe02b-f6f6-4938-8c6d-ceef14accdc7",
-    "quote": "zrob kolejna iteracja UI .. ma byc super nowoczeny zgodny z trendami",
+    "quote": "The runner wants the interface very modern, in line with current design trends.",
     "relationType": "derives",
     "sourceId": "ddd52515-b84d-4d59-bcff-b68b736430e6",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1282,7 +1282,7 @@
   },
   {
     "id": "1b783d74-f42d-4ef2-a40f-4593165363de",
-    "quote": "zoom sekcji powinien robic zoom na mapie",
+    "quote": "The runner wants zooming into a section of the run chart to zoom the route map to it as well.",
     "relationType": "derives",
     "sourceId": "18a5c677-7eb9-4ef2-8d2b-57004eba40d6",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1320,7 +1320,7 @@
   },
   {
     "id": "1c500aa3-3dc4-4307-b21d-8f107220bd43",
-    "quote": "upenij sie ze ten kresator ma sens\nno sie kupy nie trzyma",
+    "quote": "The runner wants the segment editor to make sense as a real step-by-step wizard, its step tiles laid out vertically so they do not shift as options change, and without the number of laps in a run as a condition.",
     "relationType": "derives",
     "sourceId": "400ec5b1-5434-4245-b147-aa3648c52c95",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1389,7 +1389,7 @@
   },
   {
     "id": "1e7d53f4-0c5d-4124-8878-ead28b14e41b",
-    "quote": "strone tez zaktulizowales?",
+    "quote": "The runner wants the site updated to show the planner and the workouts.",
     "relationType": "derives",
     "sourceId": "46457428-4cce-44d6-9d89-b95f84507ac3",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -1547,7 +1547,7 @@
   },
   {
     "id": "216e86b4-fb26-4574-aa2b-29d269da842d",
-    "quote": "w settingsach chce podawac zakresy",
+    "quote": "with the ranges given in Settings",
     "relationType": "derives",
     "sourceId": "35cf3a74-f6aa-4e4e-9d29-09e491acb525",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1586,7 +1586,7 @@
   },
   {
     "id": "221248e3-75af-41de-acf8-14be2a1e9d14",
-    "quote": "START/STOP wszystkich naraz\naplikacja widzi 3 moduły, uruchamia i zatrzymuje nagrywanie wszystkich naraz",
+    "quote": "START/STOP of all at once\nthe app sees 3 modules and starts and stops recording on all of them at once",
     "relationType": "derives",
     "sourceId": "b149d04a-9be2-487c-95aa-1332e0dfc26f",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -1656,7 +1656,7 @@
   },
   {
     "id": "236d7919-105a-4c8e-9668-a2dd891ab0ee",
-    "quote": "Pomiń i pokaż błąd (Recommended): plik zostaje pominięty, import reszty trwa dalej, a na ekranie Runs widnieje plik z błędem i powodem; przy następnym imporcie jest próbowany ponownie.",
+    "quote": "When a FIT file cannot be imported, the runner wants it skipped while the import of the other files goes on, shown on the Runs screen with the reason, and tried again on the next import.",
     "relationType": "derives",
     "sourceId": "e2655705-21da-4c0c-a826-88ae821ed3dd",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1699,7 +1699,7 @@
   },
   {
     "id": "23d3af5d-adb3-49da-828b-00028436d25e",
-    "quote": "F5. Run tags: workout type, technique cue, note.\ntag dictionary\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "F5. Run tags: workout type, technique cue, note.\ntag dictionary\nThe runner asked for a review of the whole app, its models and beyond, and had every fault found fixed in turn from the first, among them how a FIT file of several sports is read, how gear added quickly one after another is saved, and how a lap of a distance that takes a whole half-minute is read in a lap pattern.",
     "relationType": "derives",
     "sourceId": "24464add-dd72-490e-a272-9d7b5b2c72bc",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1748,7 +1748,7 @@
   },
   {
     "id": "24f43ca3-913d-4807-84ce-4bd2afe21e27",
-    "quote": "zaplanowany trening dopasowuje się do biegu po układzie okrążeń. Na ekranie biegu okrążenia dostają nazwy kroków („odcinek 3/6”, „przerwa”), a obok tempa i tętna widać, czy trafiłeś w zadaną intensywność",
+    "quote": "The runner wants a planned workout matched to the run by the layout of its laps, the laps named by the workout's steps on the Run screen and marked by whether they held the intensity asked.",
     "relationType": "derives",
     "sourceId": "9cd29d13-b5dd-4c4a-907a-32bae0cfd3c2",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -1797,7 +1797,7 @@
   },
   {
     "id": "262493dd-7f29-49dc-9c37-0ddf70e6f207",
-    "quote": "ok aggreated by bedzie rozne dla typu wykresu ... w distirbtion ... chodzi o to jakie beda przedzaly czasu w series ... each effort or month t..\"\n  Q: Does the aggregation replace the values of a distribution? A: \"Nie, wartość w histogramie\". Q: Periods? A: \"Okresy w każdej serii\".\n- \"nie zastepuje wartosci ... ale rozdzielczoc histogramu ....\", \"domyslna rozdzieclzosc jako auto musi brac pod uwage metryke ..... i jej zakres ... mozesz to wziac ze stref\", \"gesciej prossze ..\", \"tetbno co 1 uderzenie, moc co 1 wat\"",
+    "quote": "In the distribution, the resolution sets the histogram's bins without replacing the values, its Auto suited to the metric and its range as its zones show, finer, such as one beat of heart rate and one watt of power, and set in Settings.",
     "relationType": "derives",
     "sourceId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
@@ -1829,7 +1829,7 @@
   },
   {
     "id": "26a75372-4d74-4bb6-bf4e-b9cbf8815a25",
-    "quote": "punktu nie pokrywaja sie z wykresem",
+    "quote": "The runner wants the min and max points marked on the run chart to lie on its line.",
     "relationType": "derives",
     "sourceId": "5728343f-2b0f-43e8-8c7b-2709cf92e3d6",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1842,28 +1842,28 @@
   },
   {
     "id": "26d8bff7-06a2-4ae8-b133-fbe4249df414",
-    "quote": "podoba mi sie opcja wykresu full screen i obracania go na telefonie .. che aby kazdy mial taka opcje",
+    "quote": "The runner wants every chart in the app to offer what the run chart does, being shown on the whole screen and turned on its side on a phone, every expanded chart filling the whole screen, on a desktop too.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "26f95148-e23e-486f-a17a-855ad887fda9",
-    "quote": "F4. Gear register with date ranges.\nname, type (shoes, heart rate sensor), date range of use\nAdd gear, change a date range\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner asked for a review of the whole app, its models and beyond, and had every fault found fixed in turn from the first, among them how a FIT file of several sports is read, how gear added quickly one after another is saved, and how a lap of a distance that takes a whole half-minute is read in a lap pattern.",
     "relationType": "derives",
     "sourceId": "f69a0da2-2a43-471f-9863-97268ea75c06",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "2715f295-6e87-4dd4-b307-6338aa799fea",
-    "quote": "jesli chodzi o metrykiu to chcialbym kolorowac rozne zakresy",
+    "quote": "The runner wants to colour the different ranges of a metric on the run chart",
     "relationType": "derives",
     "sourceId": "963972a3-59ff-4349-a241-9243356b180c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "27906284-6f66-43cd-adec-e9374ae7a607",
-    "quote": "a/b comparison to nie przypadkiem czesc analytics?\ntak doloz",
+    "quote": "The runner sees the A/B comparison as part of Analysis and wants it added there.",
     "relationType": "derives",
     "sourceId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1876,14 +1876,14 @@
   },
   {
     "id": "27d48227-2010-414b-8e7f-0d42b9fc3583",
-    "quote": "dodaktowo te grupy przyciskow zlewaja sie z iiny mi: i to nie tylko w wersji mobile",
+    "quote": "On the Run screen the groups of action buttons must stand apart from the other chips, on a phone and on a wide screen alike.",
     "relationType": "derives",
     "sourceId": "7e83c633-b73d-4767-851c-0433b02ef9d0",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "28297808-afb3-4ac6-84af-b9a5d1f6b013",
-    "quote": "aplikacja bedzie wystawiona jako app.strideprism.com a strona na strideprism.com\nchce aby ci/cd dzialal stabilnie ... jesli check przechodzi na branchu to pwinien przechodzic na merge do main\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner wants the app served at app.isostride.com and a static site at isostride.com, and a stable CI/CD in which a check that passes on a branch also passes on its merge to master.",
     "relationType": "derives",
     "sourceId": "4f0f6f76-68be-40ad-aa24-033e76d0db05",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -1923,7 +1923,7 @@
   },
   {
     "id": "28c8423f-cd78-459c-8ece-34cf86cbf23e",
-    "quote": "jesli nie dryft tetna to znacz jakis dobry sposob aby oceniac trening interwalowy?\"\n- \"jakie ostrzezenie dla biegow interwaloch?\" — Q: grey the HR drift of an uneven stretch out with why? A: \"ok wariant",
+    "quote": "The runner wants a fair way to judge an interval run, since the heart rate drift does not suit one, and chose the drift of an uneven stretch greyed out with why.",
     "relationType": "derives",
     "sourceId": "7ea29ed1-8e85-4bfd-b5e9-b7a97f80fdd6",
     "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
@@ -1978,7 +1978,7 @@
   },
   {
     "id": "2add62b1-923d-4628-a76e-453ae177d153",
-    "quote": "usun tez + - i ... scroll myszki powinno robic zoom w aktualnym punkcie wybranym na diagramie",
+    "quote": "The runner wants the plus and minus zoom buttons removed and the mouse wheel to zoom the run chart around the point under the pointer.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2021,7 +2021,7 @@
   },
   {
     "id": "2b8838bf-7375-4351-9a25-e822eeea0d9a",
-    "quote": "fragment trasy na mapie powinien byc pokazywany w calosci na pelnym ekranie wykresu",
+    "quote": "The runner wants the stretch of the route seen on the map shown whole across the full width of the run chart.",
     "relationType": "derives",
     "sourceId": "2a71cd65-f7bf-43c0-ad49-7b8a514047f3",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2090,7 +2090,7 @@
   },
   {
     "id": "2c8b6e95-716a-42d9-8dc2-7a2fe2be4a38",
-    "quote": "wstecz z karty biegu powinien mnie wracac do poprzedniejgo ekranu a nie zawsze do kalendarza",
+    "quote": "The runner wants Back from the Run screen to return to the previous screen, not always to the calendar.",
     "relationType": "derives",
     "sourceId": "ce948ace-bcae-4bc0-843b-68941b12e0c3",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2116,7 +2116,7 @@
   },
   {
     "id": "2cbb4db0-bc2b-4d65-ad33-1a08d9a0414a",
-    "quote": "licz srednia z wykresu",
+    "quote": "The average pace of a selection is computed from the chart, as its mean, so it can never lie off the line drawn.",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2135,7 +2135,7 @@
   },
   {
     "id": "2d0188a6-bc74-4873-8925-e555ef6cf253",
-    "quote": "jak cos zaimprotujesz to chcialbym wiedziec co coztsalo dodnane ... albo znaczek new ... albo w notify",
+    "quote": "The runner wants to know what an import added, by a New mark on the runs or in a notification, and chose a run marked New until it is opened, for 7 days at most.",
     "relationType": "derives",
     "sourceId": "54829c19-12cb-49a0-bc4e-f0d306131dfe",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2172,7 +2172,7 @@
   },
   {
     "id": "2dc27a5b-84ef-4f02-94e5-94c674b1ff0a",
-    "quote": "treningi wynies na menu boczne",
+    "quote": "The runner wants Workouts as a screen of the side menu",
     "relationType": "derives",
     "sourceId": "ca5872d9-75d4-48c7-a7c7-33c2f1e74e8d",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -2247,14 +2247,14 @@
   },
   {
     "id": "2f7323e4-5ca0-4df9-b2a3-9ecccb37d75e",
-    "quote": "przycisk save jest zawsze .. powinien sie pojawic gdy cos jest zmienione ale nie zapisane",
+    "quote": "The runner wants a Save button in Settings shown only when something is changed and not saved.",
     "relationType": "derives",
     "sourceId": "8c0a0d30-4eae-411d-bd58-74d5cc17059c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "2f782396-c231-4626-a43f-024cab73eed6",
-    "quote": "wysmysl cos innego ... jakies 2 pionowe kreski i w srodku cos ? tak jak w obrobce video",
+    "quote": "On the run chart, Clear selection becomes an icon of two vertical handles with something between them, as in video editing, wide enough to see, at the top right corner on the line of the metrics, left of the full-screen icon.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2287,7 +2287,7 @@
   },
   {
     "id": "30b808a0-9b54-414e-859d-24f243423a28",
-    "quote": "wydaje mi sie fajnie by bylo miec ok 2 lata danych",
+    "quote": "The demo's runner is coherent on every screen: about two years of sensible data built around a critical pace of about 3:15 /km, so that the performance models read as reliable rather than rough.",
     "relationType": "derives",
     "sourceId": "2a806f79-6dc3-47f8-a33b-88c625f9e044",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2312,7 +2312,7 @@
   },
   {
     "id": "31c907ff-6d71-4edc-8844-8b982d316eb1",
-    "quote": "ok przeprojektuj analysis ... powinien miec osobne sekcje .... jako zakladki ... power/pace distribution to 1 zakladka",
+    "quote": "The runner wants Analysis redesigned with its sections as separate tabs, the pace and power distribution being one tab.",
     "relationType": "derives",
     "sourceId": "62fbb21f-afe7-4bc8-a566-5a86a6480fed",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2331,7 +2331,7 @@
   },
   {
     "id": "31ea0720-65c3-4a78-b284-3556784f459c",
-    "quote": "czy inne metryki tez sa zalezne ? dlugosc kroku ?",
+    "quote": "The runner wants every metric that depends on the foot pod's speed, such as the step length, corrected with it.",
     "relationType": "derives",
     "sourceId": "2ee3504e-ad1a-42f2-98f9-985b99467d46",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -2350,14 +2350,14 @@
   },
   {
     "id": "321b7780-be89-45b5-980f-2ff15f1d7026",
-    "quote": "musi byc to powiazane ze sprzetem",
+    "quote": "its calibration tied to that gear",
     "relationType": "derives",
     "sourceId": "1816d998-5225-4744-b25c-3d99e28a52d0",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "321c5d5c-162d-4144-99dd-139150f72a07",
-    "quote": "chce miec wlasny w aplkacji",
+    "quote": "The runner wants confirmations, such as of a delete, in the app's own dialog instead of the browser's built-in popup.",
     "relationType": "derives",
     "sourceId": "652fa653-b7a0-4849-a7d8-2c79eec3c3d9",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2384,7 +2384,7 @@
   },
   {
     "id": "339a0d20-1258-4789-8be1-d300613f230e",
-    "quote": "gdzie najlepiej dac mozliwosc wglodu jak dane typu waga itp sie zmienialy w czasie?\nok daj w performance jako pomiary\njesli chdozi o progi ... to wysweitkl ale zaznacz ze jest zmierzone albo wydedukowane z modelu ... np lactate threshold\nok ale nazwa pomiary jest mylaca terz jak to nazwac?\nfizjologia  jest ok",
+    "quote": "The runner wants to see how values such as the body weight changed over time, in a tab of the Performance screen.",
     "relationType": "derives",
     "sourceId": "3cdc4ca5-0120-45fe-a400-25308f120395",
     "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
@@ -2397,7 +2397,7 @@
   },
   {
     "id": "33b740a4-4cd9-44cc-ac36-9db66886a655",
-    "quote": "dekoder do CSV\nDekoder czyta obie wersje.\nplik dekoduje się, moduł leżący płasko pokazuje ok. 1 g na osi Z",
+    "quote": "a decoder to CSV\nThe decoder reads both versions.\nthe file decodes, and a module lying flat shows about 1 g on the Z axis",
     "relationType": "derives",
     "sourceId": "2321a720-e8a5-4e98-b1f7-b27d7518efaa",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -2530,7 +2530,7 @@
   },
   {
     "id": "36ea114c-8971-42cd-afe8-05f28a0d8d0d",
-    "quote": "dodaktowo ... nazwij expand",
+    "quote": "On a phone the runner wants the run chart shown full screen and turned on its side, opened by an Expand button at the right, in the chart's corner rather than over the map, the same as the map's.",
     "relationType": "derives",
     "sourceId": "24eaa0d4-dbf7-4b7c-8229-ad197ea5829e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2543,7 +2543,7 @@
   },
   {
     "id": "3725d08d-6057-49df-a157-8f7f3590678d",
-    "quote": "nie pisz nic o fikcyjnym biegaczu",
+    "quote": "The runner wants the site's text about its screenshots to say nothing about a made-up runner.",
     "relationType": "derives",
     "sourceId": "94c0358a-e500-4a46-915b-1c5bc0b2dd38",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2562,7 +2562,7 @@
   },
   {
     "id": "37612b3d-a63e-4cee-bfbd-7f0cd2a76e22",
-    "quote": "roznica jest tylko taka ... czy to ma byc czas czy dystans ... czemu komplikujesz",
+    "quote": "The runner wants one kind of best effort in the segment editor, by time or by distance, with no separate steady effort.",
     "relationType": "derives",
     "sourceId": "400ec5b1-5434-4245-b147-aa3648c52c95",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2581,7 +2581,7 @@
   },
   {
     "id": "37cd9b7f-8a16-4c44-8075-2d29c0ea6010",
-    "quote": "da się zrobić „Zapisz jako trening”",
+    "quote": "The runner wants a run of intervals saved as a workout.",
     "relationType": "derives",
     "sourceId": "05a4c6c0-5bc9-4171-a2e6-fec0c4134b30",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -2628,7 +2628,7 @@
   },
   {
     "id": "388e91f1-0b89-4a2e-8002-cd2926d09e8b",
-    "quote": "przycisk chart w runs ... czy ma sens jeszce ?",
+    "quote": "The runner questioned the Chart button on the Run screen and chose to drop it, the efforts of their segments in the run shown as chips under the chart.",
     "relationType": "derives",
     "sourceId": "81ad7b9e-17ca-4f1c-9679-239bec871155",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2685,7 +2685,7 @@
   },
   {
     "id": "3955dc85-6a08-4812-ad27-6feb3663f5e2",
-    "quote": "czy aplikacja zadziala z inymi zegarkami ? garmin itp ?\nW tym samym PR\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner wants the app to work with watches other than COROS, such as Garmin, whose Smart recording stores samples less often than every second, fixed in the same change.",
     "relationType": "derives",
     "sourceId": "d61eb6c6-1894-4c74-a00d-1d90d91e302d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2699,14 +2699,14 @@
   },
   {
     "id": "39a7ee47-bf7d-4cb8-91e0-adfcde03eb5f",
-    "quote": "lepiej ... niech bedzie troche szersza",
+    "quote": "On the run chart, Clear selection becomes an icon of two vertical handles with something between them, as in video editing, wide enough to see, at the top right corner on the line of the metrics, left of the full-screen icon.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "39c76a8c-8eb9-4d30-868f-ea8754d6b07d",
-    "quote": "treningi wynies na menu boczne ... w kolejnosci plan -> treningi -> segmemntyu",
+    "quote": "The runner wants Workouts as a screen of the side menu, in the order Plan, Workouts, Segments.",
     "relationType": "derives",
     "sourceId": "a62f3fbb-b422-4207-ad91-2126d0cc888f",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -2773,7 +2773,7 @@
   },
   {
     "id": "3c8844ff-bf74-40c0-a3a7-bd429d225616",
-    "quote": "chce inny uklad metryk wiersz to metryka a nie kolumna",
+    "quote": "The runner wants the statistics table of a selection laid out with one row per metric instead of one column per metric.",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2840,21 +2840,21 @@
   },
   {
     "id": "3da07c05-e820-4b4c-a698-d535815c61d9",
-    "quote": "chce opcji tworzenia wlasnych blokow .... poprzez kryteria i real time filtrowanie\nkombinacje powyzszych\nDo wyboru w bloku: Przełącznik w definicji: cały bieg albo lap; kryteria te same.\nTagi i sprzęt (typ treningu, wskazówka techniczna, buty, czujnik HR), Dystans, tempo, czas (zakresy od–do), Daty i zegarek (zakres dat, urządzenie), Tętno i laps (średnie HR od–do, liczba lapów od–do).\nwybieram dane - cyzli tworze np bloki\nsystem wybiera mi wszystkie segmenty i je uzywa\nchce miec mozliwosc wyboru sposobu agregowania danych ... i rodzaju metryki , avg, min, max , mediana",
+    "quote": "The runner wants to create their own blocks from criteria combined together and filtered in real time (title, tags and gear, ranges of distance, pace and time, dates and watch, heart rate and laps), each block saying whether its instance is the whole run or a lap.",
     "relationType": "derives",
     "sourceId": "fbf51618-db00-4dd1-aec6-aa5cb4d17b84",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "3dbb5b04-c134-40a2-b67a-1acefccbc3d7",
-    "quote": "wspierane tylko Chrome, Edge i Opera\nworks in Chrome, Edge and Opera",
+    "quote": "The runner chose to support only Chrome, Edge and Opera, the browsers that can open a folder, with a not-supported message in any other browser.",
     "relationType": "derives",
     "sourceId": "368d77bf-f7ca-4698-8943-e0f8518b648a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "3dde972f-39c4-4062-b565-f88bf51a94fa",
-    "quote": "w settings chce zakladke screens .... i w niej kategoria run w ktorej bede mogl configurowac co ma byc wyswietlane",
+    "quote": "In Settings the runner wants a Screens tab with a Run category to configure which statistics the Run screen shows.",
     "relationType": "derives",
     "sourceId": "08dca63c-e46f-40a1-bcd7-2a1716ad5ea8",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2885,7 +2885,7 @@
   },
   {
     "id": "3ee8dd7b-4605-4090-a3e6-37342a0a6653",
-    "quote": "Chromium + komunikat: wspierane tylko Chrome, Edge i Opera; w innych przeglądarkach aplikacja pokazuje komunikat o braku wsparcia i nie startuje.\nworks in Chrome, Edge and Opera. Firefox and Safari do not support it",
+    "quote": "The runner chose to support only Chromium browsers (Chrome, Edge and Opera) and, in any other browser, to show a clear message that the browser is not supported instead of starting the application.",
     "relationType": "derives",
     "sourceId": "063a771e-2d84-49e2-8c92-d15fc52a2bce",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2898,7 +2898,7 @@
   },
   {
     "id": "3f624805-932d-4058-a189-ec405807ea02",
-    "quote": "Ruch zawsze zaczyna nagrywanie\npróg ruchu 0,3 g\nruch lub USB → restart",
+    "quote": "Motion always starts recording\nmotion threshold 0.3 g\nmotion or USB → restart",
     "relationType": "derives",
     "sourceId": "bcd1d073-771f-4016-b976-35603bf04623",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -2935,7 +2935,7 @@
   },
   {
     "id": "4053adc4-a928-4006-991e-7dc0a480607b",
-    "quote": "chce tez polskiej wersji jezykowej glownej strony",
+    "quote": "The runner wants a Polish version of the site's home page as well, written naturally rather than translated line by line.",
     "relationType": "derives",
     "sourceId": "3c2bf7b7-2a97-4c4a-bbb5-ac02a23c0800",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -2966,7 +2966,7 @@
   },
   {
     "id": "40fcd4e4-8571-4159-82dc-eb15043d98c1",
-    "quote": "Komendy Control Point (1 bajt kodu + parametry, little-endian; odpowiedź przez indicate: kod + status)\nmruganie diodą przez 5 s\nBLE: status, bateria, START/STOP, konfiguracja, IDENTIFY",
+    "quote": "Control Point commands (1-byte code + parameters, little-endian; response via indicate: code + status)\nblink the LED for 5 s\nBLE: status, battery, START/STOP, configuration, IDENTIFY",
     "relationType": "derives",
     "sourceId": "b30c512f-aa5c-473f-8c19-a7e20878b55e",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -2979,7 +2979,7 @@
   },
   {
     "id": "412dbba6-5319-454e-b88e-3b1d9b62c0aa",
-    "quote": "a cala kategoria peformance tez jest mylajac ... moze wszystkie zmienic na fizjology a ta zakladke dac jako metrics?\nFitness\" / „Kondycja",
+    "quote": "The runner chose to rename the Performance screen Fitness.",
     "relationType": "derives",
     "sourceId": "eb1f0fcc-9d2d-4c0b-9bba-b2e5974ed29c",
     "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
@@ -3010,7 +3010,7 @@
   },
   {
     "id": "427272ea-da09-4db4-886f-1eac72893938",
-    "quote": "daj mozliwosc wyboru lap-a jako selekcji",
+    "quote": "The runner wants to choose a lap as the selection on the run chart.",
     "relationType": "derives",
     "sourceId": "ae051ad4-bb7e-4998-b355-5cae616ceadd",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3037,7 +3037,7 @@
   },
   {
     "id": "42ebb095-c118-4fc2-add8-5fc92268683c",
-    "quote": "otwieram wczorajszy bieg, zaznaczam fragment i klikam przycisk... mam podglad innych segmentow w innych biegach z ktorymi moge porownac",
+    "quote": "The runner wants to select part of a run, press one button and see similar segments of other runs to compare it with, on the same route or on another route of the same profile.",
     "relationType": "derives",
     "sourceId": "81c6cd6b-1573-4ed9-b51b-20dbc36e51f3",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3074,7 +3074,7 @@
   },
   {
     "id": "43e589d7-9f9e-4fbc-82bb-1d02e4fdd207",
-    "quote": "dodaj mi mozliwosc dokladania nowych typow tagow ... teraz mam 2 hardcoded",
+    "quote": "The runner wants to add new kinds of tag beyond the two built in, each giving a run one value and working everywhere the built-in ones do, the built-in ones kept and renamable.",
     "relationType": "derives",
     "sourceId": "af4fb3d6-09ec-4153-a464-01320389286b",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3089,21 +3089,21 @@
   },
   {
     "id": "44013a45-41a0-4b6e-836f-1bdb6072479a",
-    "quote": "zmien ta ikone na odpowiadajaca reszcie ... zobacz ikone pina do dashboardu",
+    "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "441d6fee-b399-4dab-a9af-73ad70939ed9",
-    "quote": "popraw pozycje przycksu full screen",
+    "quote": "On a phone the runner wants the run chart shown full screen and turned on its side, opened by an Expand button at the right, in the chart's corner rather than over the map, the same as the map's.",
     "relationType": "derives",
     "sourceId": "24eaa0d4-dbf7-4b7c-8229-ad197ea5829e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "44455dc4-3444-4d75-86e5-a844a3c9c514",
-    "quote": "dodatkwo ... wydziel model performance do osobnego tabu czyli: runs, analytics,performance,settings\nczyli form na zewnatrz analytics",
+    "quote": "The runner wants the performance models on a screen of their own in the main navigation (Runs, Analysis, Performance, Settings), with the form chart taken out of Analysis.",
     "relationType": "derives",
     "sourceId": "eb1f0fcc-9d2d-4c0b-9bba-b2e5974ed29c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3118,7 +3118,7 @@
   },
   {
     "id": "446a8e95-6830-49e9-afe9-aecd256160e0",
-    "quote": "oczywiscie nie chozdi o to aby ukrywac ze nie jest to realny zawodnik",
+    "quote": "The demo does not hide that its runner is not real, and calls it a sample runner rather than a made-up one.",
     "relationType": "derives",
     "sourceId": "9e88f507-f91c-45b5-a28e-3c0022213bef",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3131,7 +3131,7 @@
   },
   {
     "id": "4487b6fc-53dd-4270-bd1f-0627dc71cac6",
-    "quote": "Tak, za językiem (Recommended)",
+    "quote": "The runner chose that numbers and dates follow the language in use.",
     "relationType": "derives",
     "sourceId": "fd4d31ab-6d98-4756-914f-954876020b2c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3168,7 +3168,7 @@
   },
   {
     "id": "45d74238-8df5-474b-93ed-7eb5a413fc89",
-    "quote": "≤15 min całość",
+    "quote": "recomputing everything within 15 min in total",
     "relationType": "derives",
     "sourceId": "1230372e-f376-4ce4-93b5-2dc594e9a7b2",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3239,7 +3239,7 @@
   },
   {
     "id": "46d0dbeb-ff62-4c1a-862f-0fd9cc695271",
-    "quote": "A/B verdict. “Change” when the uncertainty interval of the difference excludes zero and the difference exceeds the noise threshold. Otherwise “no detectable change”.\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "A/B verdict. “Change” when the uncertainty interval of the difference excludes zero and the difference exceeds the noise threshold. Otherwise “no detectable change”.\nThe runner asked for a review of the whole app, its models and beyond, and had every fault found fixed in turn from the first, among them how a FIT file of several sports is read, how gear added quickly one after another is saved, and how a lap of a distance that takes a whole half-minute is read in a lap pattern.",
     "relationType": "derives",
     "sourceId": "a07463a7-0792-4e04-89c9-288eaaa8cd70",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3276,7 +3276,7 @@
   },
   {
     "id": "47e63fcc-ebd5-4ae9-b464-bedeb8870f23",
-    "quote": "ok nie zawsze wykres sie rozszerza do pelnego ekranu",
+    "quote": "The runner wants every chart in the app to offer what the run chart does, being shown on the whole screen and turned on its side on a phone, every expanded chart filling the whole screen, on a desktop too.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3307,35 +3307,35 @@
   },
   {
     "id": "487a057a-e8a6-48f5-83ad-9131bbd15ccc",
-    "quote": "pomysl - a gdyby tak potrktowac dane jako struktura olap ? measures i dimensions ... co by to ozbaczalo na strukture danych?\nok pokaz jestetr wymiarow\nok uwazasz ze star schema bedzie lepsza?\nolap czy star schema?\nok ... stworz model olap ....",
+    "quote": "The runner wants the data treated as an OLAP model of measures and dimensions, with the dimensions in one registry.",
     "relationType": "derives",
     "sourceId": "f255b943-a25d-4573-bade-2c89f8619615",
     "targetId": "99702808-1201-40fd-b748-2e02652c4ce5"
   },
   {
     "id": "48c23ebe-0a36-4bee-bf05-16b29241d8e6",
-    "quote": "czy jak zaimportowalem folder i dodam nowy pojedynczy trening do niego to automatycznie bedzie zalazodwany\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner wants a run added to a folder imported before to be imported by itself, without pressing Import.",
     "relationType": "derives",
     "sourceId": "2fd4011c-79a7-45bb-9151-a3712fcd769d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "48dd68ff-bee4-469b-8c7c-4691c227ffa3",
-    "quote": "czy pliki sa zapisyane na dysku ? czy dane generowane w locie?",
+    "quote": "The runner wants a demo offered on the site that opens the app on sample data to show what it can do, generated in the visitor's browser rather than stored as files, and reached in production at the app's address with ?demo.",
     "relationType": "derives",
     "sourceId": "c91661a7-7a66-4487-bc1e-d4df8a008f43",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "48e64ed2-814b-46c5-8667-1764f3399744",
-    "quote": "strzalek w ikonie ekspand prawie nie widac",
+    "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "495c0433-912d-4e61-bbd8-6b81566c7b6c",
-    "quote": "ok teraz split by oraz wykres over time ... czy nie mozna tego zgenerowalizowac do ..... series i aggregated by?\"\n  Q: A verdict? A: \"Bez werdyktu\". Q: Aggregation in which views? A: \"We wszystkich\". Q: How many series? A: \"Do 6, reszta „inne”\".",
+    "quote": "The runner wants Compare's split and its aggregation over time made general as series and resolution, in every view, with no verdict and up to 6 series, the rest as other.",
     "relationType": "derives",
     "sourceId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
@@ -3379,7 +3379,7 @@
   },
   {
     "id": "4a282103-948f-4ea9-be86-2f74a492094d",
-    "quote": "przegladnij wogole wersje pobile ... zobacz na pozycje przecyskow",
+    "quote": "The runner asked for a review of the whole mobile version of the app, the placement of its buttons in particular.",
     "relationType": "derives",
     "sourceId": "b4b221e2-9bf4-4166-b055-d255f8e0b444",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3426,7 +3426,7 @@
   },
   {
     "id": "4b2f721c-6add-4f83-9250-eed6d0bc51ff",
-    "quote": "czy to nie jest redundance ?\nTylko w kroku 2",
+    "quote": "The runner found choosing the lap layout twice redundant and decided it is chosen only in step 2 of the segment editor, Run layout.",
     "relationType": "derives",
     "sourceId": "993f5e93-1328-41e0-bd41-40d71f889daf",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3469,7 +3469,7 @@
   },
   {
     "id": "4c057d32-c42e-4e8c-91da-151a58365cec",
-    "quote": "performance ... przegladnij co jest i dodaj brakujace elementy .. ktore pomoga w ocenie wydajnsoci .. przekladnij modele i co jeszcze mozna dodac ... dodaj je ocenie je pozniej\nupewnij sie ze sa popranie zimplementowane\nok popraw wszystko pokolei",
+    "quote": "The runner asked for the Performance screen to be reviewed and given the missing models that help judge their performance (fitness markers, weekly load, intensity distribution, aerobic efficiency), each implemented correctly, to be judged later and reviewed again in further rounds.",
     "relationType": "derives",
     "sourceId": "8690d92b-9be0-4782-8993-56acf708796a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3513,14 +3513,14 @@
   },
   {
     "id": "4cac6582-9602-4646-9afd-8c2df6a2e7e0",
-    "quote": "straszna inforamacje ... okazuje sie ze stryd zawyza a z niego mam predkosc, dystans i inne metryki .... chce abys oprcowal algorytm ktory ocenia dokladnosc stryda w kontkesicie kazdego biegu i daje mozliwosc w settings aby przeliczac wszystkie metryki wzgledem pooprawnych danych",
+    "quote": "The runner wants an algorithm that judges the foot pod's accuracy in each run, and an option in Settings to recompute every metric from the corrected data.",
     "relationType": "derives",
     "sourceId": "2ee3504e-ad1a-42f2-98f9-985b99467d46",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "4ce58e5a-dac8-40ad-ae23-d2b1a91d6d06",
-    "quote": "albo zamiast expand daj ikonke full screen",
+    "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3557,7 +3557,7 @@
   },
   {
     "id": "4e22c2ae-1364-457e-a836-f6445a8799ef",
-    "quote": "moze sz zostawic ale to pwoinien byc return to tego co bylo wczensiej",
+    "quote": "The runner wants the back link of the Run screen kept but returning to whatever was shown before, as the back arrow does.",
     "relationType": "derives",
     "sourceId": "ce948ace-bcae-4bc0-843b-68941b12e0c3",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3582,7 +3582,7 @@
   },
   {
     "id": "4ebb6202-ed6f-42fb-9e64-b5874551445e",
-    "quote": "Konfiguracja w pliku CONFIG.TXT na karcie i w pamięci flash; zmieniana z aplikacji.",
+    "quote": "Configuration in the CONFIG.TXT file on the card and in flash memory; changed from the app.",
     "relationType": "derives",
     "sourceId": "79da75f6-c312-4ebe-a947-0adb968ff622",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -3613,7 +3613,7 @@
   },
   {
     "id": "4fac3bc7-361d-419e-a05d-c17f6d150585",
-    "quote": "w kadym biegu pokazuj co jest zrodlem predkosci i dystansu - stryd czy zegarek .... daj mozliwosc nadpisania",
+    "quote": "The runner wants each run to show whether its pace and distance come from the foot pod or from the watch, and to be able to override it.",
     "relationType": "derives",
     "sourceId": "06719659-4703-4b1f-870b-4190febe62f2",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -3626,7 +3626,7 @@
   },
   {
     "id": "4ff4a170-6607-4d38-a6c2-5d325c632623",
-    "quote": "dlaczeo mam srednie tempo podane",
+    "quote": "The average pace in a run's statistics must agree with the average pace on its chart and in its table.",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3639,7 +3639,7 @@
   },
   {
     "id": "5090f4c7-a6e7-4fa2-8d9f-5b22529dfcd9",
-    "quote": "manifest.json          # schema and algorithm versions, list of imported files\nuser/                  # user-entered data, never recomputed\nderived/               # derived data, fully rebuildable\nczy wszystkie obliczone dane z plikow zrodlowych sa w 1 katalogu?\ntak chce",
+    "quote": "manifest.json          # schema and algorithm versions, list of imported files\nuser/                  # user-entered data, never recomputed\nderived/               # derived data, fully rebuildable\nThe runner wants everything computed from the source files kept in one folder, the manifest included.",
     "relationType": "derives",
     "sourceId": "50fdf59d-10e8-4536-ad17-d8805203fa4b",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3752,7 +3752,7 @@
   },
   {
     "id": "54ad58b6-e095-4bd8-a967-cd9a42405404",
-    "quote": "linie tredu ?",
+    "quote": "a trend of the selection",
     "relationType": "derives",
     "sourceId": "b77c2579-a694-46f3-b57d-9896de47072a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3801,7 +3801,7 @@
   },
   {
     "id": "56073426-2bb0-4fbc-abf4-63cf9545577b",
-    "quote": "Status (co 1 s): stan, nazwa bieżącego pliku, czas nagrania, wolne miejsce, napięcie baterii, liczba przepełnień FIFO, kod błędu.",
+    "quote": "Status (every 1 s): state, name of the current file, recording time, free space, battery voltage, number of FIFO overflows, error code.",
     "relationType": "derives",
     "sourceId": "9599109b-8d7b-492b-8f50-3cdd1d6a3644",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -3814,7 +3814,7 @@
   },
   {
     "id": "5632168a-0f6d-4aa4-8165-ae1d735ef6f7",
-    "quote": "performance ... przegladnij co jest i dodaj brakujace elementy .. ktore pomoga w ocenie wydajnsoci .. przekladnij modele i co jeszcze mozna dodac ... dodaj je ocenie je pozniej\nupewnij sie ze sa popranie zimplementowane\nok popraw wszystko pokolei\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
+    "quote": "The runner asked for the Performance screen to be reviewed and given the missing models that help judge their performance (fitness markers, weekly load, intensity distribution, aerobic efficiency), each implemented correctly, to be judged later and reviewed again in further rounds.",
     "relationType": "derives",
     "sourceId": "cbed4aea-601a-491c-b4a3-735482d5b55e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3863,7 +3863,7 @@
   },
   {
     "id": "5779d66d-efee-4d82-b980-4ba6e90b7a5c",
-    "quote": "wlasnie .... doloz styda do listy sprzetu\nnie chce aby ta kalibracja byla hardcoded\nmusi byc to powiazane ze sprzetem\nnie chce wpisywac aktualnej kalibracji ... rozgraniczaj tylko buty i sam licz z gps blad\nZe sprzętu + wykrycie GPS (Rekomendowane)\npo co ?",
+    "quote": "The runner wants the foot pod added to the gear, its calibration tied to that gear and never hard-coded.",
     "relationType": "derives",
     "sourceId": "d576e618-27ef-4105-8583-640c5203683b",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -3900,7 +3900,7 @@
   },
   {
     "id": "590cdddf-658c-41c4-9f03-9f9a7ef68b16",
-    "quote": "jakis header ? kipesko wyglada ta tabela\nklikanie na caly wierszu powinno otwierac nie tylko na nazwiem, tak jak w segmentach\ndodaj segemnt lub bieg mam w 2 miejscach na erkanie\n(użytkownik) Zostaw",
+    "quote": "On the Compare screen with no analysis chosen, the runner wants the saved analyses kept and listed as a proper table with a header, its whole row opening an analysis as on the Segments list, and one button to add a segment or run on the screen instead of two.",
     "relationType": "derives",
     "sourceId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -3913,7 +3913,7 @@
   },
   {
     "id": "59348261-1fb6-4c00-b44b-db26a70c484d",
-    "quote": "FIFO z przerwaniem watermark, znacznik czasu czujnika co 8 próbek, znacznik przepełnienia FIFO w strumieniu\n0 przepełnień FIFO przy 833 Hz z włączonym statusem BLE; przy 1666 Hz dopuszczalne rzadkie, zgłaszane w pliku",
+    "quote": "FIFO with watermark interrupt, sensor timestamp every 8 samples, FIFO overflow marker in the stream\n0 FIFO overflows at 833 Hz with BLE status on; at 1666 Hz rare ones are allowed, reported in the file",
     "relationType": "derives",
     "sourceId": "ae184204-c310-427a-a40a-2a9f7874d794",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -3950,7 +3950,7 @@
   },
   {
     "id": "5a6bce93-db74-412d-b09e-5169120a3fdf",
-    "quote": "ok wiem czego brakuje ... brakuje mozliwosc porownywania lapow w biegu w tym samym czy jakos juz teraz moge to zrobic?\"\n  Q: a table of the laps with more columns (A), or a fourth kind of the run chart, a bar a lap in each metric's band (B)? A: \"ok zrob b\"\n- \"zrob ten 4 widok i rano go ocenie",
+    "quote": "The runner wants to compare the laps of a run, and chose a fourth kind of the run chart with a bar for each lap in each metric's band.",
     "relationType": "derives",
     "sourceId": "0db745ea-3420-4638-99cc-1109dbe4b3b7",
     "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
@@ -3994,7 +3994,7 @@
   },
   {
     "id": "5b4779eb-2769-4282-8360-dad92c25a2b8",
-    "quote": "(użytkownik) skaluj limit do szybksoci maszyny",
+    "quote": "The runner chose to scale the time limit of a unit test by the speed of the machine running it.",
     "relationType": "derives",
     "sourceId": "21175535-2832-4a69-9b60-984a3f99b920",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4019,7 +4019,7 @@
   },
   {
     "id": "5c230553-9991-4daf-8605-277b1201c95d",
-    "quote": "znajdz luki i sugestie poprawy\na tez rzeczy poza pr?\nD′ balance w trakcie biegu\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
+    "quote": "The runner asked for reviews of the performance models for faults, gaps and improvements and had everything found done, including the new features beyond the fixes: the uncertainty of critical speed, D′ and the predicted times, and the D′ balance within a run.",
     "relationType": "derives",
     "sourceId": "d7c2bc29-2103-4d8e-a9c2-cac458b36e4d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4032,21 +4032,21 @@
   },
   {
     "id": "5c419e8e-b20e-4f61-8915-a4436692f5c5",
-    "quote": "then a model correction only for the residual pace difference. The result is always shown in both versions: raw and corrected.\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "then a model correction only for the residual pace difference. The result is always shown in both versions: raw and corrected.\nThe runner asked for a review of the whole app, its models and beyond, and had every fault found fixed in turn from the first, among them how a FIT file of several sports is read, how gear added quickly one after another is saved, and how a lap of a distance that takes a whole half-minute is read in a lap pattern.",
     "relationType": "derives",
     "sourceId": "b0289efc-ad5a-46b3-b57d-9abbb703ae9a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "5c469e7c-8f72-4ff3-a51a-b8bf10dc7c2a",
-    "quote": "chce aby wszystko bylo widoczne na raz co to oznacza wykorzystac szerkosc ekranu mape daj po prawej stronie metryki na dole na cala szerokosc",
+    "quote": "The runner wants the whole Run screen visible at once, using the width of the screen: the route map on the right of the chart and the statistics of the metrics across the full width below them.",
     "relationType": "derives",
     "sourceId": "44cbbf7c-19e9-406a-89ef-b8859896d736",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "5c6a7db3-c0bf-4250-a825-fb1c7048ecee",
-    "quote": "performance ... przegladnij co jest i dodaj brakujace elementy .. ktore pomoga w ocenie wydajnsoci .. przekladnij modele i co jeszcze mozna dodac ... dodaj je ocenie je pozniej\nupewnij sie ze sa popranie zimplementowane\nok popraw wszystko pokolei\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
+    "quote": "The runner asked for the Performance screen to be reviewed and given the missing models that help judge their performance (fitness markers, weekly load, intensity distribution, aerobic efficiency), each implemented correctly, to be judged later and reviewed again in further rounds.",
     "relationType": "derives",
     "sourceId": "2cc97e54-4899-4f94-9b8c-24845459f7c0",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4155,7 +4155,7 @@
   },
   {
     "id": "608d0e54-338c-45ec-9c3e-743ad826e429",
-    "quote": "creator to dlugi formularz z milionem pol ... chce go bardziej ustruktyrowac\nSekcje + „Dodaj warunek” (Recommended)\ndopasowania maja byc lista rozwijana ... w naglowko ilosc dopasowac dopiero po otwarciu listy biegi\nchce aby to byl prawdziwy wizard ... z krokami",
+    "quote": "The runner wants the segment editor, a long form with too many fields, structured as a real step-by-step wizard, its matches listed only when opened.",
     "relationType": "derives",
     "sourceId": "400ec5b1-5434-4245-b147-aa3648c52c95",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4174,14 +4174,14 @@
   },
   {
     "id": "60dfccee-8269-40ee-b1eb-6cf1c7252577",
-    "quote": "powinno byl puste .. ale chce miec mozliwosc zapisania analiz",
+    "quote": "The runner wants Analysis to open empty, with the possibility to save analyses and to open the saved ones from a list on the screen.",
     "relationType": "derives",
     "sourceId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "61062bca-318c-4325-b706-7cc0ac36c5ae",
-    "quote": "po zaznaczeniu pokazuje mi statystyki metryk w danym zaznaczeniu - min, max, avg",
+    "quote": "the min, max and avg of each metric in a selected stretch",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4224,7 +4224,7 @@
   },
   {
     "id": "61b5fbc9-2ede-457b-a7d5-a20b9bd2408a",
-    "quote": "Block from these laps - to daj pod chartem albo usun wogole",
+    "quote": "The runner wants the actions to make a block from a selection or from the laps taken out of popups over the run chart, placed under the chart or in the menu on the right.",
     "relationType": "derives",
     "sourceId": "81ad7b9e-17ca-4f1c-9679-239bec871155",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4268,7 +4268,7 @@
   },
   {
     "id": "626b6fca-02ff-477b-9d3a-eed6c9d81bb8",
-    "quote": "niech bedzie troche szersza ta ikona",
+    "quote": "On the run chart, Clear selection becomes an icon of two vertical handles with something between them, as in video editing, wide enough to see, at the top right corner on the line of the metrics, left of the full-screen icon.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4412,7 +4412,7 @@
   },
   {
     "id": "6606fb71-998a-415f-b97b-f6fb3108e045",
-    "quote": "przy starcie pierwszym powinien uruchamiac wizarda",
+    "quote": "The runner wants the setup wizard to open by itself at the first start.",
     "relationType": "derives",
     "sourceId": "22398764-dd5b-45b9-9d1e-db0474ec13dc",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4467,7 +4467,7 @@
   },
   {
     "id": "67d5c9e2-550a-4e1b-92d5-e56fa6d67af5",
-    "quote": "w peformance overview ... prawie wszystko jest rought ... chyba dane nie sa dobrze wygenerowane",
+    "quote": "The demo's runner is coherent on every screen: about two years of sensible data built around a critical pace of about 3:15 /km, so that the performance models read as reliable rather than rough.",
     "relationType": "derives",
     "sourceId": "2a806f79-6dc3-47f8-a33b-88c625f9e044",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4529,7 +4529,7 @@
   },
   {
     "id": "68ec85dd-6ef7-4ad1-a339-e0168e41ed35",
-    "quote": "znajdz luki i sugestie poprawy\na tez rzeczy poza pr?\nPoza PR zostały trzy nowe funkcje: niepewność CS, D′ i prognoz\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
+    "quote": "The runner asked for reviews of the performance models for faults, gaps and improvements and had everything found done, including the new features beyond the fixes: the uncertainty of critical speed, D′ and the predicted times, and the D′ balance within a run.",
     "relationType": "derives",
     "sourceId": "56d9fdc9-3727-448c-9c63-800cceadb062",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4561,7 +4561,7 @@
   },
   {
     "id": "6944ff98-8cda-4d2a-86d6-ceadc5e36b8d",
-    "quote": "statystyki na tydzien ?",
+    "quote": "The runner wants a better Runs screen: a calendar of runs, statistics per week, and the weeks grouped by month.",
     "relationType": "derives",
     "sourceId": "edf14cec-c720-4d6e-b09b-f2ad6d867283",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4580,7 +4580,7 @@
   },
   {
     "id": "69a353a3-04ae-48cb-8d57-ca2440c86337",
-    "quote": "chce je wizualnie rozszeczyc ... bo pusto w menu jest",
+    "quote": "The runner wants the side menu visually richer, as it looked empty.",
     "relationType": "derives",
     "sourceId": "ca5872d9-75d4-48c7-a7c7-33c2f1e74e8d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4655,7 +4655,7 @@
   },
   {
     "id": "6c8449d8-8ddc-4b61-8325-fdc8550b502a",
-    "quote": "jak to bedzie dzialalo na produckji app.isostridel.com/?demo?",
+    "quote": "The runner wants a demo offered on the site that opens the app on sample data to show what it can do, generated in the visitor's browser rather than stored as files, and reached in production at the app's address with ?demo.",
     "relationType": "derives",
     "sourceId": "c91661a7-7a66-4487-bc1e-d4df8a008f43",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4712,7 +4712,7 @@
   },
   {
     "id": "6df07010-0c89-4b93-8a98-8b25108b6195",
-    "quote": "chce nowoczesne UI\njasny lub ciemny, do wyboru i automatycznego wyboru bazujac na motywie kompuetara",
+    "quote": "The runner wants a modern UI in a light or a dark theme, chosen by the runner or following the computer's theme automatically.",
     "relationType": "derives",
     "sourceId": "ed99d490-0c6d-4566-9ae9-32b21b831c7b",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4731,7 +4731,7 @@
   },
   {
     "id": "6ea7a979-f47d-47be-8527-cfbc77489ba6",
-    "quote": "doloz podstawowe sprawy dotyczace z przesukiwaniem kalendarza",
+    "quote": "The runner wants the basics of browsing the calendar of runs and of searching for runs on the Runs screen.",
     "relationType": "derives",
     "sourceId": "f60ff802-5abe-4c23-938f-d547bc115fad",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4756,7 +4756,7 @@
   },
   {
     "id": "6f1ac92b-a940-446e-b2f5-1682596481f9",
-    "quote": "i przesun do prawego gornego rogu na wysokosci metryk",
+    "quote": "On the run chart, Clear selection becomes an icon of two vertical handles with something between them, as in video editing, wide enough to see, at the top right corner on the line of the metrics, left of the full-screen icon.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4796,7 +4796,7 @@
   },
   {
     "id": "70231481-1741-4094-a518-eb7e9d667877",
-    "quote": "wersja firmware, wersja sprzętu, numer seryjny\npoziom baterii % (read, notify)\nControl Point (write + indicate), Status (read, notify 1 Hz), Config (read, write)",
+    "quote": "firmware version, hardware version, serial number\nbattery level % (read, notify)\nControl Point (write + indicate), Status (read, notify 1 Hz), Config (read, write)",
     "relationType": "derives",
     "sourceId": "c856d0e7-6862-44a3-ac21-0b68000d4ae3",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -4852,7 +4852,7 @@
   },
   {
     "id": "7150592b-4935-42da-84fb-72f11303fdb7",
-    "quote": "F1. Import FIT files from the chosen folder.\nImport: new FIT files in the folder → Run, Sample, Lap.\nRęczny eksport: użytkownik sam eksportuje pliki z COROS do folderu fit/.",
+    "quote": "F1. Import FIT files from the chosen folder.\nImport: new FIT files in the folder → Run, Sample, Lap.\nThe runner chose to export the FIT files from COROS into the folder by hand, without a download script.",
     "relationType": "derives",
     "sourceId": "45572cbe-87cb-4089-ae6d-83edb67bb724",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4883,7 +4883,7 @@
   },
   {
     "id": "71d51588-65ae-4ae3-af39-8afe7ec7cf04",
-    "quote": "A: COROS test by its structure, By workout type tag, Effort (time trial)",
+    "quote": "For logical blocks the runner chose three kinds: a COROS test recognised by its structure, a block by workout type tag, and an effort such as a time trial.",
     "relationType": "derives",
     "sourceId": "cda60bc3-ebf8-413e-9971-4ae85d39e42b",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4915,7 +4915,7 @@
   },
   {
     "id": "725d0d17-7247-4554-987a-d917715ef2b3",
-    "quote": "dodaj glowna strone i ustaw ze layout shift ma byc 0\nsprawdz na kazdej podstronie",
+    "quote": "The runner wants the site's home page measured too and no layout shift at all (CLS 0), checked on every screen.",
     "relationType": "derives",
     "sourceId": "5f000913-f470-4fb5-8bd5-8121a2631948",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4934,7 +4934,7 @@
   },
   {
     "id": "72c0f84b-77e6-4c6f-a04c-84486424ffe2",
-    "quote": "co gdybym mial takie a nie inne obciazenia; jak by kryzwa mocy wyhladala\nzrob je\nWhat if na dopasowanym modelu odpowiedzi",
+    "quote": "On the Performance screen the runner wants a What if for experiments on form: the curve redrawn with an effort that did not happen, the form redrawn under loads that did not happen, and the fitted response model run over those loads.",
     "relationType": "derives",
     "sourceId": "d6e83e7b-9fee-4c63-9437-767f86bf5aed",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4972,7 +4972,7 @@
   },
   {
     "id": "733c903a-6eba-4b7a-a901-39fdff7587fa",
-    "quote": "dodaj tryb w ktorym podczas przegladania biegu moge powiekszych widok mapy ... i tam mam naniesione metryki kolorem .... moge wybrac 1 metryka ktora bedzie resyowana na trasie i zmieniala kolor w zaleznosci od wartosci",
+    "quote": "The runner wants a mode, while viewing a run, that enlarges its map and colours the route by one chosen metric, the colour changing with its value, the map zoomable and the value shown at the point under the pointer.",
     "relationType": "derives",
     "sourceId": "917c2241-0a24-4062-a058-0ca2df470b18",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -4985,7 +4985,7 @@
   },
   {
     "id": "7346c0fd-630f-4fec-b21d-7582b2fc4e61",
-    "quote": "zwieksz budzet na bundle",
+    "quote": "The runner chose to raise the budget of JavaScript a route loads when the demo pushed a screen over it.",
     "relationType": "derives",
     "sourceId": "36038f78-a505-4196-a7a7-9dbac6a637e8",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5016,14 +5016,14 @@
   },
   {
     "id": "74e2be07-ed18-462c-aec9-cddbdcf302e3",
-    "quote": "clear selection (przycisk ktory sie pojawia) tez zamien na jaks inone i postaw po lewej od fullscreen",
+    "quote": "On the run chart, Clear selection becomes an icon of two vertical handles with something between them, as in video editing, wide enough to see, at the top right corner on the line of the metrics, left of the full-screen icon.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "74e3db91-459a-4942-ba8f-6926081af95c",
-    "quote": "chce angielski i polski i kolejne w przyszlosci",
+    "quote": "The runner wants the app in English and Polish, with further languages possible later.",
     "relationType": "derives",
     "sourceId": "782e1f6e-9b72-449b-84ad-0c5ee7af58df",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5060,7 +5060,7 @@
   },
   {
     "id": "75af8d2d-7e01-4122-b13a-bf904da6afa3",
-    "quote": "przemysl panel lewy ... wiele z tych rzeczy powinno byc na poziomie wiersza metryki",
+    "quote": "The runner wants what belongs to one metric in the selection widget moved into that metric's row, the left panel keeping what belongs to the range itself.",
     "relationType": "derives",
     "sourceId": "db69ac34-ea77-4637-a975-7b59ad32b41d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5073,7 +5073,7 @@
   },
   {
     "id": "7605f3da-b292-44a9-8320-d755a24b7f3d",
-    "quote": "popraw widget selection ... jest troche pusty i malo tam informacji",
+    "quote": "The runner wants the selection widget of the Run screen fuller, with more information about the selection.",
     "relationType": "derives",
     "sourceId": "db69ac34-ea77-4637-a975-7b59ad32b41d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5177,7 +5177,7 @@
   },
   {
     "id": "793fb231-8249-4b69-9efd-42bccaad0f55",
-    "quote": "moze to przeniesc do sperzetu ... w settings ?",
+    "quote": "The runner wants the foot pod's correction kept with the gear in Settings.",
     "relationType": "derives",
     "sourceId": "2ee3504e-ad1a-42f2-98f9-985b99467d46",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -5232,7 +5232,7 @@
   },
   {
     "id": "7aa0dabe-6387-441e-8ea3-9b992ee033da",
-    "quote": "ogłaszanie co 2 s, można się połączyć\n24 h bez aktywności → Uśpienie głębokie\nnRF52 System OFF, czujnik czuwa na ruch",
+    "quote": "advertising every 2 s, connectable\n24 h without activity → Deep sleep\nnRF52 System OFF, sensor watches for motion",
     "relationType": "derives",
     "sourceId": "566762c3-a156-4030-8d54-295e2c939de0",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -5288,7 +5288,7 @@
   },
   {
     "id": "7b61c16d-306b-469e-96f2-50e3c9ed200e",
-    "quote": "later, the heart rate's fall over the first minute of a rest. A: \"dodaj oba",
+    "quote": "The runner also wants the heart rate's fall over the first minute of a rest.",
     "relationType": "derives",
     "sourceId": "f696fe76-21f0-44fe-8749-6f5eda59c2db",
     "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
@@ -5326,7 +5326,7 @@
   },
   {
     "id": "7bfe9b04-196a-4206-b276-3099def40d62",
-    "quote": "jesli chodzi o pace curve ... dodaj estymaowana ... bazujac na researchu ...",
+    "quote": "The runner wants an estimated pace curve beside the measured one, based on the research literature.",
     "relationType": "derives",
     "sourceId": "7e820091-6148-431b-b28d-880efea10233",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5339,7 +5339,7 @@
   },
   {
     "id": "7c0ad64a-dfbd-4cd3-8ba6-6d05a670d505",
-    "quote": "bufor 4 kB, plik zarezerwowany z góry, sync() co 10 s (utrata zasilania = maks. 10 s danych)\nodłączenie zasilania traci maks. 10 s końcówki nagrania",
+    "quote": "4 kB buffer, file preallocated, sync() every 10 s (power loss = max. 10 s of data)\na power cut loses at most the last 10 s of the recording",
     "relationType": "derives",
     "sourceId": "071b890c-9a49-45aa-b3c6-9760fa62a0b1",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -5358,7 +5358,7 @@
   },
   {
     "id": "7ccf42ba-ddc8-4250-99ea-46dcb9efa42b",
-    "quote": "za male jest",
+    "quote": "On the run chart, Clear selection becomes an icon of two vertical handles with something between them, as in video editing, wide enough to see, at the top right corner on the line of the metrics, left of the full-screen icon.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5377,7 +5377,7 @@
   },
   {
     "id": "7d0f905c-685f-4aa8-b6ac-c46dc1d163b1",
-    "quote": "duzo bylo zmian, zmien wersje na 0.2 ....",
+    "quote": "After many changes the runner raised the app's version to 0.2, by hand.",
     "relationType": "derives",
     "sourceId": "f266c9f7-6a1e-4cb1-85d6-66de049e38e4",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5390,7 +5390,7 @@
   },
   {
     "id": "7d4232a3-fb34-403f-9cb2-95021e8f9f98",
-    "quote": "popraw settings w tym momencie mam settings oraz gears and tags ... w osobnych tabach",
+    "quote": "The runner wants Settings and Gear and tags merged into one Settings screen with separate tabs.",
     "relationType": "derives",
     "sourceId": "39ce14d8-9ec6-4ebf-9f2c-e06be4ff635f",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5403,7 +5403,7 @@
   },
   {
     "id": "7d76ca05-7ab4-4a37-a0b9-09511be0c66d",
-    "quote": "dodaktowo chce 2 osie x ... czas lub dystans",
+    "quote": "The runner wants the run chart spaced by time or by distance, with two x axes.",
     "relationType": "derives",
     "sourceId": "3569f747-de49-4feb-a212-3644eee53446",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5489,7 +5489,7 @@
   },
   {
     "id": "7f821045-d460-4270-ad25-d5b9d05999cd",
-    "quote": "znowu przegladnij performance ... chce aby to bylo uproszczone ... wszystkie dodaktowe informacje powinny byc jako why",
+    "quote": "The runner wants the Performance screen simplified, every additional piece of information about a model moved behind its Why?.",
     "relationType": "derives",
     "sourceId": "7670dcd8-f3c7-4529-bbe2-78f77a582699",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5520,7 +5520,7 @@
   },
   {
     "id": "800bfd12-ec45-49e1-966e-20d3c9586c54",
-    "quote": "jest za duzo informacji naraz w widoku treningu doloz mi dodatkowe menu ktore bedzie sie rozwilo z prawej i tam chce miec bandy, dodawanie do bannd itp",
+    "quote": "The Run screen shows too much at once, so the runner wants the chart's settings, such as the bands and adding metrics to them, in a menu that slides in from the right.",
     "relationType": "derives",
     "sourceId": "81ad7b9e-17ca-4f1c-9679-239bec871155",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5533,7 +5533,7 @@
   },
   {
     "id": "8069f8e3-ec44-465e-9cab-162c92c529b7",
-    "quote": "chce aby metryki byly nakladane na 1 wykres",
+    "quote": "the metrics overlaid on one chart",
     "relationType": "derives",
     "sourceId": "697a7cbb-6919-4961-a069-35f06b45d08d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5663,21 +5663,21 @@
   },
   {
     "id": "830c1f55-38da-401f-b941-6c98e4dadbc8",
-    "quote": "ok przemodeluj ... chce troche inny widok ... kalendarz ... z zaznaczonymi pomiarami/zmianami ... kazdy mode usuna, dodac ... zaproponuj dobry model\nok mysle nad innym rozwiazaniem, zmienic tab runs w callendar i tam dac mozliwos dodawania pomiarow ... bo juz biegi sa a biegi to tez przeciez pomiar\nok popraacuj nad UX - menu do wyboru co mierzycm i podaniu wartosci\nto nie ma sensu\nw dzienniku ten + nie wyglada ladnie",
+    "quote": "The runner wants a calendar with the measurements and changes marked on their days, each one to add, edit or remove.",
     "relationType": "derives",
     "sourceId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382",
     "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
   },
   {
     "id": "83151dc3-e684-4279-986d-5dd05ca82165",
-    "quote": "When the algorithm version in manifest.json is older than the application's, the application offers to recompute.\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "When the algorithm version in manifest.json is older than the application's, the application offers to recompute.\nThe runner asked for a review of the whole app, its models and beyond, and had every fault found fixed in turn from the first, among them how a FIT file of several sports is read, how gear added quickly one after another is saved, and how a lap of a distance that takes a whole half-minute is read in a lap pattern.",
     "relationType": "derives",
     "sourceId": "8e01d6f8-adf0-46be-8b36-9c17029cd39c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "831966f6-26f9-4c32-9790-9d0040bc2165",
-    "quote": "chcialbym miec model ktory modeluje performance .... np. TRIMP, critical pawer based ... chce aby model byl ustawiany przez uzytkownika w ustawieniach\nTRIMP Edwardsa, TRIMP Banistera, rTSS (tempo), Power TSS (CP)\nupewnij sie ze sa popranie zimplementowane\nok popraw wszystko pokolei\nzrob je\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner wants a performance model chosen in Settings, such as TRIMP or one based on critical power, and chose the load models Edwards TRIMP, Banister TRIMP, rTSS from pace and Power TSS from critical power.",
     "relationType": "derives",
     "sourceId": "fd0a299b-2073-4758-a3c8-abd7a18087be",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5784,21 +5784,21 @@
   },
   {
     "id": "85a47e34-8a57-4789-bf61-a6a3273b8d9e",
-    "quote": "±32 g na stopach i piszczelach, ±16 g na miednicy; żyroskop ±2000 °/s",
+    "quote": "±32 g on the feet and shins, ±16 g on the pelvis; gyroscope ±2000 °/s",
     "relationType": "derives",
     "sourceId": "ac1eb049-72da-4130-a4e3-4ccf2e9996b5",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
   },
   {
     "id": "85d42451-2847-429b-8288-432928a75dda",
-    "quote": "np. coros testy sa dobrymi kandydatamia\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner wants logical blocks found apart from the route, COROS tests being good candidates, recognised by the structure of their laps.",
     "relationType": "derives",
     "sourceId": "4707069b-7d1d-4655-ab89-8a63e7841dc6",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "86146b2e-ba06-48aa-8999-24f2268d9e6d",
-    "quote": "popracuj teraz nad wykresami i diagramiami",
+    "quote": "The runner wants the charts and diagrams of the app improved, including a diagram of how the Performance models rest on each other.",
     "relationType": "derives",
     "sourceId": "b38fe7b8-cf1c-4a98-8f3e-84a9e3d0badb",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5829,7 +5829,7 @@
   },
   {
     "id": "86e13ca1-f505-4eeb-8425-4c1e9b3d158d",
-    "quote": "first strict matching of conditions\nthe same band, 30 s/km wide\neffort pace differs from pace by at most 4%\nat least 90% of points within 30 m of the reference track, same direction\ncoefficient of variation of speed below 0.15\nmean speed over the 2 minutes before the block within 12% of the block's speed\nat least 8 minutes after the start of the run",
+    "quote": "A comparison first matches conditions strictly: pace in the same band 30 s/km wide, effort pace within 4% of pace, for a route segment at least 90% of points within 30 m of the reference track in the same direction, a coefficient of variation of speed below 0.15, and a mean speed over the 2 minutes before a block within 12% of the block's speed.",
     "relationType": "derives",
     "sourceId": "e994cb73-b961-4a9d-8334-de1cd8a785e4",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5862,7 +5862,7 @@
   },
   {
     "id": "87c6ce0f-318b-48ea-8852-e7f1cf28485d",
-    "quote": "Ograniczenia: 50 plików na użytkownika na 24 h",
+    "quote": "A fetch from COROS is limited to 50 files per user per 24 hours, so a fetch may stop before every run is downloaded.",
     "relationType": "derives",
     "sourceId": "db3a5634-f1c1-4459-b810-53b37c39c7c5",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5902,7 +5902,7 @@
   },
   {
     "id": "886bedb5-d6ca-420f-8f48-d1dce51e1123",
-    "quote": "w wielu miejscach mam skorygowana i surowa\ntak zrob ....\nfdiltr metryk jest na trendy, wysilki i a/b .... moze daj je powyzej ?\nlacz punkty, linia trenigu ma byc w settingach,\nok usun mi to wogole z dolu",
+    "quote": "The runner wants Compare's corrected and raw values replaced by one choice of evening out to the same pace, the metrics chosen once above the tabs for Trends, Efforts and A/B, the points joined with a trend line set in Settings, and no table of changes under the charts.",
     "relationType": "derives",
     "sourceId": "f6e6082a-1b7a-49e5-8f92-3bca3c726419",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -5983,7 +5983,7 @@
   },
   {
     "id": "8a2e973b-5f4c-4ccd-be3c-b2f80a451788",
-    "quote": "popracuj nad dashboardem ...chodzi mi o rozmieszcenie kafelkow .. oraz widoku krzywej predkosci",
+    "quote": "The runner wants the Dashboard, the app's showcase, reworked: the placement of its tiles, the view of the speed curve, and tiles rich enough to read at a glance instead of looking poor.",
     "relationType": "derives",
     "sourceId": "85e732dd-d65f-453b-9f7d-4194c453c166",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6014,7 +6014,7 @@
   },
   {
     "id": "8aa47f51-f3d6-49ad-b308-161c06812f94",
-    "quote": "nie brzmij jak AI, glupie wydumane slogany sa bezsensu\nskup sie na tym ze to opensource, nie trzyma danych w chmureze, wszysyko jest lokalne\numozliwia doglebna analize metryk i modelowania performance bazujac na znanych modelach\nnie jest to narzedzie ktore ma zastapic dzienniki treningiwoe ,ale narzedzie do analizy metryk\nwiekszosc aplikacji do dzienniczki treningowe, w ktorych modul analizy i porowywania danych jest ograniczone\ntez wspomnij o braku otwartych rozwiazan tego typu\njest to platforma otwarta i mozna dodawac wlasne modele, analkzy itp\nzapros do kontrybucji ... kodu albo pomyslow jak mozna rozszeczyc\nchce aby modelem byl biegcz z temper krytycznym ok 3:15\nchce screesnhoty calej aplikacji ... a nie widgetow\nmam 3 przyciski open the app\nto moze zostaw w prawym gornym rogu",
+    "quote": "The runner wants the site written in plain statements without AI-like slogans: open source, local with no data in a cloud, deep analysis of metrics and performance modelling on known models, not a replacement for a training log, and why it exists, since most running apps are training logs with limited analysis and comparison.",
     "relationType": "derives",
     "sourceId": "94c0358a-e500-4a46-915b-1c5bc0b2dd38",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6058,7 +6058,7 @@
   },
   {
     "id": "8b96becd-db1c-4690-b444-fc281c7447c8",
-    "quote": "dodaj jeszcze jedna sekcje na sama gore - dashboard",
+    "quote": "The runner wants a Dashboard as the first section of the menu, showing the things most important to them.",
     "relationType": "derives",
     "sourceId": "8203dd81-c013-42ab-bdf8-4f057bac3787",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6095,14 +6095,14 @@
   },
   {
     "id": "8c9d64d0-3ebb-402d-aeb6-7fbda1d15578",
-    "quote": "Tak, zastąp (Recommended)",
+    "quote": "The runner chose to replace the minutes of running of the 3 and 7 days before a run (load3 and load7) in the context filters and A/B with the load of the chosen model.",
     "relationType": "derives",
     "sourceId": "9a68dcb0-3994-4514-940a-204bd341fcfb",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "8cb27e17-3c6c-4d10-88e6-cec3ae8d1819",
-    "quote": "wcisnienie whole run usuwa selekcje lapa",
+    "quote": "The runner wants Whole run on the run chart to clear the selection of a lap too.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6187,14 +6187,14 @@
   },
   {
     "id": "8e4c69d6-42ac-4875-9ea7-ff1b8b2975e8",
-    "quote": "dodaj mozliwosc zmiany wykresu ... teraz jest to os czasu lub dystansu i metryka ... chce miec mozliwosc 1. distribution .... dystrybucja wartosci metryki ... rozklad? 2. zaleznosc metryki od metryki ... os x - metryka np. power, os y metryka predkosc\"\n  Q: How are several metrics laid out in the distribution? A: \"Każda w swoim paśmie\". Q: How are the relation's points shown? A: \"srednia i odchylenie ???\". Q: Whole run or the selection? A: \"Tylko zaznaczenie\".",
+    "quote": "The runner wants the run chart drawn also as the distribution of each metric, each in its own band, and as one metric against another with the mean and deviation, over the selection only.",
     "relationType": "derives",
     "sourceId": "eff2c210-ee36-48cb-9180-f0233ddf82b9",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
   },
   {
     "id": "8e9ca50b-d5fd-4861-8263-f6b87e12fd15",
-    "quote": "tak zmerguj",
+    "quote": "The runner chose to merge the selection and the range shown on the run chart into one notion.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6219,7 +6219,7 @@
   },
   {
     "id": "8fdd25a3-da32-424a-b437-8eeeb7ffec2e",
-    "quote": "Log + ekran Plan (Rekomendowane)\nok przegladnij wszystko, zaproponuj uproszczenia ...\n„Zrobione biegiem” (ręczny wybór biegu do planu) ... Proponuję wyrzucić.\nProponuję zostawić je w EditDialog jako pole „Dzień” treningu: zmiana daty i Zapisz przenosi trening.\nPojawiałoby się w powiadomieniu po przeniesieniu treningu, w kalendarzu Logu i w siatce planu.\nGdy zaplanowany tydzień ma o ponad ok. 30 % większe obciążenie niż średnia z ostatnich 4 tygodni, siatka i Log zaznaczałyby go jako ryzykowny.\ntak ifdz dalej.. sprawdze za godzine",
+    "quote": "The runner chose to keep planned workouts in the Log's calendar, the days ahead planned and the days gone by planned against done",
     "relationType": "derives",
     "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -6232,7 +6232,7 @@
   },
   {
     "id": "9004bec6-7d8e-4980-9543-b2f1c59f8ed6",
-    "quote": "upewnij sie ze aktualny algrotym est dobry ... dzisiaj mi pokazal",
+    "quote": "When the calibration factor set in the watch changes, the runner expects the runs after the change judged on their own, not drawn toward the runs before it.",
     "relationType": "derives",
     "sourceId": "81b24e28-b303-4e26-ae6c-b00457e29841",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -6271,7 +6271,7 @@
   },
   {
     "id": "91431ccb-9b69-4ab5-b4c4-023912829a06",
-    "quote": "dodaj metryke ktora bedzie przeliczala efetywnosc biegu .. tzn predkosc wzgledem tetna",
+    "quote": "The runner wants a running efficiency metric: speed relative to heart rate.",
     "relationType": "derives",
     "sourceId": "c2d112a5-91f6-4e51-946c-920566ef771e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6316,7 +6316,7 @@
   },
   {
     "id": "927e2296-32d9-4546-a154-1054e8a6e0ab",
-    "quote": "ma byc tylko nadole w widget selection",
+    "quote": "The runner wants the selection of a run told in one place only, the selection widget at the bottom of the Run screen.",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6368,7 +6368,7 @@
   },
   {
     "id": "932467cc-f70a-4a9c-a494-f5e8ff5b5953",
-    "quote": "Które pola z pliku FIT mają się stać metrykami?\nWszystkie liczbowe\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner chose that every numeric field of a FIT file becomes a metric.",
     "relationType": "derives",
     "sourceId": "7379e576-1802-487b-bc76-a9d745b2e2bd",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6406,7 +6406,7 @@
   },
   {
     "id": "93bd7649-248c-42db-a4d3-3787782f7cf6",
-    "quote": "ok ... chce propomowac radical.tools .... mysle o jakims powered by radical.tools",
+    "quote": "The runner wants to promote radical.tools with a Powered by radical.tools line on the site and in the app.",
     "relationType": "derives",
     "sourceId": "fef3e7eb-0d2b-40d0-94f0-e3d1b2c32a99",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6530,7 +6530,7 @@
   },
   {
     "id": "9763e3a3-1e50-47f6-8d00-ae88e3be7240",
-    "quote": "chce abys oprcowal algorytm ktory ocenia dokladnosc stryda w kontkesicie kazdego biegu\nGPS zegarka (Rekomendowane)\nZależna od tempa (Rekomendowane)",
+    "quote": "The runner chose the watch's GPS, on sure stretches only, as the reference for judging the foot pod, with the pod's error depending on the pace.",
     "relationType": "derives",
     "sourceId": "7eecea5b-36f5-4a79-9cf2-deede6425659",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -6580,14 +6580,14 @@
   },
   {
     "id": "988dc125-5812-48c8-a5cc-9ec03821307e",
-    "quote": "F15. Export of instances and results to CSV.\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "F15. Export of instances and results to CSV.\nThe runner asked for a review of the whole app, its models and beyond, and had every fault found fixed in turn from the first, among them how a FIT file of several sports is read, how gear added quickly one after another is saved, and how a lap of a distance that takes a whole half-minute is read in a lap pattern.",
     "relationType": "derives",
     "sourceId": "0cc6539e-3293-4327-970f-e394a053c69a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "98a00fb1-fd42-4c25-9d9e-40ebe259d170",
-    "quote": "ok ... nie o to mi chodzilo, po kolei w compare chce uzyc tego same co zrobilem dla runa ... tyko w konkesiecie segmenntow ... tzn zamiast trends, efforst a/b przelaczniki roznych wizualizacji na ktorych mozna pokazac dokladnie to co teraz jest w compare\"\n  Q: Which views? A: \"W czasie, Rozkład, Zależność, czy a/b to nie zalezosc ?\". Q: The A/B card and Performance's heart rate at pace? A: \"Usuń oba\". Q: Where does A/B go? A: \"Podział w Rozkładzie\". Q: The Efforts table? A: \"Usuń ją\".",
+    "quote": "The runner wants Compare to show the same views as the run, Over time, Distribution and Relation, in place of its Trends, Efforts and A/B, with the A/B card and the Efforts table removed and A/B done as a split in the distribution.",
     "relationType": "derives",
     "sourceId": "62fbb21f-afe7-4bc8-a566-5a86a6480fed",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
@@ -6630,7 +6630,7 @@
   },
   {
     "id": "999c81db-d045-411a-8174-5712554e32a6",
-    "quote": "demo powinno byc skonstyrowane tak ze pokazuje biegacza .... z tempem krytycznym ok 3:15 .... wszystkie dane powinny byc sensowne",
+    "quote": "The demo's runner is coherent on every screen: about two years of sensible data built around a critical pace of about 3:15 /km, so that the performance models read as reliable rather than rough.",
     "relationType": "derives",
     "sourceId": "2a806f79-6dc3-47f8-a33b-88c625f9e044",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6649,7 +6649,7 @@
   },
   {
     "id": "99d93d6d-53f8-4ce4-8a59-6630fe53bff6",
-    "quote": "moze kalendarz ?",
+    "quote": "The runner wants a better Runs screen: a calendar of runs, statistics per week, and the weeks grouped by month.",
     "relationType": "derives",
     "sourceId": "edf14cec-c720-4d6e-b09b-f2ad6d867283",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6704,14 +6704,14 @@
   },
   {
     "id": "9afa830e-8852-4e8a-8555-df0dc7695ce9",
-    "quote": "dodaj operacje na mapie ... zoom przesuwanie mapy automatycznie synchronizuje wykres",
+    "quote": "The runner wants the route map zoomed and panned, the run chart following it automatically.",
     "relationType": "derives",
     "sourceId": "2a71cd65-f7bf-43c0-ad49-7b8a514047f3",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "9b078bf6-d83a-4f75-b006-eb4a6b6fcc6e",
-    "quote": "statystyki odcinka pokazuja tylko wybrane metryki a nie wszystkie",
+    "quote": "The runner wants the statistics of a selected stretch of a run to show only the metrics chosen on the chart, not all of them.",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6730,7 +6730,7 @@
   },
   {
     "id": "9b99dc7f-0de5-49c6-8459-5432d578e2c3",
-    "quote": "(użytkownik) Podnieść budżet do 220 KB",
+    "quote": "The runner chose to raise the JavaScript budget of a route when the screens outgrew it (to 220 KB at first).",
     "relationType": "derives",
     "sourceId": "36038f78-a505-4196-a7a7-9dbac6a637e8",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6821,14 +6821,14 @@
   },
   {
     "id": "9e7d29e7-3a4d-4737-b38c-c67b8875d3c5",
-    "quote": "Web Bluetooth w isostride (Recommended)\nEkran „Sensors” w aplikacji: lista modułów, START/STOP, zgrywanie do .isostride/, podgląd, potem Studio.\nCLI (imu scan/pull) jako skrypt Node.\nwyszukiwanie i łączenie do 5 modułów, przypisanie ról, status i bateria\nostrzeżenie w aplikacji < 20%",
+    "quote": "The runner chose to control, download and preview the modules from a Sensors screen inside IsoStride over Web Bluetooth, with the command line as a Node script.",
     "relationType": "derives",
     "sourceId": "da7e760a-5e33-4371-9b3b-f65264ed0665",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
   },
   {
     "id": "9e8b5d30-2e14-487e-8679-92faeda6bf4c",
-    "quote": "A: Online tiles (OpenStreetMap): Background from the OSM tile server, switched on by you in settings.",
+    "quote": "For the route map the runner chose an OpenStreetMap tile background switched on in settings",
     "relationType": "derives",
     "sourceId": "949954b9-adb0-4734-b87e-0918c955d4ba",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6847,7 +6847,7 @@
   },
   {
     "id": "9fbd07f2-69b4-440e-b9f6-c39b8b65ce0e",
-    "quote": "chce rozsszerzyc aplikacje, nie tylko do modulow i porownan - chce miec mozliwosc doglebnej analizy danych ktore sa, - np. chce miec mozliwosc zadania pytanie - pokaz mi jak sie zmieniala efektywnosc od lutego\nTekst + lokalny parser: Wpisujesz pytanie po polsku lub angielsku; aplikacja rozpoznaje metrykę, okres, filtr i rodzaj odpowiedzi własną gramatyką (bez sieci, bez AI) i pokazuje interpretację jako chipy, które możesz poprawić. Ograniczony zestaw wzorców, ale dane nie opuszczają komputera.\nWykres + tabela + zdanie: Wykres w czasie (gdy pytanie o zmianę), tabela wyników z linkami do biegów, i jedno zdanie werdyktu\nnie chce wpisywac tekstu chce bardzije strukturalne wyszukiwanie\nok ask to tak naprawde analysis ... jak sugerujesz aby to polaczyc ?\nblocks nie maja duzego sensu\nblocki sa wyliczane na biezaco z danych w analityce\nzrob commit i kontynuuj",
+    "quote": "The runner wants deep analysis of the existing data, not only blocks and comparisons, with blocks no longer a screen of their own but computed on the fly from the data in Analysis.",
     "relationType": "derives",
     "sourceId": "83816ea6-8c1f-42fc-bc74-944304c249f5",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6905,7 +6905,7 @@
   },
   {
     "id": "a159fa08-2637-4a61-a789-b2bcc8f018fb",
-    "quote": "layout ma byc responsywny ... mam na mysli mobile devices",
+    "quote": "The runner wants the layout responsive, working well on mobile devices.",
     "relationType": "derives",
     "sourceId": "b4b221e2-9bf4-4166-b055-d255f8e0b444",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6948,7 +6948,7 @@
   },
   {
     "id": "a2456fff-47f8-49e8-b601-e086d48b044c",
-    "quote": "zgrac pliki od uzytkownika z coros",
+    "quote": "The runner wants the app to fetch their runs from their COROS account into the data folder, through the COROS MCP API.",
     "relationType": "derives",
     "sourceId": "c0171ff7-cd96-4397-bfa6-0dc87e93beb7",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -6961,21 +6961,21 @@
   },
   {
     "id": "a2b62d5f-ca57-4f08-8917-12cecf9a87da",
-    "quote": "pusto pod planem ... moze jakies dane - procent ralizacji ? itp?",
+    "quote": "The runner wants the side menu to show facts under the Plan, such as the share of the plan done.",
     "relationType": "derives",
     "sourceId": "ca5872d9-75d4-48c7-a7c7-33c2f1e74e8d",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "a31d6fa1-fcf1-4545-a82a-891c69c7ec4e",
-    "quote": "tak samo jak w mapie",
+    "quote": "On a phone the runner wants the run chart shown full screen and turned on its side, opened by an Expand button at the right, in the chart's corner rather than over the map, the same as the map's.",
     "relationType": "derives",
     "sourceId": "24eaa0d4-dbf7-4b7c-8229-ad197ea5829e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "a35274e3-a47a-4e43-8398-f10b811f0176",
-    "quote": "brakujaca metryka to hr drift",
+    "quote": "HR drift is the missing metric of a run, to be comparable on the Compare screen as the run's other statistics are.",
     "relationType": "derives",
     "sourceId": "fc096078-5721-4cd6-8985-9ecb06d18b9d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7002,7 +7002,7 @@
   },
   {
     "id": "a4792b0c-a556-45f5-8ebb-c691132336dd",
-    "quote": "popup selected przeslania metryki",
+    "quote": "On the Run screen the runner wants no popup of the selection covering the metrics.",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7059,7 +7059,7 @@
   },
   {
     "id": "a4fef370-9804-449e-a43f-a707d5eec71b",
-    "quote": "chce miec persysnencej ustawein na poziomie runa ... w tym momencie resetuje sie wszystko, chce aby wszystko bylo endkodowane w url\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner wants the view of a run kept rather than reset, every setting of it encoded in its link.",
     "relationType": "derives",
     "sourceId": "b216608f-bffe-457b-9a77-8a87ae614c9d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7072,7 +7072,7 @@
   },
   {
     "id": "a5198402-d047-48ec-95f0-7cb63133df9a",
-    "quote": "chce na stronie umiesicc opcje demo ... czyli mozliwosc otwara isostride z przykladowymi danymi aby pokazac mozliwosci rozwiazania",
+    "quote": "The runner wants a demo offered on the site that opens the app on sample data to show what it can do, generated in the visitor's browser rather than stored as files, and reached in production at the app's address with ?demo.",
     "relationType": "derives",
     "sourceId": "c91661a7-7a66-4487-bc1e-d4df8a008f43",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7085,7 +7085,7 @@
   },
   {
     "id": "a59f1b82-6a74-4a42-b525-8dfb74e5bf2d",
-    "quote": "Ile czasu mogą zajmować ekrany analizy\n≤3 s",
+    "quote": "The runner set a budget of at most 3 s for an analysis screen to recompute a trend or an A/B comparison with its bootstrap after a filter changes.",
     "relationType": "derives",
     "sourceId": "31ec5c9f-dc19-4487-a84b-67fbd381ead5",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7110,7 +7110,7 @@
   },
   {
     "id": "a5f0f292-c453-4789-9213-fbaac62a0e66",
-    "quote": "Sample → Window with quality flags\nrun, 10 s window, metric means, quality flags",
+    "quote": "Each run's samples are divided into 10 s windows holding the mean of each metric and quality flags.",
     "relationType": "derives",
     "sourceId": "41a57acc-3f2c-43ce-be90-4b19dc889fa6",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7154,7 +7154,7 @@
   },
   {
     "id": "a6e0e27f-7cff-4a7f-a485-db3a5a03ea1a",
-    "quote": "miesiac pokazuj lepiej na kalnaderzu ... trzeba chyba pogrupowac wiersze",
+    "quote": "The runner wants a better Runs screen: a calendar of runs, statistics per week, and the weeks grouped by month.",
     "relationType": "derives",
     "sourceId": "edf14cec-c720-4d6e-b09b-f2ad6d867283",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7191,7 +7191,7 @@
   },
   {
     "id": "a86a3deb-273c-4884-89c0-cf3164ab3525",
-    "quote": "kalibracja stryda jest pod buty ... kazdy ma inna\nrozgraniczaj tylko buty i sam licz z gps blad ... jak poprawie kalibracje w zegarku to blad poprostu bedzie mniejszy\npowinno byc wiecej niz 104\nTak, zawsze per buty (Rekomendowane)",
+    "quote": "The foot pod's calibration is set in the watch for each pair of shoes, so the runner wants the app to judge the pod for each pair of shoes on its own.",
     "relationType": "derives",
     "sourceId": "d5edc792-0637-4848-89ad-8279057a3af6",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -7240,7 +7240,7 @@
   },
   {
     "id": "a9abf08e-b758-442d-95a3-bf21f98a0ffd",
-    "quote": "dodaj mi do kreatora segmentow opcje wyboru identycznego lub podobnego schematu lapow\nJedno i drugie\nZ listy znalezionych (Recommended)\nTe same serie (Recommended)",
+    "quote": "The runner wants the segment editor to offer an identical or similar layout of laps (such as every run with 3 × 10 min), both as the reps that make the segments and as a filter of the runs, chosen from a list of the layouts found, similar meaning the same reps whatever the warm-up, recoveries and cool-down.",
     "relationType": "derives",
     "sourceId": "993f5e93-1328-41e0-bd41-40d71f889daf",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7253,14 +7253,14 @@
   },
   {
     "id": "a9c3c244-ec9b-481b-8784-6303b0100e5c",
-    "quote": "every view sends the area of your route to the server: the 'no network' requirement and its fitness function change.",
+    "quote": "accepting that the tile server then learns the area of the route shown, as the one exception to the data staying on the computer",
     "relationType": "derives",
     "sourceId": "505e6fba-5b0d-4595-8792-d8e0cf2751c0",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "a9cde90f-4319-48c6-bc80-b47e50a56062",
-    "quote": "czemu w demo ciagle integracja z corosem dziala?",
+    "quote": "In the demo the COROS integration must not work, and the Settings options that do not apply to the demo are greyed out.",
     "relationType": "derives",
     "sourceId": "feb88f6f-7f4a-4c10-8b16-3df1103b3e5a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7285,7 +7285,7 @@
   },
   {
     "id": "aa09601b-c90d-44cf-8bc3-c2c4bcf878c0",
-    "quote": "moge zrobic zoom in wykresu i zoom aut",
+    "quote": "the chart zoomed in and out",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7299,7 +7299,7 @@
   },
   {
     "id": "aa731381-1735-480f-b201-df708db7164e",
-    "quote": "jesli chodzi o planner, to chce mozliwosc importu z coros hub oraz tworzeniw isostryd bezpisrednio\nW obie strony (Rekomendowane)\ncce mozliwosc importu i eksprotu ... przez mcp corosa\nKonflikt z COROS ... pokazać, których treningów to dotyczy, i dać wybór „weź wersję z COROS”.\nProponuję wybór, co importować: kalendarz, bibliotekę albo plany. Domyślnie tylko kalendarz.\ntak ifdz dalej.. sprawdze za godzine\nZakładka COROS z Planu",
+    "quote": "The runner chose to sync with COROS both ways, through COROS's MCP server: COROS's calendar, library and plans imported, and a workout or plan made in IsoStride sent to COROS so that it is on the watch.",
     "relationType": "derives",
     "sourceId": "021c9117-c5aa-4452-b131-a5bb15b561fa",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -7374,7 +7374,7 @@
   },
   {
     "id": "ac3574ff-d03c-4509-bd8f-43c95da927ab",
-    "quote": "aby zgrac pliki od uzytkownika z coros do folderu",
+    "quote": "The runner wants the app to fetch their runs from their COROS account into the data folder, through the COROS MCP API.",
     "relationType": "derives",
     "sourceId": "4f3898f1-b8a8-4e4b-a7ae-88098b734eb5",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7387,7 +7387,7 @@
   },
   {
     "id": "ac690f54-392c-4f6d-80f3-2ec4d19c7d4c",
-    "quote": "no i zostaw strzalki ... usun tekst expand",
+    "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7485,7 +7485,7 @@
   },
   {
     "id": "aee717e6-5212-45f0-9df2-08b5af3e26dd",
-    "quote": "widze ze czesto rzeczy sa przeliczane, chce aby rpzeliczanie bylo raz i dane cache-owane\ni denormalizowane jesli trzeba",
+    "quote": "The runner wants what is derived from the run files computed once and kept (cached, and denormalized where needed), not computed again each time a screen needs it.",
     "relationType": "derives",
     "sourceId": "b80c32c6-ab07-46e6-9b3a-92e7c6d4b40a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7643,7 +7643,7 @@
   },
   {
     "id": "b1a4b371-92d2-493b-8e39-33a2f20260de",
-    "quote": "popraw tez poopup ktory pojawia sie jako search ... wyglada kiepsko pod wzgledem UI .. dodaj tam kolory i generalnie go oporaw",
+    "quote": "The runner wants the search popup (the command palette) redone, with colours and a better look.",
     "relationType": "derives",
     "sourceId": "c9bfc538-85b3-4df2-8fa4-cf33ae76f68d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7837,7 +7837,7 @@
   },
   {
     "id": "b5b05ec7-fde7-42db-b60b-c6676e16c460",
-    "quote": "filtry sie zlewaja z podstronami\nchce aby wygladalyu jak w reszcie\nzobacz co widze gdy nie wybiore zadnej abalizy\nczy krzywa tempa i mocy ma sens w analizie segmentow?\n(użytkownik) usun",
+    "quote": "On the Compare screen the runner wants the filters set apart from the views, the tabs styled as in the rest of the app, a sensible screen when no analysis is chosen, and the pace and power curve removed from the analysis of segments, as the Performance screen has it.",
     "relationType": "derives",
     "sourceId": "62fbb21f-afe7-4bc8-a566-5a86a6480fed",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7862,14 +7862,14 @@
   },
   {
     "id": "b5f623ec-6ea3-4036-88c3-fd8ca25c6b62",
-    "quote": "chcialbym miec model ktory modeluje performance\nZakładka w Analysis\nupewnij sie ze sa popranie zimplementowane\nok popraw wszystko pokolei",
+    "quote": "The runner wants the form over time from the performance model (fitness, fatigue and form) on a tab of its own, with the models implemented correctly.",
     "relationType": "derives",
     "sourceId": "f43c283f-b3a3-4199-873e-c4773079e307",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "b62accc0-b2f6-4984-996b-91aa4106fb89",
-    "quote": "kiepsko wyglada",
+    "quote": "The runner wants Clear selection of the run chart as an icon of its own, like two vertical handles as in video editing, wide enough to be seen, at the top right on the line of the metrics.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7882,7 +7882,7 @@
   },
   {
     "id": "b67e1b5e-20c9-4699-bed1-287e102d6f1d",
-    "quote": "jak juz stworzy gear to nie moge zmienic jego nazwy - jak juz stworze tag to tez nie moge zmienic jego nazwy",
+    "quote": "The runner wants a piece of gear and a tag to be renamable once created.",
     "relationType": "derives",
     "sourceId": "31252938-84e1-4baf-a376-adcc9865d2a9",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7944,7 +7944,7 @@
   },
   {
     "id": "b7f4d5d5-a4ed-4c51-ba11-101f2a4949a9",
-    "quote": "Day state computed from the user's own data: load from the previous 3 and 7 days\na po co ci dni od ostatniego mocnego treningu ? to bezsensu\nUsuń z modelu (Recommended)",
+    "quote": "Day state computed from the user's own data: load from the previous 3 and 7 days\nThe runner chose to drop the days since the last hard session from the day state, as the analysis has no use for it.",
     "relationType": "derives",
     "sourceId": "f86ec633-9755-4307-8d23-37eec49e8e9a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -7969,14 +7969,14 @@
   },
   {
     "id": "b823b1c5-3009-47c8-b105-62f9742e8e80",
-    "quote": "zostawic jak jest czy je polaczyc",
+    "quote": "The runner chose to connect the analysis of a single run with the Analysis screen, renamed Compare, instead of keeping the two apart.",
     "relationType": "derives",
     "sourceId": "d7bcb3de-7535-41db-a527-7363f721026a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "b83f7264-112f-4732-bfb3-641f19d3a476",
-    "quote": "w persformance wydaje mi sie ze mieszasz wszystkie dosytepne modele, przegladnij co jest... chce tam dane w bardziej ustruktyrozywany sposob",
+    "quote": "The runner found the Performance screen mixing every available model together and wants its models presented in a more structured way.",
     "relationType": "derives",
     "sourceId": "70862baf-3a94-4a8b-a51a-590bb1cfa605",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8025,7 +8025,7 @@
   },
   {
     "id": "b97d6868-28a3-48b0-9977-770b2b6196f7",
-    "quote": "popraw teraz tabele ... wygladaja biednie pod katem ui",
+    "quote": "The runner found the tables visually poor and wants them improved.",
     "relationType": "derives",
     "sourceId": "91d56171-5963-4d42-8d11-8440b40b3907",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8039,7 +8039,7 @@
   },
   {
     "id": "b98d926d-5e9e-442c-9a9c-6f4288a04818",
-    "quote": "lapy to maja byc pokazana jako przyciski poziome paski nad wykresem, jak na niego klikne to sie zumuje ... tak jak selekcja",
+    "quote": "The runner wants the laps shown as horizontal bar buttons over the run chart, a click on one zooming to it as a selection does.",
     "relationType": "derives",
     "sourceId": "ae051ad4-bb7e-4998-b355-5cae616ceadd",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8065,7 +8065,7 @@
   },
   {
     "id": "bab33236-2813-409c-9fa3-3a937b93a0c7",
-    "quote": "zmien nazwe data folder ... na data",
+    "quote": "The runner wants the Data folder screen renamed Data, and later moved to be the first tab of Settings.",
     "relationType": "derives",
     "sourceId": "a4b5c657-99ae-490c-89ba-79da8f76da5e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8090,7 +8090,7 @@
   },
   {
     "id": "baf9a9d1-da1a-43db-b811-def4f575bd9f",
-    "quote": "Co się dzieje z odrzuconą rekomendacją\nZapamiętana (Recommended)",
+    "quote": "The runner decided that a rejected block recommendation is remembered and not proposed again at the next detection.",
     "relationType": "derives",
     "sourceId": "d366613a-126e-4c7f-859e-3e075bf3a0b7",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8151,14 +8151,14 @@
   },
   {
     "id": "bca4386b-f530-479e-abf8-d9891c398efb",
-    "quote": "zle liczysz srednie tempo selection",
+    "quote": "The average pace of a selection is computed from the chart, as its mean, so it can never lie off the line drawn.",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "bca55081-a351-443e-b93a-2ecd0e3ce8a1",
-    "quote": "caly wykres jest powyzej linii srednia",
+    "quote": "The average pace of a selection is computed from the chart, as its mean, so it can never lie off the line drawn.",
     "relationType": "derives",
     "sourceId": "0c6f59f6-0504-43e2-bd69-0eedb42ce04c",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8184,7 +8184,7 @@
   },
   {
     "id": "bdbccff9-32c0-4ff1-b94e-ecc81e012f7a",
-    "quote": "w saved comparisison daj mozliwosc wyszarzania widokow ktore nie maja sensu\ndla danej analizy\"",
+    "quote": "The runner wants to grey out the views that make no sense for a saved analysis.",
     "relationType": "derives",
     "sourceId": "60c53e1c-7c93-45a6-911f-3ffe88cbfe23",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
@@ -8306,14 +8306,14 @@
   },
   {
     "id": "c114847b-f584-4a48-ace9-aa04794887f8",
-    "quote": "ok ... poporacuj nad widgetami na dashboardzie ... teraz widze ze wygladaja biednie a jest to przeciec wizytkowa",
+    "quote": "The runner wants the Dashboard, the app's showcase, reworked: the placement of its tiles, the view of the speed curve, and tiles rich enough to read at a glance instead of looking poor.",
     "relationType": "derives",
     "sourceId": "85e732dd-d65f-453b-9f7d-4194c453c166",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "c1498882-9e9a-4cff-a7e2-ae9d4f9fa3d7",
-    "quote": "W monorepo isostride (Recommended)\nNowe foldery, np. sensor/firmware, sensor/hardware (CERN-OHL), sensor/decoder; jeden model Radical, jeden CI (dodatkowo build firmware przez arduino-cli).\nkod firmware, aplikacji, dekodera i pliki obudowy na licencji open source (np. MIT; CERN-OHL dla sprzętu)",
+    "quote": "The runner chose to keep the module's firmware, hardware files and decoder in the IsoStride monorepo under sensor/, with one model and one CI that also builds the firmware.",
     "relationType": "derives",
     "sourceId": "4e3af2d8-ce63-4e79-9012-815ea620c6d8",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -8452,7 +8452,7 @@
   },
   {
     "id": "c53ae89b-ed14-4be3-92c5-ba64c5578985",
-    "quote": "popup make a block from selection tak samo pod w menu po prawej stronie",
+    "quote": "The runner wants the actions to make a block from a selection or from the laps taken out of popups over the run chart, placed under the chart or in the menu on the right.",
     "relationType": "derives",
     "sourceId": "81ad7b9e-17ca-4f1c-9679-239bec871155",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8477,7 +8477,7 @@
   },
   {
     "id": "c5d1fe6d-d9d0-4cc6-a36b-37844e96322f",
-    "quote": "dodaj domyslne strefy ... do testow",
+    "quote": "The runner wants default metric zones in place, for trying the app out.",
     "relationType": "derives",
     "sourceId": "35cf3a74-f6aa-4e4e-9d29-09e491acb525",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8496,21 +8496,21 @@
   },
   {
     "id": "c658a8ba-7322-47c6-b712-3b120b228fdd",
-    "quote": "akurat metryki chce aby byly na gorze do wyboru",
+    "quote": "The runner wants the metrics to choose kept at the top, above the run chart.",
     "relationType": "derives",
     "sourceId": "81ad7b9e-17ca-4f1c-9679-239bec871155",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "c68d4501-740b-4508-a1ea-fadf46e7e05f",
-    "quote": "dodaktowo chce ekran w ktorym mam wszystkie bloki",
+    "quote": "The runner wants one screen holding every block, a section of its own after Runs in the menu.",
     "relationType": "derives",
     "sourceId": "53251c56-3638-4ae7-909e-759e305873ad",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "c6a9c2a6-115d-47fc-9529-2d631fd2f192",
-    "quote": "Diody: 3× zielona = start, błysk co 5 s = nagrywa, 2× niebieska = plik zapisany, stała niebieska = połączony, czerwona = błąd (kod).",
+    "quote": "LEDs: 3× green = start, blink every 5 s = recording, 2× blue = file saved, solid blue = connected, red = error (code).",
     "relationType": "derives",
     "sourceId": "b5505651-3b77-4f1e-8e42-2959bc47d80d",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -8529,7 +8529,7 @@
   },
   {
     "id": "c73cb5b7-6cbe-47b4-ba43-e92316a6695b",
-    "quote": "popracuj teraz nad wykresami i diagramiami",
+    "quote": "The runner wants the charts and diagrams of the app improved, including a diagram of how the Performance models rest on each other.",
     "relationType": "derives",
     "sourceId": "a02eb3a9-dbba-47d5-8d04-09a8b8714319",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8542,7 +8542,7 @@
   },
   {
     "id": "c78d4b9d-d223-4edf-b575-f22257106f70",
-    "quote": "chce pokazac kilka i analizowac ich zmiany , chce linie trendu oraz linie laczaco punkty",
+    "quote": "In Analysis the runner wants several metrics shown at once to analyse their changes, with trend lines and lines joining the points.",
     "relationType": "derives",
     "sourceId": "f6e6082a-1b7a-49e5-8f92-3bca3c726419",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8579,7 +8579,7 @@
   },
   {
     "id": "c84a704a-5e7a-4a40-8e93-6166c99127bd",
-    "quote": "czemu tempo na wykresach rozni sie z tym co mamy w lapach ? jak to liczyssz?\"\n- \"wartosc powinny byc takie same ...\"\n- \"tzn te ktore wyswiealsz",
+    "quote": "The pace and the other values of a lap must be the same in the charts and statistics as in the list of laps.",
     "relationType": "derives",
     "sourceId": "f470607c-b50b-4c9e-b53c-bec4c1ef464f",
     "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
@@ -8605,7 +8605,7 @@
   },
   {
     "id": "c8e71cfc-726b-4585-ba35-ea1c83f660ca",
-    "quote": "Pliki RUN_xxxx.BIN: nagłówek 64 B, potem słowa 7 B (tag + 6 B danych) prosto z FIFO czujnika\nnowy plik po 128 MB bez przerwy w nagraniu",
+    "quote": "RUN_xxxx.BIN files: 64 B header, then 7 B words (tag + 6 B of data) straight from the sensor's FIFO\nnew file after 128 MB with no gap in the recording",
     "relationType": "derives",
     "sourceId": "90bfcd9c-5634-44b9-9efe-29082ad96b1e",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -8636,14 +8636,14 @@
   },
   {
     "id": "ca789ee3-f760-4ef8-9adf-b4e72e6a0bee",
-    "quote": "klikniecie na 90 days ... powodu przeskok do samej gory dashboard",
+    "quote": "Choosing the period of a chart, such as 90 days on the Dashboard, keeps the page where it is instead of jumping to its top.",
     "relationType": "derives",
     "sourceId": "9e789550-5a27-427b-8418-a7a19cc56a1f",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "ca919e40-0420-4177-8539-c4bc4bdd806c",
-    "quote": "dopasowanie wag modelu Banistera do Twoich wyników: potrzebuje regularnych maksymalnych prób, a markery z zakładki Fitness markers to właśnie dane, na których takie dopasowanie można później oprzeć;\nmozesz to zrobic\nupewnij sie ze sa popranie zimplementowane\nok popraw wszystko pokolei\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
+    "quote": "The runner asked for Banister's model with its weights fitted to their own performances, the fitness markers being the performances it can be fitted to.",
     "relationType": "derives",
     "sourceId": "22d6df09-ddc7-4b2a-b735-e4b8aab92b10",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8674,7 +8674,7 @@
   },
   {
     "id": "cb673ffb-e7d5-46b4-a7e5-3ca9962e831a",
-    "quote": "Dla metryki, której aplikacja nie zna (np. oddech, temperatura ciała ze Stryda), nie wiadomo, czy wyżej znaczy lepiej. Jak ją traktować w porównaniach i werdyktach?\nNeutralnie + ustawienie",
+    "quote": "For a metric whose better direction the app does not know, the runner chose neutral wording plus a setting in which they say which way is better.",
     "relationType": "derives",
     "sourceId": "79d48e18-956c-4108-9eaf-18e7dd467f81",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8757,14 +8757,14 @@
   },
   {
     "id": "ccf800df-b128-4a32-96b0-4fb45b46568d",
-    "quote": "powiniejn byc po prawej stronie ... ale w rogu wykresu ... a nie nad mapa",
+    "quote": "On a phone the runner wants the run chart shown full screen and turned on its side, opened by an Expand button at the right, in the chart's corner rather than over the map, the same as the map's.",
     "relationType": "derives",
     "sourceId": "24eaa0d4-dbf7-4b7c-8229-ad197ea5829e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "ccfa5c4f-d5f2-44e0-9850-81c74f2e6f57",
-    "quote": "ustawienia z charts przenies do settings - charts",
+    "quote": "The runner wants the settings of how a run's chart draws moved to a Charts tab of Settings.",
     "relationType": "derives",
     "sourceId": "81ad7b9e-17ca-4f1c-9679-239bec871155",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8789,7 +8789,7 @@
   },
   {
     "id": "cdad2c6d-122e-4844-bb2d-567a35a39665",
-    "quote": "ok idzmy z opfs w przypadku telefonu",
+    "quote": "The runner chose that on a phone the app reads its own files through a copy in the browser's private storage (OPFS).",
     "relationType": "derives",
     "sourceId": "9fa1f01b-3bbb-482f-82b5-b5262fff4029",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8844,7 +8844,7 @@
   },
   {
     "id": "ceb4e8ee-9dad-4925-b4a7-89995d050761",
-    "quote": "dopracuj widok biegow ... wyglada kiepsko",
+    "quote": "The runner wants a better Runs screen: a calendar of runs, statistics per week, and the weeks grouped by month.",
     "relationType": "derives",
     "sourceId": "edf14cec-c720-4d6e-b09b-f2ad6d867283",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8870,7 +8870,7 @@
   },
   {
     "id": "cf76f69b-5c29-4127-b12f-414f13dcfb4e",
-    "quote": "zmiana okna na dole w podgladzie lub zaznaczenie tam zmienia selekcje",
+    "quote": "The runner wants moving the window of the overview strip under the run chart, or selecting on that strip, to change the selection.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8883,7 +8883,7 @@
   },
   {
     "id": "cfb41715-0b35-495e-880b-4c6ee9bb29f4",
-    "quote": "kwestie zwiazane z folderem, recompute  import daj w popupie ktory sie otworzy po klikieniu na ikone stideprism",
+    "quote": "The runner wants the matters of the data folder (the folder, import, recompute) gathered in one place opened from the app's logo rather than on the Runs screen.",
     "relationType": "derives",
     "sourceId": "a4b5c657-99ae-490c-89ba-79da8f76da5e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -8926,14 +8926,14 @@
   },
   {
     "id": "d0847f00-da9b-4d77-b437-efc1aba2185a",
-    "quote": "≤5 s/bieg",
+    "quote": "importing one run within 5 s",
     "relationType": "derives",
     "sourceId": "c811d742-0659-4f3a-b7b9-da09229a7bf0",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "d0a5f447-044b-4d30-ab4f-9d99476c6c1f",
-    "quote": "czy gdy predkosc bedzie z gps ... to nie bedziesz uzywal korekty ? ... mam na mysli gdy jutro pobiegnie z gpsem?",
+    "quote": "A run in which the watch took its speed from the GPS, even with the foot pod worn, must not be corrected.",
     "relationType": "derives",
     "sourceId": "7eecea5b-36f5-4a79-9cf2-deede6425659",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -8952,7 +8952,7 @@
   },
   {
     "id": "d0fb7d8d-7f17-4573-b554-6531ee812894",
-    "quote": "jak zmienie dzisiaj to wszystko sie zmieni historycznie ? to prawda?\nok dodaktowo chce miec mozliwosc podgladu jak sie parametry zmienialy w czasie\ndaj mozliwosc modyfikania historycznych danych\ndodaj do pomiarow vo2max - LT threshold .... itp\nczy demo jest kompatybilne z nowym spoosbem liczenia stref i meryk?",
+    "quote": "The runner's resting and maximum heart rate, thresholds and zones must not be one value for all time, since a change today would change every run of the past.",
     "relationType": "derives",
     "sourceId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882",
     "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
@@ -9014,7 +9014,7 @@
   },
   {
     "id": "d29260f2-ba69-4cde-9f7b-480200a35b21",
-    "quote": "filtr powinien zostac przy przesuwaniu kalendarza",
+    "quote": "The runner wants the search filter of the Runs screen to stay in view while the calendar scrolls.",
     "relationType": "derives",
     "sourceId": "f60ff802-5abe-4c23-938f-d547bc115fad",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9057,7 +9057,7 @@
   },
   {
     "id": "d3718238-090f-4998-b4f0-8ab79393785c",
-    "quote": "ok stworz mi kilka domyslnych ... ale do dodaania .. tak jak zrobiles z tagami ... np. porownaj buty ....\"",
+    "quote": "The runner wants analyses suggested to add, as tags are suggested, such as comparing shoes.",
     "relationType": "derives",
     "sourceId": "3ce12db5-a861-4caf-b97c-232224e19a5e",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
@@ -9195,7 +9195,7 @@
   },
   {
     "id": "d6c06aa6-a5ec-421d-8480-88defd36f99b",
-    "quote": "nie pisz zmyslony biegacz ... w demo ... daj przykladowy biegacz..",
+    "quote": "The demo does not hide that its runner is not real, and calls it a sample runner rather than a made-up one.",
     "relationType": "derives",
     "sourceId": "9e88f507-f91c-45b5-a28e-3c0022213bef",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9214,7 +9214,7 @@
   },
   {
     "id": "d79af981-6898-4c76-8ea0-29249fd95c4f",
-    "quote": "zaznaczenie automatycznie zoomuje, teraz musze to kliknac",
+    "quote": "The runner wants a selection on the run chart to zoom to it automatically, without a separate click.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9233,7 +9233,7 @@
   },
   {
     "id": "d80e49c9-dd87-486a-8e4a-a8694267fbfc",
-    "quote": "to zrob: Zaznaczanie i zoom fragmentu biegu dotykiem na telefonie: wykres obsługuje tylko mysz; to osobna funkcja, nie poprawka.",
+    "quote": "The runner wants a part of a run selected and zoomed by touch on a phone, on the run chart, its overview strip and the small map, as a feature of its own.",
     "relationType": "derives",
     "sourceId": "2b954de8-ff7c-4ec2-aca6-6ca986a8ff52",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9246,7 +9246,7 @@
   },
   {
     "id": "d815d283-604d-45dc-bbfb-2a11b31bc4de",
-    "quote": "ok w sprzecie chce miec mozliwosc klikniacia na sperzecie i zobaczenia w popupie roznych danych zwiaznych ... wtedy\ngdy klikne na stryd pojawia sie \n\n\n\ngdy klikne na but pojawia sie przebieg\nma byc ladne od strony UX\nmam teraz 2 tryby edycji ... przyciskiem pop prawej i klknieciem na nazwe ... ebzsensu\nzostaw tylko przyccsk edytuj po prawej ... klikniecie na nazwe wyglacz",
+    "quote": "The runner wants to open a piece of gear in a window with the data that belong to it: a foot pod its accuracy, a pair of shoes its distance.",
     "relationType": "derives",
     "sourceId": "a5bf8f78-aab7-4b71-a287-27998a9beed6",
     "targetId": "308d4f8f-16dc-4549-9368-e121151acaee"
@@ -9259,7 +9259,7 @@
   },
   {
     "id": "d8876b1b-7a25-4767-8095-1291cb223fd5",
-    "quote": "zmniejsz odstep pomiedzy ikonami",
+    "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9274,14 +9274,14 @@
   },
   {
     "id": "d8a2c485-ebe5-4f29-a0a2-7437e2874f82",
-    "quote": "brakuje znacznikow osi ... wartosci po najechaniu myszka ... heatmapa powinna byc 2 kolorowa... ustawiana w settingsach\", \"na linii trendu chce miec informacje\"",
+    "quote": "tell the values under the pointer, give information on the trend line",
     "relationType": "derives",
     "sourceId": "9c40c226-291f-47ed-a418-fb01d435a41b",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
   },
   {
     "id": "d8b93f08-3acd-4f37-a6eb-690d66d2dc2d",
-    "quote": "na telfonie kiepsko to wylada.. .moze pokazuj wykresy w aspekcie rozyntoalnym? fullscreen?",
+    "quote": "On a phone the runner wants the run chart shown full screen and turned on its side, opened by an Expand button at the right, in the chart's corner rather than over the map, the same as the map's.",
     "relationType": "derives",
     "sourceId": "24eaa0d4-dbf7-4b7c-8229-ad197ea5829e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9366,7 +9366,7 @@
   },
   {
     "id": "db5dd771-de24-46e2-8132-d67b4d01bc80",
-    "quote": "w capacity best efforts mam osobny graf na pace i power ... czy to nie to samo .. ?",
+    "quote": "The runner questioned the separate charts of best pace and best power in Capacity, Best efforts, and chose one table with both bests for each length.",
     "relationType": "derives",
     "sourceId": "cc5ceed4-66ea-4024-8efd-006bec16026f",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9482,7 +9482,7 @@
   },
   {
     "id": "de84a09f-eb3f-4da0-9855-b7845bd9adde",
-    "quote": "later launches open the same folder\non reopening it is enough to confirm access",
+    "quote": "Later launches open the same data folder, and on reopening the runner only confirms access to it.",
     "relationType": "derives",
     "sourceId": "96374279-b9c9-4890-aea4-6d29c95fe602",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9563,7 +9563,7 @@
   },
   {
     "id": "e10f807a-6229-498e-b60e-5b63d684383a",
-    "quote": "widze ze odrazu na wykresie zaznaczaja sie bloki .... jest to nieczytelne",
+    "quote": "The runner finds blocks drawn on the run chart right away unreadable and wants them drawn only on demand.",
     "relationType": "derives",
     "sourceId": "e40a4e6e-be38-4d41-af2c-1f384341d35d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9583,7 +9583,7 @@
   },
   {
     "id": "e1a543cb-e36f-47fc-86e4-4ca4366a5f42",
-    "quote": "bloki powinny byc znajdywane po trasie ale tez powinny byc bloki logiczne ... np. 2 rozne trasy ale czasowka",
+    "quote": "The runner wants blocks found not only by route but also as logical blocks independent of the route, such as a time trial run on two different routes.",
     "relationType": "derives",
     "sourceId": "c647f82f-e4f1-4c37-b71e-08a72a967714",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9742,7 +9742,7 @@
   },
   {
     "id": "e519763a-ecec-4cf4-b352-e8271cad6b77",
-    "quote": "po kliknieciu na pubkt chce miec mozliwosc otwarcia biegu",
+    "quote": "The runner wants a click on a point of an Analysis chart to open the run that the point comes from.",
     "relationType": "derives",
     "sourceId": "31edf6a9-090b-4580-abac-a4c0c13d251f",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9773,7 +9773,7 @@
   },
   {
     "id": "e5ed57d0-8d1f-481f-bd42-1b5f1c77fa96",
-    "quote": "w demo nie widze planu oraz treningow ... tak wiec demo nie pokazuje w pelni mozliwosc i",
+    "quote": "The runner wants the demo to show the planner and the workouts, so that it shows all the app can do.",
     "relationType": "derives",
     "sourceId": "ea8f3a34-05a0-4684-87ba-dd2f372f6815",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -9798,14 +9798,14 @@
   },
   {
     "id": "e6749863-b997-4631-b43c-5edbc34b3258",
-    "quote": "czy zmienic zakladke z runs na inna ? mam na mysli nazwe\nok uzyj log",
+    "quote": "The runner wants that screen renamed, and chose the name Log.",
     "relationType": "derives",
     "sourceId": "dc376765-30bc-40ce-95cb-ee18043b1064",
     "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
   },
   {
     "id": "e6bc2706-5277-4ce9-a205-4bd5fabe4d48",
-    "quote": "Log + ekran Plan (Rekomendowane)\njesli chdoz i o mozliwosci planowania to wszystko to co jest w coros hub\nUtrata niezapisanych zmian ... w planach zapisywać od razu, bez przycisku Zapisz, i to polecam.\nPodwójne nałożenie planu ... Proponuję ostrzeżenie, gdy nowe nałożenie zachodzi na istniejące, z opcją zastąpienia.\nPrognoza formy ... pokazać przewidywaną formę i zmęczenie na dniu startu.\nPrzeciąganie w siatce planu, tak jak w kalendarzu Logu: przeniesienie albo kopia z Alt.\nGotowe treningi w pustej bibliotece.** Na start: spokojny bieg, tempo, interwały i długi bieg.\nPojawiałoby się w powiadomieniu po przeniesieniu treningu, w kalendarzu Logu i w siatce planu.\nSiatka planu na telefonie.\nPlan nakładany „na start” mógłby ją zapamiętać, a prognoza pokazywałaby formę dokładnie na ten dzień, z tapering-iem widocznym na wykresie.\nW zakładce Plany przy nałożonym planie byłoby widać, ile z zaplanowanego zrobiłeś: tydzień po tygodniu, zrobione, krótsze i pominięte, oraz km planowane wobec przebiegniętych.\nGdy zaplanowany tydzień ma o ponad ok. 30 % większe obciążenie niż średnia z ostatnich 4 tygodni, siatka i Log zaznaczałyby go jako ryzykowny.\ntak ifdz dalej.. sprawdze za godzine\nprzeprojektuj plan ...wykres z trimpami pokaz w zakladce plan\nusunalem treningi zobacz na ramki",
+    "quote": "the library of workouts and the plans of several weeks on a Plan screen of their own",
     "relationType": "derives",
     "sourceId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
@@ -9830,7 +9830,7 @@
   },
   {
     "id": "e7015e90-ddf9-46cc-b56a-9f76dfd96fdc",
-    "quote": "Werdykt dla każdej (Recommended)",
+    "quote": "With the metrics chosen once above the tabs of Compare, the runner chose that A/B gives a verdict for each chosen metric.",
     "relationType": "derives",
     "sourceId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9843,14 +9843,14 @@
   },
   {
     "id": "e732dbf6-a0e8-4780-a3ea-a4127ccee920",
-    "quote": "chce miec clear selectionw prawym gornym rogu zamiast na dole w widgedzie selection",
+    "quote": "The runner wants Clear selection at the top right of the run chart, not at the bottom among the selection's statistics.",
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "e749d8b3-b650-41c1-af80-784c47fd3d54",
-    "quote": "ok podziel teraz screens na podstrony",
+    "quote": "The Screens tab of Settings is split into a page for each screen.",
     "relationType": "derives",
     "sourceId": "38f218d7-a0b3-496d-b42b-6af0a9f6b204",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9864,7 +9864,7 @@
   },
   {
     "id": "e774d9ed-5b80-4c14-9037-bd0e113430b7",
-    "quote": "w pamie daj powieksz tak samo ... po prawej stronie ... jest teraz po lewej",
+    "quote": "The run's map gets the same enlarge control as the charts, at its right rather than its left.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9878,14 +9878,14 @@
   },
   {
     "id": "e7bbd74e-3cad-4912-974c-f3a0a5144739",
-    "quote": "Read all fields\nstart time (key), source file, device, distance, duration\nrun, timestamp (1 s), speed, heart rate, cadence, ground contact time, vertical oscillation, step length, power, altitude, GPS position, temperature, effort pace, leg spring stiffness\nrun, start, end, duration, distance\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner asked for a review of the whole app, its models and beyond, and had every fault found fixed in turn from the first, among them how a FIT file of several sports is read, how gear added quickly one after another is saved, and how a lap of a distance that takes a whole half-minute is read in a lap pattern.",
     "relationType": "derives",
     "sourceId": "7379e576-1802-487b-bc76-a9d745b2e2bd",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "e7c1986d-d1cf-4350-9840-0cef72be6bf7",
-    "quote": "nie podoba mi sie koncowka ... brak te,pa ? w corosie wyglada norlanie",
+    "quote": "The runner found the end of a run's chart missing its pace where COROS draws it normally, and chose the run chart drawn second by second from the file as COROS draws it, segments, comparisons and models staying on 10 s windows.",
     "relationType": "derives",
     "sourceId": "564584c7-63b4-467a-a057-2ccd77cc6fe2",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9923,14 +9923,14 @@
   },
   {
     "id": "e851191f-f716-46ab-8ee6-20e75886f7ca",
-    "quote": "Algorytmy kroku w C kompilowane też do WASM — ten sam kod w module i w symulacji.\nWynik reguły w module musi być zgodny z wynikiem tej samej reguły w symulacji Studio (te same algorytmy w C i Pythonie, wspólne dane testowe)",
+    "quote": "The runner decided that the stride algorithms are written once in C and also compiled to WebAssembly, so that the module and the replay run the same code.",
     "relationType": "derives",
     "sourceId": "d8b13744-7ffb-4f60-aab5-7cd544d5608e",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
   },
   {
     "id": "e86626b5-01fe-48a8-beda-ec173f4a0aad",
-    "quote": "czy krzywa mocy i predkosci powinna byc w performance czy w analysis ?",
+    "quote": "The runner asked whether the power and pace curve belongs in Performance or in Analysis, and chose their own curve of the last 90 days in Performance, Capacity, with Compare keeping curves side by side.",
     "relationType": "derives",
     "sourceId": "d90e9074-aef2-4bc6-86aa-4f791f348c64",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9955,7 +9955,7 @@
   },
   {
     "id": "e91c5d23-f5a8-4d18-aae1-8f409a1019cc",
-    "quote": "przy zamkyania ... daj ikonke odwrotna... nie che wtedy przycisku close",
+    "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -9980,7 +9980,7 @@
   },
   {
     "id": "e9887e59-8057-404c-b797-65dd401c09e6",
-    "quote": "koniec nagrania po 120 s bezruchu, nagrania z < 20 s ruchu kasowane\n2 min bez ruchu, STOP, niska bateria → Uśpienie lekkie lub Czuwanie\nodcięcie przy < 3,45 V w firmware + PCM w ogniwie",
+    "quote": "recording ends after 120 s without motion, recordings with < 20 s of motion are deleted\n2 min without motion, STOP, low battery → Light sleep or Standby\ncut-off at < 3.45 V in firmware + PCM in the cell",
     "relationType": "derives",
     "sourceId": "c3ef1f19-ead4-4db6-891e-0a6f61329b5d",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
@@ -10025,7 +10025,7 @@
   },
   {
     "id": "eab8eb70-ed50-41da-a4e6-01cbbfc4661b",
-    "quote": "w kolekjnie rundzie zobacz na wykres biegu: tez troche odsstaje pod wzgledem iwzualnym",
+    "quote": "The runner wants the run chart of the Run screen brought up to the visual standard of the rest of the app.",
     "relationType": "derives",
     "sourceId": "697a7cbb-6919-4961-a069-35f06b45d08d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10090,7 +10090,7 @@
   },
   {
     "id": "ec4c81b2-21d2-4dc6-b076-0200a76e2784",
-    "quote": "ta sama ikona przy wykresie biegu i mapie!!!",
+    "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10142,14 +10142,14 @@
   },
   {
     "id": "edad2bf4-5953-4c0a-9bf2-cf5f0c7a38d4",
-    "quote": "Minimum number of instances. Trend: at least 5. A/B comparison: at least 4 on each side. Below these numbers the system shows the points without a verdict.\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "Minimum number of instances. Trend: at least 5. A/B comparison: at least 4 on each side. Below these numbers the system shows the points without a verdict.\nThe runner asked for a review of the whole app, its models and beyond, and had every fault found fixed in turn from the first, among them how a FIT file of several sports is read, how gear added quickly one after another is saved, and how a lap of a distance that takes a whole half-minute is read in a lap pattern.",
     "relationType": "derives",
     "sourceId": "e99d27f4-aa92-4a29-b259-8c7709b007d1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "ede5536b-d37f-40f4-ab01-ec9c1aaec495",
-    "quote": "ponandto chce wiedziec jakie sa zalezenia ... np. jesli nigdy nie pomieglem na max na 3 min to kryzwa mocy jest bezwartosciowa\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
+    "quote": "The runner wants each Performance model to say what it depends on and whether its assumptions hold, for example that a power curve is worthless without all-out efforts of about 3 minutes.",
     "relationType": "derives",
     "sourceId": "06b9896e-33c2-4668-b6eb-3f0115d9ceea",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10162,7 +10162,7 @@
   },
   {
     "id": "ee1f9030-8fca-47f6-a750-e98955e5e22c",
-    "quote": "ujedlici model",
+    "quote": "The runner wants one unified model of blocks, made in one way instead of five different ones.",
     "relationType": "derives",
     "sourceId": "86504ad7-c432-442d-95f2-3eb82a72fe2a",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10218,7 +10218,7 @@
   },
   {
     "id": "ef4857c3-c739-48dc-9ea2-205b11bd8eed",
-    "quote": "zazwyczaj w interwalach wazne nie jest srednie tetno tylko tetno z ostatnich 30 sekuned interwalu, jak to zrobic ? nowa metryka ? nowy tym procesowania ? mam srednia, min max, co sugerujesz?\"\n  Q (the model's proposal): a switch Average | End (30 s) in the Laps view over every metric; in the selection's statistics the end beside min–max; from the samples second by second, stops left out, a lap under a minute its second half; the pace of the end the last 30 s; later, the heart rate's fall over the first minute of a rest. A: \"dodaj oba\"\n- \"zanim .... ostatni wykres nie respekture selection\"\n- \"przesun i wyrownaj do prawej strony wykresu\" (the switch Average | End)\n- \"zmien nazwe koniec(30s) bo to czasami nie 30 sekund\"\n- \"przy przeladowaniu gubi pozycje (tzn ktory wykres jest wybrany)\", \"przechodzi na laps-end",
+    "quote": "In intervals the runner needs the heart rate at the end of a rep rather than its mean, and chose a switch between the average and the end in the Laps view, with the end also in the selection's statistics.",
     "relationType": "derives",
     "sourceId": "c9f3296e-38dc-4fe4-ae1e-4d671ad4e988",
     "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
@@ -10244,7 +10244,7 @@
   },
   {
     "id": "ef7f60ef-2b2b-4869-a3b0-2751e011c942",
-    "quote": "najszybsze 5 min przy tetnie powyzej 160\npokaz mi najszybszy bieg 10 min od marca itp\nNajszybszy fragment 10 min: W każdym biegu od marca szukany jest najszybszy ciągły odcinek 10 minut; odpowiedź to najlepszy z nich (bieg, minuta startu, tempo), plus ranking kolejnych.\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "The runner wants to define a block as the fastest stretch of a given length that meets conditions, such as the fastest 5 minutes with heart rate above 160, or the fastest 10-minute stretch of each run since a given month.",
     "relationType": "derives",
     "sourceId": "909a96f5-edf8-4706-9ed2-f2623dc00f62",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10325,7 +10325,7 @@
   },
   {
     "id": "f1922c3b-c169-4f6f-8dcb-21a4b8577a04",
-    "quote": "system wybiera mi wszystkie segmenty i je uzywa\ntutaj wybieram co chce z danymi tak jak teraz",
+    "quote": "In Analysis the runner wants the system to pick every segment that a block selects and use them all, the runner then working with that data as before.",
     "relationType": "derives",
     "sourceId": "d00107b1-a4df-4790-b933-7c13969f8952",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10351,7 +10351,7 @@
   },
   {
     "id": "f2c7e01c-bb7a-428a-8183-d174a8a2cebe",
-    "quote": "brakuje znacznikow osi ... wartosci po najechaniu myszka ... heatmapa powinna byc 2 kolorowa... ustawiana w settingsach\"",
+    "quote": "draw the heatmap in two colours set in Settings",
     "relationType": "derives",
     "sourceId": "38f218d7-a0b3-496d-b42b-6af0a9f6b204",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
@@ -10370,7 +10370,7 @@
   },
   {
     "id": "f3003d23-8223-43c4-9c3c-c12c70d905da",
-    "quote": "polacz strefy metryk z pomiarami\n(zones both as entries and as shares of a measurement) \"Oba\"\nok jesli teraz w logu mozna ustawic strefy to chce je usunac z metryk z settings ... zostaw tylko te ktore sa standardowe - czas kontaktu z podlozem itp .. czyli obiektywne niezaleznie od formy",
+    "quote": "The runner wants the zones joined with the measurements, both as entries of their own and as shares of a measured value.",
     "relationType": "derives",
     "sourceId": "5b873d31-96b4-406a-8f53-503bb1466f42",
     "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
@@ -10402,7 +10402,7 @@
   },
   {
     "id": "f39729a1-578d-4070-8aa0-42d745d6c267",
-    "quote": "Model z innych biegów (Rekomendowane)",
+    "quote": "For a run whose GPS cannot serve as the reference, the runner chose a correction modelled on their other runs at the same pace, marked as from the model.",
     "relationType": "derives",
     "sourceId": "1816d998-5225-4744-b25c-3d99e28a52d0",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -10421,7 +10421,7 @@
   },
   {
     "id": "f3fa0dbb-9c39-49f2-9c42-00b9fe4e0bba",
-    "quote": "chce moc wybrac model ... ktory pozniej powinien byc uzywany tu i tu\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
+    "quote": "The runner wants to choose the curve model of pace and power (Riegel and critical speed, or the whole curve: Peronnet-Thibault for pace, the omni-domain model for power), the chosen model then used everywhere a curve or a predicted time is shown, fitted as an envelope with no best above it.",
     "relationType": "derives",
     "sourceId": "2b61dfcd-5b1d-4162-be5d-353933843c37",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10434,7 +10434,7 @@
   },
   {
     "id": "f424dd4d-5e36-4a1d-99cf-b9798b938429",
-    "quote": "Kolumnowy JSON.\nColumnar JSON (one array per field)",
+    "quote": "The runner chose columnar JSON, one array per field, as the format of the derived files.",
     "relationType": "derives",
     "sourceId": "8b327d4c-863b-4f48-b84f-e250fb54bf39",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10490,7 +10490,7 @@
   },
   {
     "id": "f5709ef9-574e-4065-8096-ef14a1a0aeec",
-    "quote": "performance ... przegladnij co jest i dodaj brakujace elementy .. ktore pomoga w ocenie wydajnsoci .. przekladnij modele i co jeszcze mozna dodac ... dodaj je ocenie je pozniej\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
+    "quote": "The runner asked for the Performance screen to be reviewed and given the missing models that help judge their performance (fitness markers, weekly load, intensity distribution, aerobic efficiency), each implemented correctly, to be judged later and reviewed again in further rounds.",
     "relationType": "derives",
     "sourceId": "91d74a54-7182-48e5-b12f-bb403539e0e5",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10576,7 +10576,7 @@
   },
   {
     "id": "f7b792d2-3b9d-4ca9-b04c-3e51bd0e3d68",
-    "quote": "Usuń „Okrążeń w biegu”\nmoze kafelki w pionie a nie w poziomie ?\ngorne kafelki wizarda sie przesuwaja",
+    "quote": "The runner wants the segment editor to make sense as a real step-by-step wizard, its step tiles laid out vertically so they do not shift as options change, and without the number of laps in a run as a condition.",
     "relationType": "derives",
     "sourceId": "400ec5b1-5434-4245-b147-aa3648c52c95",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10651,7 +10651,7 @@
   },
   {
     "id": "f90256f0-247a-407b-a86e-2b4638ecafd4",
-    "quote": "analysis otwiera sie z jakims glupim blokiem, domyslnie powinien brac wszystkie. treningi\nw anayssis ... ciagle nie rozciaga sie na pelny ekran na szerokosc",
+    "quote": "The runner wants Analysis to open on all runs by default rather than on one block, and to take the full width of the screen.",
     "relationType": "derives",
     "sourceId": "8287b0c4-4d91-4f2b-bf03-7b776f056f32",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10664,7 +10664,7 @@
   },
   {
     "id": "f90b2b16-2ec1-46ce-b83c-68acc2e23b2c",
-    "quote": "klikniecie na \notwircie tagi i notatka ... ale przeciez juz mam przycisk do tego usun mozliwosc kliknaia",
+    "quote": "The runner wants the label of a run's speed source to open nothing, since its tags and note have a button of their own.",
     "relationType": "derives",
     "sourceId": "06719659-4703-4b1f-870b-4190febe62f2",
     "targetId": "308d4f8f-16dc-4549-9368-e121151acaee"
@@ -10716,7 +10716,7 @@
   },
   {
     "id": "f9dc446a-6693-44b5-bdb2-decd97277f46",
-    "quote": "ciagle wykresy nie rozwiajaja sie na pelny ekran... testuje na desktoppie",
+    "quote": "The runner wants every chart in the app to offer what the run chart does, being shown on the whole screen and turned on its side on a phone, every expanded chart filling the whole screen, on a desktop too.",
     "relationType": "derives",
     "sourceId": "a186d879-5c52-450e-8b3f-33105d2cca8e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10729,7 +10729,7 @@
   },
   {
     "id": "fa3a7763-779c-422b-9604-38fd20eb0c07",
-    "quote": "brzmi malo profesjonalnie\n…treningu biegowego (Recommended)\nPopup i strona (Recommended)",
+    "quote": "The runner chose a more professional motto, An open platform for analysing your running training, the same in the app's splash and in the site's heading.",
     "relationType": "derives",
     "sourceId": "94c0358a-e500-4a46-915b-1c5bc0b2dd38",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10784,7 +10784,7 @@
   },
   {
     "id": "fb32e97d-c484-4c74-a4d2-d4e2f6560a75",
-    "quote": "jakiegos spline aby odszumic",
+    "quote": "smoothing that removes the noise",
     "relationType": "derives",
     "sourceId": "b8bef40a-5e12-4451-b5e3-c5dffc6de4d2",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10866,7 +10866,7 @@
   },
   {
     "id": "fd4d3ec1-14db-4331-98ab-18e470c2a33c",
-    "quote": "na kazdym wykresie chce miec mozlisoc przesuwania linii poziomowej, gora i dol, tak aby przyciac selection ... nie w osi x tylko y, - taki nowy typ selection ... tylko w run\n  Q: What does the band between the lines do? A: \"Filtr wartości\". Q: Which metrics? A: \"Wszystkie naraz (i)\".\n- \"co sie stanie gdy ustawie zakresy na 2 wyrkesach naraz?\" — \"upewnij sie ze tak jest\"",
+    "quote": "The runner wants to drag horizontal lines on each chart of a run to cut the selection by a range of values, a filter of values over all the metrics at once.",
     "relationType": "derives",
     "sourceId": "e3866d17-c9ce-4bf5-ba32-d40f0bd5f34d",
     "targetId": "08488d9b-ba80-4c32-bde7-3e78624da970"
@@ -10885,14 +10885,14 @@
   },
   {
     "id": "fd9d9213-3aa7-42a7-b9db-47e0d9f084f0",
-    "quote": "zrob diagnostyka w inny sposb",
+    "quote": "To find why the app is slow on an Android phone without a USB connection to a computer, the runner chose diagnostics run in the app on the device itself.",
     "relationType": "derives",
     "sourceId": "c104ba57-c0ce-49ae-95ec-11b681ba4d24",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "fdcd24f1-e799-4441-affd-5f9fedd50b71",
-    "quote": "ustawienia jezyka w settings i w wizard",
+    "quote": "The runner wants the language taken from the browser at first and chosen in Settings and in the setup wizard.",
     "relationType": "derives",
     "sourceId": "35787f5a-a2a4-44b4-bdc7-c1ae2bf9f9fb",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
@@ -10905,7 +10905,7 @@
   },
   {
     "id": "fe3e8ce8-7d3e-4f95-952d-b49f8d310d92",
-    "quote": "czy moge pornwac a i b w zaleznosci od wagi ?\ndodaj filtr\nCo proponuję dobudować: w filtrze biegów definicji warunek „wartość z Dziennika w dniu biegu\", nie tylko waga, lecz każdy pomiar: waga 70–72 kg, tętno spoczynkowe ≤ 50, próg tempa itd\nnie ma tej grupy",
+    "quote": "The runner chose a condition of the run filter on any value of the Log on the run's day, not only the weight, such as a range of body weight or a limit of resting heart rate.",
     "relationType": "derives",
     "sourceId": "ab65ae92-265c-41aa-95ca-8594cc63a559",
     "targetId": "99702808-1201-40fd-b748-2e02652c4ce5"
@@ -10972,7 +10972,7 @@
   },
   {
     "id": "ff980325-0ba3-4c50-bad5-bfc4c77646b3",
-    "quote": "Noise threshold. Computed for each metric and definition as the standard deviation between instances in the same context.\nprzegladnij aplikacje raz jeszcze ... pod katem modeli ale nie tylko\ntak zacznij od poczzatku ... i przejdz przez wszystkie",
+    "quote": "Noise threshold. Computed for each metric and definition as the standard deviation between instances in the same context.\nThe runner asked for a review of the whole app, its models and beyond, and had every fault found fixed in turn from the first, among them how a FIT file of several sports is read, how gear added quickly one after another is saved, and how a lap of a distance that takes a whole half-minute is read in a lap pattern.",
     "relationType": "derives",
     "sourceId": "44d77356-e7fd-4ab0-82f4-8e0e015d2cc0",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"

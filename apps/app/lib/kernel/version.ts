@@ -4,8 +4,7 @@ export const ALGORITHM_VERSION = 13;
 export const SCHEMA_VERSION = 2;
 
 /**
- * The app's version (the root package.json, the runner's "dodaj wersjonowanie do aplikacji, w tym
- * momencie to 0.1"; ADR "Version from package.json"), the commit and the date of its build, read into
+ * The app's version (the root package.json, versioned from 0.1; ADR "Version from package.json"), the commit and the date of its build, read into
  * the build by next.config.mjs; in tests the package's version, no commit.
  */
 export const APP_VERSION: string = process.env.NEXT_PUBLIC_APP_VERSION || '0.0.0';
@@ -20,8 +19,8 @@ export const REPO_URL = 'https://github.com/isostride/isostride';
 /** Radical, the tool IsoStride is modelled and checked with (.radical): named where the app says what it is. */
 export const RADICAL_URL = 'https://radical.tools';
 /**
- * The release notes of a version, on the GitHub release the deploy makes for it ("link do changelog ... a nie
- * powinien byc do release note ?"); a build without a version, all the releases.
+ * The release notes of a version, on the GitHub release the deploy makes for it (linked to the release notes rather
+ * than to a changelog); a build without a version, all the releases.
  */
 export const releaseNotesUrl = (version: string): string => (version === '0.0.0' ? `${REPO_URL}/releases` : `${REPO_URL}/releases/tag/v${versionLabel(version)}`);
 

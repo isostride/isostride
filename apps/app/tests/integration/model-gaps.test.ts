@@ -6,8 +6,8 @@ const summary = (bests: LoadSummary['bests']): LoadSummary => ({ duration: 3600,
 const day = (i: number) => { const d = new Date('2026-01-01T12:00:00'); d.setDate(d.getDate() + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 /**
- * The gaps the review of the models found (the runner's "a tez rzeczy poza pr?": "niepewność CS, D′ i
- * prognoz, D′ balance w trakcie biegu oraz What if na dopasowanym modelu odpowiedzi").
+ * The gaps the review of the models found beyond the pull request: the uncertainty of CS, D′ and
+ * the predictions, the D′ balance during a run, and What if on the fitted response model).
  */
 describe('Performance models extended', () => {
   it('The range of the markers by the jackknife', () => {

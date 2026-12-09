@@ -15,7 +15,7 @@ export const TEST_DATA = path.resolve(HERE, '../test_data/coros_fit_2026');
 /**
  * The day the tests run on: the runs of the test folder end in November 2026, and the app reads its
  * windows (90 days of bests, 28 days of easy runs, the form today) from today. With the machine's own
- * date the tests would start to fail by themselves as the runs grow old (the review of 26 Nov 2026).
+ * date the tests would start to fail by themselves as the runs grow old (a review found).
  */
 export const TEST_NOW = new Date('2026-11-26T12:00:00');
 
@@ -304,7 +304,7 @@ export async function openRun(page: Page, n = 0): Promise<void> {
 
 /**
  * The room between a table's head (its background) and its first row, px: a row's highlight never
- * touches the head ("ramka zachodzi na header ... sprawdz we wszystkich tabelach").
+ * touches the head (it once overlapped the header; checked in every table).
  */
 export async function headGap(table: Locator): Promise<number> {
   return table.evaluate((t) => {

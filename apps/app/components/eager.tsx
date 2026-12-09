@@ -7,7 +7,7 @@ import { useEffect, useSyncExternalStore, type ComponentProps, type ComponentTyp
  * script per route), shown as soon as it is there. next/dynamic shows such a part through Suspense,
  * and React 19 holds a Suspense boundary's content back for about 300 ms after its fallback; two such
  * parts one inside the other made the Dashboard and Compare wait 0.8 s on their first opening (the
- * runner's "otwarcie dashboardu ... zajmuje czas", "widze ze pojawia sie na liscie po chwili"). Here
+ * Dashboard was slow to open, its parts appearing after a while). Here
  * the script is fetched when the part is first drawn and the part is drawn as soon as it came, by a
  * change of state: no wait but the script's own.
  */

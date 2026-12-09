@@ -1,7 +1,6 @@
 /**
- * The demo runner (the runner's request of 26 Nov 2026: "demo powinno byc skonstyrowane tak ze pokazuje
- * biegacza .... z tempem krytycznym ok 3:15 .... wszystkie dane powinny byc sensowne"; "fajnie by bylo
- * miec ok 2 lata danych"): a sample athlete (nobody real), two years of training told in weeks of a story that ends
+ * The demo runner (a runner with a critical pace of about 3:15, all of whose data make sense, and about
+ * two years of them): a sample athlete (nobody real), two years of training told in weeks of a story that ends
  * the week the demo is opened. Everything a run holds is drawn from these few figures, so the screens
  * agree with each other: the races are run to the critical speed model, the heart rate follows the
  * speed against the critical speed, the power the speed, and the critical speed itself follows the

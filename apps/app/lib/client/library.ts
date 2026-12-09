@@ -4,8 +4,8 @@ import { demoSupported } from './demoChoice';
 import { inBrowserStorage } from './worker';
 
 /**
- * The library in the browser (the runner's request of 30 Nov 2026: "czy da sie jakos zrobic aby aplikacja
- * dzialala pod safari?", then "chce abys za kazdym razem informowal gdzie leza dane"): where the browser
+ * The library in the browser (the runner asked for the app to work in Safari, and to be told every time
+ * where the data lie): where the browser
  * cannot open a folder on the disk (Safari, Firefox, every browser of an iPhone), the runner's FIT files are
  * copied into a folder of the browser's private storage (OPFS), which gives the same kind of handle as a
  * folder picked on the disk: every screen and the Processing Worker read it as they read any folder.

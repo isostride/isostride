@@ -102,7 +102,7 @@ describe('Blocks defined in Analysis', () => {
   });
 
   it('Runs chosen by a value of the Log on their day', () => {
-    // The runner's "czy moge porownac a i b w zaleznosci od wagi": the weight joined to each run by lib/context; a run of a day without it is not taken.
+    // Comparing A and B by body weight: the weight joined to each run by lib/context; a run of a day without it is not taken.
     const { runs } = three;
     const light: Rule['runs'] = filterFromStored({ by: { 'measured:weight': { min: null, max: 71 } } });
     expect(matchesRunFilter(light, rowFor(runs[0], { measured: { weight: 70.5 } }))).toBe(true);
@@ -117,7 +117,7 @@ describe('Blocks defined in Analysis', () => {
   });
 
   it('Dimensions from one registry', async () => {
-    // The runner's "stworz model olap" (ADR "OLAP over flat facts"): every way a rule chooses its runs, one entry each.
+    // An OLAP model (ADR "OLAP over flat facts"): every way a rule chooses its runs, one entry each.
     const { runs } = three;
     // Monday 5 Oct 2026, 18:30 local, 12 °C, form −8.
     const row = rowFor(runs[0], { startTime: new Date(2026, 9, 5, 18, 30).toISOString(), temperature: 12, form: -8 });

@@ -46,8 +46,8 @@ function rangeText(r: IntensityRange): string {
 }
 
 /**
- * The planned workout this run was done as, from the Log's calendar (the fourth of the proposal the runner took, "tak zrob
- * 1,2,3,4"): the planned workouts of its day matched with the day's runs as the Log matches them (lib/plan matchRuns, a run lapped
+ * The planned workout this run was done as, from the Log's calendar (the fourth of the four steps proposed, all
+ * taken by the runner): the planned workouts of its day matched with the day's runs as the Log matches them (lib/plan matchRuns, a run lapped
  * once a step first), and when its laps follow the steps, each lap named by its step and checked against the step's intensity (its
  * mean heart rate, its pace as the watch gives it, its effort pace or power) by the runner's values of that day. Null when none.
  */

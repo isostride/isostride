@@ -20,9 +20,9 @@ const carries = (r: IndexedRun, g: Gear) => (g.type === 'shoes' ? r.shoesId : g.
 const day = (iso: string) => dateText(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
- * What is known of a piece of gear, under its fields in its one window (the runner's "chce miec mozliwosc klikniacia na
- * sperzecie i zobaczenia w popupie roznych danych zwiaznych ... gdy klikne na stryd pojawia sie [its accuracy], gdy klikne
- * na but pojawia sie przebieg", and "mam teraz 2 tryby edycji ... bezsensu": one window, its fields and its data): its
+ * What is known of a piece of gear, under its fields in its one window (a piece of gear clicked shows its data, a foot pod
+ * its accuracy, a shoe its distance; and not two ways to edit it, which made no sense: one window, its fields and its
+ * data): its
  * runs, distance and time, the distance of each month, its last runs; a pair of shoes its wear against the distance
  * shoes last; a foot pod its accuracy against the GPS.
  */

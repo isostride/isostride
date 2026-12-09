@@ -24,9 +24,9 @@ export interface DrawnCurve {
 
 /**
  * The curve a chart draws from the bests of every length (a pace in s/km, or a power in W), by the
- * curve model chosen in Settings (the runner's "chce moc wybrac model ... ktory pozniej powinien byc
- * uzywany tu i tu"): the critical model over 2–20 minutes with Riegel's law past them, or the whole
- * curve (the runner's "zrob Peronnet–Thibault albo dla mocy model omni-domain"). Critical speed and D′
+ * curve model chosen in Settings (the runner wanted to choose one model, then used everywhere it
+ * applies): the critical model over 2–20 minutes with Riegel's law past them, or the whole curve
+ * (Péronnet–Thibault for pace, or the omni-domain model for power, as the runner asked). Critical speed and D′
  * keep the bests of 2–20 minutes whichever is drawn.
  */
 export function drawnCurve(points: { duration: number; value: number }[], metric: CurveMetric, model: CurveModel): DrawnCurve {

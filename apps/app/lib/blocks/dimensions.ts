@@ -5,8 +5,8 @@ import type { RunFilter } from './types';
 
 /**
  * The dimensions of the runs (ADR "OLAP over flat facts", requirement "Dimensions from one registry";
- * the runner's "a gdyby tak potrktowac dane jako struktura olap ? measures i dimensions", then
- * "stworz model olap"): every way a rule may choose its runs, one entry each. The run filter's test,
+ * the runner's idea of treating the data as an OLAP cube of measures and dimensions, then of
+ * building that model): every way a rule may choose its runs, one entry each. The run filter's test,
  * the editor's conditions, the detection's cache key and the fields that call for it, and the rule's
  * name read this registry, so a new dimension is one entry. A run's value comes from its row of the
  * index alone: what changes over time (the gear, the Log) is resolved into the row by lib/context. A
@@ -26,13 +26,13 @@ export interface Dimension {
   name: string;
   kind: 'members' | 'range' | 'text';
   /**
-   * the dimension it is an attribute of (the runner's "ty nie rozumiesz czym sa dimensions", then "kontynuuj" to the review of
-   * them): the time of the run, the training, the gear, the conditions, the runner's state on the day of the run
+   * the dimension it is an attribute of (the runner's correction of what a dimension is, and the review of them that
+   * followed): the time of the run, the training, the gear, the conditions, the runner's state on the day of the run
    */
   group: 'time' | 'training' | 'gear' | 'conditions' | 'athlete';
   /**
-   * not a dimension (a text searched, a measure of the run, a threshold that sets the zones: the runner's "title contains ? ...
-   * powaznie ?"): a rule that checks it still does, nothing offers it to choose or to split by
+   * not a dimension (a text searched, a measure of the run, a threshold that sets the zones: the runner objected to such fields
+   * offered as dimensions): a rule that checks it still does, nothing offers it to choose or to split by
    */
   filterOnly?: true;
   /** the run's value from its row of the index; null when it has none (and a rule by it does not take the run) */

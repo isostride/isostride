@@ -49,7 +49,7 @@ export async function refreshContext(folder: DataFolder): Promise<'detected' | '
   const detect = rewritten.length > 0 || needsDetection(await readDefinitions(folder), changedFields(before, after));
   if (detect) await runBlocks(folder); else await rejoinInstances(folder);
   // The results kept (derived/cache) read the runs' context but not their notes: a note changed alone
-  // leaves them standing (the review of 24 Nov 2026, "tak zrob 1-4").
+  // leaves them standing (a fix from a review of repeated computation).
   if (rewritten.length || contextChanged(before, after)) await bumpStamp(folder);
   return detect ? 'detected' : 'rejoined'; // i18n-ignore: what was done, for the code
 }

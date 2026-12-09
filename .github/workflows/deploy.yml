@@ -1,5 +1,5 @@
-# CI/CD (the runner's request of 23 Nov 2026: "chce przeniesc wszystko na pipleline i miec poprawne
-# ci/cd", then "testwy trwaja dlugo ... mozesz je zrownoleglic na github ?"): on each push and pull
+# CI/CD (the runner asked to move everything into a pipeline with a proper CI/CD, its slow tests run
+# in parallel on GitHub): on each push and pull
 # request the whole check of the app (npm run check: unit, integration and end-to-end tests, the
 # shuffled run, boundaries, budgets, radical check against the model), its stages as jobs side by
 # side (scripts/check.sh <stage>), the runner's FIT files fetched from a private S3 bucket; their
@@ -9,8 +9,8 @@
 # the end-to-end tests ran against goes to app.isostride.com and the site to isostride.com. AWS is
 # reached with OIDC (infra/github.tf, infra/ci.tf): no keys in GitHub.
 #
-# A tree is checked once (the runner's request of 26 Nov 2026: "chce aby ci/cd dzialal stabilnie ...
-# jesli check przechodzi na branchu to pwinien przechodzic na merge do main"): master takes a pull
+# A tree is checked once (the runner asked for a stable CI/CD: a check that passes on a branch must
+# pass on its merge to master too): master takes a pull
 # request only when its branch is up to date and its check green, so the commit a merge leaves on
 # master holds the very tree that check ran on. A check that passes leaves the tree's hash in the
 # bucket (ci/checked/<tree>, gone after 3 days like the reports); a push to master whose tree is there
@@ -140,7 +140,7 @@ jobs:
           aws s3 cp reports "$REPORTS/e2e-${{ matrix.shard }}" --recursive --exclude "*" --include "log-*.txt" --only-show-errors
       # The build the tests ran against: the one measured against the budget and deployed. Handed on as an
       # artifact of this run, not through the bucket: what the deploy ships must not pass through a place
-      # another run (a pull request's) can write to (the review of 26 Nov 2026). It holds no file of the runner.
+      # another run (a pull request's) can write to (a review found it). It holds no file of the runner.
       - name: Pack the build
         if: matrix.shard == 1
         run: tar -czf app.tgz apps/app/.next-build

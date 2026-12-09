@@ -68,8 +68,8 @@ export const HR_SPEED_RUNS = 8;
 export const HR_SPEED_SPREAD = 10;
 
 /**
- * The runner's speed at a heart rate from their own runs (the runner's go-ahead to "Tempo przy danym tętnie z
- * Twoich biegów"): a straight line through each run's mean heart rate and mean speed, by least squares, over the
+ * The runner's speed at a heart rate from their own runs (the model proposed it, the runner agreed: the pace at a
+ * given heart rate from their runs): a straight line through each run's mean heart rate and mean speed, by least squares, over the
  * runs between 60 % and 105 % of the threshold heart rate (a walk or a race beyond tell nothing of a step); null
  * with fewer than HR_SPEED_RUNS such runs, heart rates closer than HR_SPEED_SPREAD, or a speed not rising with
  * the heart rate.
@@ -94,8 +94,8 @@ export const HR_SPEED_DAYS = 90;
 export interface HrSpeedPoint { day: string; speed: number; runs: number }
 
 /**
- * The runner's speed at a heart rate over time (the model's suggestion "jakie tempo masz przy np. 150 bpm miesiąc
- * po miesiącu"): at the end of each month, and today, the calibration of hrSpeedOf over the runs of the 90 days
+ * The runner's speed at a heart rate over time (the model proposed it: the pace at, say, 150 bpm month
+ * by month): at the end of each month, and today, the calibration of hrSpeedOf over the runs of the 90 days
  * before with the threshold heart rate of that day, read at `hr`; the months it cannot be told left out.
  */
 export function hrSpeedSeries(runs: (HrRun & { startTime: string })[], hr: number, lthrOn: (day: string) => number, today: string): HrSpeedPoint[] {

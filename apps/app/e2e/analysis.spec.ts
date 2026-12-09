@@ -29,7 +29,7 @@ test.describe('Analysis workspace', () => {
     const whole = page.locator('.item-chip', { hasText: 'Runs · since 2026-03-01 · maximum' });
     await expect(whole).toHaveCount(1, { timeout: 30_000 });
 
-    // Pace and heart rate, chosen at the Y axis of Over time: one chart each, both blocks on them; no table of changes under them ("ok usun mi to wogole z dolu").
+    // Pace and heart rate, chosen at the Y axis of Over time: one chart each, both blocks on them; no table of changes under them (removed altogether).
     await chooseMetrics(page, ['Pace', 'Heart rate']);
     await expect(page.getByRole('button', { name: 'Y axis: Pace (min/km), Heart rate (bpm)' })).toBeVisible();
     const hr = page.getByRole('img', { name: 'Over time · Heart rate (bpm)' });
@@ -50,7 +50,7 @@ test.describe('Analysis workspace', () => {
     };
     await clickPoint(hr);
 
-    // The Over time chart is a widget: Pin in its corner puts it on the Dashboard, the same charts there ("Pin na kazdej karcie-widgecie").
+    // The Over time chart is a widget: Pin in its corner puts it on the Dashboard, the same charts there (a Pin on every widget card).
     await page.getByRole('button', { name: /^Pin Over time · .+ to the dashboard$/ }).click();
     await expect(page.getByRole('button', { name: /^Pin Over time · / })).toHaveAttribute('aria-pressed', 'true');
     await nav(page, 'Dashboard');
@@ -60,7 +60,7 @@ test.describe('Analysis workspace', () => {
     await expect(page.locator('.item-chip')).toHaveCount(2);
 
     // The views are tabs over the chart, kept in the link: Over time first, then Distribution and Relation (no Trends, Efforts
-    // or A/B: "zamiast trends, efforts a/b ... przelaczniki roznych wizualizacji"); one at a time.
+    // or A/B: switches between the kinds of view in their place); one at a time.
     const tabs = page.getByRole('tablist', { name: 'Chart' });
     await expect(tabs.getByRole('tab')).toHaveText(['Over time', 'Distribution', 'Relation']);
     await expect(tabs.getByRole('tab', { name: 'Over time' })).toHaveAttribute('aria-selected', 'true');
@@ -121,11 +121,11 @@ test.describe('Analysis workspace', () => {
     // Empty, an analysis saved: the list of them, no tabs.
     await expect(tabs).toHaveCount(0);
     await expect(page.locator('.item-chip')).toHaveCount(0);
-    // Listed on the empty screen, each row opening its analysis, with Edit ("jak zapisze to chce open oraz edit");
-    // no list of them in the head as well ("nie ma chyba sensu").
+    // Listed on the empty screen, each row opening its analysis, with Edit (a saved one is opened or edited);
+    // no list of them in the head as well (it made little sense there).
     await expect(page.getByRole('combobox', { name: 'Saved analyses' })).toHaveCount(0);
     const saved = page.getByRole('region', { name: 'Your saved analyses' });
-    // A table with a head ("jakis header ? kiepsko wyglada ta tabela"): the analysis, its segments and runs, when it was saved.
+    // A table with a head (the bare list read poorly): the analysis, its segments and runs, when it was saved.
     await expect(saved.getByRole('columnheader')).toHaveText(['Analysis', 'Segments and runs', 'Saved', 'Edit']);
     await expect(saved.locator('tbody tr').getByRole('cell')).toHaveText(['Spring check', '2', /^\w{3} \d+, 2026$/, '']);
     await expect(saved.getByRole('button', { name: 'Delete Spring check' })).toHaveCount(0);

@@ -12,7 +12,7 @@ const timing = read('reports/timing.json') ?? {};
 // Unit times come from the unit-only run (no coverage, no integration tests beside them).
 const unitRun = read('reports/vitest-unit.json');
 // The 100 ms of a unit test, scaled by the speed of the machine they ran on against the reference
-// machine (scripts/machine-speed.mjs; the runner's "skaluj limit do szybkosci maszyny").
+// machine (scripts/machine-speed.mjs; the limit scales with the machine's speed).
 const machine = read('reports/machine.json');
 const unitLimitMs = 100 * (machine?.factor ?? 1);
 if (!vitest) throw new Error('reports/vitest.json missing: run npm run test:report');

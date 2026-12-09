@@ -35,8 +35,8 @@ const DEFAULT_SLOTS: (WindowKey | null)[] = ['speed', 'heartRate', 'cadence', 'g
 const KEYS = { has: (k: string) => /^[A-Za-z][\w.]*$/.test(k) };
 /** The least and the most height of the chart's plot, px. */
 const MIN_CHART = 180;
-// High enough for a large screen to be filled to its bottom (the runner's "ta szara pod": at 560 px a tall window kept a grey
-// strip under the statistics).
+// High enough for a large screen to be filled to its bottom (at 560 px a tall window kept a grey strip under the
+// statistics, which the runner noticed).
 const MAX_CHART = 1600;
 /** A screen lower than this, px, is a phone on its side: the full-screen chart keeps the plot and its laps only. */
 const FULL_LOW = 520;
@@ -65,14 +65,13 @@ function lastChoices(): RunView {
 }
 
 /**
- * Clear selection as an icon, beside the full screen's and drawn as it is (the runner's "clear selection (przycisk ktory sie
- * pojawia) tez zamien na jaks inone i postaw po lewej od fullscreen"): two handles, as an editor of video marks a cut ("jakies 2
- * pionowe kreski i w srodku cos ? tak jak w obrobce video"), and between them the arrows out to the whole run; large enough to
- * be read at once ("za male jest").
+ * Clear selection as an icon, beside the full screen's and drawn as it is (the runner wanted the button that appears made an
+ * icon, left of full screen): two handles, as an editor of video marks a cut (two vertical bars with something between, as the
+ * runner pictured it), and between them the arrows out to the whole run; large enough to be read at once (it was too small).
  */
 function ClearSelectionIcon() {
   return (
-    // A little wider than tall ("niech bedzie troche szersza ta ikona").
+    // A little wider than tall, as the runner asked.
     <svg width="26" height="20" viewBox="0 0 31 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3.5 3.5v17M27.5 3.5v17" strokeWidth="2.2" />
       <path d="M8 12h15M11.5 8.5 8 12l3.5 3.5M19.5 8.5 23 12l-3.5 3.5" strokeWidth="2" />
@@ -142,8 +141,8 @@ function RunPage() {
   // The D′ balance of the run, in a dialog (requirement "D′ balance of a run").
   const [balanceOpen, setBalanceOpen] = useState(false);
   const [effort, setEffort] = useState<{ load: number; estimated: boolean; unit: string; model: string; form: number } | null>(null);
-  // The figures of the statistics, as set in Settings, Screens (the runner's "kategoria run w ktorej bede mogl configurowac co ma
-  // byc wyswietlane"); read again when they are saved there.
+  // The figures of the statistics, as set in Settings, Screens (a Run category there where the runner configures what
+  // is shown); read again when they are saved there.
   const [figureKeys, setFigureKeys] = useState<RunFigure[]>(DEFAULT_RUN_FIGURES);
   useEffect(() => {
     const read = () => { readScreens(folder).then((s) => setFigureKeys(s.run)).catch(() => undefined); };
@@ -151,10 +150,10 @@ function RunPage() {
     window.addEventListener(SCREENS_CHANGED, read);
     return () => window.removeEventListener(SCREENS_CHANGED, read);
   }, [folder]);
-  // The view the page opens with ("chce aby wszystko bylo endkodowane w url"): the link's, then the
+  // The view the page opens with (everything encoded in the URL, as the runner asked): the link's, then the
   // run's memory, then the last choices made on any run. A run opened afresh, its link naming nothing
   // but the run (from the list, the calendar, the palette), starts clean: no selection, zoom, scale or
-  // map from before ("przy otwarciu runa ... chce abys wyczyscil poprzednie parametry .. tzn selection");
+  // map from before (opening a run clears the parameters left from before, the selection first);
   // the metrics shown and the chart's settings are the last chosen. A link with a view (a reload, the
   // history, a link from Compare) opens as it says.
   const [start] = useState<RunView>(() => {
@@ -177,20 +176,20 @@ function RunPage() {
   const [slots, setSlots] = useState<(WindowKey | null)[]>(start.slots as (WindowKey | null)[]);
   const [focus, setFocus] = useState<string | null>(start.focus);
   /**
-   * The range of time drawn, which is also the selection ("tak zmerguj"): the statistics, the marks,
+   * The range of time drawn, which is also the selection (the two merged): the statistics, the marks,
    * the trend and the blocks work on it; null: the whole run. A stretch named in the link (a
    * segment opened from Analysis) opens as it.
    */
   const [zoom, setZoom] = useState<Domain | null>(start.range);
   /**
-   * The selection by values (the runner's "na kazdym wykresie chce miec mozlisoc przesuwania linii poziomowej, gora i dol, tak
-   * aby przyciac selection ... nie w osi x tylko y - taki nowy typ selection ... tylko w run"): each metric's range kept, set by
-   * the two lines of its band; every range at once ("Wszystkie naraz (i)"), within the range shown; in the link.
+   * The selection by values (a new kind of selection on the Run screen, cut on the y axis rather than x by horizontal lines
+   * moved up and down on each chart): each metric's range kept, set by the two lines of its band; every range at once (they
+   * all apply together), within the range shown; in the link.
    */
   // Only the ranges of metrics the chart shows: one of a metric not drawn (a link of before) is not taken.
   /**
-   * How the chart shows the run (the runner's "dodaj mozliwosc zmiany wykresu ... 1. distribution ... 2. zaleznosc metryki od
-   * metryki"): over time or distance, each metric's distribution, or one against another; in the link.
+   * How the chart shows the run (the runner asked for other kinds of chart: a distribution, and one metric against
+   * another): over time or distance, each metric's distribution, or one against another; in the link.
    */
   const [chartKind, setChartKind] = useState<NonNullable<RunView['chart']>>(start.chart ?? { kind: 'time' });
   const [values, setValues] = useState<ValueRanges>(() => Object.fromEntries(Object.entries(start.values ?? {}).filter(([k]) => (start.slots as (string | null)[]).includes(k))));
@@ -206,26 +205,26 @@ function RunPage() {
   const [mapLed, setMapLed] = useState(start.map !== null);
   /** the camera of the map moved by hand, for the link */
   const [mapCam, setMapCam] = useState<MapCamera | null>(start.map);
-  // How the chart draws, from Settings, Charts ("ustawienia z charts przenies do settings - charts"):
+  // How the chart draws, from Settings, Charts (the chart's settings moved there, as the runner asked):
   // each line in its own band (the default) or all over the whole height; smoothed by a rolling mean
   // that follows the zoom (the default) or the raw windows; the x axis by time (the default) or by
-  // distance; the kept blocks drawn on it (off by default, "jest to nieczytelne") or only the one
+  // distance; the kept blocks drawn on it (off by default, being hard to read) or only the one
   // pointed at in the list. The link records them; Settings decide them.
   const [chartSettings] = useChartSettings();
   const { layout, axis, smooth, blocks: showBlocks } = chartSettings;
   /** a statistic pointed at in the table, lit on the chart */
   const [hot, setHot] = useState<{ key: string; stat: 'min' | 'avg' | 'max' } | null>(null);
-  /** the map made large, its route coloured by a metric ("moge powiekszyc widok mapy") */
+  /** the map made large, its route coloured by a metric (requirement "Route coloured by a metric") */
   const [bigMap, setBigMap] = useState(false);
   const [pointed, setPointed] = useState<string | null>(null);
-  /** The side's panels as an accordion (the runner's "tu daj akordeon"): one open at a time, the laps first. */
+  /** The side's panels as an accordion, as the runner asked: one open at a time, the laps first. */
   const [sidePanel, setSidePanel] = useState<'laps' | 'segments'>('laps');
   // The chart takes the height the rest of the screen leaves it, so the screen needs no scrolling:
   // the room left under the page (or missing) is given to (or taken from) the chart.
   const [chartHeight, setChartHeight] = useState(240);
   const pageRef = useRef<HTMLDivElement>(null);
-  // The chart on the whole screen (the runner's "na telfonie kiepsko to wylada.. moze pokazuj wykresy w aspekcie
-  // rozyntoalnym? fullscreen?", 26 Nov 2026): the chart's own column made the screen, and on a phone the screen
+  // The chart on the whole screen (on a phone it looked poor, so the runner asked for the charts landscape or full
+  // screen): the chart's own column made the screen, and on a phone the screen
   // turned on its side where the browser can (Chrome on Android, once full screen). Where it cannot go full
   // screen (an iPhone), the column covers the page and the runner turns the phone. `fullHeight`: the plot's height there.
   const chartCol = useRef<HTMLDivElement>(null);
@@ -259,7 +258,7 @@ function RunPage() {
       const room = Math.max(140, Math.floor(innerHeight - (box?.top ?? 60) - statsHeight() - 18));
       setFullRoom(room);
       // The chart over the run to the same bottom as the other kinds, so the statistics under it stand where theirs do (the
-      // runner's "pasek na dole przesuwa sie do gory w stosunku do pozostalych"): its plot grown by what its strips leave short.
+      // strip at its bottom stood higher than in the others): its plot grown by what its strips leave short.
       if (innerHeight < FULL_LOW) setFullHeight(Math.max(140, innerHeight - 128));
       else if (box && kindNow.current === 'time') setFullHeight((h) => Math.max(140, h + room - Math.round(box.height)));
       else setFullHeight(Math.max(140, innerHeight - 236 - statsHeight()));
@@ -353,8 +352,8 @@ function RunPage() {
       written.current = query;
       try {
         // The view is in the link now: a view left behind before (a remount, as React's strict mode makes one while developing,
-        // left its first view there) no longer stands for where the screen was, and a reload opened it (the runner's "przy
-        // przeladowaniu gubi pozycje ... przechodzi na laps-end").
+        // left its first view there) no longer stands for where the screen was, and a reload opened it (a reload lost
+        // the position and jumped to the laps' end).
         localStorage.removeItem(leftKey(id));
         localStorage.setItem(viewKey(id), query);
         localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
@@ -446,14 +445,14 @@ function RunPage() {
     const r = rangeStats(run, from, to, keep);
     return { ...r, keep, secs, metrics: withSecondExtremes(r.metrics, view.x, view.series, from, to, secs), what: zoom || keep ? msg('Selection') : msg('Whole run') };
   }, [run, view, zoom, values]);
-  /** Each metric's values second by second over the selection only ("Tylko zaznaczenie"), for its distribution. */
+  /** Each metric's values second by second over the selection only, for its distribution. */
   const distValues = useMemo(() => {
     if (!view || !stats || chartKind.kind !== 'dist') return {};
     return Object.fromEntries(Object.entries(view.series).map(([k, ys]) => [k, ys.flatMap((v, i) => (v !== null && view.x[i] >= stats.from && view.x[i] < stats.to && (!stats.secs || stats.secs[i]) ? [v] : []))]));
   }, [view, stats, chartKind.kind]);
   /** The two metrics of the relation, their 10 s windows over the selection only, both with a value. */
-  // The two metrics shown first on the chart (the runner's "przy wybranych 2 metrykach wykres x-y automatycznie je wybiera"): the
-  // first on y, the second on x, or the other way when swapped ("daj tylko mozliwosc swap"); none with fewer than two.
+  // The two metrics shown first on the chart, taken by the x-y chart by themselves: the first on y, the second on x, or the
+  // other way when swapped (a swap the only choice, as the runner asked); none with fewer than two.
   const relAxes = useMemo((): { x: string | null; y: string | null } => {
     const has2 = (k: string) => !!view?.wseries[k]?.some((v) => v !== null);
     const [a, b] = slots.filter((k): k is string => k !== null && has2(k));
@@ -487,9 +486,9 @@ function RunPage() {
     });
   }, [view, slots, span, zones, metricsOfRun]);
   /**
-   * Lap by lap (the runner's "brakuje mozliwosci porownywania lapow w biegu", "ok zrob b"): each metric's average in each lap, as a
+   * Lap by lap (the runner missed a way to compare a run's laps, and chose this option): each metric's average in each lap, as a
    * selected lap's statistics give it, and which laps are the work (the faster group) and which the rest between. Of the selection,
-   * as the other kinds (the runner's "ostatni wykres nie respekture selection"): its laps only, one it cuts by the part in it, and
+   * as the other kinds (this chart once ignored the selection): its laps only, one it cuts by the part in it, and
    * the windows the ranges of values keep; the work told from the whole run's laps, so that a selection of the reps keeps them work.
    */
   const lapsChart = useMemo(() => {
@@ -522,7 +521,7 @@ function RunPage() {
   const xAxis = axis === 'distance' && dmap.max > 0 ? 'distance' : 'time';
   // A stretch chosen anyhow becomes the range shown, exactly: the selection is the range.
   const select = (b: { from: number; to: number }) => setDomain(clampDomain([b.from, b.to], total));
-  // Clear selection takes off the stretch and every range of values (the runner's "dodaj opcje usuwania zaznaczenia ... ikona zaznaczenia tez powinna sie pojawic").
+  // Clear selection takes off the stretch and every range of values (the runner asked for a way to clear it, its icon shown too).
   const clear = () => { setZoom(null); setMapLed(false); setValues({}); };
   const anySelection = zoom !== null || !!stats?.keep;
   const has = (k: WindowKey) => !!series[k]?.some((v) => v !== null);
@@ -544,13 +543,13 @@ function RunPage() {
   const toggle = (k: WindowKey) => {
     const i = slots.indexOf(k);
     if (i < 0 && free < 0) return;
-    // One metric stays on the chart at least (the runner's "chce aby na wykresie byla zawsze przynajmniej jedna").
+    // One metric stays on the chart at least, as the runner asked.
     if (i >= 0 && has(k) && drawnCount <= 1) return;
     const next = slots.map((s, j) => (j === i ? null : j === free && i < 0 ? k : s));
     setSlots(next);
     if (i >= 0 && focus === k) setFocus(null);
-    // A metric taken off the chart takes its range of values with it (the runner's "odznaczenie metryki powinno czyscic selekcje
-    // na tej metryce"): no range filters what is not drawn.
+    // A metric taken off the chart takes its range of values with it (unchecking a metric
+    // clears its selection): no range filters what is not drawn.
     if (i >= 0) setRange(k, []);
   };
   // Smooth: each line the rolling mean of its seconds over 1/30 of the range shown (span); Raw: every second.
@@ -570,10 +569,10 @@ function RunPage() {
   const lapBar = (v: number) => (v <= 0 ? 0 : fastestLap > slowestLap ? 25 + (75 * (v - slowestLap)) / (fastestLap - slowestLap) : 100);
 
   const shownStats = stats ? lines.flatMap((l) => { const v = stats.metrics[l.key as WindowKey]; return v ? [{ line: l, v }] : []; }) : [];
-  // The key figures of the range ("popraw widget selection ... malo tam informacji").
+  // The key figures of the range (the selection's widget held too little).
   const covered = stats ? run.laps.flatMap((l, i) => (Math.min(l.end, stats.to) - Math.max(l.start, stats.from) > 1 ? [i + 1] : [])) : [];
-  // As set in Settings, Screens: of the whole run with nothing selected, of the selection with one (the runner's "chce aby wszystko
-  // bylo na dole... jesli nie ma selection to statystyki sa z biegu jesli jest selection to z selection"); the whole run's distance,
+  // As set in Settings, Screens: of the whole run with nothing selected, of the selection with one (all of them at the
+  // bottom, of the run with no selection and of the selection with one); the whole run's distance,
   // moving time and pace as its watch gives them; a figure of the run only (its load) or of a selection only (its laps), and a
   // metric the run has none of (power), left out.
   const statFigure = (k: RunFigure): { label: string; value: string; title?: string; warn?: string } | null => {
@@ -625,14 +624,14 @@ function RunPage() {
   return (
     <div ref={pageRef} className="page run-page">
       <div className="page-head run-head">
-        {/* The back link a line of its own; the name, the actions and the labels on one axis under it (the runner's "wyrownaj w osi napisy"). */}
+        {/* The back link a line of its own; the name, the actions and the labels on one axis under it, aligned as the runner asked. */}
         <div className="run-title">
           <div className="eyebrow"><Link href={back.href} onClick={goBack}>← {backName}</Link>{title && <span> · {date(run.startTime)} · {time(run.startTime)}</span>}</div>
           <h1>{title ?? <>{date(run.startTime)} <span className="muted">· {time(run.startTime)}</span></>}</h1>
         </div>
-        {/* What can be done with the run, beside its name (the runner's "na gorze bedzie wtedy miejsce na przycisk tags & note,
-            compare run itp", 1 Dec 2026, the figures moved to the statistics), apart from the watch, the laps and the tags (the
-            runner's "te grupy przyciskow zlewaja sie z iiny mi": they stood in one row with them, pills among pills). */}
+        {/* What can be done with the run, beside its name (room the figures left at the top once moved to the statistics, for
+            Tags and note, Compare run and the like), apart from the watch, the laps and the tags (the groups of buttons ran
+            into each other: they stood in one row with them, pills among pills). */}
         <div className="run-actions" role="group" aria-label={t('Actions')}>
           <button type="button" className="btn" onClick={() => void editTags()} title={t("The run's title, workout type, form focus, shoes and a note")}>
             <ActionIcon d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z|M7.5 7.5h.01" />{t('Tags and note')}
@@ -657,8 +656,8 @@ function RunPage() {
       {balanceOpen && <BalanceDialog run={run} folder={folder} onClose={() => setBalanceOpen(false)} />}
       {tagEdit && <TagEditor title={title ?? `${date(run.startTime)} ${time(run.startTime)}`} tag={tagEdit.file.tags[id] ?? {}} gear={tagEdit.gear} dictionary={tagEdit.file.dictionary} onSave={(tag) => void saveTags(tag)} onCancel={() => setTagEdit(null)} />}
       <div className="card run-board pin-host">
-        {/* Clear selection at the card's top right, on the line of the metrics, beside Pin ("i przesun do prawego gornego rogu
-            na wysokosci metryk"): there while a stretch is selected, its room kept, so nothing moves as it comes and goes. */}
+        {/* Clear selection at the card's top right, on the line of the metrics, beside Pin (moved to the top right corner, level
+            with the metrics): there while a stretch is selected, its room kept, so nothing moves as it comes and goes. */}
         {anySelection && (
           <button type="button" className="btn sm chart-icon clear-selection clear-corner" aria-label={t('Clear selection')} title={t('Clear the selection and show the whole run')} onClick={clear}>
             <ClearSelectionIcon />
@@ -683,9 +682,9 @@ function RunPage() {
         </div>
         <div className="run-top">
           <div ref={chartCol} className={`run-chart-col ${full ? 'full' : ''}`} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? t('Run chart, expanded') : undefined}>
-            {/* The chart's own line: how it is set, and at its right corner Expand, as on the map ("powiniejn byc po prawej
-                stronie ... ale w rogu wykresu ... a nie nad mapa", "nazwij expand", "tak samo jak w mapie"). Clear selection
-                beside it while a stretch is selected (the runner's "chce miec clear selection w prawym gornym rogu"): in this
+            {/* The chart's own line: how it is set, and at its right corner Expand, as on the map (at the right, in the chart's
+                corner rather than over the map, named Expand, the same as the map's). Clear selection beside it while a
+                stretch is selected (the runner wanted it at the top right corner): in this
                 line it takes no line of its own, so the chart stays where it is as a stretch is selected. */}
             {!full && (
               <div className="chart-tools">
@@ -705,10 +704,10 @@ function RunPage() {
               </div>
             )}
             {/* A segment pointed at in the list beside: its key over the chart, not a line under it that pushed the screen down
-                (the runner's "wyswietla sie informacja na wykresie ktore przesuwa ekran w dol, powinien byc overlay"). */}
+                (the runner wanted an overlay, not a note that moves the screen down). */}
             <div className="run-chart-wrap">
-              {/* The chart's kind as icons one under another at the chart's left (the runner's "jako ikony ... na lewo od wykresow", "ok
-                  wertykalnie"): over the run, each metric's distribution, one metric against another; on the whole screen too. */}
+              {/* The chart's kind as icons one under another at the chart's left (icons left of the charts, set vertically, as the
+                  runner chose): over the run, each metric's distribution, one metric against another; on the whole screen too. */}
               <ChartKindSwitch kinds={['time', 'dist', 'rel', 'laps']} kind={chartKind.kind} onKind={(k) => setChartKind((c) => (k === 'rel' ? { kind: 'rel', x: relAxes.x ?? undefined, y: relAxes.y ?? undefined } : { ...c, kind: k }))} />
               <div className="run-chart-main">
                 {chartKind.kind === 'laps' && (lapsChart && run.laps.length > 1
@@ -726,8 +725,8 @@ function RunPage() {
                 {pointed && !showBlocks && <div className="legend chart-overlay-note" aria-hidden="true"><span><i style={{ background: 'var(--band)', borderTop: '2px solid var(--series-1)' }} />{t('effort of a segment (top line: accepted)')}</span></div>}
               </div>
             </div>
-            {/* On the whole screen the statistics under the chart (the runner's "w trybie pelnoekranowym wykresu runa .. nie ma
-                statystyk... dodaj je na dole"): the figures set in Settings, then each metric drawn, its average and its range. */}
+            {/* On the whole screen the statistics under the chart (full screen once had no statistics, and the runner
+                asked for them at the bottom): the figures set in Settings, then each metric drawn, its average and its range. */}
             {full && stats && (
               <div className="chart-full-stats" role="region" aria-label={t('Statistics')}>
                 <div className="chart-full-stats-head">
@@ -735,8 +734,8 @@ function RunPage() {
                   <span className="muted tnum">{clock(stats.from)}–{clock(stats.to)}</span>
                   {stats.keep && <span className="muted small tnum">{t('{time} in range', { time: duration(stats.seconds) })}</span>}
                 </div>
-                {/* The run's figures apart from the chart's metrics (the runner's "postaraj sie jakos graficznie rozdzielic metryki,
-                    teraz sie to zlewa"): the figures each in a cell of its own, the metrics each a tile in its line's colour. */}
+                {/* The run's figures apart from the chart's metrics (the two ran together, and the runner asked to set them
+                    apart): the figures each in a cell of its own, the metrics each a tile in its line's colour. */}
                 <div className="chart-full-stats-body">
                   <dl className="chart-full-figures">
                     {figures.map((f) => <div key={f.key} data-figure={f.key} className={f.warn ? 'fig-uneven' : undefined} title={f.warn}><dt>{f.label}</dt><dd className="tnum"><FigureValue value={f.value} />{f.warn && <FigureWarn text={f.warn} />}</dd></div>)}
@@ -794,8 +793,8 @@ function RunPage() {
             </div>
               );
             })()}
-            {/* The efforts of the runner's segments in this run, under the map and the laps (the runner's "w prawej kolumnie: mapa,
-                laps oraz segments"): pointed at, lit on the chart; clicked, selected. */}
+            {/* The efforts of the runner's segments in this run, under the map and the laps (the right column holding the map, the laps
+                and the segments): pointed at, lit on the chart; clicked, selected. */}
             {blocks.length > 0 && (
               <div className={`laps-panel segments-panel${sidePanel === 'segments' ? '' : ' closed'}`}>
                 <SideHead title={t('Segments')} count={blocks.length} open={sidePanel === 'segments'} toggles controls="run-segments" onOpen={() => setSidePanel('segments')} />
@@ -819,8 +818,8 @@ function RunPage() {
         <div className="card range-stats">
           <div className="range-head">
             <h3>{t(stats.what)}</h3>
-            {/* The stretch selected a chip as the ranges of values are, × taking it off (the runner's "tak samo pokazuj selection
-                czasowe ... jako tabletka z mozliwosc anulowania"); the whole run's time as it is. */}
+            {/* The stretch selected a chip as the ranges of values are, × taking it off (the time selection shown as a pill that
+                can be cancelled, as the runner asked); the whole run's time as it is. */}
             {selection ? (
               <button type="button" className="runs-tag-chip time-range" aria-label={t('Remove the selected stretch {range}', { range: `${clock(stats.from)}–${clock(stats.to)}` })} title={t('Remove')} onClick={() => { setZoom(null); setMapLed(false); }}>
                 <span className="tnum range-span">{clock(stats.from)}–{clock(stats.to)}</span> <span aria-hidden="true">×</span>
@@ -915,8 +914,8 @@ function RunPage() {
 }
 
 /**
- * A figure's value with its unit smaller, after its number, free to go under it where the column is narrow (the runner's
- * "napis wychodzi za linie": "1,405 m/uderzenie" ran over the line beside the figures). The unit is what follows the last space.
+ * A figure's value with its unit smaller, after its number, free to go under it where the column is narrow (a long
+ * value with its unit ran over the line beside the figures). The unit is what follows the last space.
  */
 function FigureValue({ value }: { value: string }) {
   const at = value.lastIndexOf(' ');
@@ -926,8 +925,8 @@ function FigureValue({ value }: { value: string }) {
 }
 
 /**
- * The head of a panel of the run's side: its name and count (no hint to click one: the open panel says enough, "kliknij zeby je
- * pokazac jest bez sensu, juz jest rozwiniety"); with another panel beside it, a button that opens it and closes the other.
+ * The head of a panel of the run's side: its name and count (no hint to click one: the open panel says enough: a hint to click
+ * one already open made no sense); with another panel beside it, a button that opens it and closes the other.
  */
 function SideHead({ title, count, open, toggles, controls, onOpen }: { title: string; count: number; open: boolean; toggles: boolean; controls: string; onOpen: () => void }) {
   const inner = (
@@ -949,10 +948,10 @@ function FigureWarn({ text }: { text: string }) {
 const signed = (share: number) => `${share >= 0 ? '+' : '−'}${number(Math.round(Math.abs(share) * 1000) / 10)} %`;
 
 /**
- * What the run's pace and distance come from, by the watch's name (the runner's "w kadym biegu pokazuj co jest zrodlem
- * predkosci i dystansu - stryd czy zegarek .... daj mozliwosc nadpisania"): the foot pod with its error and whether it
- * is corrected, the GPS when the watch took the speed from it, or the watch. A label only (the runner's "usun mozliwosc
- * klikniecia": Tags and note has its button), where another pod, or none, is set for the run.
+ * What the run's pace and distance come from, by the watch's name (in every run the source of speed and distance,
+ * Stryd or the watch, shown, and the runner can override it): the foot pod with its error and whether it is
+ * corrected, the GPS when the watch took the speed from it, or the watch. A label only, not clickable (Tags and note
+ * has its button), where another pod, or none, is set for the run.
  */
 function SourceChip({ source, corrected }: { source: { pod: string | null; basis: PodBasis; error: number | null }; corrected: number | null }) {
   const { pod, basis, error } = source;

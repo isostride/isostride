@@ -1,11 +1,11 @@
 /**
- * The steps of the setup, the data folder first (the runner's "uruchomilem w incognito i dalej pyta o
- * folder": choosing the folder is the wizard's first step, on the Welcome screen, for a page may read
+ * The steps of the setup, the data folder first (in a private window it still asked for the folder:
+ * choosing the folder is the wizard's first step, on the Welcome screen, for a page may read
  * a folder only once the runner picks it). `at` is the step shown, counted from the data folder (0).
  */
 /**
- * Set when the runner picks a folder on the Welcome screen, the setup's first step ("wizard przerywa
- * po podaniu katalogu z plikami"): the wizard goes on to its next step whatever the folder holds.
+ * Set when the runner picks a folder on the Welcome screen, the setup's first step (the wizard stopped
+ * once the folder of files was given): the wizard goes on to its next step whatever the folder holds.
  */
 import { msg, number, t } from '@/lib/i18n';
 

@@ -1,6 +1,6 @@
-# IsoStride on AWS (the runner's request of 23 Nov 2026: "route 53 z domena, cloudfront i pozniej s3
-# bucket", then "aplikacja bedzie wystawiona jako app.isostride.com a strona na isostride.com" and
-# "strona ma byc w tym samym repo ... ma byc to monorepo"): the app (apps/app) at app.<domain>, the site
+# IsoStride on AWS (Route 53 with the domain, CloudFront and an S3
+# bucket; the app served at app.isostride.com and the site at isostride.com, the site in the same
+# repository, a monorepo): the app (apps/app) at app.<domain>, the site
 # (apps/site) at <domain> with www sent to it, one certificate for both; both deployed by the workflow
 # of this repository (.github/workflows/deploy.yml).
 

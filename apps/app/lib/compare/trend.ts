@@ -4,7 +4,7 @@ import { correctForPace, noiseThreshold, selectInstances, sourceOf, type Context
 
 /**
  * A trend needs this many runs in a series before it gets a verdict (spec section 5: five; counted in
- * runs since the review of 26 Nov 2026: the efforts of one run are not separate measurements of the
+ * runs since a review: the efforts of one run are not separate measurements of the
  * trend, and counted one by one, four runs of five reps read "change" in half the series with none).
  */
 export const MIN_TREND_INSTANCES = 5;

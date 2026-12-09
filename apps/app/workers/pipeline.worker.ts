@@ -48,7 +48,7 @@ const send = (e: WorkerEvent) => (self as unknown as { postMessage(m: unknown): 
  * The run files this worker read, kept while the data stamp stays (the worker that stays: lib/client): up
  * to this many values of samples and windows, about 100 MB at 8 bytes a value: some 150 runs of an hour
  * recorded each second, or 30 of five hours. By their size and not their number, which on a phone let
- * 150 long runs take the memory the tab had (the review of 26 Nov 2026).
+ * 150 long runs take the memory the tab had (a review found it).
  */
 const KEEP_VALUES = 12_000_000;
 let keptFor: string | null = null;

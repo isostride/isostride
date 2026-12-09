@@ -17,8 +17,8 @@ export interface RunTag {
 }
 
 /**
- * A kind of tag of the runner's own (the runner's "dodaj mi mozliwosc dokladania nowych typow tagow ... teraz mam 2 hardcoded",
- * 1 Dec 2026): its name and the values to choose from; a run has one value of it at most ("Jedna wartość").
+ * A kind of tag of the runner's own (new kinds beside the two built in): its name and the values to choose from; a run has
+ * one value of it at most.
  */
 export interface TagKindDef {
   /** fixed when made: the key of its values on the runs, in the rules and in the links */
@@ -30,7 +30,7 @@ export interface TagKindDef {
 export interface TagDictionary {
   workoutTypes: string[];
   techniqueCues: string[];
-  /** the names the runner gave the two built-in kinds ("Zostają, można zmienić nazwę"); none: the app's */
+  /** the names the runner gave the two built-in kinds (they stay, and can be renamed); none: the app's */
   names?: { workoutType?: string; techniqueCue?: string };
   /** the runner's own kinds, in their order */
   kinds?: TagKindDef[];
@@ -44,14 +44,14 @@ export interface RunTagsFile {
 
 export const DEFAULT_DICTIONARY: TagDictionary = {
   workoutTypes: ['easy', 'long', 'tempo', 'intervals', 'race'],
-  // The cues a run was focused on (the runner's "dodaj itemy do technique cue", 1 Dec 2026): the common ones of running form.
+  // The cues a run was focused on (items for technique cue): the common ones of running form.
   techniqueCues: ['cadence', 'relaxed shoulders', 'forward lean', 'quick feet', 'soft landing', 'arm swing', 'tall posture', 'breathing'],
 };
 
 /**
  * Values the built-in kinds offer to add with a click, beyond those of a new folder (a folder made before them keeps its own
- * lists), and kinds offered with their values (the runner's "dodaj domyslne weather .... lub conditions ... co sugerujesz?",
- * answered: weather and surface apart, as a run has one value of a kind, and the watch records the temperature itself). The
+ * lists), and kinds offered with their values (default weather or conditions: weather and surface apart, as a run has one
+ * value of a kind, and the watch records the temperature itself). The
  * runner's data once added, so in each language of the app its own words, not texts translated on the screen.
  */
 interface Suggestions { workoutType: string[]; techniqueCue: string[]; kinds: { name: string; values: string[] }[] }
@@ -87,7 +87,7 @@ export async function readRunTags(folder: DataFolder): Promise<RunTagsFile> {
 /**
  * Sets one run's tags in the file as it is now, not as a screen read it when it opened: written back whole
  * from a screen's copy, a note set meanwhile in another window (or by another screen of this one) was gone
- * (the review of 26 Nov 2026).
+ * (found in a review).
  */
 export async function saveRunTag(folder: DataFolder, runId: string, tag: RunTag): Promise<RunTagsFile> {
   const file = await readRunTags(folder);
@@ -203,7 +203,7 @@ export function renameKindValue(file: RunTagsFile, kind: string, from: string, t
 }
 
 /**
- * The tags with one renamed (the runner's "jak juz stworze tag to tez nie moge zmienic jego nazwy"):
+ * The tags with one renamed (a tag once made could not be renamed before):
  * in the dictionary, in its place, and on every run tagged with it. Unchanged when the new name is
  * empty, the same, or another tag of the list already.
  */

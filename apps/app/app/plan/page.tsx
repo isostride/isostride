@@ -15,10 +15,10 @@ const PlansTab = dynamic(() => import('./PlansTab').then((m) => m.PlansTab), { s
 const LoadAhead = eager(() => import('./LoadAhead').then((m) => m.LoadAhead));
 
 /**
- * The Plan screen (need "Training planner": "biblioteka treningów i plany wielotygodniowe na osobnym ekranie Plan"):
- * the load of the weeks gone by against the weeks planned and the form ahead (the runner's "wykres z trimpami pokaz
- * w zakladce plan"), then the plans of weeks. The library of workouts is the Workouts screen of the side menu ("treningi
- * wynies na menu boczne"), COROS's import and export in Settings › Data.
+ * The Plan screen (need "Training planner": a library of workouts and plans of many weeks on a screen of its own):
+ * the load of the weeks gone by against the weeks planned and the form ahead (the runner wanted the chart of TRIMP
+ * on the Plan tab), then the plans of weeks. The library of workouts is the Workouts screen of the side menu (as the
+ * runner asked), COROS's import and export in Settings › Data.
  */
 export default function PlanPage() {
   useLocale();

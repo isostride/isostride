@@ -7,8 +7,8 @@ import { EMPTY_PLAN, addPlanned, fromCourse, sumOf, type PlanFile, type Training
 import { EASY_COURSE, LIBRARY_PLAN_DETAILS, PLAN_DETAILS, PLAN_LIBRARY, SCHEDULE, SCHEDULED_DETAILS, THRESHOLD_COURSE, WORKOUT_DETAILS, WORKOUT_LIBRARY } from '../support/corosPlan';
 
 /**
- * The planner with COROS through its MCP server, both ways (need "Training planner": "cce mozliwosc importu i
- * eksprotu ... przez mcp corosa"): the text of its tools read as COROS wrote it on 8 Dec 2026 (workouts and ids
+ * The planner with COROS through its MCP server, both ways (need "Training planner": import and export
+ * through COROS's MCP server): the text of its tools read as COROS wrote it on 8 Dec 2026 (workouts and ids
  * made up), the import merged with what was changed here, and the export of a workout, a day and a plan.
  */
 

@@ -125,8 +125,8 @@ export function smoothSpan(rangeSeconds: number): number {
 }
 
 /**
- * The rolling mean of a series over `seconds` centred on each value ("jakiegos spline aby
- * odszumic": a spline only joins points, a mean removes the noise); a missing value (a stop) stays
+ * The rolling mean of a series over `seconds` centred on each value (the noise taken out: a spline
+ * only joins points, a mean removes the noise); a missing value (a stop) stays
  * missing, so the line still breaks there, and the values on either side are left out of means.
  */
 export function rollingMean(x: number[], y: (number | null)[], seconds: number): (number | null)[] {

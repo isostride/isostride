@@ -27,7 +27,7 @@ describe('COROS through its MCP server', () => {
       { labelId: '100000000000000002', sportType: 102, date: '2026-11-21', start: null },
       { labelId: '100000000000000001', sportType: 900, date: '2026-11-20', start: null },
     ]);
-    // As COROS sends it: quoted, its line breaks written out ("pobral mi tylko 1 plik": only the first was read).
+    // As COROS sends it: quoted, its line breaks written out (only one file was fetched: only the first was read).
     expect(readSportRecords(RECORDS_QUOTED)).toEqual(readSportRecords(RECORDS));
     expect(recordsCounted(RECORDS_QUOTED)).toBe(3);
     expect(recordsCounted('LabelId: 1 | SportType: 100')).toBeNull();

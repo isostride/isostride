@@ -12,8 +12,8 @@ import { runMetric, secondsOf, type WindowKey } from './metrics';
 const DEFAULT: WindowKey[] = ['speed', 'heartRate', 'cadence', 'groundContactTime'];
 
 /**
- * A run's chart as a widget of the Dashboard (the runner's "Pin na kazdej karcie-widgecie": there
- * as on its screen): the metrics shown when it was pinned, each in its band, the laps over it;
+ * A run's chart as a widget of the Dashboard (the runner wanted Pin on every card that can be a widget:
+ * there as on its screen): the metrics shown when it was pinned, each in its band, the laps over it;
  * dragged across, it zooms to the stretch, and a double click shows the whole run again.
  */
 export function RunWidget({ folder, id, metrics }: { folder: DataFolder; id: string; /** the metrics shown, "speed,heartRate" */ metrics?: string }) {

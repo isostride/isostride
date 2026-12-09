@@ -5,7 +5,7 @@ import { distanceUnit, msg, t } from '@/lib/i18n';
 
 /**
  * The metrics of a run's chart and its lines for drawing, shared by the Run screen and its widget on
- * the Dashboard (the runner's "Pin na kazdej karcie-widgecie": the same widget there).
+ * the Dashboard (Pin on every card that can be a widget, as the runner asked: the same widget there).
  */
 export type WindowKey = string;
 
@@ -66,8 +66,8 @@ export function efficiencySeries(speed: (number | null)[], heartRate: (number | 
  * A metric for drawing: nothing at a stop or the windows on either side of it (slowing down,
  * speeding up), then the median of each window and its neighbours, so one odd window does not spike.
  * The first and the last window alone are no stop to the window beside them: the recording starts or
- * ends in them, mostly a second or two without a value ("nie podoba mi sie koncowka ... brak tempa?
- * w corosie wyglada normalnie": the last 10 s of a run went missing with them).
+ * ends in them, mostly a second or two without a value (the runner saw the
+ * pace missing at a run's end where COROS shows it: the last 10 s of a run went missing with them).
  */
 export function forDrawing(v: (number | null)[], stopped: boolean[]): (number | null)[] {
   const last = v.length - 1;
@@ -100,8 +100,8 @@ const PAUSE = 10;
 const STOP_MARGIN = 5;
 
 /**
- * Each metric of a run second by second, as the file records it, for the run chart (the runner's
- * "w coros widze metryke co 1 sekunde ... czemu piszesz o 10s ?", answered "1 s on the chart"):
+ * Each metric of a run second by second, as the file records it, for the run chart (COROS shows a
+ * metric every second, so the chart does too, not every 10 s):
  * pace in s/km; nothing while standing (speed under 0.5 m/s) or in a pause without samples, nor
  * within 5 s of either; a second without a value (the watch finding its signal, its last record) is
  * no stop and leaves the seconds beside it drawn. A pause gets a point of no value, so the line breaks
@@ -160,7 +160,7 @@ export function secondsInRanges(series: Record<string, (number | null)[]>, n: nu
 
 /**
  * The statistics of a range with their lowest and highest values taken second by second (the
- * runner's "min/max of a selection from seconds"), where the chart has the metric; the mean as given.
+ * extremes of a selection come from the seconds), where the chart has the metric; the mean as given.
  */
 export function withSecondExtremes<S extends { min: number; max: number; minAt: number; maxAt: number }>(metrics: Partial<Record<string, S>>, x: number[], series: Record<string, (number | null)[]>, from: number, to: number, keep: boolean[] | null = null): Partial<Record<string, S>> {
   const out: Partial<Record<string, S>> = { ...metrics };

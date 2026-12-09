@@ -23,9 +23,9 @@ const steady = (minutes: number, hr: number): LoadSummary => ({
 });
 
 /**
- * The runner's values as a log of measurements and changes (the runner's "jak zmienie dzisiaj to wszystko
- * sie zmieni historycznie?", "kalendarz ... z zaznaczonymi pomiarami/zmianami ... kazdy mozna usunac,
- * dodac"): each entry sets one value from its day, and a run is computed by the values of its day.
+ * The runner's values as a log of measurements and changes (a value changed today must not rewrite
+ * history; a calendar marks the measurements and changes, each of which can be added or
+ * deleted): each entry sets one value from its day, and a run is computed by the values of its day.
  */
 describe('Values of the runner by measurement', () => {
   it('A value holds from its entry until the next; before the first, the first', () => {
@@ -65,7 +65,7 @@ describe('Values of the runner by measurement', () => {
   });
 
   it('Zones as shares of a measurement follow it day by day', () => {
-    // The heart rate zones at 60/70/80/90 % of the maximum, the maximum measured anew in June ("polacz strefy metryk z pomiarami").
+    // The heart rate zones at 60/70/80/90 % of the maximum, the maximum measured anew in June (the metrics' zones tied to the measurements).
     const s = settings({}, [
       { day: '2026-01-01', kind: 'maxHr', value: 180 },
       { day: '2026-06-01', kind: 'maxHr', value: 190 },

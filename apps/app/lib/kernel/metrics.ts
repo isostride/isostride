@@ -54,7 +54,7 @@ export const KNOWN_METRICS: Record<string, MetricInfo> = Object.fromEntries([
 export const CONTEXT_METRICS: readonly string[] = ['altitude', 'temperature'];
 
 /**
- * Metrics of a whole stretch, not of a moment (the runner's "brakujaca metryka to hr drift", 1 Dec 2026):
+ * Metrics of a whole stretch, not of a moment (HR drift, a metric the runner missed):
  * a segment's, a lap's or a run's one value, compared on the Compare screen; no series on the chart, no zones, no
  * condition of a rule.
  */

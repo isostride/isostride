@@ -44,9 +44,9 @@ describe('Site in plain statements', () => {
     const shots = ['dashboard', ...en.metrics.shots.map(([name]) => name), ...en.models.shots.map(([name]) => name), ...en.log.shots.map(([name]) => name)];
     expect(shots.length).toBeGreaterThanOrEqual(5);
     for (const s of shots) expect(fs.existsSync(path.join(SITE, 'public/shots', `${s}.webp`)), s).toBe(true);
-    // The demo (the runner's request of 26 Nov 2026: "chce na stronie umiesicc opcje demo"): one button under the
-    // hero, to the app opened on the demo, said to be a sample runner's ("nie pisz zmyslony biegacz ... daj przykladowy biegacz"; "nie chozdi o to aby ukrywac ze nie jest
-    // to realny zawodnik"); the caption of the first screenshot leads there too.
+    // The demo (a demo option on the site): one button under the
+    // hero, to the app opened on the demo, said to be a sample runner's (not a made-up one: the point is not to hide that it is
+    // not a real athlete, but to word it plainly); the caption of the first screenshot leads there too.
     expect(DEMO_URL).toBe(`${APP_URL}/?demo`);
     expect([...home.matchAll(/<a className="btn[^"]*" href=\{DEMO_URL\}/g)]).toHaveLength(1);
     for (const c of [en, CONTENT.pl]) { expect(c.demo.cta).toBeTruthy(); expect(c.demo.note).toMatch(/sample runner|przykładowego biegacza/); }

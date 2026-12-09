@@ -3,9 +3,9 @@ import { dayOfTime } from '@/lib/kernel';
 import { PERFORMANCE_RANGES, type PerformanceSettings } from './performance';
 
 /**
- * The runner's values over time as a log of measurements and changes (the runner's "jak zmienie dzisiaj
- * to wszystko sie zmieni historycznie?", then "kalendarz ... z zaznaczonymi pomiarami/zmianami ... kazdy
- * mozna usunac, dodac"): each entry sets one value on one day, the resting heart rate measured, the
+ * The runner's values over time as a log of measurements and changes (a value changed today must not
+ * rewrite history; a calendar marks the measurements and changes, each of which can be added or
+ * deleted): each entry sets one value on one day, the resting heart rate measured, the
  * maximum from a test, the threshold pace, the critical power, or the zones of one metric. A value holds
  * from its entry's day until the next entry of the same value; before the first, the first holds (nothing
  * earlier is known). A value with no entry is the settings' own on every day. The settings' current values
@@ -16,7 +16,7 @@ import { PERFORMANCE_RANGES, type PerformanceSettings } from './performance';
 
 /**
  * What an entry sets: the values of the models (the heart rates, the thresholds), what else the runner
- * measures of themself ("dodaj do pomiarow vo2max - LT threshold .... itp": the VO2max of a lab or a test,
+ * measures of themself (VO2max, the lactate threshold and the like: the VO2max of a lab or a test,
  * the heart rates of the lactate threshold, LT2, and of the aerobic threshold, LT1, the body weight), or
  * the zones of a metric.
  */
@@ -41,7 +41,7 @@ export const MEASURE_RANGES: Record<Exclude<MeasureKind, 'zones'>, readonly [num
   lthr: [80, 230], aerobicHr: [70, 220], vo2max: [15, 95], weight: [25, 250],
 };
 
-/** What a metric's zones may be shares of (the runner's "polacz strefy metryk z pomiarami"): a measurement of the calendar. */
+/** What a metric's zones may be shares of (the metrics' zones tied to the measurements): a measurement of the calendar. */
 export type ZoneAnchor = 'maxHr' | 'hrReserve' | 'lthr' | 'thresholdPace' | 'thresholdPower';
 /** Zones as shares of a measurement, in %, Z1 up: their boundaries follow it, day by day. */
 export interface ZoneRule { of: ZoneAnchor; shares: number[] }
@@ -51,8 +51,8 @@ export const isRule = (v: unknown): v is ZoneRule => !!v && typeof v === 'object
 
 /**
  * The metrics whose zones change with the runner's fitness, kept in the Log as measurements, each holding
- * from its day ("jesli teraz w logu mozna ustawic strefy to chce je usunac z metryk z settings ... zostaw
- * tylko te ktore sa standardowe - czas kontaktu z podlozem itp .. czyli obiektywne niezaleznie od formy"):
+ * from its day (zones set in the Log leave the metrics of Settings, which keep only the standard ones,
+ * such as ground contact time, that do not depend on fitness):
  * heart rate, pace, power, effort pace and efficiency. The zones of the others (cadence, the running form)
  * are the same at any fitness: set once in Settings, they apply to every run.
  */

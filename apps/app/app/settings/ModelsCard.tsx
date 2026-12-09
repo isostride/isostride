@@ -13,9 +13,8 @@ const key = (t: Record<string, string>) => JSON.stringify(Object.entries(t).filt
 const shown = (v: number, scale: number) => number(Math.round(v * scale * 100) / 100);
 
 /**
- * The thresholds of the models' checks, set by the runner (the runner's "tak" to "Chcesz, żeby te
- * progi (np. 80 % biegów z pasem) dało się ustawiać w Settings?"; requirement "Thresholds of the
- * models"): each in its unit, its default beside it, empty for the default; saved in the data folder
+ * The thresholds of the models' checks, set by the runner in Settings (such as the share of runs with
+ * a chest strap, 80 % by default; requirement "Thresholds of the models"): each in its unit, its default beside it, empty for the default; saved in the data folder
  * with the performance model, so every "Why?" of Fitness judges by them.
  */
 export function ModelsCard() {
@@ -75,7 +74,7 @@ export function ModelsCard() {
       </div>
       {status && <p className="muted small models-status" role="status">{status}</p>}
       {bad.length > 0 && <p className="small models-bad" role="alert">{t('Out of range: {fields}.', { fields: bad.map((b) => `${t(b.f.label)} (${b.f.min}–${b.f.max})`).join('; ') })}</p>}
-      {/* Folded at first (the runner's "thresholds i checks dodaktowo byl trzymal zwiniete"): how many are the runner's own on its
+      {/* Folded at first, the thresholds and checks kept out of the way: how many are the runner's own on its
           line; open while one is wrong or not saved. */}
       <details className="form-fold checks-fold" open={unfolded || bad.length > 0} onToggle={(e) => setUnfolded(e.currentTarget.open)}>
         <summary>

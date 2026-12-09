@@ -2,8 +2,8 @@ import { msg, t } from '@/lib/i18n';
 import { newId, type Section, type Workout } from '@/lib/plan';
 
 /**
- * The workouts an empty library may start with (the model's suggestion "Kilka gotowych treningów w pustej
- * bibliotece: spokojny bieg, tempo, interwały, długi bieg"); their lengths and intensities the model's choice,
+ * The workouts an empty library may start with (the model's suggestion: a few ready workouts, an easy run, a
+ * tempo run, intervals and a long run); their lengths and intensities the model's choice,
  * held by the runner's zones. Their names and descriptions are written in the language in use when added.
  */
 const STARTERS: { name: string; description: string; sections: Section[] }[] = [

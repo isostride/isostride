@@ -9,8 +9,8 @@ import { localDay } from './weeks';
 export interface RunSearch {
   text: string;
   /**
-   * the tags a run must carry, each a kind's id and its value, all of them (the runner's "czy w runs moge filtrowac po tagach?",
-   * 1 Dec 2026): the workout type ("workoutType"), the form focus ("techniqueCue") or a kind of the runner's own
+   * the tags a run must carry, each a kind's id and its value, all of them (so the Runs list can be filtered
+   * by tags): the workout type ("workoutType"), the form focus ("techniqueCue") or a kind of the runner's own
    */
   tags: [string, string][];
   /** in the unit of distance shown, km or mi (requirement "Units chosen"), inclusive; null: no bound */

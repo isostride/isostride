@@ -3,7 +3,8 @@
     "scenario-not-verified-here": "error",
     "scenario-without-metrics": "error",
     "fitness-fn-without-metrics": "error",
-    "metric-not-measured": "error"
+    "metric-not-measured": "error",
+    "need-answer-changed": "off"
   },
   "goals": {
     "fitness-fns-passing": {

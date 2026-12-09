@@ -93,7 +93,7 @@ export function detectRouteSegments(tracks: RunTrack[]): RouteSegment[] {
       if (ref < MIN_RUNS || len < MIN_LENGTH) return;
       // A stretch longer than MAX_LENGTH with no junction in it (a loop of 4 km run every time, a path along a
       // river) in equal parts of that length at most: left out whole, such a runner had no route segment at all
-      // (the review of 26 Nov 2026).
+      // (found in a review).
       const parts = Math.ceil(len / MAX_LENGTH);
       const step = (end - i0) / parts;
       for (let k = 0; k < parts; k++) cands.push({ pts: t.pts.slice(i0 + Math.round(k * step), i0 + Math.round((k + 1) * step)), count: ref });
@@ -115,7 +115,7 @@ export function detectRouteSegments(tracks: RunTrack[]): RouteSegment[] {
   // Strongest first: most runs, then longest; keep a candidate unless it is the same as one kept.
   // Each candidate's points in a grid of 32 m cells: a point's neighbours within 30 m are in its cell
   // and the eight around it, so comparing two candidates looks at those only, not at every point of
-  // the other (the review of 24 Nov 2026: this comparison was most of the cost at 500 runs).
+  // the other (a review found this comparison was most of the cost at 500 runs).
   const gridOf = (pts: TrackPoint[]) => {
     const grid = new Map<string, TrackPoint[]>();
     for (const q of pts) {

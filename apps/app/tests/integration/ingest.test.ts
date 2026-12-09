@@ -70,7 +70,7 @@ describe('New runs imported by themselves', () => {
   });
 
   it('An import that adds nothing reads no run again', async () => {
-    // The review of 24 Nov 2026 ("czy nie przeliczasz rzeczy wielokrotnie"): a look that finds a file it
+    // A review of repeated computation found: a look that finds a file it
     // cannot read, or a duplicate, used to detect every segment over every run again.
     const folder = await makeDataFolder([FILES.pace4, FILES.pace3]);
     await importFolder(folder);

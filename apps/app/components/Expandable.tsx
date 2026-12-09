@@ -5,8 +5,7 @@ import { t } from '@/lib/i18n';
 import { keepTabInside } from './focusTrap';
 
 /**
- * Every chart on the whole screen (the runner's "podoba mi sie opcja wykresu full screen i obracania go na telefonie ..
- * che aby kazdy mial taka opcje", 26 Nov 2026), as the run chart is: Expand at the top right of its card, the card made
+ * Every chart on the whole screen, turned on a phone, each with that option as the run chart has it: Expand at the top right of its card, the card made
  * the screen, on a phone turned on its side where the browser can (Chrome on Android, once full screen); where it
  * cannot go full screen (an iPhone) the card covers the page and the runner turns the phone.
  */
@@ -78,7 +77,7 @@ export function useFullScreen(ref: { current: HTMLElement | null }): { full: boo
   return { full, open, close };
 }
 
-/** The icon of the whole screen: its four corners going out; `exit`, coming in (the runner's "zamiast expand daj ikonke full screen", "przy zamkyania ... daj ikonke odwrotna"). */
+/** The icon of the whole screen: its four corners going out; `exit`, coming in (a full screen icon instead of Expand, and its reverse to close). */
 export function FullScreenIcon({ exit = false }: { exit?: boolean }) {
   const d = exit
     ? ['M8 3v3a2 2 0 0 1-2 2H3', 'M21 8h-3a2 2 0 0 1-2-2V3', 'M3 16h3a2 2 0 0 1 2 2v3', 'M16 21v-3a2 2 0 0 1 2-2h3']

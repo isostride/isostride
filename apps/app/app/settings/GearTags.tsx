@@ -39,7 +39,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   const [tags, setTags] = useState<RunTagsFile | null>(null);
   const [index, setIndex] = useState<RunsIndex | null | undefined>(undefined);
   const [draft, setDraft] = useState<Omit<Gear, 'id'>>({ name: '', type: 'shoes', from: '', to: null });
-  // What was done, in the app's notice at the bottom right (the runner's "powinienes uzyc generycznej notyfikacji ktora juz jest .. prawy dolny rog"), not a banner over the page.
+  // What was done, in the app's generic notice at the bottom right, not a banner over the page.
   const setSaved = (text: string) => notify({ text });
   /** the piece of gear being edited, with its fields as typed */
   const [editing, setEditing] = useState<Gear | null>(null);
@@ -47,7 +47,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
 
   // What each run's foot pod was judged to be off by (derived/footpod.json): shown at the pod in the list.
   const [pods, setPods] = useState<FootpodFile | null>(null);
-  // The foot pod's card under the gear (the runner's "moze to przeniesc do sperzetu ... w settings ?"), read before it is
+  // The foot pod's card under the gear in Settings, where it moved, read before it is
   // drawn (layout shift 0); a save of the gear running, it waits, then reads what the save wrote.
   const [pod, setPod] = useState<FootpodState | undefined>(undefined);
   const [saving, setSaving] = useState(false);
@@ -114,7 +114,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   }, [index]);
   /** the correction of the foot pods' runs as set in the window of a pod, saved with it (a setting of the folder) */
   const [podOn, setPodOn] = useState(false);
-  /** A piece of gear opened in its one window, from its pencil (the runner's "mam teraz 2 tryby edycji ... bezsensu"). */
+  /** A piece of gear opened in its one window, from its pencil (one way to edit it, not two). */
   const open = (g: Gear) => { setEditing({ ...g }); setPodOn(pod?.on ?? false); };
   /** The runs carrying each value of each kind of tag, by "<kind id>:<value>". */
   const tagCounts = useMemo(() => {
@@ -190,8 +190,8 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     setSaved(t('Deleted {name}', { name: v }));
   };
 
-  // The kinds of tag (the runner's "dodaj mi mozliwosc dokladania nowych typow tagow ... teraz mam 2 hardcoded", 1 Dec 2026):
-  // the built-in two renamed ("Zostają, można zmienić nazwę"), the runner's own added, renamed and deleted.
+  // The kinds of tag (new kinds may be added besides the two built in): the built-in two stay and may be
+  // renamed, the runner's own added, renamed and deleted.
   const kindName = (k: TagKindInfo) => k.own ?? t(k.name);
   const [newKind, setNewKind] = useState('');
   /** the kind whose name is being edited, and the name as typed */
@@ -259,9 +259,9 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
         {gear.map((g) => (
           <div key={g.id} className="gear-row">
             <div>
-              {/* The name as text, wrapped when long ("nazwa sie nie miesci"). */}
-              {/* The name as text, its kind's mark, its runs and distance; the window opens from the pencil alone (the runner's
-                  "zostaw tylko przycisk edytuj po prawej ... klikniecie na nazwe wylacz"). */}
+              {/* The name as text, wrapped when long, so that it fits. */}
+              {/* The name as text, its kind's mark, its runs and distance; the window opens from the pencil alone (only the Edit
+                  button on the right; a click on the name does nothing). */}
               <div className="gear-name-row"><span className="gear-mark" style={{ ['--tone' as string]: TYPE_MARK[g.type].colour }} aria-hidden="true">{TYPE_MARK[g.type].icon}</span><span className="gear-name-text">{g.name}</span></div>
               <div className="muted gear-sub">{tn(counts.get(g.id) ?? 0, '{n} run', '{n} runs')}{(distances.get(g.id) ?? 0) > 0 && ` · ${distanceText(distances.get(g.id)!, 0)}`}</div>
             </div>
@@ -315,7 +315,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
       })()}
 
       {part === 'tags' && tags && (
-        // Every kind of tag a card of its own across the page's width (the runner's "popracuj nad ekranem settings->tags"): its
+        // Every kind of tag a card of its own across the page's width (the Tags tab of Settings reworked): its
         // name, whether it is the app's or the runner's, its values with their runs, a value added at its foot; a new kind last.
         <section className="tags-page" role="region" aria-label={t('Tags')}>
           <p className="muted small tags-intro">{t('Each kind of tag gives a run one value of it. Filter segments by them, split A/B by them, find runs by them.')}</p>
@@ -364,7 +364,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
 /**
  * A list of tags as chips: ✎ opens its editor in the middle of the screen, its name kept with Save or
  * Enter, left with Cancel or Esc, the tag deleted with Delete after asking (deleting is in the editor,
- * as for every list: "w samym edit jest usuwanie"); a name added with Add or Enter.
+ * as for every list); a name added with Add or Enter.
  */
 function TagList({ label, builtIn, newLabel, values, counts, runs, suggestions = [], onAdd, onRename, onDelete, onEditKind }: { label: string; builtIn: boolean; newLabel: string; values: string[]; counts: Map<string, number>; /** the runs tagged with any of its values */ runs: number; /** values offered to add with a click */ suggestions?: string[]; onAdd: (v: string) => void; onRename: (from: string, to: string) => void; onDelete: (v: string) => void; /** the kind's own name edited */ onEditKind?: () => void }) {
   const [text, setText] = useState('');

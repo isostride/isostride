@@ -28,7 +28,7 @@ const listeners = new Set<(s: JobState | null) => void>();
 /**
  * The jobs running now, each under its own number, in the order they started. One slot for them all, cleared
  * by whichever ended with the same name, showed nothing while a job still ran (two of Compare's reads at
- * once; an import behind a read) and a job's progress under another's name (the review of 26 Nov 2026).
+ * once; an import behind a read) and a job's progress under another's name (found in a review).
  */
 const jobs = new Map<number, JobState>();
 let nextJob = 1;
@@ -74,7 +74,7 @@ type Final = Exclude<WorkerEvent, { type: 'progress' | 'error' | 'copy-broken' }
 /**
  * Told when a worker's copy of the folder failed (no room on the phone, a file removed under it): the worker
  * went on writing the folder alone, so the page must read the folder alone too. It kept reading the copy,
- * showed the runs of before the import and imported the same files at every look (the review of 26 Nov 2026).
+ * showed the runs of before the import and imported the same files at every look (found in a review).
  */
 let copyBroken: (() => void) | null = null;
 export function onCopyBroken(f: () => void): void {
@@ -149,7 +149,7 @@ type ReadRequest = Extract<WorkerRequest, { type: 'instances' | 'curve' | 'simil
 /**
  * The Processing Worker that stays, for the jobs that only read (blocks not kept, curves, similar
  * stretches, efforts' figures): it keeps the run files it read while the data stay as they are, so
- * Compare's jobs one after another read each run once (the review of 24 Nov 2026, "tak zrob 1-4").
+ * Compare's jobs one after another read each run once (a review of the app's speed, its fixes accepted).
  * A job given up stops at its next file; the worker goes on with the others.
  */
 let reader: Worker | null = null;
@@ -223,7 +223,7 @@ export function setCopyId(id: string | null): void {
 /**
  * One writing job at a time across the tabs and windows open on a folder too (the Web Locks API, where the
  * browser has it): each reads the index and the manifest, changes them and writes them back, and two tabs
- * doing so at once lost each other's runs (the review of 26 Nov 2026).
+ * doing so at once lost each other's runs (found in a review).
  */
 function acrossTabs<T>(folderName: string, job: () => Promise<T>): Promise<T> {
   const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;

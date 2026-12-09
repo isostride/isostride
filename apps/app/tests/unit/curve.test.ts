@@ -58,7 +58,7 @@ describe('Pace curve', () => {
     expect(e.critical!.n).toBe(4);
     expect(1000 / e.critical!.rate).toBeGreaterThan(240);
     expect(e.critical!.reserve).toBeGreaterThan(0);
-    // An envelope ("idz ta metoda"): an easy long run far below the law does not pull it down; the line stays on the
+    // An envelope (the method the runner chose): an easy long run far below the law does not pull it down; the line stays on the
     // strongest bests (its exponent as without the easy run), and no best lies above it by more than 0.1 %.
     const withEasy = [...law, { duration: 7200, value: 400 }];
     const env = estimateCurve(withEasy)!;
@@ -97,7 +97,7 @@ describe('Pace curve', () => {
   });
 
   it('Critical model as an envelope', () => {
-    // Bests around v = 4 + 200/t with noise; the 3-minute one well above the rest ("powaznie?" to a 3:17 under a curve of 3:26).
+    // Bests around v = 4 + 200/t with noise; the 3-minute one well above the rest (a 3:17 once lay under a curve of 3:26, which the runner doubted).
     const noise = [1, 1.04, 0.99, 1.01, 0.995, 1];
     const pts = [120, 180, 300, 600, 900, 1200].map((d, i) => ({ duration: d, value: 1000 / ((4 + 200 / d) * noise[i]) }));
     const e = estimateCurve(pts)!;

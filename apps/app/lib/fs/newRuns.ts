@@ -3,7 +3,7 @@ import { PATHS, readJson, writeJson, type DataFolder } from './folder';
 /**
  * The runs an import added that the runner has not looked at yet (requirement "New runs marked new"),
  * kept in user/new-runs.json: marked New on the Runs screen until the run is opened, all are marked
- * as seen, or 7 days have passed since the import ("Do otwarcia, najdłużej 7 dni"). Kept in the
+ * as seen, or 7 days have passed since the import (until opened, 7 days at most). Kept in the
  * folder, so another browser on it sees them too.
  */
 interface NewRunsFile {

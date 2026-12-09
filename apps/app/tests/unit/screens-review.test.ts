@@ -11,7 +11,7 @@ import { MemDir, dirHandle } from '../support/memFolder';
 // The first use of a number format is no part of a test's time.
 beforeAll(() => { number(1.5, 1); });
 
-/** The review of the screens (26 Nov 2026, the runner's "zmergowane, zrob kolejna iteracje"). */
+/** The review of the screens (another round, after the last one was merged). */
 describe('Screens reviewed', () => {
   it('A time rounded before it is split', () => {
     // A lap of 299.87 s is 5:00 (split first, it read 4:60); an hour less four tenths is an hour.

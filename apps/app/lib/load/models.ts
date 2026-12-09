@@ -37,7 +37,7 @@ export const MAX_HR_HELD = 60;
  * spike (a strap's, a wrist sensor's), then the next run's. A spike lies more than MAX_HR_SPIKE above
  * every other run's peak and its run spent under MAX_HR_HELD within MAX_HR_SPIKE of it. By its height
  * alone the one race of the season was set aside too: the one run in which a maximum is reached, and
- * every share of the maximum then came out some 4 % high (the review of 26 Nov 2026).
+ * every share of the maximum then came out some 4 % high (found in a review).
  */
 export function autoMaxHr(summaries: LoadSummary[]): number | null {
   const runs = summaries.filter((s) => s.hrPeak !== null).sort((a, b) => b.hrPeak! - a.hrPeak!);

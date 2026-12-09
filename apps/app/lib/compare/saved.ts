@@ -1,6 +1,6 @@
 /**
- * Saved analyses (the runner's request of 22 Nov 2026: "powinno byc puste .. ale chce miec
- * mozliwosc zapisania analiz"; requirement "Saved analyses"): Analysis opens empty, and what it
+ * Saved analyses (the runner wanted Analysis to start empty but its analyses to be savable;
+ * requirement "Saved analyses"): Analysis opens empty, and what it
  * shows (its segments and runs, metrics, tab and curve, as its link carries them) can be kept under a
  * name and opened again. Kept in the data folder, user/analyses.json, beside the segments.
  */
@@ -13,7 +13,7 @@ export interface SavedAnalysis {
   query: string;
   /** ISO time of the last save */
   savedAt: string;
-  /** what it is for, in the runner's words (the runner's "dodaj opisy do analiz .... szczegolnie jest to istotne w zapisanych analizach") */
+  /** what it is for, in the runner's words (descriptions matter most on the saved analyses) */
   description?: string;
 }
 
@@ -66,8 +66,8 @@ export function analysisChanged(saved: SavedAnalysis | null, query: string): boo
 }
 
 /**
- * The views an analysis makes sense in (the runner's "w saved comparison daj mozliwosc wyszarzania widokow ktore nie maja sensu
- * dla danej analizy"): views=time,dist,rel in its link, the others greyed out; every view when left out.
+ * The views an analysis makes sense in (the runner may grey out the views that make no sense for a given
+ * analysis): views=time,dist,rel in its link, the others greyed out; every view when left out.
  */
 export type AnalysisView = 'time' | 'dist' | 'rel';
 export const ANALYSIS_VIEWS: AnalysisView[] = ['time', 'dist', 'rel'];

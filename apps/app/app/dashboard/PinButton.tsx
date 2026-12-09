@@ -6,8 +6,8 @@ import type { DataFolder } from '@/lib/fs';
 import { t } from '@/lib/i18n';
 
 /**
- * Pin to the Dashboard, in the corner of a card (the runner's "Pin na kazdej karcie-widgecie" and
- * "nie kazdy tekst ... tylko pin na poziomie widgetu"): adds the widget to the Dashboard with its
+ * Pin to the Dashboard, in the corner of a card (a pin on every card that is a widget, and
+ * only at the level of the widget, not on every text): adds the widget to the Dashboard with its
  * name and how it is set, or takes it off again; pressed while it is there.
  */
 export function PinButton({ folder, kind, target: id, name, opts }: { folder: DataFolder; kind: TileKind; target: string; name: string; opts?: string }) {

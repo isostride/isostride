@@ -2,7 +2,7 @@ import { BrowserFolder, PATHS, readJson, type DataFolder, type FolderEntry } fro
 
 /**
  * The runner's folder with a copy of the app's own files in the browser's private storage (ADR "A copy
- * in the browser on phones"; the runner's "ok idzmy z opfs w przypadku telefonu"): on Android each call
+ * in the browser on phones", OPFS on a phone as the runner agreed): on Android each call
  * to the folder took up to a second, a file's content ~3 s, while the copy reads in milliseconds.
  * A file of .isostride/ is read from the copy and, missing there, from the folder and put in the copy;
  * a write goes to both before it is done, a removal removes from both. The FIT files and every listing
@@ -32,7 +32,7 @@ export class MirroredFolder implements DataFolder {
   /**
    * The results kept by the jobs in the background (derived/cache/) live in the copy alone: they are
    * kept to be read again, made again when missing, and a write to the folder took seconds on the phone
-   * ("zrob a i b": a job of the background worker took 22 s).
+   * (a job of the background worker took 22 s).
    */
   private copyOnly(path: string): boolean {
     return this.copied(path) && (path === PATHS.cache || path.startsWith(`${PATHS.cache}/`));
@@ -82,8 +82,8 @@ export class MirroredFolder implements DataFolder {
   // The folder first, then the copy: a write the folder refused never reaches the copy alone. Before the
   // folder is written the copy's file is emptied, which reads as "not here, ask the folder": a tab killed
   // between the two writes (a note saved, the browser left at once) left the older file in the copy, read
-  // from then on in place of the folder's, and the next save wrote the older text over the newer (the
-  // review of 26 Nov 2026).
+  // from then on in place of the folder's, and the next save wrote the older text over the newer (found
+  // in a review).
   async writeText(path: string, text: string): Promise<void> {
     this.touched.add(path);
     if (this.copyOnly(path)) return this.toCopy(() => this.copy.writeText(path, text));
@@ -115,7 +115,7 @@ export class MirroredFolder implements DataFolder {
 
   /**
    * Fills the copy with the app's files it lacks, from the folder, one after another, in the background
-   * ("zrob a i b": the first opening of each screen read its files from the folder, ~5 s each on the
+   * (the first opening of each screen read its files from the folder, ~5 s each on the
    * phone): the user's files and the derived ones first, then the runs from the newest, then the tracks;
    * the kept results are not (the copy alone holds them). A file this folder wrote meanwhile is left (the
    * copy holds it as written), and one that reached the copy meanwhile too. Returns how many were copied;

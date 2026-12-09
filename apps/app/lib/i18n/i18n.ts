@@ -1,6 +1,5 @@
 /**
- * The languages of the app (the runner's request of 24 Nov 2026: "wersjami jezykowymi .... chce
- * angielski i polski i kolejne w przyszlosci"; requirement "App in English and Polish", ADR
+ * The languages of the app (English and Polish, more to come later; requirement "App in English and Polish", ADR
  * "Languages without a library"). The English text is the key: a text written in the code is the
  * English one, and each other language maps it to its own. A language is added by a dictionary
  * like pl/ and a line in LOCALES.
@@ -65,9 +64,8 @@ export function onLocale(f: (l: Locale) => void): () => void {
 }
 
 /**
- * The units a distance, a pace and an elevation are shown and typed in (the runner's request of
- * 27 Nov 2026: "dodaj obsluge innych jednostek mam na mysli mile ... ustawienie oczwicje w languegs &
- * loca..."; requirement "Units chosen"): metric (km, min/km, m) or imperial (mi, min/mi, ft). The data
+ * The units a distance, a pace and an elevation are shown and typed in (miles too, set beside the
+ * language and locale; requirement "Units chosen"): metric (km, min/km, m) or imperial (mi, min/mi, ft). The data
  * keep metres and s/km whatever is chosen; only what is shown and typed changes. Metric at first.
  */
 export type Units = 'metric' | 'imperial';
@@ -169,8 +167,8 @@ export function dateText(d: Date | string | number, opts: Intl.DateTimeFormatOpt
 
 /**
  * The formatters made so far, by language and options: making one costs tens of µs, and a screen of
- * 500 runs formats thousands of numbers and dates (the review of 24 Nov 2026: "czy nie przeliczasz
- * rzeczy wielokrotnie").
+ * 500 runs formats thousands of numbers and dates (a review of whether work is computed more than
+ * once).
  */
 const numberFormats = new Map<string, Intl.NumberFormat>();
 /** What toLocaleString shows with no options: the date and the time. */

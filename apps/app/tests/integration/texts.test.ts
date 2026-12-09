@@ -7,8 +7,8 @@ import { LOCALES, dictionary, dictionaryParts, loadLocale } from '@/lib/i18n';
 import { recordMeasure } from '../support/fixtures';
 
 /**
- * Every text of the app in every language (requirement "App in English and Polish": "Wszystko od
- * razu ... test pilnuje, że żaden tekst nie zostaje nieprzetłumaczony"; fitness function "No text left
+ * Every text of the app in every language (requirement "App in English and Polish": everything at
+ * once, with a test that no text is left untranslated; fitness function "No text left
  * untranslated"). The English text is the key (ADR "Languages without a library"): a text shown on a
  * screen goes through t(), tn() or msg(), and each key has its translation in every other language.
  * A literal that is not a text (an id, a unit alone) passes; one that only looks like a text is marked

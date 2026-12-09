@@ -5,7 +5,7 @@ import { startKind, stopTimes } from './instance';
 export { effortName, fastestFragment, followsPattern, patternKey, patternName, patternOf, tagName } from '@/lib/blocks';
 
 /**
- * Logical blocks, independent of the route (the author's choice of 19 Nov 2026): an effort
+ * Logical blocks, independent of the route (the author's choice): an effort
  * (time trial) of a set distance or duration, the main effort of a run tagged with a workout
  * type, and the effort laps of runs that follow one lap pattern (a COROS test, a planned workout).
  */

@@ -1,6 +1,5 @@
 /**
- * The camera of the route map ("dodaj operacje na mapie ... zoom przesuwanie mapy automatycznie
- * synchronizuje wykres"): a zoom level (fractional, the tiles scaled between their levels) and the
+ * The camera of the route map (zooming and panning the map, the chart following it by itself): a zoom level (fractional, the tiles scaled between their levels) and the
  * centre in world pixels at that level, fitted to a stretch of the route, zoomed around a point,
  * panned, and the range of time of the route in view.
  */
@@ -82,8 +81,8 @@ export function trimStanding(pts: RoutePoint[], a: number, b: number): { from: n
 }
 
 /**
- * The stretch of the route in view to show on the chart ("fragment trasy na mapie powinien byc
- * pokazywany w calosci na pelnym ekranie wykresu"): the points in view run in one go (on a loop or
+ * The stretch of the route in view to show on the chart (the part of the route on the map shown whole
+ * on the chart's full screen): the points in view run in one go (on a loop or
  * an out-and-back several such parts can be in view), the part with the point nearest `anchor`
  * (the pointer, or the centre of the map), trimmed of the standing at its ends; null when every point
  * is in view (the whole run) or none is.

@@ -8,7 +8,7 @@ test.use({ ...devices['Pixel 7'] });
 /** How far the page reaches beyond the screen's width, px. */
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 /**
- * What does not fit though the page does ("sporo elementow sie nie miesci .. np. wizard"): an element
+ * What does not fit though the page does (many elements did not, the wizard among them): an element
  * reaching beyond the screen outside a row made to scroll sideways, and a card or a dialog whose content
  * is wider than itself (cut off, or scrolling sideways inside it). The filter of Runs scrolls by design.
  */

@@ -297,7 +297,7 @@ describe('Blocks detected where something changed', () => {
   };
 
   it('Only what changed detected again, the same as from scratch', async () => {
-    // The review of 24 Nov 2026 ("czy nie przeliczasz rzeczy wielokrotnie", then "tak zrob 1-4"): a run
+    // A review of repeated computation, and the fixes the runner took: a run
     // added, a block kept, a tag changed each read only the run files they touch.
     const files = (await fitFixtures()).filter((f) => f >= '2026-08-03').sort();
     const folder = await makeDataFolder(files.slice(0, -2));

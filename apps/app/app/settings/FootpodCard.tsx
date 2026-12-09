@@ -39,9 +39,9 @@ const waiting = (r: PodRun, on: boolean) => {
 };
 
 /**
- * A foot pod's accuracy, in its window opened from the gear (need "Foot pod accuracy": "okazuje sie ze stryd zawyza a z
- * niego mam predkosc, dystans i inne metryki ... algorytm ktory ocenia dokladnosc stryda w kontkesicie kazdego biegu i
- * daje mozliwosc w settings aby przeliczac wszystkie metryki"; "gdy klikne na stryd pojawia sie" it): the pod with each
+ * A foot pod's accuracy, in its window opened from the gear (need "Foot pod accuracy": the pod overstates, yet speed,
+ * distance and other metrics come from it, so its accuracy is judged run by run and Settings may recompute every metric;
+ * the window opens when the pod is clicked): the pod with each
  * watch judged against the GPS of its runs' straight stretches (lib/footpod), or by the runner's calibration factor; each
  * run with its error and basis, and whether it is corrected (the switch is among the pod's fields: requirement "Foot pod
  * correction in Settings").
@@ -58,7 +58,7 @@ export function FootpodCard({ initial, busy, podId }: { initial: FootpodState; b
   const summary = useMemo(() => podSummary(runs, judged), [runs, judged]);
   const pending = runs.filter((r) => waiting(r, on)).length;
   const [shown, setShown] = useState(10);
-  // Each pair of shoes apart (the runner's "kalibracja stryda jest pod buty ... kazdy ma inna", "rozgraniczaj tylko buty i sam licz z gps blad").
+  // Each pair of shoes apart (a pod's calibration depends on the shoes, each pair its own; only the shoes split, the error from the GPS).
   const byShoes = useMemo(() => shoeSummary(state.runs, podId), [state.runs, podId]);
   const shoeName = (id: string | null) => (id ? state.shoes?.find((s) => s.id === id)?.name ?? '–' : t('no shoes'));
   const watches = new Set(byShoes.map((s) => s.device)).size;
@@ -126,7 +126,7 @@ export function FootpodCard({ initial, busy, podId }: { initial: FootpodState; b
 
 /**
  * A folder whose runs hold a Stryd's metrics and whose gear lists no foot pod is offered one, over the days of those runs,
- * in use when the last run holds them (requirement "Foot pod in the gear": "doloz styda do listy sprzetu").
+ * in use when the last run holds them (requirement "Foot pod in the gear": the Stryd added to the gear list).
  */
 export function StrydSuggestion({ runs, busy, addPod }: { runs: PodRun[]; busy: boolean; addPod: (pod: Omit<Gear, 'id'>) => Promise<void> }) {
   const stryd = useMemo(() => strydDays(runs), [runs]);

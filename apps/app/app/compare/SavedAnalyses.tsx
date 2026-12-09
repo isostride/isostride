@@ -13,8 +13,8 @@ import { segmentName } from './names';
 const linkOf = (a: SavedAnalysis) => `${a.query}${a.query ? '&' : ''}${SAVED_PARAM}=${encodeURIComponent(a.id)}`;
 
 /**
- * The runner's saved analyses, in the head of Analysis (the runner's request of 22 Nov 2026:
- * "powinno byc puste .. ale chce miec mozliwosc zapisania analiz"; requirement "Saved analyses"):
+ * The runner's saved analyses, in the head of Analysis (the screen starts empty, but the runner
+ * wants to save analyses; requirement "Saved analyses"):
  * Save analysis, which asks for a name in the app and keeps what the
  * screen shows (its segments and runs, metrics, tab) in the data folder; an open analysis is saved
  * again in place or as a new one, or deleted.
@@ -22,7 +22,7 @@ const linkOf = (a: SavedAnalysis) => `${a.query}${a.query ? '&' : ''}${SAVED_PAR
 /**
  * Changes the saved analyses as the file holds them now, and writes them: the bar above the tabs and the
  * list on the empty screen each kept the list they read when they opened, and each wrote its own back
- * whole, so an analysis deleted or renamed in the list came back with the next save (the review of 26 Nov 2026).
+ * whole, so an analysis deleted or renamed in the list came back with the next save (a review found it).
  */
 async function changeAnalyses(folder: DataFolder, change: (now: SavedAnalysis[]) => SavedAnalysis[]): Promise<SavedAnalysis[]> {
   const next = change((await readJson<SavedAnalysesFile>(folder, PATHS.analyses))?.analyses ?? []);
@@ -68,7 +68,7 @@ export function SavedAnalyses({ folder, query, labels, hasItems, onOpen }: {
 
   return (
     <div className="saved-analyses">
-      {/* No list to open one from here ("nie ma chyba sensu"): the saved analyses are listed on the empty screen, each opened by its row. */}
+      {/* No list to open one from here (it made little sense): the saved analyses are listed on the empty screen, each opened by its row. */}
       {/* Nothing to save, no button (a disabled one is only noise on the empty screen). */}
       {(hasItems || current) && <button type="button" className="btn" onClick={() => setDialog(true)}>
         {current ? (changed ? t('Save changes…') : t('Saved')) : t('Save analysis')}
@@ -121,10 +121,10 @@ function SaveDialog({ query, current, changed, offered, onSave, onDelete, onClos
 }
 
 /**
- * The saved analyses on the empty Analysis screen (the runner's request: "open saved analysis .. chce
- * aby ta lista pojawila sie na ekranie analysis po wejsciu"): each with what it holds and when it was
- * saved, opened by a click on its row ("przycisk open sa bezsensu ... poprostu klikam na wiersz"), with
- * Edit ("jak zapisze to chce open oraz edit"; ADR "One way to add, edit and delete"), which renames it
+ * The saved analyses on the empty Analysis screen (the runner wanted this list on the
+ * Analysis screen on entering it): each with what it holds and when it was
+ * saved, opened by a click on its row (no Open button: the row itself opens), with
+ * Edit (a saved one is opened and edited; ADR "One way to add, edit and delete"), which renames it
  * in its dialog or deletes it after asking; nothing when none is saved.
  */
 export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpen: (query: string) => void; /** shown once read when none is saved */ empty?: ReactNode }) {
@@ -135,8 +135,8 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
   useEffect(() => {
     readJson<SavedAnalysesFile>(folder, PATHS.analyses).then((f) => setList(f?.analyses ?? [])).catch(() => setList([]));
   }, [folder]);
-  // The runner's segments and their efforts, for the analyses suggested ("stworz mi kilka domyslnych ... ale do dodania .. tak
-  // jak zrobiles z tagami ... np. porownaj buty").
+  // The runner's segments and their efforts, for the analyses suggested (a few defaults to add, as with
+  // the tags, e.g. compare shoes).
   const [segments, setSegments] = useState<{ defs: BlockDefinition[]; instances: NonNullable<BlockInstancesFile['instances']> } | null>(null);
   useEffect(() => {
     Promise.all([readDefinitions(folder), readJson<BlockInstancesFile>(folder, PATHS.blockInstances)])
@@ -172,7 +172,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
       return next;
     })));
   };
-  /** Deleted from its editor ("a co z usuwaniem analiz?"), once confirmed in the app. */
+  /** Deleted from its editor, once confirmed in the app. */
   const remove = async (a: SavedAnalysis) => {
     if (!list || !(await confirm({ title: t('Delete this analysis?'), message: t('“{name}” goes from your saved analyses. The segments and runs in it stay.', { name: a.name }), confirm: t('Delete'), danger: true }))) return;
     setEditing(null);
@@ -181,14 +181,14 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
   // None saved: what may be added, in a card of its own (not the list of the saved ones).
   if (!list?.length) return <>{list && empty}{offered && <div className="card saved-list saved-offer">{offered}</div>}{confirmDialog}</>;
   return (
-    // A table of the app's own: a head, a row for each, the name opening it ("jakis header ? kiepsko wyglada ta tabela").
+    // A table of the app's own: a head, a row for each, the name opening it (the bare table had no head and looked poor).
     <section className="card saved-list" aria-label={t('Your saved analyses')}>
       <h2 className="chart-title">{t('Saved analyses')} <span className="muted">· {list.length}</span></h2>
       <table className="data saved-table" aria-label={t('Saved analyses')}>
         <thead><tr><th>{t('Analysis')}</th><th className="num">{t('Segments and runs')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Edit')}</span></th></tr></thead>
         <tbody>
           {list.map((a) => (
-            // The whole row opens it, as on the Segments screen ("klikanie na calym wierszu powinno otwierac"); Edit only edits.
+            // The whole row opens it, as on the Segments screen; Edit only edits.
             <tr key={a.id} className="row saved-item" onClick={() => onOpen(linkOf(a))}>
               <td>
                 <button type="button" className="saved-row" aria-label={t('Open {name}', { name: a.name })} onClick={(e) => { e.stopPropagation(); onOpen(linkOf(a)); }}>{a.name}</button>
@@ -221,8 +221,8 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
 const VIEW_NAMES: Record<AnalysisView, string> = { time: msg('Over time'), dist: msg('Distribution'), rel: msg('Relation') };
 
 /**
- * The views an analysis makes sense in, chosen when it is saved or edited (the runner's "daj mozliwosc wyszarzania widokow ktore
- * nie maja sensu dla danej analizy"): those left out greyed out on its tabs; the last one stays.
+ * The views an analysis makes sense in, chosen when it is saved or edited (views that make no sense for an analysis
+ * can be greyed out): those left out greyed out on its tabs; the last one stays.
  */
 function ViewsPick({ views, onChange }: { views: AnalysisView[]; onChange: (views: AnalysisView[]) => void }) {
   return (

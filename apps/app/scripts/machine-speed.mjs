@@ -1,4 +1,4 @@
-// The speed of the machine the tests run on (the runner's "skaluj limit do szybkosci maszyny"): a
+// The speed of the machine the tests run on (the runner asked that the limit scale with it): a
 // fixed piece of work like a unit test's (samples built, 10 s means, a sort, a JSON round trip),
 // timed after a warm-up, its median against the same work on the reference machine, the author's
 // Mac, where the 100 ms of a unit test were set. Writes reports/machine.json; the unit tests' time

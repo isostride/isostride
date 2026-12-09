@@ -15,8 +15,8 @@ import { SPORT_WORDS, dayText, estimateText, loadUnit, stepsLine } from './words
 import { WorkoutEditor } from './WorkoutEditor';
 
 /**
- * The library of workouts, the Workouts screen of the side menu (the runner's "treningi - tworzenie i zadzadzane ...", then
- * "treningi wynies na menu boczne ... w kolejnosci plan -> treningi -> segmemntyu"): built, kept and put on a day there; the
+ * The library of workouts, the Workouts screen of the side menu (the runner asked for building and managing workouts, then
+ * for Workouts in the side menu, in the order Plan, Workouts, Segments): built, kept and put on a day there; the
  * Plan screen keeps the plans of weeks.
  */
 export function WorkoutLibrary() {
@@ -108,7 +108,7 @@ function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: A
 }
 
 /**
- * The runs done as a workout compared rep by rep (the runner's "czy trening to nie jest rodzaj segmentu?", "tak zrob 1,2,3,4"):
+ * The runs done as a workout compared rep by rep (a workout is a kind of segment, the runner noted, and took all four steps proposed):
  * its steps a layout of laps, the segment of its reps in every run lapped so, opened in Compare.
  */
 function CompareDone({ workout }: { workout: Workout }) {

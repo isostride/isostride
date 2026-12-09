@@ -10,8 +10,8 @@ import { minSec } from '@/lib/kernel';
 const mmss = (s: number) => minSec(toPace(s));
 
 /**
- * How the load of a run is counted, chosen in Settings › Models (the runner's "tak" to each choice
- * saying what it needs, then "ok wybor modelu chce w settings"): each choice says what it needs and
+ * How the load of a run is counted, chosen in Settings › Models (the runner agreed each choice should
+ * say what it needs, and wanted the choice of model in Settings): each choice says what it needs and
  * how much of it the runs have; a choice the runs give nothing for cannot be taken.
  */
 export function LoadModelChoice({ value, onChoose, runs, summaries, performance, defaultZones, criticalSpeed }: {
@@ -67,8 +67,8 @@ export function LoadModelChoice({ value, onChoose, runs, summaries, performance,
 }
 
 /**
- * How the curve of the bests is modelled, chosen in Settings › Models (the runner's "chce moc wybrac
- * model ... ktory pozniej powinien byc uzywany tu i tu"): the curve drawn, the predicted times, VDOT
+ * How the curve of the bests is modelled, chosen in Settings › Models (the runner wanted to choose
+ * one model, then used everywhere it applies): the curve drawn, the predicted times, VDOT
  * and the response fitted to it follow the choice.
  */
 export function CurveModelChoice({ value, onChoose }: { value: CurveModel; onChoose: (m: CurveModel) => void }) {

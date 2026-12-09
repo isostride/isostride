@@ -9,8 +9,8 @@ export default function AnalysisRedirectWrapper() {
 }
 
 /**
- * The former Analysis screen, Compare now (the runner's answer of 22 Nov 2026, "tak", to "Compare
- * (zamiast Analysis)"): its links open Compare with all they carry; a segment it named (def=…) is
+ * The former Analysis screen, Compare now (the runner agreed to call it Compare
+ * instead of Analysis): its links open Compare with all they carry; a segment it named (def=…) is
  * its item there.
  */
 function AnalysisRedirect() {

@@ -103,8 +103,8 @@ const KEPT_VALUES = 12_000_000;
  * instances of every active definition in every run, and proposes new definitions. Runs after each
  * import and each change to the definitions or to the fields detection reads.
  *
- * It does only what changed (the review of 24 Nov 2026: "czy nie przeliczasz rzeczy wielokrotnie",
- * then "tak zrob 1-4"): a run's track every 10 m is kept in derived/tracks/, so the segments are found
+ * It does only what changed (a review of whether work is computed more than once, its fixes
+ * accepted): a run's track every 10 m is kept in derived/tracks/, so the segments are found
  * without the runs' files, and found again only when the runs are other ones; the instances of a block
  * in a run are kept with fingerprints of both and detected again only when one changed; the facts,
  * paces and counts of the suggestions are kept for each run. A run file is read only when something of
@@ -122,7 +122,7 @@ export async function runBlocks(folder: DataFolder): Promise<BlocksReport> {
 
   // A run's file, read only when needed and kept while there is room (KEPT_VALUES): every file read was kept
   // until the end, and a first detection or a rebuild of a thousand runs held them all, over a gigabyte
-  // (the review of 26 Nov 2026).
+  // (found in a review).
   const files = new KeptRuns(KEPT_VALUES);
   const runsRead = new Set<string>();
   const fileOf = async (id: string): Promise<RunFile | null> => {
@@ -218,8 +218,8 @@ export async function runBlocks(folder: DataFolder): Promise<BlocksReport> {
     paces.set(seg, out);
   }
 
-  // A suggestion only when enough of its instances meet the matching conditions (the author's
-  // report of 19 Nov 2026: a block whose passes were all rejected left the Trend empty).
+  // A suggestion only when enough of its instances meet the matching conditions (the author found
+  // that a block whose passes were all rejected left the Trend empty).
   const recommendations: Recommendation[] = [];
   const suggested = recommend(segments, facts, tracks, defs, rows, (seg) => paces.get(seg) ?? []).map((rec) => { const def = fromRecommendation(rec, 'active'); return { rec, def, sugg: defKey(def) }; });
   // What each run gives each suggestion, run by run again: a run's file read once for all of them.

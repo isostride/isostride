@@ -52,7 +52,7 @@ export interface Manifest {
   /**
    * False from the moment an import adds runs until their context is joined and the segments found again:
    * an import cut off in between (a tab closed, a phone killing it) left its runs without load, form, gear
-   * and segments for good, the next import finding nothing to do (the review of 26 Nov 2026). The next
+   * and segments for good, the next import finding nothing to do (found in a review). The next
    * import, or the app as it opens, finishes it.
    */
   joined?: boolean;
