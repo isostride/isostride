@@ -1,10 +1,13 @@
 'use client';
 
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { notify, useConfirm } from '@/components';
+import { encodeRule, ruleOf } from '@/lib/blocks';
 import { sendWorkout } from '@/lib/coros';
 import { t } from '@/lib/i18n';
-import { addPlanned, blankWorkout, copyWorkout, dayAfter, estimate, removeWorkout, saveWorkout, todayDay, type Anchors, type PlanFile } from '@/lib/plan';
+import { WORKOUT_TOLERANCE, addPlanned, blankWorkout, comparable, copyWorkout, dayAfter, estimate, removeWorkout, saveWorkout, todayDay, workoutLayout, type Anchors, type PlanFile, type Workout } from '@/lib/plan';
 import { starterWorkouts } from './starters';
 import { COROS_STATE_WORDS, corosState, exportText, withCoros } from './corosLink';
 import { useDraft, usePlanner } from './usePlanner';
@@ -23,7 +26,9 @@ export function WorkoutLibrary() {
 /** The library: its workouts at the left, the one open in the builder at the right, put on a day or sent to COROS from there. */
 function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: Anchors; save: (f: PlanFile) => Promise<void>; demo: boolean }) {
   const [confirmDialog, confirm] = useConfirm();
-  const { open, draft, setDraft, stored, choose, dirty } = useDraft(file.library, (d) => confirm({ title: t('Discard the changes to {name}?', { name: d.name || t('Workout') }), message: t('They are not saved: Save keeps them.'), confirm: t('Discard'), danger: true }));
+  // A workout asked for by the link (one saved from a run on its screen) open first.
+  const asked = useSearchParams().get('workout');
+  const { open, draft, setDraft, stored, choose, dirty } = useDraft(file.library, (d) => confirm({ title: t('Discard the changes to {name}?', { name: d.name || t('Workout') }), message: t('They are not saved: Save keeps them.'), confirm: t('Discard'), danger: true }), asked);
   const [day, setDay] = useState(dayAfter(todayDay(), 1));
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
@@ -77,6 +82,7 @@ function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: A
               {/* A new workout not saved yet: let go at once, nothing of it in the library. */}
               {!stored && <button type="button" className="btn danger" title={t('Not saved: it leaves nothing in the library')} onClick={() => void choose(null, true)}>{t('Discard')}</button>}
               {stored && <button type="button" className="btn" onClick={async () => { const c = { ...copyWorkout(draft), name: t('{name} (copy)', { name: draft.name }) }; await save(saveWorkout(file, c)); void choose(c, true); }}>{t('Duplicate')}</button>}
+              {stored && <CompareDone workout={stored} />}
               <span className="spacer" />
               <label className="small">{t('On')} <input type="date" aria-label={t('The day to put it on')} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} /></label>
               <button type="button" className="btn" onClick={async () => { await save(addPlanned(saveWorkout(file, draft), day, draft).file); notify({ text: t('{name} planned on {day}.', { name: draft.name || t('Workout'), day: dayText(day, { day: 'numeric', month: 'long' }) }) }); }}>{t('Put on the day')}</button>
@@ -98,4 +104,15 @@ function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: A
       {confirmDialog}
     </div>
   );
+}
+
+/**
+ * The runs done as a workout compared rep by rep (the runner's "czy trening to nie jest rodzaj segmentu?", "tak zrob 1,2,3,4"):
+ * its steps a layout of laps, the segment of its reps in every run lapped so, opened in Compare.
+ */
+function CompareDone({ workout }: { workout: Workout }) {
+  const layout = workoutLayout(workout);
+  if (!comparable(layout)) return <button type="button" className="btn" disabled title={t('Compare finds runs by their laps: give the workout a rep of a time or a distance and another step')}>{t('Compare the runs done')}</button>;
+  const code = encodeRule(ruleOf({ type: 'pattern', laps: layout, tolerance: WORKOUT_TOLERANCE, workout: workout.name || t('Workout') }));
+  return <Link className="btn" href={`/compare?items=q:${code}:0`} title={t('The runs lapped as its steps, rep by rep, in Compare')}>{t('Compare the runs done')}</Link>;
 }

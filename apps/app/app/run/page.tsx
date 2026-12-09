@@ -14,6 +14,7 @@ import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, levelledRun
 import { date, duration, km, pace, time } from '@/lib/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
 import { runMetric, runMetricsOf, secondsInRanges, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
+import type { PlannedRun } from './planned';
 
 /** Pin to the Dashboard, in the board's corner: loaded after the screen, as the budget wants. */
 const PinButton = eager(() => import('../dashboard/PinButton').then((m) => m.PinButton));
@@ -22,6 +23,7 @@ const TagEditor = eager(() => import('./TagEditor').then((m) => m.TagEditor));
 /** Compare with the previous run of a workout's layout: loaded after the screen. */
 const BalanceDialog = eager(() => import('./BalanceCard').then((m) => m.BalanceDialog));
 const WorkoutLink = eager(() => import('./WorkoutLink').then((m) => m.WorkoutLink));
+const SaveAsWorkout = eager(() => import('./WorkoutLink').then((m) => m.SaveAsWorkout));
 /** The map made large, coloured by a metric: loaded when it opens. */
 const RouteExpanded = eager(() => import('./RouteExpanded').then((m) => m.RouteExpanded));
 
@@ -368,6 +370,17 @@ function RunPage() {
     } catch { /* not kept */ }
   }, [id]);
 
+  // The planned workout the run was done as, its laps named by its steps (app/run/planned, loaded after the run, as the budget wants).
+  const [planned, setPlanned] = useState<PlannedRun | null>(null);
+  useEffect(() => {
+    if (!run) return;
+    let live = true;
+    Promise.all([import('./planned'), readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex)])
+      .then(([m, s, idx]) => m.plannedRun(folder, run, idx, s))
+      .then((p) => { if (live) setPlanned(p); })
+      .catch(() => { if (live) setPlanned(null); });
+    return () => { live = false; };
+  }, [folder, run]);
   useEffect(() => {
     readRunFile(folder, id).then((f) => setRun(f && levelledRun(f))).catch(() => setRun(null));
     Promise.all([readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), readJson<FootpodFile>(folder, PATHS.footpod)]).then(([s, idx, pods]) => {
@@ -630,6 +643,7 @@ function RunPage() {
             <ActionIcon d="M3.5 18a9 9 0 1 1 17 0|M12 14l4-4|M12 14h.01" />{t('D′ balance')}
           </button>
           <WorkoutLink run={run} />
+          <SaveAsWorkout run={run} folder={folder} title={title} />
         </div>
         <span className="spacer" />
         <span className="chip">{run.device}</span>
@@ -754,6 +768,7 @@ function RunPage() {
               <SideHead title={t('Laps')} count={run.laps.length} open={lapsOpen} toggles={blocks.length > 0} controls="run-laps" onOpen={() => setSidePanel('laps')} />
               {lapsOpen && (
               <div className="run-list" id="run-laps" role="region" aria-label={t('Laps of the run')} tabIndex={0}>
+                {planned && <p className="lap-plan small"><span className="muted">{t('Planned')}</span> <b>{planned.name}</b>{!planned.follows && <span className="muted"> · {t('its steps differ from the laps')}</span>}</p>}
                 <table className="data laps-table" aria-label={t('Laps')}>
                   <thead><tr><th>{t('Lap')}</th><th className="num">{distanceUnit()}</th><th className="num">{t('Time')}</th><th>{t('Pace')}</th></tr></thead>
                   <tbody>
@@ -761,7 +776,7 @@ function RunPage() {
                       const v = l.duration ? l.distance / l.duration : 0;
                       return (
                         <tr key={i} className={i === lapIndex ? 'on' : ''} aria-selected={i === lapIndex} onClick={() => select({ from: l.start, to: l.end })}>
-                          <td className="lap-no">{i + 1}</td>
+                          <td className="lap-no">{i + 1}{planned?.steps[i] && <LapStepName step={planned.steps[i]} />}</td>
                           <td className="num">{km(l.distance)}</td>
                           <td className="num">{duration(l.duration)}</td>
                           <td className="lap-pace">
@@ -946,4 +961,17 @@ function SourceChip({ source, corrected }: { source: { pod: string | null; basis
     : error !== null ? t('Pace from {pod} · off by {error}, not corrected', { pod, error: signed(error) })
     : t('Pace from {pod}', { pod });
   return <span className="chip run-source" title={t('What the pace and distance come from: change it in Tags and note')}>{text}</span>;
+}
+
+const HELD_MARK = { within: '✓', under: '↓', over: '↑' } as const;
+const HELD_WORDS = { within: msg('held as asked'), under: msg('under what was asked'), over: msg('over what was asked') } as const;
+
+/** A lap's step of the planned workout, and whether it held the intensity asked: ✓ within, ↓ under, ↑ over. */
+function LapStepName({ step }: { step: NonNullable<PlannedRun['steps'][number]> }) {
+  return (
+    <span className="lap-step" title={step.why ?? undefined}>
+      {step.label}
+      {step.held && <i className={`lap-held ${step.held}`} role="img" aria-label={t(HELD_WORDS[step.held])}>{HELD_MARK[step.held]}</i>}
+    </span>
+  );
 }

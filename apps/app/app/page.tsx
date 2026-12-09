@@ -117,7 +117,7 @@ function RunsPage() {
   const [showPlan, setShowPlan] = useState(true);
   useEffect(() => { try { if (localStorage.getItem(PLAN_KEY) === 'off') setShowPlan(false); } catch { /* the default */ } }, []);
   const togglePlan = (on: boolean) => { setShowPlan(on); try { localStorage.setItem(PLAN_KEY, on ? 'on' : 'off'); } catch { /* not kept */ } };
-  const doneRuns = useMemo<DoneRun[]>(() => (index?.runs ?? []).map((r) => ({ id: r.id, day: localDay(r.startTime), distance: r.distance, duration: r.duration })), [index]);
+  const doneRuns = useMemo<DoneRun[]>(() => (index?.runs ?? []).map((r) => ({ id: r.id, day: localDay(r.startTime), distance: r.distance, duration: r.duration, laps: r.laps })), [index]);
   const plannedByDay = useMemo(() => planTiles(planner.file?.schedule ?? [], doneRuns, planner.anchors), [planner.file, planner.anchors, doneRuns]);
   const lastPlanned = showPlan ? planner.file?.schedule.at(-1)?.day : undefined;
   const measuresByDay = useMemo(() => {

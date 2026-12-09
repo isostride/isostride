@@ -1,9 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { SHOWN_WORDS, encodeRule, patternName, patternOf, ruleOf } from '@/lib/blocks';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { notify } from '@/components';
+import { SHOWN_WORDS, encodeRule, isAutoLapRun, patternName, patternOf, ruleOf } from '@/lib/blocks';
+import { date } from '@/lib/format';
+import type { DataFolder } from '@/lib/fs';
 import { t } from '@/lib/i18n';
 import type { RunFile } from '@/lib/kernel';
+import { readPlan, saveWorkout, workoutOfLaps, writePlan } from '@/lib/plan';
 
 /**
  * Compare with the previous run of a workout's layout (requirement "Previous workout of a layout"):
@@ -20,5 +26,33 @@ export function WorkoutLink({ run }: { run: Pick<RunFile, 'id' | 'laps' | 'durat
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /><path d="M12 8v4l3 2" /></svg>
       {t('Compare with the previous {layout}', { layout: patternName(laps, SHOWN_WORDS) })}
     </Link>
+  );
+}
+
+/**
+ * A run of reps kept as a workout of the library (the third of the proposal the runner took, "tak zrob 1,2,3,4"): its laps read
+ * as steps (lib/plan workoutOfLaps), named by the run's title, opened in Settings › Workouts to be put on a day or sent to COROS.
+ * Not for a run lapped by the watch alone (auto-laps), nor one without reps.
+ */
+export function SaveAsWorkout({ run, folder, title }: { run: Pick<RunFile, 'laps' | 'startTime'>; folder: DataFolder; title: string | null }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  if (run.laps.length < 2 || isAutoLapRun(run.laps) || !workoutOfLaps(run.laps, '')) return null;
+  const keep = async () => {
+    setBusy(true);
+    try {
+      const w = workoutOfLaps(run.laps, title || t('Workout of {day}', { day: date(run.startTime) }))!;
+      await writePlan(folder, saveWorkout(await readPlan(folder), w));
+      router.push(`/settings?tab=workouts&workout=${encodeURIComponent(w.id)}`);
+    } catch {
+      notify({ text: t('The workout could not be saved.') });
+      setBusy(false);
+    }
+  };
+  return (
+    <button type="button" className="btn" disabled={busy} onClick={() => void keep()} title={t("Keep this run's laps as a workout of the library: each lap a step, the faster ones the reps at their pace")}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+      {t('Save as workout')}
+    </button>
   );
 }

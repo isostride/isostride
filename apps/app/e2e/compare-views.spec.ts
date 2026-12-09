@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GEAR_AUTUMN, addFromPicker, chooseMetrics, compareView, fitFiles, importAll, nav, openRun, openWithFolder, setUpWithBlock } from './support';
+import { GEAR_AUTUMN, addFromPicker, chooseMetrics, compareView, fitFiles, importAll, nav, openRun, openWithFolder, setUpWithBlock, showList } from './support';
 
 test.describe('Previous workout of a layout', () => {
   test('Previous workout opened in Compare', async ({ page }) => {
@@ -21,6 +21,47 @@ test.describe('Previous workout of a layout', () => {
     await expect(chart).toBeVisible({ timeout: 60_000 });
     // The reps of both runs, 2 March and 29 March.
     await expect(chart.locator('.join-line')).toHaveCount(1);
+  });
+});
+
+test.describe('Workouts and segments as one structure', () => {
+  test('A run kept as a workout, its runs compared rep by rep', async ({ page }) => {
+    // The runs of 2 to 29 March: two of them 5 min + 25 min + 2 × 3 min, on 2 and 29 March (the runner's "tak zrob 1,2,3,4").
+    await openWithFolder(page, await fitFiles(16, '2026-03-02'));
+    await importAll(page);
+    // A run of no reps has nothing to keep as a workout.
+    await openRun(page, 0);
+    await expect(page.getByRole('link', { name: 'Compare this run' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save as workout' })).toHaveCount(0);
+    await page.goBack();
+    await page.getByRole('heading', { name: 'Log' }).waitFor();
+    // The workout of 29 March kept: Settings › Workouts opens on it, its laps its steps.
+    await openRun(page, 1);
+    await page.getByRole('button', { name: 'Save as workout' }).click();
+    await expect(page.getByRole('tab', { name: 'Workouts' })).toHaveAttribute('aria-selected', 'true');
+    const editor = page.getByRole('region', { name: 'Workout', exact: true });
+    await expect(editor.getByLabel('Name')).toHaveValue(/^Workout of /);
+    // Its runs compared: the reps of both runs lapped as its steps, named by it.
+    await editor.getByRole('link', { name: 'Compare the runs done' }).click();
+    await expect(page.locator('.item-chip')).toContainText('Reps of the workout Workout of ');
+    const chart = page.getByRole('img', { name: /^Over time · / }).first();
+    await expect(chart).toBeVisible({ timeout: 60_000 });
+    await expect(chart.locator('.join-line')).toHaveCount(1);
+
+    // Put on 2 March, the day of the other run of its layout: that run's laps named by its steps, each rep checked against its pace.
+    await page.goBack();
+    await editor.getByLabel('The day to put it on').fill('2026-03-02');
+    await editor.getByRole('button', { name: 'Put on the day' }).click();
+    await page.goto('/');
+    await page.getByRole('heading', { name: 'Log' }).waitFor();
+    // The run of 7.85 km, lapped as the workout; the other of that day, of one lap, is not the workout's.
+    await showList(page);
+    await page.getByRole('row', { name: /^Open the run of Mar 2, 2026 .* 7\.85 / }).click();
+    const laps = page.getByRole('region', { name: 'Laps of the run' });
+    await expect(laps.locator('.lap-plan')).toContainText('Workout of ');
+    await expect(laps.locator('.lap-step').first()).toBeVisible();
+    await expect(laps.locator('.lap-step', { hasText: /^Rep 1 of / })).toHaveCount(1);
+    await expect(laps.locator('.lap-held').first()).toHaveAttribute('aria-label', /asked|held as asked|under|over/);
   });
 });
 

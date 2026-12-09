@@ -52,7 +52,7 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
       const day = todayDay();
       const recent = recentRuns(runs, day);
       const anchors = anchorsOf(valuesOn(settings, day), { load: settings.performance.load, sex: settings.performance.sex, runPace: usualPace(recent), runs: recent });
-      const now = planNow(plan, runs.map((r) => ({ id: r.id, day: dayOf(r.startTime), distance: r.distance, duration: r.duration })), anchors, day);
+      const now = planNow(plan, runs.map((r) => ({ id: r.id, day: dayOf(r.startTime), distance: r.distance, duration: r.duration, laps: r.laps })), anchors, day);
       const nextDay = now.next ? dateText(`${now.next.day}T12:00:00`, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
       const planFact = now.applied && now.applied.due
         ? `${t('{pct} % of the plan done', { pct: Math.round((100 * now.applied.run) / now.applied.due) })}${now.next ? ` · ${t('next {day}', { day: nextDay })}` : ''}`

@@ -24,7 +24,7 @@ const LoadAhead = eager(() => import('./LoadAhead').then((m) => m.LoadAhead));
 export default function PlanPage() {
   useLocale();
   const planner = usePlanner();
-  const runs = useMemo<DoneRun[]>(() => (planner.index?.runs ?? []).map((r) => ({ id: r.id, day: localDay(r.startTime), distance: r.distance, duration: r.duration })), [planner.index]);
+  const runs = useMemo<DoneRun[]>(() => (planner.index?.runs ?? []).map((r) => ({ id: r.id, day: localDay(r.startTime), distance: r.distance, duration: r.duration, laps: r.laps })), [planner.index]);
   return (
     <div className="page wide-page">
       <div className="page-head">
