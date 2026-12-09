@@ -15,8 +15,9 @@ import { SPORT_WORDS, dayText, estimateText, loadUnit, stepsLine } from './words
 import { WorkoutEditor } from './WorkoutEditor';
 
 /**
- * The library of workouts in Settings › Workouts (the runner's "treningi - tworzenie i zadzadzane ... przenies do
- * settings"): built, kept and put on a day there; the Plan screen keeps the plans of weeks.
+ * The library of workouts, the Workouts screen of the side menu (the runner's "treningi - tworzenie i zadzadzane ...", then
+ * "treningi wynies na menu boczne ... w kolejnosci plan -> treningi -> segmemntyu"): built, kept and put on a day there; the
+ * Plan screen keeps the plans of weeks.
  */
 export function WorkoutLibrary() {
   const planner = usePlanner();

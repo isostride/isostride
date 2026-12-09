@@ -2055,6 +2055,13 @@
     "targetId": "0e952c97-92a0-4037-846e-9154619a2261"
   },
   {
+    "id": "2dc27a5b-84ef-4f02-94e5-94c674b1ff0a",
+    "quote": "treningi wynies na menu boczne",
+    "relationType": "derives",
+    "sourceId": "ca5872d9-75d4-48c7-a7c7-33c2f1e74e8d",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "2dd71da4-4f0a-4e50-bfd6-cb1b134ef22d",
     "relationType": "illustrates",
     "sourceId": "8b8003c2-e262-4787-95d6-4576f080cdf3",
@@ -2532,6 +2539,13 @@
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "39c76a8c-8eb9-4d30-868f-ea8754d6b07d",
+    "quote": "treningi wynies na menu boczne ... w kolejnosci plan -> treningi -> segmemntyu",
+    "relationType": "derives",
+    "sourceId": "a62f3fbb-b422-4207-ad91-2126d0cc888f",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "39dc1839-29f0-466a-9d8f-742884c42c48",

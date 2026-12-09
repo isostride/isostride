@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GEAR_AUTUMN, addFromPicker, chooseMetrics, compareView, fitFiles, importAll, nav, openRun, openWithFolder, setUpWithBlock, showList } from './support';
+import { GEAR_AUTUMN, addFromPicker, chooseMetrics, compareView, fitFiles, importAll, nav, openRun, openWithFolder, readText, setUpWithBlock, showList } from './support';
 
 test.describe('Previous workout of a layout', () => {
   test('Previous workout opened in Compare', async ({ page }) => {
@@ -35,10 +35,10 @@ test.describe('Workouts and segments as one structure', () => {
     await expect(page.getByRole('button', { name: 'Save as workout' })).toHaveCount(0);
     await page.goBack();
     await page.getByRole('heading', { name: 'Log' }).waitFor();
-    // The workout of 29 March kept: Settings › Workouts opens on it, its laps its steps.
+    // The workout of 29 March kept: the Workouts screen opens on it, its laps its steps.
     await openRun(page, 1);
     await page.getByRole('button', { name: 'Save as workout' }).click();
-    await expect(page.getByRole('tab', { name: 'Workouts' })).toHaveAttribute('aria-selected', 'true');
+    await page.getByRole('heading', { name: 'Workouts', exact: true }).waitFor();
     const editor = page.getByRole('region', { name: 'Workout', exact: true });
     await expect(editor.getByLabel('Name')).toHaveValue(/^Workout of /);
     // Its runs compared: the reps of both runs lapped as its steps, named by it.
@@ -52,6 +52,7 @@ test.describe('Workouts and segments as one structure', () => {
     await page.goBack();
     await editor.getByLabel('The day to put it on').fill('2026-03-02');
     await editor.getByRole('button', { name: 'Put on the day' }).click();
+    await expect.poll(async () => (await readText(page, '.isostride/user/plan.json')).includes('"day":"2026-03-02"')).toBe(true);
     await page.goto('/');
     await page.getByRole('heading', { name: 'Log' }).waitFor();
     // The run of 7.85 km, lapped as the workout; the other of that day, of one lap, is not the workout's.

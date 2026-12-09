@@ -370,19 +370,19 @@ function RunPage() {
     } catch { /* not kept */ }
   }, [id]);
 
-  // The planned workout the run was done as, its laps named by its steps (app/run/planned, loaded after the run, as the budget wants).
+  // The planned workout the run was done as, its laps named by its steps (app/run/planned: its script apart, as the budget wants).
   const [planned, setPlanned] = useState<PlannedRun | null>(null);
   useEffect(() => {
-    if (!run) return;
+    // The run shown with what depends on it and would move the screen if it came after it (the runner's screens hold still): the
+    // planned workout of its laps and the scripts of the buttons of a workout, read beside it.
     let live = true;
-    Promise.all([import('./planned'), readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex)])
-      .then(([m, s, idx]) => m.plannedRun(folder, run, idx, s))
-      .then((p) => { if (live) setPlanned(p); })
-      .catch(() => { if (live) setPlanned(null); });
-    return () => { live = false; };
-  }, [folder, run]);
-  useEffect(() => {
-    readRunFile(folder, id).then((f) => setRun(f && levelledRun(f))).catch(() => setRun(null));
+    (async () => {
+      const f = await readRunFile(folder, id);
+      const r = f && levelledRun(f);
+      const p = r ? await Promise.all([import('./planned'), readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), WorkoutLink.preload(), SaveAsWorkout.preload()])
+        .then(([m, s, idx]) => m.plannedRun(folder, r, idx, s)).catch(() => null) : null;
+      if (live) { setPlanned(p); setRun(r); }
+    })().catch(() => { if (live) setRun(null); });
     Promise.all([readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), readJson<FootpodFile>(folder, PATHS.footpod)]).then(([s, idx, pods]) => {
       const row = idx?.runs.find((r) => r.id === id);
       const judged = pods?.runs.find((r) => r.id === id)?.judged;
@@ -402,6 +402,7 @@ function RunPage() {
         return { ...i, saved: d?.name ?? i.definitionId, rule: d ? asRule(d.params, d.tolerances) : null };
       }).sort((a, b) => a.start - b.start));
     })();
+    return () => { live = false; };
   }, [folder, id, tagsSaved]);
   // The run's tags edited here as on the Runs list: saved, the context recomputed, the screen read again.
   const editTags = async () => setTagEdit({ file: await readRunTags(folder), gear: await readGear(folder) });

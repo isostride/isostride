@@ -10,7 +10,7 @@ import type { RunsIndex } from '@/lib/kernel';
 import { SCREEN_LEAVE } from './screenTrail';
 
 type Group = 'Screens' | 'Actions' | 'Runs' | 'Segments';
-type Glyph = 'runs' | 'plan' | 'analysis' | 'ab' | 'performance' | 'model' | 'settings' | 'gear' | 'tags' | 'display' | 'block' | 'run' | 'import' | 'theme';
+type Glyph = 'runs' | 'plan' | 'workouts' | 'analysis' | 'ab' | 'performance' | 'model' | 'settings' | 'gear' | 'tags' | 'display' | 'block' | 'run' | 'import' | 'theme';
 
 interface Item {
   group: Group;
@@ -34,6 +34,7 @@ const TYPED = 40;
 const GLYPHS: Record<Glyph, string> = {
   runs: 'M3 12h4l3-8 4 16 3-8h4',
   plan: 'M4 5h16v15H4z|M4 10h16|M9 3v4|M15 3v4|M8 14h3|M13 14h3',
+  workouts: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M12 9v4l2.5 2|M10 2h4|M12 2v3',
   analysis: 'M3 17l6-6 4 4 8-8|M15 7h6v6',
   ab: 'M7 4v16|M17 4v16|M3 8h8|M13 16h8',
   performance: 'M5 18a8 8 0 1 1 14 0|M12 14l4-5',
@@ -111,6 +112,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
         { group: 'Screens', glyph: 'performance', label: msg('Dashboard'), hint: msg('What matters to you, at a glance'), run: go('/dashboard') },
         { group: 'Screens', glyph: 'runs', label: msg('Log'), hint: msg('Calendar and list of your runs and measurements'), run: go('/') },
         { group: 'Screens', glyph: 'plan', label: msg('Plan'), hint: msg('Plans of weeks, their load and the form ahead'), run: go('/plan') },
+        { group: 'Screens', glyph: 'workouts', label: msg('Workouts'), hint: msg('Built step by step, put on a day, compared by the runs done'), run: go('/workouts') },
         { group: 'Screens', glyph: 'block', label: msg('Segments'), hint: msg('Every segment, its efforts, new ones'), run: go('/segments') },
         { group: 'Screens', glyph: 'analysis', label: msg('Compare'), hint: msg('Trends, efforts, A/B and curves'), run: go('/compare') },
         { group: 'Screens', glyph: 'performance', label: msg('Fitness'), hint: msg('The map of the models'), run: go('/performance') },

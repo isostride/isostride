@@ -63,6 +63,7 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
         '/segments': `${tn(kept, '{n} kept', '{n} kept')}${suggested ? ` · ${tn(suggested, '{n} suggested', '{n} suggested')}` : ''}`,
         '/compare': analyses ? tn(analyses, '{n} saved analysis', '{n} saved analyses') : t('Trends, efforts, A/B'),
         '/plan': planFact,
+        '/workouts': plan.library.length ? tn(plan.library.length, '{n} workout in the library', '{n} workouts in the library') : t('No workout yet'),
         '/performance': form === null ? t('Load, capacity, models') : t('Form {form} today', { form: `${signOf(form)}${number(Math.abs(Math.round(form)))}` }),
         '/settings': t('Data, models, zones'),
       });

@@ -81,7 +81,7 @@ test.describe('Layout that fits a phone', () => {
 
     // The screens are a tab bar floating at the bottom of the screen, each tab large enough for a finger; a slim bar at the top.
     const tabs = page.getByRole('navigation', { name: 'Screens' });
-    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Segments', 'Compare', 'Fitness', 'Settings']);
+    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Segments', 'Compare', 'Fitness', 'Settings']);
     // On a phone the menu is a bar of its screens: no facts under them, no week.
     await expect(page.locator('.nav-sub').first()).toBeHidden();
     const bar = (await tabs.boundingBox())!;
@@ -190,7 +190,7 @@ test.describe('Layout that fits a phone', () => {
 
     // Settings: its tabs.
     await nav(page, 'Settings');
-    for (const tab of ['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Workouts', 'Screens', 'Look & feel', 'Language & region', 'About']) {
+    for (const tab of ['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Screens', 'Look & feel', 'Language & region', 'About']) {
       await page.getByRole('tab', { name: tab, exact: true }).click();
       await page.getByRole('region', { name: tab }).waitFor();
       await check(`Settings · ${tab}`, tab !== 'Tags');

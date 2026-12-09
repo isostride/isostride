@@ -65,6 +65,7 @@ const ICONS = {
   dashboard: 'M3 3h8v10H3z|M13 3h8v6h-8z|M13 11h8v10h-8z|M3 15h8v6H3z',
   runs: 'M3 12h4l3-8 4 16 3-8h4',
   plan: 'M4 5h16v15H4z|M4 10h16|M9 3v4|M15 3v4|M8 14h3|M13 14h3',
+  workouts: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M12 9v4l2.5 2|M10 2h4|M12 2v3',
   analysis: 'M3 17l6-6 4 4 8-8|M14 7h7v7',
   blocks: 'M4 4h7v7H4z|M13 4h7v7h-7z|M4 13h7v7H4z|M13 13h7v7h-7z',
   ask: 'M21 12a8 8 0 0 1-11.6 7.2L4 21l1.8-5.4A8 8 0 1 1 21 12z|M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5|M12 17h.01',
@@ -80,6 +81,8 @@ const NAV = [
   { href: '/dashboard', label: msg('Dashboard'), ico: ICONS.dashboard },
   { href: '/', label: msg('Log'), ico: ICONS.runs },
   { href: '/plan', label: msg('Plan'), ico: ICONS.plan },
+  // Plan, then its workouts, then the segments (the runner's "treningi wynies na menu boczne ... w kolejnosci plan -> treningi -> segmemntyu").
+  { href: '/workouts', label: msg('Workouts'), ico: ICONS.workouts },
   { href: '/segments', label: msg('Segments'), ico: ICONS.blocks },
   { href: '/compare', label: msg('Compare'), ico: ICONS.analysis },
   { href: '/performance', label: msg('Fitness'), ico: ICONS.performance },

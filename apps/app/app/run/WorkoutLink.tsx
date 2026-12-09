@@ -31,7 +31,7 @@ export function WorkoutLink({ run }: { run: Pick<RunFile, 'id' | 'laps' | 'durat
 
 /**
  * A run of reps kept as a workout of the library (the third of the proposal the runner took, "tak zrob 1,2,3,4"): its laps read
- * as steps (lib/plan workoutOfLaps), named by the run's title, opened in Settings › Workouts to be put on a day or sent to COROS.
+ * as steps (lib/plan workoutOfLaps), named by the run's title, opened on the Workouts screen to be put on a day or sent to COROS.
  * Not for a run lapped by the watch alone (auto-laps), nor one without reps.
  */
 export function SaveAsWorkout({ run, folder, title }: { run: Pick<RunFile, 'laps' | 'startTime'>; folder: DataFolder; title: string | null }) {
@@ -43,7 +43,7 @@ export function SaveAsWorkout({ run, folder, title }: { run: Pick<RunFile, 'laps
     try {
       const w = workoutOfLaps(run.laps, title || t('Workout of {day}', { day: date(run.startTime) }))!;
       await writePlan(folder, saveWorkout(await readPlan(folder), w));
-      router.push(`/settings?tab=workouts&workout=${encodeURIComponent(w.id)}`);
+      router.push(`/workouts?workout=${encodeURIComponent(w.id)}`);
     } catch {
       notify({ text: t('The workout could not be saved.') });
       setBusy(false);
