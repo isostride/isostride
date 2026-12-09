@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 830" width="1060" height="830" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">
+  <title>IsoStride sensor module v0.1: wiring</title>
+  <rect width="1060" height="830" fill="#ffffff"/>
+
+  <!-- Title and legend -->
+  <text x="36" y="44" font-size="19" font-weight="600" fill="#111">Sensor module v0.1: wiring</text>
+  <text x="36" y="66" fill="#555">specification 1.2, one shared SPI bus</text>
+  <g stroke-width="4" stroke-linecap="round">
+    <line x1="36" y1="102" x2="66" y2="102" stroke="#d62728"/>
+    <line x1="36" y1="128" x2="66" y2="128" stroke="#222"/>
+    <line x1="36" y1="154" x2="66" y2="154" stroke="#e0a800"/>
+    <line x1="36" y1="180" x2="66" y2="180" stroke="#1f77b4"/>
+    <line x1="36" y1="206" x2="66" y2="206" stroke="#2ca02c"/>
+    <line x1="36" y1="232" x2="66" y2="232" stroke="#ff7f0e"/>
+    <line x1="36" y1="258" x2="66" y2="258" stroke="#8e44ad"/>
+    <line x1="36" y1="284" x2="66" y2="284" stroke="#e377c2"/>
+  </g>
+  <g fill="#222">
+    <text x="76" y="106">3V3: power</text>
+    <text x="76" y="132">GND: ground</text>
+    <text x="76" y="158">SCK: clock (D8)</text>
+    <text x="76" y="184">MOSI: data out (D10)</text>
+    <text x="76" y="210">MISO: data in (D9)</text>
+    <text x="76" y="236">IMU CS (D1)</text>
+    <text x="76" y="262">SD CS (D2)</text>
+    <text x="76" y="288">IMU INT1, wake-up (D3)</text>
+  </g>
+  <circle cx="44" cy="318" r="5" fill="#222"/>
+  <text x="58" y="322" fill="#222">dot = joined</text>
+  <line x1="36" y1="344" x2="60" y2="344" stroke="#999" stroke-width="3"/>
+  <line x1="48" y1="332" x2="48" y2="356" stroke="#999" stroke-width="3"/>
+  <text x="68" y="348" fill="#222">crossing = not joined</text>
+  <circle cx="44" cy="374" r="6" fill="#777" stroke="#555"/>
+  <text x="58" y="378" fill="#222">grey pin = not connected</text>
+
+  <!-- Wires: power and SPI bus (drawn first, under the boards' pins) -->
+  <g fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M600,330 H640 V90 H800 M640,330 V450 H800" stroke="#d62728"/>
+    <path d="M600,290 H660 V154 H800 M660,290 V482 H800" stroke="#222"/>
+    <path d="M600,450 H680 V186 H800 M680,450 V514 H800" stroke="#e0a800"/>
+    <path d="M600,370 H700 V218 H800 M700,370 V578 H800" stroke="#1f77b4"/>
+    <path d="M600,410 H720 V250 H800 M720,410 V546 H800" stroke="#2ca02c"/>
+    <!-- chip selects and interrupt from the XIAO's left side -->
+    <path d="M380,290 H340 V40 H760 V282 H800" stroke="#ff7f0e"/>
+    <path d="M380,370 H320 V24 H780 V314 H800" stroke="#e377c2"/>
+    <path d="M380,330 H300 V740 H770 V610 H800" stroke="#8e44ad"/>
+  </g>
+  <g fill="#222">
+    <circle cx="640" cy="330" r="6" fill="#d62728"/>
+    <circle cx="660" cy="290" r="6"/>
+    <circle cx="680" cy="450" r="6" fill="#e0a800"/>
+    <circle cx="700" cy="370" r="6" fill="#1f77b4"/>
+    <circle cx="720" cy="410" r="6" fill="#2ca02c"/>
+  </g>
+
+  <!-- Seeed XIAO nRF52840, top view, USB-C up -->
+  <rect x="455" y="198" width="70" height="28" rx="6" fill="#b8b8b8" stroke="#777"/>
+  <text x="490" y="192" text-anchor="middle" fill="#555" font-size="12">USB-C</text>
+  <rect x="380" y="220" width="220" height="300" rx="14" fill="#1b4f72" stroke="#0e2f45" stroke-width="2"/>
+  <text transform="translate(490 380) rotate(-90)" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="600">Seeed XIAO nRF52840</text>
+  <text transform="translate(508 380) rotate(-90)" text-anchor="middle" fill="#cfe3f1" font-size="11">top view</text>
+  <g fill="#f4d03f" stroke="#8a6d00">
+    <circle cx="380" cy="250" r="6"/><circle cx="380" cy="290" r="6"/><circle cx="380" cy="330" r="6"/>
+    <circle cx="380" cy="370" r="6"/><circle cx="380" cy="410" r="6"/><circle cx="380" cy="450" r="6"/>
+    <circle cx="380" cy="490" r="6"/>
+    <circle cx="600" cy="250" r="6"/><circle cx="600" cy="290" r="6"/><circle cx="600" cy="330" r="6"/>
+    <circle cx="600" cy="370" r="6"/><circle cx="600" cy="410" r="6"/><circle cx="600" cy="450" r="6"/>
+    <circle cx="600" cy="490" r="6"/>
+  </g>
+  <g fill="#ffffff" font-size="12">
+    <text x="394" y="254" fill="#9fb6c6">D0</text>
+    <text x="394" y="294" font-weight="600">D1</text>
+    <text x="394" y="334" font-weight="600">D2</text>
+    <text x="394" y="374" font-weight="600">D3</text>
+    <text x="394" y="414" fill="#9fb6c6">D4</text>
+    <text x="394" y="454" fill="#9fb6c6">D5</text>
+    <text x="394" y="494" fill="#9fb6c6">D6</text>
+    <text x="586" y="254" text-anchor="end" fill="#9fb6c6">5V</text>
+    <text x="586" y="294" text-anchor="end" font-weight="600">GND</text>
+    <text x="586" y="334" text-anchor="end" font-weight="600">3V3</text>
+    <text x="586" y="374" text-anchor="end" font-weight="600">D10 MOSI</text>
+    <text x="586" y="414" text-anchor="end" font-weight="600">D9 MISO</text>
+    <text x="586" y="454" text-anchor="end" font-weight="600">D8 SCK</text>
+    <text x="586" y="494" text-anchor="end" fill="#9fb6c6">D7</text>
+  </g>
+
+  <!-- Battery on the pads underneath -->
+  <rect x="420" y="540" width="140" height="44" rx="6" fill="#ffffff" stroke="#1b4f72" stroke-dasharray="5 4"/>
+  <text x="490" y="557" text-anchor="middle" fill="#1b4f72" font-size="12">pads underneath</text>
+  <text x="450" y="576" text-anchor="middle" fill="#222" font-weight="600">BAT+</text>
+  <text x="530" y="576" text-anchor="middle" fill="#222" font-weight="600">BAT−</text>
+  <path d="M450,584 V600 M450,628 V652" stroke="#d62728" stroke-width="4" fill="none"/>
+  <path d="M530,584 V652" stroke="#222" stroke-width="4" fill="none"/>
+  <circle cx="450" cy="602" r="3.5" fill="#ffffff" stroke="#555" stroke-width="2"/>
+  <circle cx="450" cy="626" r="3.5" fill="#ffffff" stroke="#555" stroke-width="2"/>
+  <line x1="450" y1="626" x2="464" y2="604" stroke="#555" stroke-width="2.5"/>
+  <text x="580" y="618" fill="#555" font-size="12">switch on + (SS12D00, optional)</text>
+  <rect x="410" y="652" width="160" height="56" rx="8" fill="#f2f2f2" stroke="#777"/>
+  <text x="450" y="672" text-anchor="middle" fill="#d62728" font-size="16" font-weight="700">+</text>
+  <text x="530" y="672" text-anchor="middle" fill="#222" font-size="16" font-weight="700">−</text>
+  <text x="490" y="690" text-anchor="middle" fill="#222">LiPo 502030</text>
+  <text x="490" y="703" text-anchor="middle" fill="#555" font-size="11">3.7 V, 300 mAh, PCM</text>
+
+  <!-- Adafruit LSM6DSO32 (4692) -->
+  <rect x="800" y="62" width="210" height="306" rx="10" fill="#2c3e50" stroke="#1a252f" stroke-width="2"/>
+  <g fill="#f4d03f" stroke="#8a6d00">
+    <circle cx="800" cy="90" r="6"/><circle cx="800" cy="122" r="6" fill="#777" stroke="#555"/><circle cx="800" cy="154" r="6"/>
+    <circle cx="800" cy="186" r="6"/><circle cx="800" cy="218" r="6"/><circle cx="800" cy="250" r="6"/>
+    <circle cx="800" cy="282" r="6"/><circle cx="800" cy="314" r="6"/><circle cx="800" cy="346" r="6" fill="#777" stroke="#555"/>
+  </g>
+  <g fill="#ffffff" font-size="12">
+    <text x="814" y="94" font-weight="600">Vin</text>
+    <text x="814" y="126" fill="#8899aa">3Vo</text>
+    <text x="814" y="158" font-weight="600">GND</text>
+    <text x="814" y="190" font-weight="600">SCL = SCK</text>
+    <text x="814" y="222" font-weight="600">SDA = SDI</text>
+    <text x="814" y="254" font-weight="600">DO = SDO</text>
+    <text x="814" y="286" font-weight="600">CS</text>
+    <text x="814" y="318" font-weight="600">INT1</text>
+    <text x="814" y="350" fill="#8899aa">INT2</text>
+  </g>
+  <text x="955" y="92" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">LSM6DSO32</text>
+  <text x="955" y="110" text-anchor="middle" fill="#bcc8d4" font-size="11">Adafruit 4692</text>
+  <!-- axes printed on the board: X right, Y up, Z out of the board -->
+  <g stroke="#ffffff" stroke-width="2" fill="#ffffff">
+    <line x1="930" y1="300" x2="978" y2="300"/>
+    <polygon points="984,300 974,295 974,305"/>
+    <line x1="930" y1="300" x2="930" y2="252"/>
+    <polygon points="930,246 925,256 935,256"/>
+    <circle cx="930" cy="300" r="7" fill="none"/>
+    <circle cx="930" cy="300" r="2"/>
+  </g>
+  <text x="986" y="318" text-anchor="end" fill="#ffffff" font-size="12">X</text>
+  <text x="942" y="252" fill="#ffffff" font-size="12">Y</text>
+  <text x="906" y="322" text-anchor="end" fill="#ffffff" font-size="12">Z</text>
+  <text x="955" y="140" text-anchor="middle" fill="#bcc8d4" font-size="10">flat: Z ≈ +1 g</text>
+
+  <!-- Adafruit Micro SD SPI/SDIO 3V (4682) -->
+  <rect x="800" y="422" width="210" height="246" rx="10" fill="#2c3e50" stroke="#1a252f" stroke-width="2"/>
+  <g fill="#f4d03f" stroke="#8a6d00">
+    <circle cx="800" cy="450" r="6"/><circle cx="800" cy="482" r="6"/><circle cx="800" cy="514" r="6"/>
+    <circle cx="800" cy="546" r="6"/><circle cx="800" cy="578" r="6"/><circle cx="800" cy="610" r="6"/>
+    <circle cx="800" cy="642" r="6" fill="#777" stroke="#555"/>
+  </g>
+  <g fill="#ffffff" font-size="12">
+    <text x="814" y="454" font-weight="600">3V</text>
+    <text x="814" y="486" font-weight="600">GND</text>
+    <text x="814" y="518" font-weight="600">CLK</text>
+    <text x="814" y="550" font-weight="600">SO (DO)</text>
+    <text x="814" y="582" font-weight="600">SI (DI)</text>
+    <text x="814" y="614" font-weight="600">CS</text>
+    <text x="814" y="646" fill="#8899aa">DET</text>
+  </g>
+  <text x="955" y="452" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">microSD</text>
+  <text x="955" y="470" text-anchor="middle" fill="#bcc8d4" font-size="11">Adafruit 4682, 3 V only</text>
+  <rect x="905" y="520" width="80" height="96" rx="6" fill="#5d6d7e" stroke="#aab7c4"/>
+  <text x="945" y="572" text-anchor="middle" fill="#ffffff" font-size="11">card slot</text>
+
+  <!-- Notes -->
+  <g fill="#333" font-size="12.5">
+    <text x="36" y="780">Power both boards from the XIAO's 3V3, never from 5V. The pins of the Adafruit boards are drawn in an order that keeps the wires short:</text>
+    <text x="36" y="798">on the real boards follow the printed labels. The battery goes on the pads under the XIAO, through the optional switch on +.</text>
+    <text x="36" y="816">The IMU board is glued flat to the bottom of the case, its X and Y arrows as on the lid.</text>
+  </g>
+</svg>

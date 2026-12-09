@@ -404,3 +404,17 @@ A: (no requirement) "Nie ma kodu, piszemy" — "Firmware v0.1 powstaje od zera t
 Q: "Czy zrobić commit na nowej gałęzi od `master` (np. `sensor-model`) i otworzyć PR?"
 A: (no requirement) "tak"
 A: (no requirement) "mam juz sprzet  ... kupilem"
+Q: "Czy moduł jest już zlutowany i połączony według tabeli 1.2 (D8/D9/D10 SPI, D1 CS czujnika, D2 CS karty, D3 INT1), czy części leżą osobno? Ile modułów: jeden do testów, czy od razu 3 (stopy i miednica)?"
+A: (no requirement) "nic nie zlutowane ... mam 1 komplet"
+Q: (the runner) "nie mam karty micro sd dzisiaj .. .czy jest konieczna ?"
+A: (the model, no requirement) Not for today's bring-up: the LEDs, the battery, the IMU on SPI and its INT1 are checked without it, the card's lines then FAIL. It is needed for stage 0 itself (30 min recorded to the card); the XIAO's 2 MB QSPI flash holds only about 3 minutes at 833 Hz.
+A: (no requirement) "ok mam karte ... narysuj mi schemat polaczen w sposob graficzny"
+Q: (the runner) "czy lutowac normalnei kablami?"
+A: (the model, no requirement) Not at first: header pins on the three boards and a breadboard with jumper wires for the bring-up test, nothing soldered between the boards. In the case: thin stranded silicone wire (28–30 AWG), as short as the case allows, the joints held by a drop of hot glue against the running's vibration; ordinary thick wire is too stiff for the 15 mm case and breaks at the joint.
+Q: (the runner) "co to jest plytka stykowa?"
+A: (the model, no requirement) A breadboard: a plastic board of holes joined underneath in strips, the boards' header pins pushed into it and joined by jumper wires without soldering; a half-size one (400 points) and male–male jumper wires.
+Q: (the runner) "czy sa filamenty do drukarki ktore moga zastapic kabel?"
+A: (the model, no requirement) They exist (carbon-filled PLA such as Proto-pasta, copper-filled Electrifi), but not for this module: carbon PLA conducts thousands of times worse than copper, a few centimetres of it are hundreds to thousands of ohms; Electrifi conducts well enough for signals but prints only on a multi-material printer at low temperature and joins badly to the boards' pads. Silicone wire laid in channels printed in the case instead; a board of its own (PCB) is outside v1.0 in the specification.
+Q: (the runner) "czy plytke moge wydrukowac przy pomocy drukarki 3d ?"
+A: (the model, no requirement) Not a working one: a printer makes the base but not copper paths; the ways around it (conductive filament, copper tape or wire in printed grooves, the printer drawing a mask on copper-clad board for etching) are fiddly and less reliable than wire. For this prototype a perfboard (płytka uniwersalna) cut to the case; a real PCB ordered from a board house for v2.
+A: (no requirement) "to wrzuc w pr"
