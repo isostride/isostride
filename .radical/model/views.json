@@ -3227,5 +3227,483 @@
       "y": 574.25,
       "zoom": 0.05
     }
+  },
+  {
+    "expandedNodeIds": [
+      "12b333ee-3cfc-4218-988d-2334efa90683"
+    ],
+    "folder": "Logical",
+    "id": "29a613e3-23dd-47f5-a45f-331eba332693",
+    "kind": "static",
+    "name": "Sensor Module",
+    "nodeIds": [],
+    "partOf": "4457e4a4-691c-48f1-965f-25e75ba89a17",
+    "pipeline": {
+      "edges": "all",
+      "levels": [
+        {
+          "filters": [
+            {
+              "kind": "within",
+              "nodeId": "12b333ee-3cfc-4218-988d-2334efa90683",
+              "self": true
+            }
+          ],
+          "ways": [
+            {
+              "types": [
+                "system",
+                "container",
+                "webapp",
+                "database",
+                "queue"
+              ]
+            }
+          ]
+        },
+        {
+          "ways": [
+            {
+              "types": [
+                "person",
+                "system",
+                "container",
+                "webapp",
+                "database",
+                "queue"
+              ],
+              "via": {
+                "anyRelation": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "positions": {
+      "12b333ee-3cfc-4218-988d-2334efa90683": {
+        "height": 260,
+        "width": 360,
+        "x": 30,
+        "y": 120
+      },
+      "8f668d42-69b6-4115-af86-e8777170e35b": {
+        "height": 410,
+        "width": 420,
+        "x": 184830,
+        "y": 0
+      }
+    },
+    "subject": "12b333ee-3cfc-4218-988d-2334efa90683",
+    "viewpoint": "system-containers"
+  },
+  {
+    "expandedNodeIds": [
+      "bc606450-b48c-48d4-8e92-c9c02ea37d26"
+    ],
+    "folder": "Conceptual",
+    "id": "d1344d74-e0db-45da-8e73-69dd07666f5c",
+    "kind": "static",
+    "name": "Sensing",
+    "nodeIds": [],
+    "partOf": "58d1b49e-78be-4a91-aefe-06b38b056854",
+    "pipeline": {
+      "edges": "all",
+      "levels": [
+        {
+          "filters": [
+            {
+              "kind": "within",
+              "nodeId": "bc606450-b48c-48d4-8e92-c9c02ea37d26",
+              "self": true
+            }
+          ],
+          "ways": [
+            {
+              "types": [
+                "domain",
+                "entity"
+              ]
+            }
+          ]
+        },
+        {
+          "ways": [
+            {
+              "types": [
+                "entity"
+              ],
+              "via": {
+                "direction": "out",
+                "relationType": "references"
+              }
+            },
+            {
+              "types": [
+                "entity"
+              ],
+              "via": {
+                "direction": "out",
+                "relationType": "part-of"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "positions": {
+      "8f668d42-69b6-4115-af86-e8777170e35b": {
+        "height": 510,
+        "width": 960,
+        "x": 184830,
+        "y": 0
+      },
+      "bc606450-b48c-48d4-8e92-c9c02ea37d26": {
+        "height": 360,
+        "width": 520,
+        "x": 410,
+        "y": 120
+      }
+    },
+    "subject": "bc606450-b48c-48d4-8e92-c9c02ea37d26",
+    "viewpoint": "domain-entities"
+  },
+  {
+    "expandedNodeIds": [
+      "624bea3f-d208-4cb2-85f0-c8944b066326"
+    ],
+    "folder": "Logical",
+    "id": "0a2da751-0d03-491c-8910-be2dd4aa0d05",
+    "kind": "static",
+    "name": "Module Firmware",
+    "nodeIds": [],
+    "partOf": "b813328d-72e0-4b92-b4a0-fc8c4462228c",
+    "pipeline": {
+      "edges": "all",
+      "levels": [
+        {
+          "filters": [
+            {
+              "kind": "within",
+              "nodeId": "624bea3f-d208-4cb2-85f0-c8944b066326",
+              "self": true
+            }
+          ],
+          "ways": [
+            {
+              "types": [
+                "container",
+                "webapp",
+                "component"
+              ]
+            }
+          ]
+        },
+        {
+          "ways": [
+            {
+              "types": [
+                "person",
+                "system",
+                "container",
+                "webapp",
+                "database",
+                "queue",
+                "component"
+              ],
+              "via": {
+                "anyRelation": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "positions": {
+      "12b333ee-3cfc-4218-988d-2334efa90683": {
+        "height": 350,
+        "width": 360,
+        "x": 30,
+        "y": 120
+      },
+      "624bea3f-d208-4cb2-85f0-c8944b066326": {
+        "height": 200,
+        "width": 300,
+        "x": 30,
+        "y": 120
+      },
+      "8f668d42-69b6-4115-af86-e8777170e35b": {
+        "height": 510,
+        "width": 960,
+        "x": 184830,
+        "y": 0
+      }
+    },
+    "subject": "624bea3f-d208-4cb2-85f0-c8944b066326",
+    "viewpoint": "container-components"
+  },
+  {
+    "expandedNodeIds": [
+      "3be219d8-ce35-454b-8762-cdcec5e38c0d"
+    ],
+    "folder": "Logical",
+    "id": "bdcea2c3-7aad-46c6-9faf-8e95e77b31e3",
+    "kind": "static",
+    "name": "Stride Core",
+    "nodeIds": [],
+    "partOf": "b813328d-72e0-4b92-b4a0-fc8c4462228c",
+    "pipeline": {
+      "edges": "all",
+      "levels": [
+        {
+          "filters": [
+            {
+              "kind": "within",
+              "nodeId": "3be219d8-ce35-454b-8762-cdcec5e38c0d",
+              "self": true
+            }
+          ],
+          "ways": [
+            {
+              "types": [
+                "container",
+                "webapp",
+                "component"
+              ]
+            }
+          ]
+        },
+        {
+          "ways": [
+            {
+              "types": [
+                "person",
+                "system",
+                "container",
+                "webapp",
+                "database",
+                "queue",
+                "component"
+              ],
+              "via": {
+                "anyRelation": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "positions": {
+      "12b333ee-3cfc-4218-988d-2334efa90683": {
+        "height": 350,
+        "width": 680,
+        "x": 30,
+        "y": 360
+      },
+      "3be219d8-ce35-454b-8762-cdcec5e38c0d": {
+        "height": 200,
+        "width": 300,
+        "x": 350,
+        "y": 120
+      },
+      "8f668d42-69b6-4115-af86-e8777170e35b": {
+        "height": 740,
+        "width": 960,
+        "x": 184830,
+        "y": -240
+      }
+    },
+    "subject": "3be219d8-ce35-454b-8762-cdcec5e38c0d",
+    "viewpoint": "container-components"
+  },
+  {
+    "expandedNodeIds": [
+      "b0a289aa-9fd5-449c-b2e5-8ea29c34e240"
+    ],
+    "folder": "Conceptual",
+    "id": "54dfbc01-07b2-4626-b160-5486dcdce3e7",
+    "kind": "static",
+    "name": "Module lifecycle",
+    "nodeIds": [],
+    "partOf": "673b13a0-f74a-4714-bba1-ad8e070d2a09",
+    "pipeline": {
+      "edges": "all",
+      "levels": [
+        {
+          "filters": [
+            {
+              "kind": "within",
+              "nodeId": "b0a289aa-9fd5-449c-b2e5-8ea29c34e240",
+              "self": true
+            }
+          ],
+          "ways": [
+            {
+              "types": [
+                "state-machine",
+                "state",
+                "pseudostate",
+                "event"
+              ]
+            }
+          ]
+        },
+        {
+          "ways": [
+            {
+              "types": [
+                "entity"
+              ],
+              "via": {
+                "direction": "out",
+                "relationType": "lifecycle-of"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "positions": {
+      "8f668d42-69b6-4115-af86-e8777170e35b": {
+        "height": 1050,
+        "width": 1630,
+        "x": 184830,
+        "y": -240
+      },
+      "b0a289aa-9fd5-449c-b2e5-8ea29c34e240": {
+        "height": 380,
+        "width": 560,
+        "x": 600,
+        "y": 120
+      },
+      "bc606450-b48c-48d4-8e92-c9c02ea37d26": {
+        "height": 530,
+        "width": 1190,
+        "x": 410,
+        "y": 120
+      }
+    },
+    "subject": "b0a289aa-9fd5-449c-b2e5-8ea29c34e240",
+    "viewpoint": "state-machine"
+  },
+  {
+    "folder": "Logical",
+    "id": "0d392155-b147-445a-98b9-b76e5998669d",
+    "name": "Sensor",
+    "nodeIds": [
+      "f58f1376-76ae-401e-9a0b-97fb2c636e4f",
+      "12b333ee-3cfc-4218-988d-2334efa90683",
+      "624bea3f-d208-4cb2-85f0-c8944b066326",
+      "3be219d8-ce35-454b-8762-cdcec5e38c0d",
+      "4d0976fd-5f3c-4b05-a2b2-f28e11aa5c65",
+      "a694fdc9-58ad-462b-a996-c49812b6da79",
+      "39491f93-4fcc-4f9c-960b-e12750deef8f",
+      "f8c35fdc-6a04-464d-88fe-62a0717613ff",
+      "d87e0d82-063d-4c7c-b571-c0a59b6a4ef7",
+      "1ae14b17-dcfe-4bdb-931a-f6df27a9187b",
+      "ae98bcc0-d501-45fc-b39d-c304e5a7b242",
+      "7f6ed566-2dac-4505-af87-88711fdd8c66",
+      "6a8516c9-c797-4f4a-b9f2-9e6be79a982f",
+      "477d8138-87fc-4ddb-9295-708dcefd91fb",
+      "e49528cd-190e-4f7b-8bc1-b8757f270ba3"
+    ],
+    "positions": {
+      "12b333ee-3cfc-4218-988d-2334efa90683": {
+        "height": 350,
+        "width": 91271.125,
+        "x": 0,
+        "y": 0
+      },
+      "1ae14b17-dcfe-4bdb-931a-f6df27a9187b": {
+        "height": 120,
+        "width": 200,
+        "x": 20,
+        "y": 120
+      },
+      "39491f93-4fcc-4f9c-960b-e12750deef8f": {
+        "height": 260,
+        "width": 240,
+        "x": 416,
+        "y": 540
+      },
+      "3be219d8-ce35-454b-8762-cdcec5e38c0d": {
+        "height": 200,
+        "width": 300,
+        "x": 90941.125,
+        "y": 120
+      },
+      "477d8138-87fc-4ddb-9295-708dcefd91fb": {
+        "height": 52,
+        "width": 180,
+        "x": 91355.625,
+        "y": 0
+      },
+      "4d0976fd-5f3c-4b05-a2b2-f28e11aa5c65": {
+        "height": 130,
+        "width": 190,
+        "x": 526,
+        "y": 155
+      },
+      "624bea3f-d208-4cb2-85f0-c8944b066326": {
+        "height": 200,
+        "width": 300,
+        "x": 30,
+        "y": 120
+      },
+      "6a8516c9-c797-4f4a-b9f2-9e6be79a982f": {
+        "height": 52,
+        "width": 180,
+        "x": 45545.5625,
+        "y": 434.5
+      },
+      "7f6ed566-2dac-4505-af87-88711fdd8c66": {
+        "height": 260,
+        "width": 360,
+        "x": 747,
+        "y": 0
+      },
+      "8f668d42-69b6-4115-af86-e8777170e35b": {
+        "height": 516.5,
+        "width": 91565.625,
+        "x": 1405.6201171875,
+        "y": 0
+      },
+      "a694fdc9-58ad-462b-a996-c49812b6da79": {
+        "height": 830,
+        "width": 686,
+        "x": 0,
+        "y": 137
+      },
+      "ae98bcc0-d501-45fc-b39d-c304e5a7b242": {
+        "height": 130,
+        "width": 190,
+        "x": 30,
+        "y": 395
+      },
+      "d87e0d82-063d-4c7c-b571-c0a59b6a4ef7": {
+        "height": 260,
+        "width": 240,
+        "x": 416,
+        "y": 120
+      },
+      "e49528cd-190e-4f7b-8bc1-b8757f270ba3": {
+        "height": 52,
+        "width": 180,
+        "x": 91355.625,
+        "y": 149
+      },
+      "f58f1376-76ae-401e-9a0b-97fb2c636e4f": {
+        "height": 170,
+        "width": 150,
+        "x": 852,
+        "y": 344.5
+      },
+      "f8c35fdc-6a04-464d-88fe-62a0717613ff": {
+        "height": 120,
+        "width": 200,
+        "x": 20,
+        "y": 120
+      }
+    }
   }
 ]

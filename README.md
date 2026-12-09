@@ -23,6 +23,7 @@ A monorepo (npm workspaces):
 | --- | --- |
 | `apps/app` | the app (Next.js, static export), its tests and checks; served at app.isostride.com |
 | `apps/site` | the site (Next.js, static export); served at isostride.com |
+| `sensor` | the IMU sensor module: firmware, shared C core, hardware ([sensor/README.md](sensor/README.md)) |
 | `infra` | Terraform: Route 53, CloudFront, S3, the certificate and the deploy role ([infra/README.md](infra/README.md)) |
 | `.radical` | the model of the system: requirements, decisions, scenarios |
 
