@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { correctionOf, judge, judgeAll, needsRewrite, podRun, podSummary, ratioAt, straightStretches, strydDays, SPEED_REF, type PodOfRun, type PodRun } from '@/lib/footpod';
+import { calibrationPeriods, correctionOf, judge, judgeAll, needsRewrite, podRun, podSummary, ratioAt, shoeSummary, straightStretches, strydDays, SPEED_REF, type PodOfRun, type PodRun } from '@/lib/footpod';
 import type { Samples } from '@/lib/kernel';
 
 /** Metres of latitude in a degree (the haversine's sphere). */
@@ -95,6 +95,56 @@ describe('Foot pod accuracy', () => {
     expect(set.error!).toBeLessThan(0.03);
   });
 
+  it('Foot pod calibration changed', () => {
+    const steady = (r: number) => podSamples(1200, () => SPEED_REF, () => r);
+    const noGps = (r: number) => ({ ...steady(r), lat: new Array(1200).fill(null), lon: new Array(1200).fill(null) });
+    const before = [run('b1', steady(1.08), {}, undefined, '2026-12-01'), run('b2', steady(1.07), {}, undefined, '2026-12-03'), run('b3', steady(1.09), {}, undefined, '2026-12-05')];
+    // The factor changed in the watch on 9 Dec (3 % too long since): the first run after it judged by its own GPS, not drawn
+    // toward the 8 % before.
+    const after = run('a1', steady(1.03), {}, undefined, '2026-12-09');
+    let j = judgeAll([...before, after], () => STRYD);
+    expect(calibrationPeriods([...before, after])).toEqual(['', after.startTime]);
+    expect(j.get('a1')).toMatchObject({ basis: 'gps', error: expect.closeTo(0.03, 2) });
+    // Runs of each period with no GPS judged by the model of their own period.
+    const tmBefore = run('t1', noGps(1.05), {}, undefined, '2026-12-04');
+    const tmAfter = run('t2', noGps(1.05), {}, undefined, '2026-12-11');
+    j = judgeAll([...before, tmBefore, after, run('a2', steady(1.04), {}, undefined, '2026-12-10'), tmAfter], () => STRYD);
+    expect(j.get('t1')!.error).toBeCloseTo(0.08, 2);
+    expect(j.get('t2')!.error).toBeCloseTo(0.035, 2);
+    // One odd run with the next back on the level: kept in its period, drawn toward it.
+    const odd = run('o1', steady(1.03), {}, undefined, '2026-12-06');
+    const back = run('b4', steady(1.08), {}, undefined, '2026-12-07');
+    expect(calibrationPeriods([...before, odd, back])).toEqual(['']);
+    expect(judgeAll([...before, odd, back], () => STRYD).get('o1')!.error!).toBeGreaterThan(0.04);
+  });
+
+  it('Foot pod by shoes', () => {
+    const steady = (r: number) => podSamples(1200, () => SPEED_REF, () => r);
+    const noGps = (r: number) => ({ ...steady(r), lat: new Array(1200).fill(null), lon: new Array(1200).fill(null) });
+    // Two pairs worn in turn, the pod 8 % too long in A, 3 % in B; a treadmill run in each.
+    const runs = [
+      run('a1', steady(1.08), {}, undefined, '2026-12-01'), run('b1', steady(1.03), {}, undefined, '2026-12-02'),
+      run('a2', steady(1.07), {}, undefined, '2026-12-03'), run('b2', steady(1.035), {}, undefined, '2026-12-04'),
+      run('a3', steady(1.09), {}, undefined, '2026-12-05'), run('b3', steady(1.025), {}, undefined, '2026-12-06'),
+      run('ta', noGps(1.05), {}, undefined, '2026-12-07'), run('tb', noGps(1.05), {}, undefined, '2026-12-08'),
+    ];
+    const inB = (r: PodRun) => r.id.startsWith('b') || r.id === 'tb';
+    const of = (r: PodRun): PodOfRun => ({ ...STRYD, shoesId: inB(r) ? 'B' : 'A' });
+    const j = judgeAll(runs, of);
+    // Each run drawn toward the runs of its own shoes only: no period started by the other pair's level.
+    expect(j.get('b2')!.error).toBeCloseTo(0.03, 2);
+    expect(j.get('a2')!.error!).toBeGreaterThan(0.07);
+    expect(j.get('ta')!.error).toBeCloseTo(0.08, 2);
+    expect(j.get('tb')!.error).toBeCloseTo(0.03, 2);
+    expect(j.get('tb')!.group).toMatchObject({ shoesId: 'B', period: '' });
+    // In sum, a row for each pair: its error now and how much to change the factor in the watch (1 / 1.03: the pod too long, a lower factor).
+    const kept = runs.map((r) => { const x = j.get(r.id)!; return { ...r, judged: { basis: x.basis, podId: x.podId, error: x.error, group: x.group } }; });
+    const sum = shoeSummary(kept, 's1');
+    expect(sum.map((x) => [x.shoesId, x.runs])).toEqual([['B', 4], ['A', 4]]);
+    expect(sum[0].change!).toBeCloseTo(1 / 1.03 - 1, 2);
+    expect(sum[1].change!).toBeCloseTo(1 / 1.08 - 1, 2);
+  });
+
   it('Foot pod tied to the gear', () => {
     const steady = (r: number) => podSamples(1200, () => SPEED_REF, () => r);
     const old = run('o', steady(1.08), {}, 'COROS PACE 4', '2026-03-01');
@@ -106,12 +156,6 @@ describe('Foot pod accuracy', () => {
     expect(j.get('o')).toMatchObject({ podId: 'old', basis: 'gps' });
     expect(j.get('t')).toMatchObject({ podId: 'new', basis: 'model' });
     expect(j.get('t')!.error).toBeCloseTo(0.02, 3);
-    // The runner's calibration factor taken instead, the error measured kept beside it.
-    const cal = judge(old, { pod: { id: 'old', name: 'Stryd 1', calibration: 95 }, overridden: false }, [old]);
-    expect(cal.basis).toBe('manual');
-    expect(cal.error).toBeCloseTo(100 / 95 - 1, 6);
-    expect(cal.measured!).toBeCloseTo(0.08, 2);
-    expect(ratioAt(cal.line!, 2) / ratioAt(cal.line!, 5)).toBe(1);
     // A file written again only when its correction is not the one judged: another pod, basis, none, a step in the error.
     const want = correctionOf(j.get('o')!)!;
     expect(needsRewrite(undefined, null)).toBe(false);
@@ -120,7 +164,7 @@ describe('Foot pod accuracy', () => {
     expect(needsRewrite(want, { ...want, error: want.error + 0.001 })).toBe(false);
     expect(needsRewrite(want, { ...want, error: want.error + 0.005 })).toBe(true);
     expect(needsRewrite(want, { ...want, podId: 'new' })).toBe(true);
-    expect(needsRewrite(want, { ...want, basis: 'manual' })).toBe(true);
+    expect(needsRewrite(want, { ...want, basis: 'model' })).toBe(true);
     // Each pod with its watch in sum, from what was kept of the judgements (no line: derived/footpod.json keeps none).
     const kept = new Map([...j].map(([id, x]) => [id, { ...x, line: null }]));
     expect(podSummary([old, fresh, tm], kept)).toEqual([

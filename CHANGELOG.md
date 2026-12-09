@@ -4,6 +4,12 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### Foot pod by shoes
+- A Stryd's error is judged apart for each pair of shoes, from the GPS of their runs; nothing to type. The pod's window shows each pair with its runs, its error now and how much to change the factor set in the watch (a higher factor, a longer distance).
+- A factor changed in the watch no longer drags the runs after it toward the ones before: a step of more than 4 % starts a new period, and a run's level is drawn only toward the runs of its period.
+- A run's own error and the model's are drawn together at the run's mean pace, so a slope fitted on a few stretches no longer moves it.
+- The calibration factor typed at the pod is gone: the watch's own factor shows as a smaller error.
+
 ### Laps one by one
 - A fourth kind of the run chart, Laps: each metric in a band of its own with a bar a lap, the reps in colour and the rests between them grey (told apart by their speeds), a dashed trend over the reps with how much the metric moved from the first to the last. Of the selection, as the other kinds; a lap pointed at tells its values, a lap clicked is selected.
 - Average or End at its top right: a lap's mean, or its end, the last 30 s of movement (the second half of a lap under a minute), where the heart rate of a rep says the most. The selection's statistics have an End column too.

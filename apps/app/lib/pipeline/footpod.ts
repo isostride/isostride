@@ -1,6 +1,6 @@
 import { correctionOf, corrected, judgeAll, needsRewrite, podRun, type FootpodFile, type PodRun } from '@/lib/footpod';
 import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
-import { dayOf, footPodOf, readGear, readRunTags } from '@/lib/gear';
+import { dayOf, footPodOf, readGear, readRunTags, shoesOf } from '@/lib/gear';
 import { indexRow, parseFit, runFileOf } from '@/lib/ingest';
 import { ALGORITHM_VERSION, type RunFile, type RunsIndex } from '@/lib/kernel';
 import { buildWindows } from '@/lib/prepare';
@@ -9,7 +9,7 @@ import { readSettings } from '@/lib/settings';
 /**
  * Each run's speed and distance as its foot pod says (requirements "Foot pod judged against GPS", "Foot pod in the
  * gear", "Speed source of a run"): the pod the gear lists on the run's day, or the one set on the run, judged with
- * its calibration factor or by the GPS; the run's file written again only where the correction it holds is not the
+ * by the GPS of the runs in its shoes; the run's file written again only where the correction it holds is not the
  * one it is judged to take (the setting switched, a pod added, its factor changed, the run set to another), from its
  * FIT file when it held another. The index's rows of those runs follow. The ids of the runs written again.
  */
@@ -19,7 +19,12 @@ export async function applyFootPods(folder: DataFolder): Promise<string[]> {
   if (!file || !index) return [];
   const [gear, tags, settings] = await Promise.all([readGear(folder), readRunTags(folder), readSettings(folder)]);
   const runs = await current(folder, file.runs, index);
-  const judged = judgeAll(runs, (r) => footPodOf(gear, tags.tags[r.id]?.footPodOverride, dayOf(r.startTime)));
+  // Each run's pod, and its shoes: the runs of each pair judged apart.
+  const judged = judgeAll(runs, (r) => {
+    const day = dayOf(r.startTime);
+    const tag = tags.tags[r.id];
+    return { ...footPodOf(gear, tag?.footPodOverride, day), shoesId: shoesOf(gear, tag?.shoesOverride, day).shoes?.id ?? null };
+  });
   const on = settings.podCorrection === true;
   const rows = new Map(index.runs.map((r, i) => [r.id, i]));
   const done: string[] = [];
@@ -27,7 +32,7 @@ export async function applyFootPods(folder: DataFolder): Promise<string[]> {
   for (const r of runs) {
     const j = judged.get(r.id)!;
     const want = on ? correctionOf(j) : null;
-    const seen = { basis: j.basis, podId: j.podId, error: j.error, ...(j.measured !== undefined ? { measured: j.measured } : {}) };
+    const seen = { basis: j.basis, podId: j.podId, error: j.error, ...(j.group ? { group: j.group } : {}) };
     if (!needsRewrite(r.applied, want) || !rows.has(r.id)) { next.push({ ...r, judged: seen }); continue; }
     const k = rows.get(r.id)!;
     const was = await readJson<RunFile>(folder, PATHS.runFile(r.id));

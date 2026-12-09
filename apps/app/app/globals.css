@@ -3072,3 +3072,6 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .plan-empty { margin: 0; padding: 28px 12px; text-align: center; display: grid; gap: 10px; justify-items: center; }
 .plan-empty p { margin: 0; }
 .plan-empty .btn { white-space: normal; max-width: 100%; }
+
+/* A foot pod by shoes: a row for each pair (app/settings/FootpodCard). */
+.footpod-shoes { margin-top: 10px; }

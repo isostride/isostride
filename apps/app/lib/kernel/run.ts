@@ -145,12 +145,12 @@ export interface RunFile {
 
 /**
  * A foot pod's correction of a run: the pod (gear id), what its error was judged by (the GPS of the run's straight
- * stretches, the model of the pod's runs, the runner's calibration factor), the error at the run's mean speed (a share,
+ * stretches, the model of the pod's runs), the error at the run's mean speed (a share,
  * 0.068: the pod 6.8 % too long) and the line of the ratio in the speed it was taken with.
  */
 export interface PodCorrection {
   podId: string;
-  basis: 'gps' | 'model' | 'manual';
+  basis: 'gps' | 'model';
   error: number;
   line: { a: number; b: number; vMin: number; vMax: number };
 }
