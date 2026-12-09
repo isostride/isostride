@@ -1,17 +1,18 @@
 import { DAILY_SHOES_WEEKS, RACES, SHOES_FROM, STRAP_FROM, firstDay, isoDay, mondayOf, storyWeek, type PlannedRun, type ShoeId } from './plan';
 import { HR_MAX, HR_REST, STORY_WEEKS } from './runner';
+import { demoPlanner } from './planner';
 import { WORDS, type DemoLang } from './words';
 
 /**
  * What the demo runner would have entered in the app, as the files of the folder's user/ hold it: the
  * gear with its dates, the tags of each run, the zones and the load model, a few segments, saved
- * analyses and the Dashboard's tiles. Plain objects in the shapes those files have (lib/gear,
+ * analyses, the Dashboard's tiles and the planner. Plain objects in the shapes those files have (lib/gear,
  * lib/settings, lib/blocks, lib/compare, lib/dashboard read them); the tests read them back through
  * those parts.
  */
 
 /** The version of the demo's data: a folder made by another is made again. */
-export const DEMO_VERSION = 4;
+export const DEMO_VERSION = 5;
 /** A demo opened again this many days after it was made is made again, ending today; before that, the days since are added to it. */
 export const DEMO_KEPT_DAYS = 56;
 
@@ -148,6 +149,8 @@ export function demoUserFiles(anchor: number, lang: DemoLang, now: Date): Record
       { id: 'perf:capacity/efforts', kind: 'perf', ref: 'capacity/efforts', name: 'Capacity · Best efforts', size: 3 },
       { id: 'perf:load/form', kind: 'perf', ref: 'load/form', name: 'Load · Form', size: 3 },
     ] },
+    // The planner: the autumn's races planned and run, the base after the break ahead, the library of their workouts.
+    'plan.json': demoPlanner(anchor, lang),
     'setup.json': { state: 'done', at: saved },
   };
 }

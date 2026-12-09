@@ -46,3 +46,6 @@ A: (no requirement; after the app was shown: a segment of a workout keeps a copy
 A: "jeszce jedno treningi wynies na menu boczne ... w kolejnosci plan -> treningi -> segmemntyu"
 A: (no requirement; the Workouts screen shown at http://localhost:3000/workouts) "tak"
 A: (after the Workouts screen was pushed) "strone tez zaktulizowales?"
+A: (after the site was pushed) "w demo nie widze planu oraz treningow ... tak wiec demo nie pokazuje w pelni mozliwosc i"
+A: (model) Proposed and shown at http://localhost:3000/dashboard?demo: the demo's planner made from the demo runner's own days, the eight weeks of autumn races before today as a plan applied and run, the eight weeks after the season (a break, then a base) applied from next Monday, a library of the sessions of both and the easy, easy with strides and long run planned most often.
+A: "ok pr"
