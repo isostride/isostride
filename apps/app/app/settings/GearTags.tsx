@@ -9,9 +9,9 @@ import { EditButton, EditDialog, notify, useConfirm } from '@/components';
 import { distanceText, locale, msg, number, t, tn } from '@/lib/i18n';
 import { median } from '@/lib/stats';
 import type { IndexedRun, RunsIndex } from '@/lib/kernel';
-import type { FootpodFile } from '@/lib/footpod';
+import { shoeSummary, type FootpodFile } from '@/lib/footpod';
 import { writeSettings } from '@/lib/settings';
-import { StrydSuggestion, readFootpod, type FootpodState } from './FootpodCard';
+import { StrydSuggestion, percent, readFootpod, type FootpodState } from './FootpodCard';
 import { GearDetails } from './GearDetails';
 
 /** The kinds of gear, as keys shown with t(). */
@@ -45,7 +45,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   const [editing, setEditing] = useState<Gear | null>(null);
   const [confirmDialog, confirm] = useConfirm();
 
-  // What each run's foot pod was judged to be off by (derived/footpod.json): shown at the pod, by its calibration field.
+  // What each run's foot pod was judged to be off by (derived/footpod.json): shown at the pod in the list.
   const [pods, setPods] = useState<FootpodFile | null>(null);
   // The foot pod's card under the gear (the runner's "moze to przeniesc do sperzetu ... w settings ?"), read before it is
   // drawn (layout shift 0); a save of the gear running, it waits, then reads what the save wrote.
@@ -126,18 +126,11 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     return c;
   }, [index]);
 
-  /** The factor measured for a pod: 100 over 1 + the median error its runs have by the GPS or the model, to a tenth. */
-  const measuredOf = (id: string): number | null => {
-    const errors = (pods?.runs ?? []).flatMap((r) => {
-      const j = r.judged;
-      if (j?.podId !== id) return [];
-      const e = j.basis === 'manual' ? j.measured : j.basis === 'gps' || j.basis === 'model' ? j.error : null;
-      return e === null || e === undefined ? [] : [e];
-    });
-    const m = median(errors);
-    return m === null ? null : Math.round((100 / (1 + m)) * 10) / 10;
+  /** A pod's error now in the shoes of its last run (lib/footpod shoeSummary), for its chip in the list; null: none judged. */
+  const nowOf = (id: string): { shoes: string; error: string } | null => {
+    const s = shoeSummary(pods?.runs ?? [], id).find((x) => x.error !== null);
+    return s ? { shoes: gear.find((g) => g.id === s.shoesId)?.name ?? t('no shoes'), error: percent(s.error) } : null;
   };
-  const measuredError = (id: string) => { const f = measuredOf(id); return f === null ? '–' : `${number(Math.round((100 / f - 1) * 1000) / 10)} %`; };
 
   const runs = index?.runs ?? [];
   const first = runs[0]?.startTime.slice(0, 10) ?? '2026-01-01';
@@ -279,7 +272,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
               <div className="gear-dates">
                 <span className="muted small">{g.to ? t('from {from} to {to}', { from: g.from, to: g.to }) : t('from {from}', { from: g.from })}</span>
                 {g.to === null && <span className="chip">{t('in use')}</span>}
-                {g.type === 'footPod' && <span className="chip" title={t('Your calibration factor; without one, the factor measured against the GPS')}>{g.calibration ? t('calibration {factor}', { factor: number(g.calibration) }) : t('measured {factor}', { factor: measuredOf(g.id) === null ? '–' : number(measuredOf(g.id)!) })}</span>}
+                {g.type === 'footPod' && nowOf(g.id) && <span className="chip" title={t('The pod’s error now against the GPS in the shoes of your last run: + too long')}>{t('{shoes}: {error}', nowOf(g.id)!)}</span>}
                 <span style={{ flex: 1 }} />
                 <EditButton name={g.name} onClick={() => open(g)} />
               </div>
@@ -307,13 +300,6 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
             <label className="edit-field">{t('In use from')}<input className="input" type="date" value={editing.from} onChange={(e) => setEditing({ ...editing, from: e.target.value })} /></label>
             <label className="edit-field">{t('To (empty: in use)')}<input className="input" type="date" value={editing.to ?? ''} onChange={(e) => setEditing({ ...editing, to: e.target.value || null })} /></label>
             {g.type === 'footPod' && (<>
-              <label className="edit-field">{t('Calibration factor')}
-                <input className="input" type="number" min={80} max={120} step={0.1} inputMode="decimal" placeholder={measuredOf(g.id) === null ? '100' : String(measuredOf(g.id))} value={editing.calibration ?? ''}
-                  onChange={(e) => { const v = Number(e.target.value); setEditing({ ...editing, calibration: e.target.value && v >= 80 && v <= 120 ? v : undefined }); }} />
-              </label>
-              <span className="edit-hint">{measuredOf(g.id) === null
-                ? t('As a Stryd takes it: the true distance is the pod’s × factor / 100. Empty: measured against the GPS of its runs.')
-                : t('As a Stryd takes it: the true distance is the pod’s × factor / 100. Empty: measured against the GPS of its runs, now {factor} (the pod {error} too long).', { factor: number(measuredOf(g.id)!), error: measuredError(g.id) })}</span>
               <label className="gear-switch">
                 <input type="checkbox" className="switch" checked={podOn} onChange={(e) => setPodOn(e.target.checked)} />
                 <span>

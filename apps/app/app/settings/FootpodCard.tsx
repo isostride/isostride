@@ -3,31 +3,38 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOpenFolder } from '@/lib/client';
-import { podSummary, strydDays, type FootpodFile, type PodBasis, type PodJudgement, type PodRun } from '@/lib/footpod';
+import { podSummary, shoeSummary, strydDays, type FootpodFile, type PodBasis, type PodJudgement, type PodRun } from '@/lib/footpod';
 import { PATHS, readJson } from '@/lib/fs';
 import { readGear, type Gear } from '@/lib/gear';
 import { dateText, number, t, tn } from '@/lib/i18n';
 import { readSettings } from '@/lib/settings';
 
 /** What the card shows: every run as its foot pod was judged, the pods of the gear, whether the correction is on. */
-export interface FootpodState { runs: PodRun[]; pods: Gear[]; on: boolean }
+export interface FootpodState { runs: PodRun[]; pods: Gear[]; on: boolean; shoes?: Gear[] }
 
 /** The runs (derived/footpod.json), the gear's pods and the correction's setting, read before the Gears tab draws the card (layout shift 0). */
 export async function readFootpod(folder: Parameters<typeof readSettings>[0]): Promise<FootpodState> {
   const [file, settings, gear] = await Promise.all([readJson<FootpodFile>(folder, PATHS.footpod), readSettings(folder), readGear(folder)]);
-  return { runs: file?.runs ?? [], pods: gear.filter((g) => g.type === 'footPod'), on: settings.podCorrection === true };
+  return { runs: file?.runs ?? [], pods: gear.filter((g) => g.type === 'footPod'), on: settings.podCorrection === true, shoes: gear.filter((g) => g.type === 'shoes') };
 }
 
 /** An error as the runner reads it: "+6.8 %", a share to a tenth of a percent, its sign written. */
 export const percent = (share: number | null) => (share === null ? '–' : `${share >= 0 ? '+' : '−'}${number(Math.round(Math.abs(share) * 1000) / 10)} %`);
 
+/** How much to change the factor in the watch, as the runner reads it: "raise by 0.8 %", "lower by 7.4 %", "keep" within 0.2 %. */
+const changeText = (c: number | null): string => {
+  if (c === null) return '–';
+  const by = `${number(Math.round(Math.abs(c) * 1000) / 10)} %`;
+  return Math.abs(c) < 0.002 ? t('keep') : c > 0 ? t('raise by {by}', { by }) : t('lower by {by}', { by });
+};
+
 /** What a run's speed was judged by, as the runner reads it. */
 export const basisText = (b: PodBasis): string =>
-  b === 'gps' ? t('the GPS') : b === 'model' ? t('the model') : b === 'manual' ? t('your calibration') : b === 'gpsSpeed' ? t('speed from GPS, not corrected') : b === 'watch' ? t('the watch, no pod') : '–';
+  b === 'gps' ? t('the GPS') : b === 'model' ? t('the model') : b === 'gpsSpeed' ? t('speed from GPS, not corrected') : b === 'watch' ? t('the watch, no pod') : '–';
 
 /** Whether a run's file holds the correction it is judged to take, by what the pipeline wrote. */
 const waiting = (r: PodRun, on: boolean) => {
-  const wants = on && !!r.judged && (r.judged.basis === 'gps' || r.judged.basis === 'model' || r.judged.basis === 'manual');
+  const wants = on && !!r.judged && (r.judged.basis === 'gps' || r.judged.basis === 'model');
   return wants !== !!r.applied || (wants && r.applied?.podId !== r.judged?.podId);
 };
 
@@ -50,14 +57,16 @@ export function FootpodCard({ initial, busy, podId }: { initial: FootpodState; b
   const judged = useMemo(() => new Map(runs.map((r): [string, PodJudgement] => [r.id, { ...(r.judged ?? { basis: 'none', podId: null, error: null }), line: null }])), [runs]);
   const summary = useMemo(() => podSummary(runs, judged), [runs, judged]);
   const pending = runs.filter((r) => waiting(r, on)).length;
-  const factor = pods.find((p) => p.id === podId)?.calibration;
   const [shown, setShown] = useState(10);
+  // Each pair of shoes apart (the runner's "kalibracja stryda jest pod buty ... kazdy ma inna", "rozgraniczaj tylko buty i sam licz z gps blad").
+  const byShoes = useMemo(() => shoeSummary(state.runs, podId), [state.runs, podId]);
+  const shoeName = (id: string | null) => (id ? state.shoes?.find((s) => s.id === id)?.name ?? '–' : t('no shoes'));
+  const watches = new Set(byShoes.map((s) => s.device)).size;
 
 
   return (
     <div className="footpod-panel">
-      <p className="muted small">{t('Each run is checked against the GPS on straight stretches, where the GPS line is the distance run; a run with too few is judged by the pod’s runs nearest in time. A calibration factor set on the pod is taken instead.')}</p>
-      {factor !== undefined && <p className="banner footpod-factor">{t('Your calibration factor {factor} is used for its runs; the GPS measures the error below.', { factor: number(factor) })}</p>}
+      <p className="muted small">{t('Each run is checked against the GPS on straight stretches, where the GPS line is the distance run; a run with too few is judged by the runs in the same shoes nearest in time. Each pair of shoes apart: a change of the factor in the watch shows as a smaller error.')}</p>
       {summary.length === 0 ? (
         <p className="muted small">{t('No run falls on the days of your foot pod.')}</p>
       ) : (<>
@@ -70,12 +79,26 @@ export function FootpodCard({ initial, busy, podId }: { initial: FootpodState; b
               <dl className="footpod-bases">
                 <div><dt>{t('By the GPS')}</dt><dd>{number(w.gps)}</dd></div>
                 <div><dt>{t('By the model')}</dt><dd>{number(w.model)}</dd></div>
-                {w.manual > 0 && <div><dt>{t('By your calibration')}</dt><dd>{number(w.manual)}</dd></div>}
                 {w.gpsSpeed > 0 && <div title={t('Runs whose watch took the speed from the GPS: nothing to correct')}><dt>{t('Speed from GPS')}</dt><dd>{number(w.gpsSpeed)}</dd></div>}
               </dl>
             </div>
           ))}
         </div>
+        {byShoes.length > 0 && (
+          <div className="table-scroll footpod-shoes" tabIndex={0} role="region" aria-label={t('Foot pod by shoes')}>
+          <table className="data">
+            <thead><tr><th>{t('Shoes')}</th><th className="num">{t('Runs')}</th><th className="num" title={t('The median of the last 10 runs since the last change of the pod’s level: + too long')}>{t('Error now')}</th><th className="num" title={t('How much to change the factor set in the watch for these shoes for the distance to be the GPS’s (a higher factor, a longer distance)')}>{t('Factor in the watch')}</th></tr></thead>
+            <tbody>{byShoes.map((s) => (
+              <tr key={`${s.device}|${s.shoesId}`}>
+                <td>{shoeName(s.shoesId)}{watches > 1 && <span className="muted small"> {s.device}</span>}</td>
+                <td className="num">{number(s.runs)}</td>
+                <td className="num strong">{percent(s.error)}</td>
+                <td className="num">{changeText(s.change)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          </div>
+        )}
         {pending > 0 && !busy && <p className="banner warn">{tn(pending, 'Not applied yet to {n} run.', 'Not applied yet to {n} runs.')}</p>}
         <details className="footpod-runs">
           <summary>{t('Each run ({n})', { n: number(runs.length) })}</summary>

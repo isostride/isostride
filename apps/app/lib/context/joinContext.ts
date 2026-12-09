@@ -3,7 +3,7 @@ import { type RunFile, type RunIndexRow, type RunsIndex, ALGORITHM_VERSION, type
 import { LOAD_SUMMARY_VERSION, formSeries, runLoads, summariesCurrent, summarizeLoad, type LoadSummary, type RunLoad } from '@/lib/load';
 import { MEASURED_KINDS, readSettings, valuesAtOf, valuesOn, type SettingsFile } from '@/lib/settings';
 import { computeDayStates, type DayState } from './dayState';
-import { dayOf, footPodOf, gearOn, readGear, type Gear, readRunTags, type RunTagsFile } from '@/lib/gear';
+import { dayOf, footPodOf, gearOn, readGear, shoesOf, type Gear, readRunTags, type RunTagsFile } from '@/lib/gear';
 
 
 export function contextFor(row: RunIndexRow, gear: Gear[], tags: RunTagsFile, days: Record<string, DayState>, loads: Record<string, RunLoad> = {}, log?: SettingsFile): RunContext {
@@ -11,15 +11,14 @@ export function contextFor(row: RunIndexRow, gear: Gear[], tags: RunTagsFile, da
   // The Log's values of the day, as the shoes of the day: a rule chooses its runs by them (lib/blocks/rule).
   const measured = log ? measuredOn(log, day) : {};
   const tag = tags.tags[row.id] ?? {};
-  const override = tag.shoesOverride ? gear.find((g) => g.id === tag.shoesOverride && g.type === 'shoes') ?? null : null;
-  const shoes = override ?? gearOn(gear, 'shoes', day);
+  const { shoes, overridden } = shoesOf(gear, tag.shoesOverride, day);
   const sensor = gearOn(gear, 'hrSensor', day);
   const { pod } = footPodOf(gear, tag.footPodOverride, day);
   const ds = days[day];
   return {
     shoesId: shoes?.id ?? null,
     shoes: shoes?.name ?? null,
-    shoesOverridden: override !== null,
+    shoesOverridden: overridden,
     hrSensorId: sensor?.id ?? null,
     heartRateSource: sensor ? sensor.name : `wrist (${row.device})`,
     ...(pod ? { footPodId: pod.id, footPod: pod.name } : {}),

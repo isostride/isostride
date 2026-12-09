@@ -12,11 +12,12 @@ export interface Gear {
   from: string;
   /** last day of use, YYYY-MM-DD; null while still in use */
   to: string | null;
-  /**
-   * A foot pod's calibration factor set by the runner, % (as Stryd's: the true speed is the pod's × factor / 100); left
-   * out, the pod's error is taken from the GPS of its runs (need "Foot pod accuracy": "Liczona + ręczna").
-   */
-  calibration?: number;
+}
+
+/** The shoes of a run: those set on the run, otherwise those in use on its day; with whether set on the run. */
+export function shoesOf(gear: Gear[], override: string | undefined, day: string): { shoes: Gear | null; overridden: boolean } {
+  const set = override ? gear.find((g) => g.id === override && g.type === 'shoes') ?? null : null;
+  return set ? { shoes: set, overridden: true } : { shoes: gearOn(gear, 'shoes', day), overridden: false };
 }
 
 /** A run's foot pod as the runner set it, instead of the one of the date: a foot pod's id, or none (the watch's own speed). */

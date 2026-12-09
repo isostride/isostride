@@ -17,7 +17,7 @@ test.describe('Foot pod accuracy', () => {
     const gears = page.getByRole('region', { name: 'Gears' });
     // No foot pod in the gear yet: the runs holding a Stryd's metrics offer it, with their dates ("doloz styda do listy sprzetu").
     await gears.getByRole('button', { name: 'Add Stryd to gear' }).click();
-    await expect(gears.locator('.gear-row').filter({ hasText: 'Stryd' })).toContainText(/measured \d+(\.\d)?/, { timeout: 90_000 });
+    await expect(gears.locator('.gear-row').filter({ hasText: 'Stryd' })).toContainText(/no shoes: \+\d+(\.\d)? %/, { timeout: 90_000 });
     expect(JSON.parse(await readText(page, '.isostride/user/gear.json')).gear).toEqual([expect.objectContaining({ name: 'Stryd', type: 'footPod' })]);
     // The Stryd opened by its pencil ("gdy klikne na stryd pojawia sie" its accuracy), in its one window with its fields
     // ("mam teraz 2 tryby edycji ... bezsensu", "zostaw tylko przycisk edytuj po prawej"): its runs and its error by the GPS.
@@ -29,6 +29,9 @@ test.describe('Foot pod accuracy', () => {
     await expect(watch).toHaveCount(1);
     await expect(watch).toContainText('COROS PACE 4');
     await expect(watch.locator('.footpod-error')).toHaveText(/^\+\d+(\.\d)? %$/);
+    // Each pair of shoes apart ("rozgraniczaj tylko buty i sam licz z gps blad"): here none, its error and how to change the factor.
+    await expect(card.locator('.footpod-shoes tbody tr')).toHaveCount(1);
+    await expect(card.locator('.footpod-shoes tbody tr')).toContainText(/no shoes.*\+\d+(\.\d)? %.*lower by \d+(\.\d)? %/);
     await card.getByText('Each run (3)').click();
     await expect(card.locator('.footpod-runs tbody tr')).toHaveCount(3);
     await expect(card.locator('.footpod-runs tbody tr').first()).toContainText('the GPS');

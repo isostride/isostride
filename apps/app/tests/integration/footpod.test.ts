@@ -70,14 +70,6 @@ describe('Foot pod accuracy', () => {
     await recomputeEverything(folder);
     expect((await runFile(podId)).distance).toBeCloseTo(pod.distance, 6);
 
-    // The runner's calibration factor on the pod: taken instead of the GPS's, the same at every speed.
-    await writeGear(folder, [{ ...stryd, calibration: 95 }]);
-    await refreshContext(folder);
-    const manual = await runFile(podId);
-    expect(manual.podCorrection).toMatchObject({ basis: 'manual', podId: 'stryd' });
-    expect(manual.distance / rawPod.distance).toBeCloseTo(0.95, 3);
-    expect((await judged(podId))!.measured!).toBeCloseTo(pod.podCorrection!.error, 3);
-
     // The run set to the watch's own speed (requirement "Speed source of a run"): as recorded.
     await saveRunTag(folder, podId, { footPodOverride: NO_FOOT_POD });
     await refreshContext(folder);
@@ -85,7 +77,7 @@ describe('Foot pod accuracy', () => {
     expect((await index()).find((r) => r.id === podId)!.footPodId).toBeUndefined();
     await saveRunTag(folder, podId, {});
     await refreshContext(folder);
-    expect((await runFile(podId)).podCorrection?.basis).toBe('manual');
+    expect((await runFile(podId)).podCorrection?.basis).toBe('gps');
 
     // Switched off: as recorded again, with no rebuild.
     await writeSettings(folder, { schemaVersion: 1, podCorrection: false });
