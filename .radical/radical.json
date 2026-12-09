@@ -1101,7 +1101,8 @@
       "tests/unit/demo.test.ts › Demo runner › Demo plan is the same whenever it is made",
       "tests/unit/demo.test.ts › Demo runner › Demo runner has a critical pace of about 3:15",
       "tests/unit/demo.test.ts › Demo runner › Demo run reads back from its FIT file as generated",
-      "tests/unit/demo.test.ts › Demo runner › Demo race is run to the critical speed model"
+      "tests/unit/demo.test.ts › Demo runner › Demo race is run to the critical speed model",
+      "apps/app/tests/unit/demo.test.ts › Demo runner › Demo folder holds what the runner would have entered"
     ] },
     { "element": "7aca2a4b-01ac-4019-9b24-bf94ec3df2e8", "name": "Demo from the Welcome screen", "tests": [
       "e2e/demo.spec.ts › Demo › Demo offered on the Welcome screen"

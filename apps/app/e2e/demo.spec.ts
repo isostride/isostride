@@ -30,6 +30,16 @@ test.describe('Demo', () => {
     // The runner the demo shows: a critical pace of about 3:15 /km, as the app fits it to the bests.
     await page.goto('/performance?tab=capacity&view=critical');
     await expect(page.locator('.perf-widget').first()).toContainText(/3:1[0-9] \/km/, { timeout: 60_000 });
+    // The planner shown too (the runner's "w demo nie widze planu oraz treningow"): the autumn's plan run, the base ahead, the
+    // library of the workouts of both.
+    const facts = page.locator('.sidebar nav');
+    await expect(facts.locator('a[href="/workouts"]')).toContainText(/\d\d workouts in the library/);
+    await expect(facts.locator('a[href="/plan"]')).toContainText(/% of the plan done|^Plan\s*Next /);
+    await page.goto('/plan');
+    await expect(page.getByText('Autumn on the road').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('Base after the break').first()).toBeVisible();
+    await page.goto('/workouts');
+    await expect(page.getByRole('region', { name: 'Library' })).toContainText('5 × 1 km');
     // Opened again, the demo is there at once: nothing is made a second time.
     await page.goto('/');
     await expect(bar).toBeVisible({ timeout: 20_000 });

@@ -92,17 +92,11 @@ test('site shots', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'detached' });
 
-  // The Workouts screen: the four workouts to start from, added in the language of the shot so that their names are in it, the
-  // intervals open in the editor.
+  // The Workouts screen: the demo runner's library, its 1 km repetitions open in the editor (opened again after the shot's reload
+  // in its language, which forgets the workout open).
   await page.goto('/workouts');
-  if (LANG !== 'en') await language(page, LANG);
-  await page.getByRole('button', { name: LANG === 'pl' ? 'Dodaj spokojny bieg, tempo, interwały i długi bieg' : 'Add an easy run, a tempo run, intervals and a long run' }).click();
-  const intervals = LANG === 'pl' ? 'Interwały 6 × 1 km' : 'Intervals 6 × 1 km';
-  await page.getByRole('region', { name: LANG === 'pl' ? 'Biblioteka' : 'Library' }).getByRole('button', { name: new RegExp(`^${intervals}`) }).click();
-  if (LANG !== 'en') await language(page, 'en');
-  // The intervals opened again after the shot's reload in its language, which forgets the workout open.
   const editorUp = async () => {
-    await page.getByRole('region', { name: /^(Library|Biblioteka)$/ }).getByRole('button', { name: /^(Intervals|Interwały) 6 × 1 km/ }).click();
+    await page.getByRole('region', { name: /^(Library|Biblioteka)$/ }).getByRole('button', { name: /^5 × 1 km/ }).click();
     await page.getByRole('img', { name: /^(The steps by their effort|Kroki według wysiłku)/ }).waitFor({ timeout: 60_000 });
     await page.waitForTimeout(800);
   };

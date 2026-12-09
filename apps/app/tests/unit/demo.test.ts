@@ -3,6 +3,7 @@ import { asRule, type BlockDefinition } from '@/lib/blocks';
 import { parseItems } from '@/lib/compare';
 import { DEMO_VERSION, PEAK_PACE, RACES, STORY_WEEKS, allOutSpeed, allOutTime, criticalSpeedOn, dPrime, dayNumber, demoDictionary, demoGear, demoPlan, demoTags, demoUserFiles, firstDay, generateRun, isoDay, mondayOf, planDay, storyWeek } from '@/lib/demo';
 import { gearOn, type Gear } from '@/lib/gear';
+import { expand, parsePlanFile } from '@/lib/plan';
 import { parseFit, runFromMessages } from '@/lib/ingest';
 
 /** The demo opened on a Thursday evening. */
@@ -152,8 +153,27 @@ describe('Demo runner', () => {
       expect(q.get('views')).toBeTruthy();
       expect(q.get('views')!.split(',')).toContain(q.get('v') ?? 'time');
     }
+    // The planner: read by the app as written; two plans of eight weeks on the calendar, the autumn's before today, the base from
+    // next Monday; each workout planned before today run that day, lapped at each of its steps when it is a session on the track.
+    const planner = files['plan.json'];
+    const planned = parsePlanFile(planner);
+    expect(planned).toEqual(planner);
+    expect(planned.plans.map((p) => p.weeks)).toEqual([8, 8]);
+    expect(planned.applied.map((a) => a.start)).toEqual([isoDay(mondayOf(STORY_WEEKS - 8, ANCHOR)), isoDay(mondayOf(STORY_WEEKS, ANCHOR))]);
+    expect(planned.library.length).toBeGreaterThan(8);
+    expect(planned.library.map((w) => w.name)).toContain('5 × 1 km');
+    const byDay = new Map(plan.map((r) => [isoDay(r.day), r]));
+    const before = planned.schedule.filter((p) => p.day < isoDay(ANCHOR));
+    expect(before.length).toBeGreaterThan(35);
+    for (const p of before) {
+      const run = byDay.get(p.day);
+      expect(run, p.day).toBeDefined();
+      if (run!.kind === 'intervals' && !run!.autoLap) expect(expand(p.workout).length, p.workout.name).toBe(run!.parts.length);
+    }
+    expect(planned.schedule.some((p) => p.day > isoDay(ANCHOR + 7))).toBe(true);
     // In Polish: the same files, the runner's own words in Polish.
     expect(demoDictionary('pl').workoutTypes).toContain('interwały');
     expect(demoGear(ANCHOR, 'pl').map((g) => g.id)).toEqual(gear.map((g) => g.id));
+    expect((demoUserFiles(ANCHOR, 'pl', NOW)['plan.json'] as { plans: { name: string }[] }).plans[0].name).toBe('Jesień na ulicy');
   });
 });

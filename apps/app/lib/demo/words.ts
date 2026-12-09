@@ -25,6 +25,15 @@ export interface Words {
   notes: Record<number, string>;
   gear: { daily(n: number): string; tempo(n: number): string; race: string; strap: string };
   blocks: { tenMinutes: string; kilometres: string; easy: string; long: string };
+  /** the planner's (user/plan.json): the names of runs without a title, what each kind of workout is, the two plans of weeks */
+  planner: {
+    easy(km: number): string;
+    strides(km: number): string;
+    long(km: number): string;
+    about: Record<'easy' | 'long' | 'tempo' | 'intervals' | 'hills' | 'race' | 'test', string>;
+    autumn: { name: string; overview: string };
+    base: { name: string; overview: string };
+  };
   /** the notes of the measurements of the runner's values (lib/settings/measurements) */
   measured: { restMorning: string; maxTest: string; lab: string };
   /** the saved analyses: each a name and what it is for (its description) */
@@ -65,6 +74,23 @@ export const WORDS: Record<DemoLang, Words> = {
       long: { name: 'Long runs: pace and heart rate', about: 'Where the long runs spent their time, pace against heart rate: the darker a cell, the more efforts in it.' },
     },
     measured: { restMorning: 'Mean of a week of mornings, lying down', maxTest: 'Hill test: 3 × 3 min, the last all out', lab: 'Lab test on a treadmill' },
+
+    planner: {
+      easy: (km) => `Easy ${km} km`,
+      strides: (km) => `Easy ${km} km with strides`,
+      long: (km) => `Long run ${km} km`,
+      about: {
+        easy: 'Conversational: heart rate zone 2.',
+        long: 'Long and steady, heart rate zone 2; the fast part, when there is one, at the end.',
+        tempo: 'Comfortably hard, on the river path or the perimeter; warm-up and cool-down easy.',
+        intervals: 'On the track, the lap button at each rep and each jog.',
+        hills: 'Up the hill hard, jog down; two loops of the park before and after.',
+        race: 'Warm-up, strides, then the race; a jog to cool down.',
+        test: '3 minutes and 12 minutes all out, a long jog between: the critical speed measured.',
+      },
+      autumn: { name: 'Autumn on the road', overview: 'Eight weeks of road races: a 10 km, a 5 km, a half marathon and a last 5 km, the sessions kept between them.' },
+      base: { name: 'Base after the break', overview: 'Two easy weeks after the season, then a base of hills, fartlek and steady runs, the long run growing.' },
+    },
   },
   pl: {
     types: { easy: 'spokojny', long: 'długi', tempo: 'tempo', intervals: 'interwały', hills: 'podbiegi', race: 'zawody', test: 'test' },
@@ -99,5 +125,22 @@ export const WORDS: Record<DemoLang, Words> = {
       long: { name: 'Długie biegi: tempo i tętno', about: 'Gdzie długie biegi spędzały czas, tempo względem tętna: im ciemniejsza komórka, tym więcej w niej wysiłków.' },
     },
     measured: { restMorning: 'Średnia z tygodnia poranków, na leżąco', maxTest: 'Test pod górę: 3 × 3 min, ostatni na maksa', lab: 'Test w laboratorium na bieżni' },
+
+    planner: {
+      easy: (km) => `Spokojnie ${km} km`,
+      strides: (km) => `Spokojnie ${km} km z przebieżkami`,
+      long: (km) => `Długie wybieganie ${km} km`,
+      about: {
+        easy: 'W tempie rozmowy: strefa tętna 2.',
+        long: 'Długo i równo, strefa tętna 2; szybsza część, jeśli jest, na końcu.',
+        tempo: 'Mocno, ale pod kontrolą, nad rzeką albo na pętli; rozgrzewka i schłodzenie spokojnie.',
+        intervals: 'Na stadionie, okrążenie zegarka na każdym powtórzeniu i każdej przerwie.',
+        hills: 'Mocno pod górę, truchtem w dół; przed i po dwie pętle parku.',
+        race: 'Rozgrzewka, przebieżki, potem start; na koniec trucht.',
+        test: '3 minuty i 12 minut na maksa, między nimi długi trucht: pomiar prędkości krytycznej.',
+      },
+      autumn: { name: 'Jesień na ulicy', overview: 'Osiem tygodni startów ulicznych: 10 km, 5 km, półmaraton i ostatnie 5 km, między nimi zwykłe akcenty.' },
+      base: { name: 'Baza po przerwie', overview: 'Dwa spokojne tygodnie po sezonie, potem baza: podbiegi, zabawa biegowa i biegi ciągłe, coraz dłuższe wybieganie.' },
+    },
   },
 };

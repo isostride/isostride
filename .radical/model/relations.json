@@ -4270,6 +4270,12 @@
     "targetId": "cdc3cba3-c6e0-4935-ae73-d3ddd6fdd564"
   },
   {
+    "id": "68d6eaf8-6362-4a50-98f6-280e9e48fa0b",
+    "relationType": "verifies",
+    "sourceId": "08269d76-49c8-4db3-baf3-5931b2cc7557",
+    "targetId": "ea8f3a34-05a0-4684-87ba-dd2f372f6815"
+  },
+  {
     "id": "68ec85dd-6ef7-4ad1-a339-e0168e41ed35",
     "quote": "znajdz luki i sugestie poprawy\na tez rzeczy poza pr?\nPoza PR zostały trzy nowe funkcje: niepewność CS, D′ i prognoz\nkolejna runda review modelu performance w isostride .... co jest zle co bys jeszcze zmienil\nzrob wszystkie",
     "relationType": "derives",
@@ -4429,6 +4435,12 @@
     "relationType": "illustrates",
     "sourceId": "8b8003c2-e262-4787-95d6-4576f080cdf3",
     "targetId": "09bf8331-d3de-41d6-bf2f-709f1b770e1f"
+  },
+  {
+    "id": "6db10d0b-0590-444c-b283-444f243129c4",
+    "relationType": "satisfies",
+    "sourceId": "1ed2f843-cc40-4a84-ba19-256544fbc4a6",
+    "targetId": "ea8f3a34-05a0-4684-87ba-dd2f372f6815"
   },
   {
     "cardinality": "many",
@@ -5985,6 +5997,12 @@
     "relationType": "satisfies",
     "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
     "targetId": "f470607c-b50b-4c9e-b53c-bec4c1ef464f"
+  },
+  {
+    "id": "930243fe-f00c-42a6-8c43-47785ab90bee",
+    "relationType": "verifies",
+    "sourceId": "bd820799-735e-4043-95fa-355ce88fbbe4",
+    "targetId": "ea8f3a34-05a0-4684-87ba-dd2f372f6815"
   },
   {
     "description": "definitions in user/, instances in derived/",
@@ -9253,6 +9271,13 @@
     "relationType": "implements",
     "sourceId": "d7d1886c-0eda-4086-931c-fe3a0b2be1d9",
     "targetId": "839d8289-93cd-4d39-9e0b-4c96b2d659f9"
+  },
+  {
+    "id": "e5ed57d0-8d1f-481f-bd42-1b5f1c77fa96",
+    "quote": "w demo nie widze planu oraz treningow ... tak wiec demo nie pokazuje w pelni mozliwosc i",
+    "relationType": "derives",
+    "sourceId": "ea8f3a34-05a0-4684-87ba-dd2f372f6815",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "e621d036-6194-4781-8d13-27d9937168f8",
