@@ -11,8 +11,11 @@ import { useEffect, useSyncExternalStore, type ComponentProps, type ComponentTyp
  * the script is fetched when the part is first drawn and the part is drawn as soon as it came, by a
  * change of state: no wait but the script's own.
  */
-/** Any component, its props kept by ComponentProps. */
-export function eager<C extends JSXElementConstructor<any>>(load: () => Promise<C>, fallback?: () => ReactNode): ComponentType<ComponentProps<C>> {
+/**
+ * Any component, its props kept by ComponentProps; `preload` fetches its script before it is first drawn, for a part that must
+ * be there with the screen, so that its coming does not move what is around it (the Run screen's buttons of a workout).
+ */
+export function eager<C extends JSXElementConstructor<any>>(load: () => Promise<C>, fallback?: () => ReactNode): ComponentType<ComponentProps<C>> & { preload: () => Promise<void> } {
   type P = ComponentProps<C>;
   let loaded: ComponentType<P> | null = null;
   let loading: Promise<void> | null = null;
@@ -22,6 +25,7 @@ export function eager<C extends JSXElementConstructor<any>>(load: () => Promise<
       loaded = c as ComponentType<P>;
       for (const l of listeners) l();
     });
+    return loading;
   };
   const subscribe = (l: () => void) => {
     listeners.add(l);
@@ -29,8 +33,8 @@ export function eager<C extends JSXElementConstructor<any>>(load: () => Promise<
   };
   function Eager(props: P) {
     const Loaded = useSyncExternalStore(subscribe, () => loaded, () => null);
-    useEffect(start, []);
+    useEffect(() => { void start(); }, []);
     return Loaded ? <Loaded {...props} /> : <>{fallback?.() ?? null}</>;
   }
-  return Eager;
+  return Object.assign(Eager, { preload: start });
 }

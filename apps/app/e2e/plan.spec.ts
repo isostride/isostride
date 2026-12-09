@@ -12,13 +12,20 @@ test.describe('Training planner', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openWithFolder(page, await fitFiles(6, '2026-11-02'));
     await importAll(page);
-    // The Plan screen: the load and form, then the plans; its library of workouts in Settings › Workouts.
+    // The Plan screen: the load and form, then the plans; its library of workouts the Workouts screen.
     await nav(page, 'Plan');
     await page.getByRole('heading', { name: 'Plan', exact: true }).waitFor();
     await expect(page.getByRole('region', { name: 'Load, run and planned' })).toBeVisible();
     await expect(page.getByRole('tablist')).toHaveCount(0);
-    await page.getByRole('link', { name: 'Workout library' }).click();
-    await expect(page.getByRole('tab', { name: 'Workouts' })).toHaveAttribute('aria-selected', 'true');
+    // The library a screen of the side menu, between Plan and Segments (the runner's "treningi wynies na menu boczne ... w
+    // kolejnosci plan -> treningi -> segmemntyu"); an old link to Settings' tab goes there.
+    const screens = page.getByRole('navigation', { name: 'Screens' }).getByRole('link');
+    const hrefs = await screens.evaluateAll((ls) => ls.map((l) => l.getAttribute('href')));
+    expect(hrefs.indexOf('/workouts')).toBe(hrefs.indexOf('/plan') + 1);
+    expect(hrefs.indexOf('/segments')).toBe(hrefs.indexOf('/workouts') + 1);
+    await page.goto('/settings?tab=workouts');
+    await page.waitForURL(/\/workouts$/);
+    await page.getByRole('heading', { name: 'Workouts', exact: true }).waitFor();
 
     // An empty library starts from four common workouts.
     // A new workout not saved is let go by Discard, leaving nothing in the library.
@@ -33,6 +40,8 @@ test.describe('Training planner', () => {
     await page.getByRole('button', { name: 'Add an easy run, a tempo run, intervals and a long run' }).click();
     const library = page.getByRole('region', { name: 'Library' });
     for (const name of ['Easy run', 'Tempo run', 'Intervals 6 × 1 km', 'Long run']) await expect(library).toContainText(name);
+    // The side menu's fact follows the library at once, not at the next screen.
+    await expect(page.locator('.sidebar nav a[href="/workouts"]')).toContainText('4 workouts in the library');
 
     // A workout built: its name, a repeat of 4 × (1 km + 2:00 recovery) after the warm-up of a new workout.
     await page.getByRole('button', { name: 'New workout' }).click();

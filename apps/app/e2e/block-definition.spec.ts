@@ -175,10 +175,10 @@ test.describe('Every block on one screen', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(first.getByText('COROS test')).toBeVisible();
 
-    // Blocks, after the Log and the Plan in the menu: the runner's blocks, and the one editor of a new one.
+    // Blocks, after the Log, the Plan and the Workouts in the menu: the runner's blocks, and the one editor of a new one.
     const items = page.locator('.sidebar nav a');
     await expect(items.nth(1)).toContainText('Log');
-    await expect(items.nth(3)).toContainText('Segments');
+    await expect(items.nth(4)).toContainText('Segments');
     await nav(page, 'Segments');
     await expect(page.getByRole('heading', { name: 'Segments', level: 1 })).toBeVisible();
     await page.getByRole('button', { name: 'New segment' }).click();

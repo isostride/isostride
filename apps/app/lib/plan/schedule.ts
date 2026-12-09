@@ -1,4 +1,4 @@
-import { estimate, type Anchors, type WorkoutEstimate } from './estimate';
+import { estimate, expand, type Anchors, type WorkoutEstimate } from './estimate';
 import { isStructured, type Applied, type PlanFile, type Planned, type TrainingPlan, type Workout } from './types';
 
 /**
@@ -128,12 +128,14 @@ export function nextRace(file: PlanFile, today: string): string | null {
   return file.applied.map((a) => a.race).filter((r): r is string => !!r && r >= today).sort()[0] ?? null;
 }
 
-/** A run as the planner reads it: its id, its day, m and s. */
-export interface DoneRun { id: string; day: string; distance: number; duration: number }
+/** A run as the planner reads it: its id, its day, m and s, and how many laps it has when known. */
+export interface DoneRun { id: string; day: string; distance: number; duration: number; laps?: number }
 
 /**
- * The run each planned workout of the given ones was done with: of the runs of its day the one nearest in
- * distance, each run once (the longest planned taking the longest run); a sport without steps takes none.
+ * The run each planned workout of the given ones was done with: of the runs of its day one lapped once a step of it
+ * first (a watch laps a run at each step of the workout it follows; the runner's "tak zrob 1,2,3,4", the fourth
+ * of the proposal), then the one nearest in distance, each run once (the longest planned taking the longest run); a sport
+ * without steps takes none.
  */
 export function matchRuns(planned: Planned[], runs: DoneRun[], anchors: Anchors): Map<string, DoneRun | null> {
   const out = new Map<string, DoneRun | null>();
@@ -145,7 +147,9 @@ export function matchRuns(planned: Planned[], runs: DoneRun[], anchors: Anchors)
     const est = new Map(ps.map((p) => [p.id, estimate(p.workout, anchors)]));
     for (const p of [...ps].sort((a, b) => est.get(b.id)!.metres - est.get(a.id)!.metres)) {
       const want = est.get(p.id)!.metres;
-      const r = left.filter((x) => !used.has(x.id)).sort((a, b) => Math.abs(a.distance - want) - Math.abs(b.distance - want))[0] ?? null;
+      const steps = expand(p.workout).length;
+      const lapped = (x: DoneRun) => (steps > 1 && x.laps === steps ? 0 : 1);
+      const r = left.filter((x) => !used.has(x.id)).sort((a, b) => lapped(a) - lapped(b) || Math.abs(a.distance - want) - Math.abs(b.distance - want))[0] ?? null;
       out.set(p.id, r);
       if (r) used.add(r.id);
     }

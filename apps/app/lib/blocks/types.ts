@@ -47,7 +47,14 @@ export type RuleShape =
    */
   | { type: 'span'; kind: 'time' | 'distance'; /** s or m from the run's start */ from: number; /** s or m; null: to the run's end */ to: number | null }
   | { type: 'main' }
-  | { type: 'pattern'; laps: PatternLap[]; tolerance: number; /** the runs of the same laps (identical, as when left out) or of the same reps in any layout (similar) */ match?: LayoutMatch }
+  | {
+    type: 'pattern'; laps: PatternLap[]; tolerance: number; /** the runs of the same laps (identical, as when left out) or of the same reps in any layout (similar) */ match?: LayoutMatch;
+    /**
+     * the name of the workout of the library the layout is its steps of (lib/plan workoutLayout; the runner's "czy trening to nie
+     * jest rodzaj segmentu? .. zastanawiam sie nad ujednoliceniem", "tak zrob 1,2,3,4"): named by it
+     */
+    workout?: string;
+  }
   | { type: 'route'; track: RefPoint[]; length: number; heading: number }
   | { type: 'profile'; key: ProfileKey; minScore: number };
 

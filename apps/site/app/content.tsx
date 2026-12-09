@@ -97,7 +97,7 @@ export const CONTENT: Record<Lang, Content> = {
         'Most running apps are training logs. They record what you did: the calendar, the weekly totals, the plan. Their tools for analysing and comparing the data are limited.',
         'The tools that go deeper are mostly closed services: you upload your runs, you cannot see how a figure is computed, and you cannot add a model of your own. Open tools of this kind for running are hard to find.',
         'IsoStride starts from the other end. You can look at any metric in the file, follow the same segment across months, compare one group of efforts with another, and run the performance models on your own history, with the code open and the data on your disk.',
-        'The log is there too, because the analysis needs it. Your runs sit in a calendar, and next to them what you measure of yourself: resting heart rate, thresholds, a VO2max from the lab. A value counts from the day you measured it, so an old run is still analysed with what was true back then. There is no training plan, no feed, no sharing. Runs come in as FIT files, exported by hand or fetched from your COROS account.',
+        'The log is there too, because the analysis needs it. Your runs sit in a calendar, and next to them what you measure of yourself: resting heart rate, thresholds, a VO2max from the lab. A value counts from the day you measured it, so an old run is still analysed with what was true back then. There is a planner too, for workouts and plans of weeks, kept in step with COROS; there is no feed and no sharing. Runs come in as FIT files, exported by hand or fetched from your COROS account.',
       ],
     },
     local: {
@@ -108,7 +108,7 @@ export const CONTENT: Record<Lang, Content> = {
         ['What is sent to a server?', 'Nothing. There is no server and no account. The app is a static web page; your files are read by your browser and never uploaded. The network is used only for the map background, off until you switch it on, and for COROS if you connect it: then your browser talks to COROS directly and downloads your runs from it.'],
         ['Can I check that?', 'Yes. The code is on GitHub, with its tests. You can read it, build it and run it yourself.'],
         ['Which watches?', 'Any watch that exports FIT files. It is tested on files from COROS and Garmin; files from Suunto, Wahoo or Polar should read too, and if one does not, an issue with the file helps.'],
-        ['Can it fetch my runs from COROS?', 'Yes. On the Data screen, under Integrations, connect your COROS account: you sign in on COROS’s own page, and IsoStride downloads the FIT files of your runs into your folder, the last 30 days first, then what is new each time you fetch. The sign-in stays in your browser, and the files go straight from COROS to your disk. COROS allows 50 files a day, so a long history comes in over a few days.'],
+        ['Can it fetch my runs from COROS?', 'Yes. On the Data screen, under Integrations, connect your COROS account: you sign in on COROS’s own page, and IsoStride downloads the FIT files of your runs into your folder, the last 30 days first, then what is new each time you fetch. The sign-in stays in your browser, and the files go straight from COROS to your disk. COROS allows 50 files a day, so a long history comes in over a few days. Your COROS calendar, workouts and plans can be imported into the planner too, and what you plan here sent back to COROS and your watch.'],
       ],
     },
     diagram: {
@@ -122,7 +122,7 @@ export const CONTENT: Record<Lang, Content> = {
       rows: [
         ['A single run', 'Up to four metrics on one chart, with your zones, the laps and the map. Select a part of the run by time or by values, say heart rate between 150 and 160 bpm, and get its statistics; or see how a metric is spread over the run, and one metric against another.'],
         ['Laps one by one', 'Each metric lap by lap, a bar a lap: the reps told from the rests between them and a trend over the reps. A lap’s mean, or its end, the last 30 seconds, where the heart rate of a rep says the most; and how far the heart rate fell in the first minute of each rest.'],
-        ['Segments', 'A route you run often, the laps of a workout, or a rule you write, such as the fastest 5 minutes with the heart rate above 160. The app finds every occurrence in your runs.'],
+        ['Segments', 'A route you run often, the laps of a workout, or a rule you write, such as the fastest 5 minutes with the heart rate above 160. The app finds every occurrence in your runs, and a workout of your library finds the runs done as it, rep by rep.'],
         ['Change over time', 'A metric on one segment across months, each effort, run, week or month a point, with a fitted trend and the variation about it; point at the trend for its change a month.'],
         ['Series', 'The same segment split into series by shoes, heart rate sensor, watch or your own tags, shown over time, as a distribution (a histogram, or a heatmap of two metrics) or as one metric against another.'],
         ['Export', 'Every segment with its metrics and context as CSV.'],
@@ -155,10 +155,12 @@ export const CONTENT: Record<Lang, Content> = {
         ['Measurements', 'Resting and maximum heart rate, lactate and aerobic threshold heart rates, threshold pace, critical power, VO2max from a lab or a field test, body weight. Each on the day you measured it, with a note on how.'],
         ['Zones that move with you', 'Heart rate, pace and power zones are measurements too: fixed boundaries, or a percentage of your maximum heart rate, heart rate reserve, LTHR, threshold pace or critical power, so they shift when those do. Zones that do not depend on fitness, such as cadence or ground contact time, you set once.'],
         ['History stays intact', 'An old run is computed with the values from its own day: its load, its zones, its VO2max. Measuring today does not rewrite last year.'],
+        ['Planner', 'Workouts built step by step as on COROS Training Hub, put on days of the calendar, and plans of weeks applied to it, with the load and form ahead. A run done as a planned workout names each lap by its step and says whether it held the intensity asked.'],
       ],
       shots: [
         ['log', 'The Log of IsoStride: a calendar of weeks, a run a tile, and between the runs the measurements on their days: a resting heart rate, a lab test with VO2max and the threshold heart rates.', 'The Log: runs and measurements in one calendar.'],
         ['measure', 'A day of the Log opened: the lab test measured that day, the tiles of what can be measured, each with the value held that day, and the form of a new VO2max.', 'A day in the Log: what was measured, and a new measurement.'],
+        ['workouts', 'The Workouts screen: the library at the left, intervals of 6 × 1 km open in the editor at the right with their steps, a bar of each step by its effort, and the time, distance and load they come to.', 'Workouts: built step by step, with what they come to.'],
       ],
     },
     open: {
@@ -218,7 +220,7 @@ export const CONTENT: Record<Lang, Content> = {
         'Większość aplikacji biegowych to dzienniki treningowe. Zapisują, co zrobiłeś: kalendarz, kilometry w tygodniu, plan. Z samymi danymi niewiele jednak pozwalają zrobić.',
         'Narzędzia do głębszej analizy to zwykle zamknięte serwisy. Wysyłasz do nich swoje biegi, nie wiesz, jak liczone są wyniki, i nie dodasz własnego modelu. Otwartych narzędzi tego typu dla biegaczy właściwie nie ma.',
         'IsoStride zaczyna od drugiej strony. Obejrzysz w nim każdą metrykę zapisaną w pliku, prześledzisz ten sam odcinek na przestrzeni miesięcy, porównasz jedną grupę wysiłków z inną i policzysz modele wydolności na własnej historii. Kod jest otwarty, a dane zostają na Twoim dysku.',
-        'Dziennik też jest, bo analiza go potrzebuje. Biegi masz w kalendarzu, a obok nich to, co mierzysz u siebie: tętno spoczynkowe, progi, VO2max z laboratorium. Wartość liczy się od dnia pomiaru, więc stary bieg nadal jest analizowany tym, co było prawdą wtedy. Nie ma planu treningowego, feedu ani udostępniania. Biegi trafiają tu jako pliki FIT: wyeksportowane ręcznie albo pobrane z konta COROS.',
+        'Dziennik też jest, bo analiza go potrzebuje. Biegi masz w kalendarzu, a obok nich to, co mierzysz u siebie: tętno spoczynkowe, progi, VO2max z laboratorium. Wartość liczy się od dnia pomiaru, więc stary bieg nadal jest analizowany tym, co było prawdą wtedy. Jest też planer treningów i planów tygodniowych, zgodny z COROS; nie ma feedu ani udostępniania. Biegi trafiają tu jako pliki FIT: wyeksportowane ręcznie albo pobrane z konta COROS.',
       ],
     },
     local: {
@@ -229,7 +231,7 @@ export const CONTENT: Record<Lang, Content> = {
         ['Czy coś trafia na serwer?', 'Nie. Nie ma serwera ani kont. Aplikacja to statyczna strona, a pliki czyta Twoja przeglądarka i nigdzie ich nie wysyła. Internetu potrzebuje tylko podkład mapy, domyślnie wyłączony, i COROS, jeśli go połączysz. Wtedy przeglądarka łączy się bezpośrednio z COROS i pobiera z niego Twoje biegi.'],
         ['Jak mogę to sprawdzić?', 'Cały kod, razem z testami, jest na GitHubie. Możesz go przejrzeć, zbudować i uruchomić u siebie.'],
         ['Jakie zegarki są obsługiwane?', 'Każdy, który eksportuje pliki FIT. Aplikację testujemy na plikach z COROS i Garmina; pliki z Suunto, Wahoo czy Polara też powinny się wczytać. Jeśli któryś nie zadziała, zgłoś to na GitHubie i dołącz plik.'],
-        ['Czy biegi mogą przyjść prosto z COROS?', 'Tak. Na ekranie Dane, w sekcji Integracje, połącz swoje konto COROS. Logujesz się na stronie samego COROS, a IsoStride pobiera pliki FIT Twoich biegów do folderu: najpierw z ostatnich 30 dni, potem przy każdym pobraniu to, co nowe. Logowanie zostaje w przeglądarce, a pliki trafiają z COROS prosto na Twój dysk. COROS daje 50 plików dziennie, więc dłuższa historia spłynie w kilka dni.'],
+        ['Czy biegi mogą przyjść prosto z COROS?', 'Tak. Na ekranie Dane, w sekcji Integracje, połącz swoje konto COROS. Logujesz się na stronie samego COROS, a IsoStride pobiera pliki FIT Twoich biegów do folderu: najpierw z ostatnich 30 dni, potem przy każdym pobraniu to, co nowe. Logowanie zostaje w przeglądarce, a pliki trafiają z COROS prosto na Twój dysk. COROS daje 50 plików dziennie, więc dłuższa historia spłynie w kilka dni. Kalendarz, treningi i plany z COROS możesz też zaimportować do planera, a to, co zaplanujesz tutaj, wysłać z powrotem do COROS i na zegarek.'],
       ],
     },
     diagram: {
@@ -243,7 +245,7 @@ export const CONTENT: Record<Lang, Content> = {
       rows: [
         ['Pojedynczy bieg', 'Do czterech metryk na jednym wykresie, razem z Twoimi strefami, okrążeniami i mapą. Zaznacz fragment biegu w czasie albo po wartościach, na przykład tętno między 150 a 160, i zobacz jego statystyki; albo rozkład metryki w biegu i zależność jednej metryki od drugiej.'],
         ['Okrążenia po kolei', 'Każda metryka okrążenie po okrążeniu, słupek na okrążenie: powtórzenia oddzielone od przerw i trend z powtórzenia na powtórzenie. Średnia okrążenia albo jego koniec, ostatnie 30 sekund, w których tętno mówi o powtórzeniu najwięcej; i o ile tętno spadło w pierwszej minucie każdej przerwy.'],
-        ['Segmenty', 'Trasa, którą często biegasz, okrążenia z treningu albo własna reguła, na przykład najszybsze 5 minut przy tętnie powyżej 160. Aplikacja sama znajdzie wszystkie takie fragmenty w Twoich biegach.'],
+        ['Segmenty', 'Trasa, którą często biegasz, okrążenia z treningu albo własna reguła, na przykład najszybsze 5 minut przy tętnie powyżej 160. Aplikacja sama znajdzie wszystkie takie fragmenty w Twoich biegach, a trening z Twojej biblioteki znajdzie biegi, w których go wykonałeś, odcinek po odcinku.'],
         ['Zmiany w czasie', 'Jedna metryka na jednym segmencie przez wiele miesięcy, punktem każdy wysiłek, bieg, tydzień albo miesiąc: dopasowany trend i rozrzut wokół niego. Najedź na linię trendu, a zobaczysz zmianę na miesiąc.'],
         ['Serie', 'Ten sam segment podzielony na serie według butów, czujnika tętna, zegarka albo Twoich tagów, pokazany w czasie, jako rozkład (histogram albo mapa cieplna dwóch metryk) albo jako zależność jednej metryki od drugiej.'],
         ['Eksport', 'Wszystkie segmenty z metrykami i kontekstem w jednym pliku CSV.'],
@@ -287,10 +289,12 @@ export const CONTENT: Record<Lang, Content> = {
         ['Pomiary', 'Tętno spoczynkowe i maksymalne, tętno progu mleczanowego i tlenowego, tempo progowe, moc krytyczna, VO2max z laboratorium albo testu w terenie, masa ciała. Każdy z datą pomiaru i notatką, jak go zrobiono.'],
         ['Strefy, które zmieniają się razem z Tobą', 'Strefy tętna, tempa i mocy to też pomiary: stałe granice albo procent tętna maksymalnego, rezerwy tętna, LTHR, tempa progowego czy mocy krytycznej, więc przesuwają się razem z nimi. Strefy niezależne od formy, jak kadencja czy czas kontaktu z podłożem, ustawiasz raz.'],
         ['Historia zostaje nietknięta', 'Stary bieg jest liczony wartościami ze swojego dnia: jego obciążeniem, strefami, VO2max. Dzisiejszy pomiar nie przepisuje zeszłego roku.'],
+        ['Planer', 'Treningi budowane krok po kroku jak w COROS Training Hub, wstawiane na dni kalendarza, i plany tygodniowe nakładane na kalendarz, z obciążeniem i formą na przyszłość. Bieg wykonany jako zaplanowany trening nazywa każde okrążenie jego krokiem i mówi, czy trafiłeś w zadaną intensywność.'],
       ],
       shots: [
         ['log', 'Dziennik IsoStride: kalendarz tygodni, bieg jako kafelek, a między biegami pomiary w swoich dniach: tętno spoczynkowe, test laboratoryjny z VO2max i tętnami progowymi.', 'Dziennik: biegi i pomiary w jednym kalendarzu.'],
         ['measure', 'Otwarty dzień w Dzienniku: pomiary z testu laboratoryjnego z tego dnia, kafelki z tym, co można zmierzyć, każdy z wartością z tego dnia, i formularz nowego pomiaru VO2max.', 'Dzień w Dzienniku: co zmierzono, i nowy pomiar.'],
+        ['workouts', 'Ekran Treningi: biblioteka po lewej, interwały 6 × 1 km otwarte w edytorze po prawej z krokami, paskiem każdego kroku według wysiłku oraz czasem, dystansem i obciążeniem, jakie dają.', 'Treningi: budowane krok po kroku, z tym, co dają.'],
       ],
     },
     open: {

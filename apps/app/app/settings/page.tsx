@@ -11,8 +11,6 @@ import { metricInfo, minSec } from '@/lib/kernel';
 
 /** The folder, its import and the integrations: the first tab, loaded with it. */
 const DataTab = eager(() => import('./DataTab').then((m) => m.DataTab));
-// The library of workouts, built and kept here (the runner's "treningi - tworzenie i zadzadzane ... przenies do settings").
-const WorkoutLibrary = eager(() => import('../plan/WorkoutLibrary').then((m) => m.WorkoutLibrary));
 /** The Gears tab: loaded when it opens, as the budget wants. */
 const GearTags = eager(() => import('./GearTags').then((m) => m.GearTags), () => <div className="card muted small" style={{ padding: 18 }}>{t('Loading…')}</div>);
 /** The thresholds of the models' checks: loaded with their tab. */
@@ -54,10 +52,10 @@ function ZoneChips({ m, boundaries }: { m: ZoneMetric; boundaries: number[] }) {
  * "about to osobny tab"): the zones inside Metrics, as zones are of a metric; the charts inside
  * Display ("metrics (w srodku zones) ... gears ... tags ... displays (w srodku charts) i models").
  */
-type Tab = 'data' | 'metrics' | 'screens' | 'gears' | 'tags' | 'workouts' | 'display' | 'language' | 'models' | 'about';
-const TABS: [Tab, string][] = [['data', 'Data'], ['models', 'Models'], ['metrics', 'Metrics'], ['gears', 'Gears'], ['tags', 'Tags'], ['workouts', 'Workouts'], ['screens', 'Screens'], ['display', 'Look & feel'], ['language', 'Language & region'], ['about', 'About']];
+type Tab = 'data' | 'metrics' | 'screens' | 'gears' | 'tags' | 'display' | 'language' | 'models' | 'about';
+const TABS: [Tab, string][] = [['data', 'Data'], ['models', 'Models'], ['metrics', 'Metrics'], ['gears', 'Gears'], ['tags', 'Tags'], ['screens', 'Screens'], ['display', 'Look & feel'], ['language', 'Language & region'], ['about', 'About']];
 /** A tab's name in the language in use (TABS keeps the English as plain text: the test of the links reads it there). */
-const tabName = (tab: Tab): string => ({ data: t('Data'), models: t('Models'), metrics: t('Metrics'), screens: t('Screens'), gears: t('Gears'), tags: t('Tags'), workouts: t('Workouts'), display: t('Look & feel'), language: t('Language & region'), about: t('About') })[tab];
+const tabName = (tab: Tab): string => ({ data: t('Data'), models: t('Models'), metrics: t('Metrics'), screens: t('Screens'), gears: t('Gears'), tags: t('Tags'), display: t('Look & feel'), language: t('Language & region'), about: t('About') })[tab];
 /** The tabs of links made before (tab=zones, gear, charts): the tab that holds them now. */
 const MOVED: Record<string, Tab> = { zones: 'metrics', gear: 'gears', charts: 'screens' };
 /** The tab of /settings with no tab named: the first. */
@@ -76,6 +74,12 @@ function SettingsPage() {
   const tabParam = params.get('tab');
   const asked = tabParam ? MOVED[tabParam] ?? tabParam : null;
   const tab: Tab = TABS.some(([key]) => key === asked) ? (asked as Tab) : FIRST;
+  // The workouts left Settings for a screen of their own (the runner's "treningi wynies na menu boczne"): an old link goes there.
+  useEffect(() => {
+    if (tabParam !== 'workouts') return;
+    const w = params.get('workout');
+    router.replace(`/workouts${w ? `?workout=${encodeURIComponent(w)}` : ''}`);
+  }, [tabParam, params, router]);
   const tabsRow = useTabInView(tab);
   const [performanceDrawn, setPerformanceDrawn] = useState(false);
   const onPerformanceDrawn = useCallback(() => setPerformanceDrawn(true), []);
@@ -107,7 +111,6 @@ function SettingsPage() {
         {tab === 'screens' && <ScreensCard />}
         {tab === 'gears' && <GearTags part="gear" />}
         {tab === 'tags' && <GearTags part="tags" />}
-        {tab === 'workouts' && <WorkoutLibrary />}
         {/* The thresholds' card below the load model's once that is drawn, so it is not pushed down (layout shift 0). */}
         {tab === 'models' && <section className="models-tab" aria-label={t('Models')}><PerformanceCard onReady={onPerformanceDrawn} />{performanceDrawn && <ModelsCard />}</section>}
         {tab === 'display' && <DisplayCard />}

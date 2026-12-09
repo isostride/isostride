@@ -110,6 +110,7 @@ export function shapeName(shape: RuleShape, w: Words = SHOWN_WORDS): string {
   if (shape.type === 'steady') return w.t('Steady {min} min or more', { min: w.num(+(shape.minDuration / 60).toFixed(1)) });
   if (shape.type === 'main') return w.t('Main effort of the run');
   if (shape.type === 'span') return w.t('{range} into the run', { range: inRunRange(w, shape.kind, shape.from, shape.to) ?? '' });
+  if (shape.type === 'pattern' && shape.workout) return w.t('Reps of the workout {name}', { name: shape.workout });
   if (shape.type === 'pattern') return shape.match === 'similar' ? w.t('Reps of {reps}, any layout', { reps: repsName(shape.laps, w) }) : w.t('Reps of {layout}', { layout: patternName(shape.laps, w) });
   if (shape.type === 'route') return w.t('Same route: {route}', { route: routeName(shape.length, shape.heading, w) });
   if (shape.type === 'profile') {
@@ -233,6 +234,7 @@ export function decodeRule(code: string): Rule | null {
     if (!shape || !['run', 'lap', 'fastest', 'steady', 'pattern', 'span'].includes(shape.type)) return null;
     if (shape.type === 'span' && !(shape.from >= 0 && (shape.kind === 'time' || shape.kind === 'distance') && (shape.to === null || shape.to > shape.from))) return null;
     if (shape.type === 'pattern' && !(Array.isArray(shape.laps) && shape.laps.some((l) => l.effort) && shape.tolerance >= 0)) return null;
+    if (shape.type === 'pattern' && shape.workout !== undefined && typeof shape.workout !== 'string') return null;
     if (shape.type === 'fastest' && !(shape.target > 0 && (shape.kind === 'time' || shape.kind === 'distance'))) return null;
     if (shape.type === 'steady' && !(shape.minDuration > 0)) return null;
     const base = ruleOf(shape);

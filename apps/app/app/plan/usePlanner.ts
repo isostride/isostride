@@ -58,9 +58,10 @@ export function usePlanner(runs?: RunsIndex | null): {
  * A list's item open in an editor: a copy of it changed until saved, and whether it differs from the one saved.
  * Another opened over changes not saved asks first (`ask`, true to let them go), unless forced.
  */
-export function useDraft<T extends { id: string }>(items: T[], ask?: (draft: T) => Promise<boolean>) {
-  const [open, setOpen] = useState<string | null>(items[0]?.id ?? null);
-  const [draft, setDraft] = useState<T | null>(items[0] ? structuredClone(items[0]) : null);
+export function useDraft<T extends { id: string }>(items: T[], ask?: (draft: T) => Promise<boolean>, first?: string | null) {
+  const start = items.find((x) => x.id === first) ?? items[0];
+  const [open, setOpen] = useState<string | null>(start?.id ?? null);
+  const [draft, setDraft] = useState<T | null>(start ? structuredClone(start) : null);
   const stored = items.find((x) => x.id === open) ?? null;
   const dirty = !!draft && (!stored || JSON.stringify(stored) !== JSON.stringify(draft));
   const choose = async (x: T | null, force = false): Promise<boolean> => {

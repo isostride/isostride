@@ -158,6 +158,7 @@ export const SEGMENTS: Dictionary = {
   'Layout of laps': 'Układ okrążeń',
   'Reps of {reps}, any layout': 'Serie {reps}, dowolny układ',
   'Reps of {layout}': 'Serie {layout}',
+  'Reps of the workout {name}': 'Serie treningu {name}',
   // The segment editor in sections.
   'How many per run': 'Ile z każdego biegu',
   'runs with {reps}': 'biegi z seriami {reps}',

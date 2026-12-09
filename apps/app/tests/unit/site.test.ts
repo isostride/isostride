@@ -17,13 +17,14 @@ describe('Site in plain statements', () => {
     expect(en.hero.h1).toBe('IsoStride is an open platform for analysing your running training.');
     expect(home).toContain('<span className="wordmark">IsoStride</span>');
     expect([en.why.h2, en.local.h2, en.metrics.h2, en.models.h2, en.log.h2, en.open.h2, en.start.h2]).toEqual(['Why it exists', 'Local and open source', 'Analysis of metrics', 'Fitness models', 'Training log', 'An open platform', 'Getting started']);
-    // Why: training logs with limited analysis, few open tools; analysis first, a log beside it (no plan, no feed).
+    // Why: training logs with limited analysis, few open tools; analysis first, a log and a planner beside it (no feed).
     expect(text).toMatch(/Most running apps are training logs\./);
     expect(text).toMatch(/Their tools for analysing and comparing the data are limited\./);
     expect(text).toMatch(/Open tools of this kind for running are hard to find\./);
     expect(text).toMatch(/IsoStride starts from the other end\./);
     expect(text).toMatch(/The log is there too, because the analysis needs it\./);
-    expect(text).toMatch(/There is no training plan, no feed, no sharing\./);
+    expect(text).toMatch(/There is a planner too, for workouts and plans of weeks, kept in step with COROS; there is no feed and no sharing\./);
+    expect(text).toMatch(/Workouts built step by step/);
     // The log: each value holds from the day measured, an old run computed by those of its day.
     expect(text).toMatch(/Measuring today does not rewrite last year\./);
     // Local and open: no server, no account, nothing uploaded.

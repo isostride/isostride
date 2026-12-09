@@ -1272,6 +1272,10 @@
     ] },
     { "element": "aae44d71-c756-4f29-b2ea-61dec260ea80", "name": "Planner synced with COROS", "tests": [
       "tests/unit/coros-plan.test.ts"
+    ] },
+    { "element": "181e9bed-d4bb-47f3-bda0-a5239f1d64e8", "name": "Workout and its runs", "tests": [
+      "apps/app/tests/unit/workout-layout.test.ts",
+      "apps/app/e2e/compare-views.spec.ts › Workouts and segments as one structure › A run kept as a workout, its runs compared rep by rep"
     ] }
   ]
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { RECOMMENDATIONS_PATH, type BlockDefinitionsFile } from '@/lib/blocks';
 import type { SavedAnalysesFile } from '@/lib/compare';
 import { PATHS, readJson, type DataFolder } from '@/lib/fs';
@@ -8,7 +8,7 @@ import type { RunsIndex } from '@/lib/kernel';
 import { useLocale } from '@/lib/client';
 import { dateText, number, signOf, t, tn } from '@/lib/i18n';
 import { formSeries } from '@/lib/load';
-import { anchorsOf, planNow, readPlan, recentRuns, todayDay, usualPace } from '@/lib/plan';
+import { anchorsOf, PLAN_CHANGED, planNow, readPlan, recentRuns, todayDay, usualPace } from '@/lib/plan';
 import { readSettings, today as localToday, valuesOn } from '@/lib/settings';
 import { useDataVersion } from './dataVersion';
 
@@ -28,6 +28,13 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
   const version = useDataVersion();
   // The facts are written in the language in use, again when it changes.
   const lang = useLocale();
+  // The planner's file written (a workout added, a day planned): the Plan's and the Workouts' facts read again.
+  const [planned, setPlanned] = useState(0);
+  useEffect(() => {
+    const again = () => setPlanned((n) => n + 1);
+    window.addEventListener(PLAN_CHANGED, again);
+    return () => window.removeEventListener(PLAN_CHANGED, again);
+  }, []);
   useEffect(() => {
     let live = true;
     (async () => {
@@ -52,7 +59,7 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
       const day = todayDay();
       const recent = recentRuns(runs, day);
       const anchors = anchorsOf(valuesOn(settings, day), { load: settings.performance.load, sex: settings.performance.sex, runPace: usualPace(recent), runs: recent });
-      const now = planNow(plan, runs.map((r) => ({ id: r.id, day: dayOf(r.startTime), distance: r.distance, duration: r.duration })), anchors, day);
+      const now = planNow(plan, runs.map((r) => ({ id: r.id, day: dayOf(r.startTime), distance: r.distance, duration: r.duration, laps: r.laps })), anchors, day);
       const nextDay = now.next ? dateText(`${now.next.day}T12:00:00`, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
       const planFact = now.applied && now.applied.due
         ? `${t('{pct} % of the plan done', { pct: Math.round((100 * now.applied.run) / now.applied.due) })}${now.next ? ` · ${t('next {day}', { day: nextDay })}` : ''}`
@@ -63,13 +70,14 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
         '/segments': `${tn(kept, '{n} kept', '{n} kept')}${suggested ? ` · ${tn(suggested, '{n} suggested', '{n} suggested')}` : ''}`,
         '/compare': analyses ? tn(analyses, '{n} saved analysis', '{n} saved analyses') : t('Trends, efforts, A/B'),
         '/plan': planFact,
+        '/workouts': plan.library.length ? tn(plan.library.length, '{n} workout in the library', '{n} workouts in the library') : t('No workout yet'),
         '/performance': form === null ? t('Load, capacity, models') : t('Form {form} today', { form: `${signOf(form)}${number(Math.abs(Math.round(form)))}` }),
         '/settings': t('Data, models, zones'),
       });
     })().catch(() => undefined);
     return () => { live = false; };
-    // The facts follow the data and the screen (a segment saved, an analysis kept).
-  }, [folder, version, path, onFacts, lang]);
+    // The facts follow the data and the screen (a segment saved, an analysis kept, the plan written).
+  }, [folder, version, path, onFacts, lang, planned]);
 
   return null;
 }

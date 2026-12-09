@@ -52,7 +52,7 @@ test.describe('Demo', () => {
     // Settings on the demo ("czemu w demo ciagle integracja z corosem dziala?", "czy w demo w settings .. jakies opcje nie
     // powinny byc wyszarzone"): COROS off, said why; no folder to change.
     await page.goto('/settings');
-    await expect(page.getByText('Off in the demo', { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('region', { name: 'COROS', exact: true }).getByText('Off in the demo', { exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('button', { name: 'Change folder…' })).toBeDisabled();
     // The Dashboard's form, far down the page: 1 year chosen, the page stays where it is ("klikniecie na 90 days ...
     // powodu przeskok do samej gory dashboard").

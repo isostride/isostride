@@ -922,6 +922,13 @@
     "targetId": "e6a5afbb-9945-4524-9a7e-6aa34d59ea8e"
   },
   {
+    "id": "156ec22f-f51a-4f02-ac57-a7bd5851b7d0",
+    "quote": "zaplanowany trening dopasowuje się do biegu po układzie okrążeń",
+    "relationType": "derives",
+    "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "16114dbf-6d28-4b70-b2bd-c0413fd47d38",
     "quote": "1. zamien trend na analysis , 2. w analysis chce miec mozliwosc dodania bloku lub blokow, biegu i biegow .. 3. w analysis porownuje dane ... na tych samych wykresach",
     "relationType": "derives",
@@ -965,6 +972,13 @@
     "relationType": "satisfies",
     "sourceId": "cbb5fc4a-220e-4316-97b6-63afe40c8cc8",
     "targetId": "2a71cd65-f7bf-43c0-ad49-7b8a514047f3"
+  },
+  {
+    "id": "16f2b729-9698-4167-a59c-0a7a820e28b4",
+    "quote": "czy trening to nie jest rodzaj segmentu? .. zastanawiam sie nad ujednoliceniem\nw bibliotece przycisk „Porównaj wykonania” tworzy segment z odcinków wszystkich biegów zrobionych tym treningiem",
+    "relationType": "derives",
+    "sourceId": "8cf1c005-f4b2-4f81-bb4c-c03e064266fd",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "171dd628-07a1-41cb-8edc-5c8d3832eb80",
@@ -1305,6 +1319,13 @@
     "targetId": "44d77356-e7fd-4ab0-82f4-8e0e015d2cc0"
   },
   {
+    "id": "1e7d53f4-0c5d-4124-8878-ead28b14e41b",
+    "quote": "strone tez zaktulizowales?",
+    "relationType": "derives",
+    "sourceId": "46457428-4cce-44d6-9d89-b95f84507ac3",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "1e8e4b2c-2dc4-439c-96c9-bf5284c206fa",
     "relationType": "performed-by",
     "sourceId": "d9eef16a-287d-40b9-80b1-4b95052e7d4a",
@@ -1334,6 +1355,12 @@
     "relationType": "satisfies",
     "sourceId": "3614e7f4-9407-407b-a23b-56e0b424d992",
     "targetId": "dfc9fa5c-2440-4d8a-88d5-76c2d462d09a"
+  },
+  {
+    "id": "1fc1e9ba-f7c2-4015-8794-3ca4b933a460",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "9cd29d13-b5dd-4c4a-907a-32bae0cfd3c2"
   },
   {
     "id": "1fdb952d-ad69-487c-80c2-2a9b1da18429",
@@ -1627,6 +1654,13 @@
     "relationType": "satisfies",
     "sourceId": "244fc1c2-dda7-40cd-ab1e-27a047cccdc1",
     "targetId": "ca5872d9-75d4-48c7-a7c7-33c2f1e74e8d"
+  },
+  {
+    "id": "24f43ca3-913d-4807-84ce-4bd2afe21e27",
+    "quote": "zaplanowany trening dopasowuje się do biegu po układzie okrążeń. Na ekranie biegu okrążenia dostają nazwy kroków („odcinek 3/6”, „przerwa”), a obok tempa i tętna widać, czy trafiłeś w zadaną intensywność",
+    "relationType": "derives",
+    "sourceId": "9cd29d13-b5dd-4c4a-907a-32bae0cfd3c2",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "2528e007-5ccf-49fd-b60a-5d37bca7eabe",
@@ -2028,6 +2062,13 @@
     "targetId": "0e952c97-92a0-4037-846e-9154619a2261"
   },
   {
+    "id": "2dc27a5b-84ef-4f02-94e5-94c674b1ff0a",
+    "quote": "treningi wynies na menu boczne",
+    "relationType": "derives",
+    "sourceId": "ca5872d9-75d4-48c7-a7c7-33c2f1e74e8d",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "2dd71da4-4f0a-4e50-bfd6-cb1b134ef22d",
     "relationType": "illustrates",
     "sourceId": "8b8003c2-e262-4787-95d6-4576f080cdf3",
@@ -2390,6 +2431,13 @@
     "targetId": "a694fdc9-58ad-462b-a996-c49812b6da79"
   },
   {
+    "id": "37cd9b7f-8a16-4c44-8075-2d29c0ea6010",
+    "quote": "da się zrobić „Zapisz jako trening”",
+    "relationType": "derives",
+    "sourceId": "05a4c6c0-5bc9-4171-a2e6-fec0c4134b30",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "37f29711-4eca-4df6-8131-498c053741b4",
     "relationType": "satisfies",
     "sourceId": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8",
@@ -2498,6 +2546,13 @@
     "relationType": "derives",
     "sourceId": "8cd8c786-c600-4808-95b3-d73aac37d4b1",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "39c76a8c-8eb9-4d30-868f-ea8754d6b07d",
+    "quote": "treningi wynies na menu boczne ... w kolejnosci plan -> treningi -> segmemntyu",
+    "relationType": "derives",
+    "sourceId": "a62f3fbb-b422-4207-ad91-2126d0cc888f",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "39dc1839-29f0-466a-9d8f-742884c42c48",
@@ -5836,6 +5891,12 @@
     "targetId": "81ad7b9e-17ca-4f1c-9679-239bec871155"
   },
   {
+    "id": "90a928f8-5328-46b2-aea1-a7a74a79a48d",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "8cf1c005-f4b2-4f81-bb4c-c03e064266fd"
+  },
+  {
     "id": "9103d4ea-4cc1-45ae-95f1-29aeecc57f28",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -6539,6 +6600,12 @@
     "targetId": "4f0f6f76-68be-40ad-aa24-033e76d0db05"
   },
   {
+    "id": "a4948204-c002-4b1c-8fe1-4f3efc6a98f6",
+    "relationType": "verifies",
+    "sourceId": "181e9bed-d4bb-47f3-bda0-a5239f1d64e8",
+    "targetId": "8cf1c005-f4b2-4f81-bb4c-c03e064266fd"
+  },
+  {
     "id": "a4952de2-585d-48a4-b1c6-7ca2bfd343dd",
     "relationType": "satisfies",
     "sourceId": "51a7ebbe-fcd8-46e0-892f-61d495c6fc97",
@@ -6952,6 +7019,12 @@
     "relationType": "performed-by",
     "sourceId": "be8dc798-0ca7-40d0-bdab-73c01868596c",
     "targetId": "df4990c9-dd90-49cc-9eca-6507c3d5dd66"
+  },
+  {
+    "id": "aecf0d72-1998-4c5a-8b2a-76812d5cd969",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "05a4c6c0-5bc9-4171-a2e6-fec0c4134b30"
   },
   {
     "id": "aee717e6-5212-45f0-9df2-08b5af3e26dd",
@@ -8234,6 +8307,12 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "400ec5b1-5434-4245-b147-aa3648c52c95"
+  },
+  {
+    "id": "cde07f37-598b-4965-b836-3b60f3b23f44",
+    "relationType": "verifies",
+    "sourceId": "181e9bed-d4bb-47f3-bda0-a5239f1d64e8",
+    "targetId": "05a4c6c0-5bc9-4171-a2e6-fec0c4134b30"
   },
   {
     "id": "ce792ff4-4a36-4307-bf72-dac169a17369",
@@ -10144,6 +10223,12 @@
     "relationType": "satisfies",
     "sourceId": "340e82f0-6223-4f6f-85eb-5418fff8ddec",
     "targetId": "f43c283f-b3a3-4199-873e-c4773079e307"
+  },
+  {
+    "id": "fbdc9d4e-b7f6-430a-86e7-8c50505d7747",
+    "relationType": "verifies",
+    "sourceId": "181e9bed-d4bb-47f3-bda0-a5239f1d64e8",
+    "targetId": "9cd29d13-b5dd-4c4a-907a-32bae0cfd3c2"
   },
   {
     "id": "fbf419f2-7e28-4dbf-a624-2cb180d17dc6",

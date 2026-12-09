@@ -21,7 +21,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       await page.emulateMedia({ colorScheme: scheme });
       if (scheme === 'light') await setUpWithBlock(page);
       else await page.reload();
-      for (const screen of ['Dashboard', 'Log', 'Plan', 'Compare', 'Fitness', 'Settings']) {
+      for (const screen of ['Dashboard', 'Log', 'Plan', 'Workouts', 'Compare', 'Fitness', 'Settings']) {
         await nav(page, screen);
         await page.getByRole('heading', { level: 1, name: screen }).waitFor();
         await page.waitForTimeout(200);
@@ -66,7 +66,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       }
       await nav(page, 'Settings');
       // The tabs of Settings, each.
-      for (const tab of ['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Workouts', 'Screens', 'Look & feel', 'Language & region', 'About']) {
+      for (const tab of ['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Screens', 'Look & feel', 'Language & region', 'About']) {
         await page.getByRole('tab', { name: tab, exact: true }).click();
         await page.getByRole('tabpanel').getByRole('region', { name: tab }).waitFor();
         found.push(...(await serious(page, `Settings · ${tab} (${scheme})`)));
