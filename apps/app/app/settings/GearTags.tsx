@@ -158,7 +158,12 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     if (!g || !name || !editing.from) return;
     setEditing(null);
     // The correction switched in a pod's window: written before the gear, whose save writes the runs again with it.
-    if (g.type === 'footPod' && podOn !== (pod?.on ?? false)) await writeSettings(folder, { schemaVersion: 1, podCorrection: podOn });
+    // Kept at once in the state the window opens from: read again only once the recompute is done, a window
+    // opened again before that showed the switch as it was.
+    if (g.type === 'footPod' && podOn !== (pod?.on ?? false)) {
+      await writeSettings(folder, { schemaVersion: 1, podCorrection: podOn });
+      setPod((p) => (p ? { ...p, on: podOn } : p));
+    }
     // A foot pod is no dimension a rule names: only shoes and heart rate sensors are renamed in the rules.
     if (name !== g.name && g.type !== 'footPod') await renameInRules(g.type === 'shoes' ? 'shoes' : 'heartRateSources', g.name, name);
     await saveGear(gear.map((x) => (x.id === g.id ? { ...editing, name } : x)), name !== g.name ? t('Renamed {from} to {to}', { from: g.name, to: name }) : t('Updated {name}', { name: g.name }));
