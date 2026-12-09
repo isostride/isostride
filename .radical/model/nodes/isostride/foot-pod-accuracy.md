@@ -29,7 +29,30 @@ A: "wlasnie .... doloz styda do listy sprzetu"
 A: "nie chce aby ta kalibracja byla hardcoded"
 A: "musi byc to powiazane ze sprzetem"
 Q: "Stryd w liście sprzętu (jak buty: od–do, z możliwością nadpisania w biegu). Co ma przechowywać jego „kalibracja”?" Options: Liczona + ręczna (Aplikacja sama liczy błąd każdego Strydu z GPS (osobno dla każdego zegarka, w czasie) i pokazuje go przy sprzęcie; możesz wpisać własny współczynnik, który wtedy ma pierwszeństwo.); Tylko liczona z GPS (Błąd każdego Strydu wyliczany z prostych odcinków GPS jego biegów; nic do wpisywania.); Tylko ręczny współczynnik (Wpisujesz współczynnik kalibracji przy Strydzie (np. 93,0 %) i aplikacja dzieli przez niego prędkość; bez oceny z GPS.).
-A: "Liczona + ręczna (Rekomendowane)"
+A: "Liczona + ręczna (Rekomendowane)" (superseded)
 Q: "Skąd aplikacja ma wiedzieć, że w biegu był Stryd?" Options: Ze sprzętu + wykrycie GPS (Stryd z listy sprzętu w dniu biegu (albo nadpisany w biegu); gdy dane biegu wyraźnie pokazują, że zegarek brał prędkość z GPS, bieg nie jest poprawiany. Przy dodawaniu Strydu aplikacja podpowie daty z biegów, w których są jego metryki.); Tylko ze sprzętu (Wyłącznie lista sprzętu i nadpisanie w biegu; żadnego wykrywania z danych.).
 A: "Ze sprzętu + wykrycie GPS (Rekomendowane)"
 A: "moze to przeniesc do sperzetu ... w settings ?" (asked of the foot pod's card in Settings, Data)
+A: "wroc do korekcji stryda ... upewnij sie ze aktualny algrotym est dobry ... dzisiaj mi pokazal +1.9% a zmienilem kalibracje na 104" (9 Dec 2026)
+The model checked the run of 9 Dec 2026: its 37 straight stretches lie at −0.3 % (the median), the line through them at −0.7 % at its mean speed; the 20 runs before it at +7.5 to +9.7 %. The run was drawn toward them (the weight of 20 stretches) to +1.9 %, so its distance was cut 2 % too much. The FIT file does not hold the pod's factor. The runner's runs show a step of the same kind on 28 May 2026 (+3 % to +8 %); within one period the runs lie within ±3.5 % of its level.
+A: "co bylo nie tak ?" (no requirement)
+A: "momment to nie jest tak ze kazdy bieg jest kalibroany osobno?" (no requirement)
+A: "ok jak jutro zmienie kalibracje na 103 to co wtedy>" (no requirement)
+A: "ok chodzi o to ze kalibracja stryda jest pod buty ... kazdy ma inna"
+A: "mozesz dodac w styddzie.. poke kalibrantion jako liste .. per buty ?" (superseded)
+Q: "Lista kalibracji Stryda per buty: co ma oznaczać współczynnik wpisany przy parze butów?" Options: Ustawiony w zegarku (Rekomendowane); Korekta w aplikacji.
+A: "Ustawiony w zegarku (Rekomendowane)" (superseded)
+Q: "Czy aplikacja ma też sama oceniać Stryda osobno dla każdej pary butów, bez wpisywania czegokolwiek?" Options: Tak, zawsze per buty (Rekomendowane); Tylko gdy wpiszę współczynnik.
+A: "Tak, zawsze per buty (Rekomendowane)"
+A: "jest odwortnie .... jesli wynik stryda jest niedoszacowany to trzeba zmijszyc wspolczynnik" (superseded)
+A: "ok przeprszam ... naodwrot ..powinno byc wiecej niz 104"
+A: "nie rozumiem po co jest data przy kalibracji" (superseded)
+A: "ok nie chce wpisywac aktualnej kalibracji ... rozgraniczaj tylko buty i sam licz z gps blad ... jak poprawie kalibracje w zegarku to blad poprostu bedzie mniejszy"
+A: "po co ?" (asked of the pod's field "Współczynnik kalibracji", 93.7) The model removed the calibration factor typed at the pod: this answer supersedes "Liczona + ręczna".
+A: "jak to rozumiec ... w kipsotrm obinzylem z 114 na 104 ... i mam -0.8 .. czyli powinienem miec 104.4 ... iles ustawic w puma?" (no requirement)
+A: "pokazuje -0.8" (no requirement)
+A: "teraz mam 104 - blad -0.8" (no requirement)
+A: "w przypadku pum ile mam ustawic" (no requirement)
+A: "czy blad jest rozny wraz z predkoscia?" (no requirement)
+The model answered from the runner's runs: over all PACE 4 runs the error grows by 1.3 % for each m/s slower, over the last 20 by −0.6 % (flat); the Kiprun runs before the change at +7.3 % under 4:45/km, +7.5 % at 4:45–5:15, +6.6 % at 5:15–5:45.
+A: "wypchnij pr" (no requirement)

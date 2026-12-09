@@ -43,6 +43,13 @@ const GPS_SPREAD = 0.007;
 const GPS_LEVEL = 0.015;
 /** The narrowest spread of a run's speeds its own slope is fitted on, m/s. */
 const SLOPE_SPREAD = 0.4;
+/**
+ * A step in the pod's level that starts a new calibration period (the runner's "zmienilem kalibracje na 104": the factor
+ * changed in the watch, which the FIT file does not say): a run judged by its GPS, and the next one, both more than this
+ * off the level of the period's runs before them, on the same side. The model's choice: the runner's runs of one period
+ * lie within ±3.5 % of its level, the factor changed on 9 Dec 2026 moved it by −8 %.
+ */
+export const CALIBRATION_STEP = 0.04;
 
 /** One straight stretch: the pod's speed on it, m/s, and the pod's distance over the GPS line. */
 export interface PodStretch { v: number; ratio: number }
@@ -72,7 +79,7 @@ export interface PodRun {
   /** the correction the run's file holds now; left out: as recorded */
   applied?: PodApplied;
   /** what the run was last judged by (lib/pipeline applyFootPods), corrected or not: the run's page says it */
-  judged?: { basis: PodBasis; podId: string | null; error: number | null; measured?: number | null };
+  judged?: { basis: PodBasis; podId: string | null; error: number | null; group?: PodGroup };
 }
 
 /** The correction a run's file was written with: the pod, what it was judged by, its error and line. */
@@ -85,14 +92,27 @@ export interface FootpodFile {
 }
 
 /**
- * What a run's speed and distance were judged by: the pod's runs' GPS, the model of the pod's runs nearest in time, the
- * runner's calibration factor of the pod; or no correction: the watch's own speed (no pod), the GPS's speed though the pod
+ * What a run's speed and distance were judged by: the pod's runs' GPS, the model of the pod's runs nearest in time; or no
+ * correction: the watch's own speed (no pod), the GPS's speed though the pod
  * was worn (found in the data), nothing to judge by.
  */
-export type PodBasis = 'gps' | 'model' | 'manual' | 'watch' | 'gpsSpeed' | 'none';
+export type PodBasis = 'gps' | 'model' | 'watch' | 'gpsSpeed' | 'none';
 
-/** The foot pod of a run as the gear says (lib/gear footPodOf): its id, name and calibration factor, and whether set on the run. */
-export interface PodOfRun { pod: { id: string; name: string; calibration?: number } | null; overridden: boolean }
+/**
+ * The foot pod of a run as the gear says (lib/gear footPodOf): its id and name, and whether set on the run; the run's
+ * shoes (lib/gear shoesOf), which the run is judged apart by (no factor to type: "nie chce wpisywac aktualnej kalibracji").
+ */
+export interface PodOfRun {
+  pod: { id: string; name: string } | null;
+  overridden: boolean;
+  shoesId?: string | null;
+}
+
+/**
+ * The runs a run's pod is judged with (the runner's "kalibracja stryda jest pod buty ... kazdy ma inna", "rozgraniczaj tylko
+ * buty i sam licz z gps blad"): those of its pod and watch in the same shoes, and of its calibration period among those.
+ */
+export interface PodGroup { device: string; shoesId: string | null; period: string }
 
 /** A run's pod as judged, the line its correction takes. */
 export interface PodJudgement {
@@ -102,13 +122,13 @@ export interface PodJudgement {
   line: PodLine | null;
   /** the error at the run's mean speed, a share (0.068: 6.8 % too long); null with no line */
   error: number | null;
-  /** with the runner's calibration: the error the GPS or the model gives (shown by the factor set); null: none */
-  measured?: number | null;
+  /** the runs it was judged with (judgeAll gives it) */
+  group?: PodGroup;
 }
 
 /** Whether a judgement corrects the run. */
 export const corrects = (j: PodJudgement): j is PodJudgement & { line: PodLine; error: number; podId: string } =>
-  j.line !== null && j.error !== null && j.podId !== null && (j.basis === 'gps' || j.basis === 'model' || j.basis === 'manual');
+  j.line !== null && j.error !== null && j.podId !== null && (j.basis === 'gps' || j.basis === 'model');
 
 /** Whether a run's speed and distance come from a foot pod. */
 export const hasPod = (metrics: Pick<MetricInfo, 'key'>[]): boolean => metrics.some((m) => (POD_METRICS as readonly string[]).includes(m.key));
@@ -190,20 +210,53 @@ export function podRun(run: { id: string; startTime: string; device: string; met
 
 /**
  * The model of a run's pod: the weighted medians of the levels and slopes of the MODEL_RUNS runs of the same pod and
- * watch nearest in time judged by their own GPS (each weighted by its stretches); null when there are none.
+ * watch nearest in time judged by their own GPS (each weighted by its stretches); null when there are none. The level
+ * from `levels`, the runs of the run's calibration period (calibrationPeriods), the slope from the whole group: a factor
+ * changed in the watch moves the level, not how the error goes with the speed.
  */
-export function modelLine(run: Pick<PodRun, 'id' | 'startTime'>, group: PodRun[]): PodLine | null {
+export function modelLine(run: Pick<PodRun, 'id' | 'startTime'>, group: PodRun[], levels: PodRun[] = group): PodLine | null {
   const at = Date.parse(run.startTime);
-  const near = group
+  const nearest = (rs: PodRun[]) => rs
     .filter((r) => r.id !== run.id && r.own && r.stretches >= GPS_STRETCHES)
     .sort((x, y) => Math.abs(Date.parse(x.startTime) - at) - Math.abs(Date.parse(y.startTime) - at))
     .slice(0, MODEL_RUNS);
+  const near = nearest(levels);
   if (!near.length) return null;
   const a = weightedMedian(near.map((r) => ({ value: r.own!.a, weight: r.stretches })))!;
-  const sloped = near.filter((r) => r.ownSlope);
+  const sloped = nearest(group).filter((r) => r.ownSlope);
   const b = weightedMedian(sloped.map((r) => ({ value: r.own!.b, weight: r.stretches }))) ?? 0;
   return { a, b, vMin: Math.min(...near.map((r) => r.own!.vMin)), vMax: Math.max(...near.map((r) => r.own!.vMax)) };
 }
+
+/** A run's level by its own GPS: its line's ratio at its mean speed. */
+const levelOf = (r: PodRun): number => ratioAt(r.own!, r.speed);
+
+/**
+ * The calibration periods of a pod with a watch: the start time of each (the first: ''). A run judged by its GPS starts
+ * one when it and the next such run both lie more than CALIBRATION_STEP off the level of the period's runs before it
+ * (the weighted median of the last MODEL_RUNS), on the same side; the last run starts one alone. One run off the level
+ * with the next back on it is an odd run, kept in its period.
+ */
+export function calibrationPeriods(group: PodRun[]): string[] {
+  const gps = group.filter((r) => r.own && r.stretches >= GPS_STRETCHES).sort((x, y) => x.startTime.localeCompare(y.startTime));
+  const starts = [''];
+  let period: PodRun[] = [];
+  for (let i = 0; i < gps.length; i++) {
+    const r = gps[i];
+    if (period.length) {
+      const level = weightedMedian(period.slice(-MODEL_RUNS).map((p) => ({ value: levelOf(p), weight: p.stretches })))!;
+      const off = levelOf(r) - level;
+      const next = gps[i + 1];
+      const confirmed = !next || (Math.abs(levelOf(next) - level) > CALIBRATION_STEP && Math.sign(levelOf(next) - level) === Math.sign(off));
+      if (Math.abs(off) > CALIBRATION_STEP && confirmed) { starts.push(r.startTime); period = []; }
+    }
+    period.push(r);
+  }
+  return starts;
+}
+
+/** The start of the calibration period a run falls in. */
+const periodOf = (starts: string[], startTime: string): string => starts.filter((s) => s <= startTime).pop() ?? '';
 
 /** The ratio of a line at a speed, the speed held within the line's speeds, the ratio within RATIO_LIMITS. */
 export function ratioAt(line: PodLine, v: number): number {
@@ -211,74 +264,128 @@ export function ratioAt(line: PodLine, v: number): number {
   return Math.min(Math.max(line.a + line.b * (held - SPEED_REF), RATIO_LIMITS[0]), RATIO_LIMITS[1]);
 }
 
-/** A calibration factor set by the runner as a line: the pod's distance over the true one, the same at every speed. */
-export const manualLine = (calibration: number): PodLine => ({ a: 100 / calibration, b: 0, vMin: 0, vMax: 100 });
-
 /**
  * A run's pod as judged. No pod (by the gear): the watch's own speed. A pod by its date, the run's distance on the GPS
  * line as only the GPS's is: the GPS's speed, the pod worn for its power (a pod set on the run is taken at its word).
- * A pod with the runner's calibration factor: that. Otherwise its own line drawn toward the model of the pod's runs with
- * the same watch, in proportion to its stretches (the level with the weight of PRIOR_LEVEL stretches, the slope of
+ * Otherwise its own line drawn toward the model of the pod's runs with the same watch, in proportion to its stretches (the level with the weight of PRIOR_LEVEL stretches, the slope of
  * PRIOR_SLOPE): by the GPS with at least GPS_STRETCHES, else by the model; with neither, none. `group` holds the runs
- * of the same pod and watch judged by the GPS so far (judgeAll gives them).
+ * of the same pod and watch the slope is drawn toward, `levels` those the level is (judgeAll gives them: of the same
+ * shoes and calibration period).
  */
-export function judge(run: PodRun, of: PodOfRun, group: PodRun[] = []): PodJudgement {
+export function judge(run: PodRun, of: PodOfRun, group: PodRun[] = [], levels: PodRun[] = group): PodJudgement {
   if (!of.pod) return { basis: 'watch', podId: null, line: null, error: null };
   const podId = of.pod.id;
   if (run.gpsSpeed && !of.overridden) return { basis: 'gpsSpeed', podId, line: null, error: null };
-  const measured = byGps(run, podId, group);
-  if (of.pod.calibration) { const line = manualLine(of.pod.calibration); return { basis: 'manual', podId, line, error: line.a - 1, measured: measured.error }; }
-  return measured;
+  return byGps(run, podId, group, levels);
 }
 
-/** A run's pod judged by the GPS of its own stretches drawn toward the model of the group, or by the model alone. */
-function byGps(run: PodRun, podId: string, group: PodRun[]): PodJudgement {
-  const model = modelLine(run, group);
+/**
+ * A run's pod judged by the GPS of its own stretches drawn toward the model of the group, or by the model alone. The
+ * levels are drawn together at the run's mean speed, where its own stretches lie, so a slope of its own fitted on a few
+ * stretches far from SPEED_REF does not move them; the line goes through there with the slopes drawn together.
+ */
+function byGps(run: PodRun, podId: string, group: PodRun[], levels: PodRun[] = group): PodJudgement {
+  const model = modelLine(run, group, levels);
   const own = run.own;
   const n = run.stretches;
   let line: PodLine | null;
   if (own && model) {
     const nb = run.ownSlope ? n : 0;
-    line = {
-      a: (n * own.a + PRIOR_LEVEL * model.a) / (n + PRIOR_LEVEL),
-      b: (nb * own.b + PRIOR_SLOPE * model.b) / (nb + PRIOR_SLOPE),
-      vMin: Math.min(own.vMin, model.vMin), vMax: Math.max(own.vMax, model.vMax),
-    };
+    const b = (nb * own.b + PRIOR_SLOPE * model.b) / (nb + PRIOR_SLOPE);
+    const v = run.speed;
+    const at = (l: PodLine) => l.a + l.b * (v - SPEED_REF);
+    const level = (n * at(own) + PRIOR_LEVEL * at(model)) / (n + PRIOR_LEVEL);
+    line = { a: level - b * (v - SPEED_REF), b, vMin: Math.min(own.vMin, model.vMin), vMax: Math.max(own.vMax, model.vMax) };
   } else line = own && n >= GPS_STRETCHES ? own : model ?? own;
   const basis = !line ? 'none' : n >= GPS_STRETCHES ? 'gps' : 'model';
   return { basis, podId, line, error: line ? ratioAt(line, run.speed) - 1 : null };
 }
 
-/** The group of a run for the model: its pod and its watch (a watch keeps its own calibration of a pod). */
-const groupOf = (podId: string, device: string) => `${podId}|${device}`;
+/** The group of a run for the model: its pod and its watch (a watch keeps its own calibration of a pod), its shoes (a pod's error goes with the shoes). */
+const groupOf = (podId: string, device: string, of: Pick<PodOfRun, 'shoesId'> = {}) => [podId, device, of.shoesId ?? ''].join('|');
 
 /** Every run judged, by id, its pod as `podOf` says (lib/gear footPodOf). */
 export function judgeAll(runs: PodRun[], podOf: (r: PodRun) => PodOfRun): Map<string, PodJudgement> {
   const of = new Map(runs.map((r) => [r.id, podOf(r)]));
-  // The runs each pod and watch is judged by: those of the pod, not of the GPS's speed (a factor set or not: the factor
-  // measured is shown by it).
+  // The runs each pod and watch is judged by: those of the pod, not of the GPS's speed.
+  // The slope from every run of the pod and watch (shoes and factors scale the error, not how it goes with the speed).
   const groups = new Map<string, PodRun[]>();
+  const slopes = new Map<string, PodRun[]>();
   for (const r of runs) {
     const o = of.get(r.id)!;
     if (!o.pod || (r.gpsSpeed && !o.overridden)) continue;
-    const k = groupOf(o.pod.id, r.device);
+    const k = groupOf(o.pod.id, r.device, o);
     groups.set(k, [...(groups.get(k) ?? []), r]);
+    const w = groupOf(o.pod.id, r.device);
+    slopes.set(w, [...(slopes.get(w) ?? []), r]);
   }
-  return new Map(runs.map((r) => { const o = of.get(r.id)!; return [r.id, judge(r, o, o.pod ? groups.get(groupOf(o.pod.id, r.device)) ?? [] : [])]; }));
+  // Each group's calibration periods: a run's level is drawn toward the runs of its period only.
+  const periods = new Map([...groups].map(([k, g]) => [k, calibrationPeriods(g)]));
+  return new Map(runs.map((r) => {
+    const o = of.get(r.id)!;
+    if (!o.pod) return [r.id, judge(r, o)];
+    const k = groupOf(o.pod.id, r.device, o);
+    const group = groups.get(k) ?? [];
+    const starts = periods.get(k) ?? [''];
+    const mine = periodOf(starts, r.startTime);
+    const g: PodGroup = { device: r.device, shoesId: o.shoesId ?? null, period: mine };
+    return [r.id, { ...judge(r, o, slopes.get(groupOf(o.pod.id, r.device)) ?? [], group.filter((x) => periodOf(starts, x.startTime) === mine)), group: g }];
+  }));
 }
 
-/** Each pod with each watch in sum: its runs' median error, how many judged by the GPS, by the model, set by hand, of the GPS's speed. */
-export function podSummary(runs: PodRun[], judged: Map<string, PodJudgement>): { podId: string; device: string; runs: number; gps: number; model: number; manual: number; gpsSpeed: number; error: number | null }[] {
-  const keys = [...new Set(runs.flatMap((r) => { const j = judged.get(r.id)!; return j.podId ? [groupOf(j.podId, r.device)] : []; }))].sort();
+/** Each pod with each watch in sum: its runs' median error, how many judged by the GPS, by the model, of the GPS's speed. */
+export function podSummary(runs: PodRun[], judged: Map<string, PodJudgement>): { podId: string; device: string; runs: number; gps: number; model: number; gpsSpeed: number; error: number | null }[] {
+  const keys = [...new Set(runs.flatMap((r) => { const j = judged.get(r.id)!; return j.podId ? [`${j.podId}|${r.device}`] : []; }))].sort();
   return keys.map((k) => {
     const [podId, device] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
     const mine = runs.filter((r) => r.device === device && judged.get(r.id)!.podId === podId).map((r) => judged.get(r.id)!);
     const count = (b: PodBasis) => mine.filter((j) => j.basis === b).length;
     return {
-      podId, device, runs: mine.length, gps: count('gps'), model: count('model'), manual: count('manual'), gpsSpeed: count('gpsSpeed'),
-      error: median(mine.flatMap((j) => ((j.basis === 'gps' || j.basis === 'model' || j.basis === 'manual') && j.error !== null ? [j.error] : []))),
+      podId, device, runs: mine.length, gps: count('gps'), model: count('model'), gpsSpeed: count('gpsSpeed'),
+      error: median(mine.flatMap((j) => ((j.basis === 'gps' || j.basis === 'model') && j.error !== null ? [j.error] : []))),
     };
   });
+}
+
+/** The runs a summary of the pod's shoes takes its error now from: the last of the group's last period. */
+const SHOE_RUNS = 10;
+
+/** A pod with a watch in a pair of shoes, in sum. */
+export interface ShoeSummary {
+  device: string;
+  shoesId: string | null;
+  runs: number;
+  /** the pod's error now: the median of the last SHOE_RUNS runs judged by the GPS or the model in the group's last period */
+  error: number | null;
+  /**
+   * how much to change the factor set in the watch for the distance to be the GPS's, a share: 1 / (1 + error) − 1 (the
+   * distance is the pod's × factor / 100: a pod too short wants a higher factor, the runner's "powinno byc wiecej niz 104");
+   * null with no error
+   */
+  change: number | null;
+  /** the last run, ISO */
+  last: string;
+}
+
+/** Each pair of shoes of a pod with each watch, in sum (from the runs' judgements as kept: PodRun.judged), the last run's first. */
+export function shoeSummary(runs: PodRun[], podId: string): ShoeSummary[] {
+  const mine = runs.filter((r) => r.judged?.podId === podId && r.judged.group).sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const keys = new Map<string, PodRun[]>();
+  for (const r of mine) {
+    const g = r.judged!.group!;
+    const k = [g.device, g.shoesId ?? ''].join('|');
+    keys.set(k, [...(keys.get(k) ?? []), r]);
+  }
+  return [...keys.values()].map((rs) => {
+    const g = rs[rs.length - 1].judged!.group!;
+    const now = rs.filter((r) => r.judged!.group!.period === g.period && (r.judged!.basis === 'gps' || r.judged!.basis === 'model'));
+    const error = median(now.slice(-SHOE_RUNS).flatMap((r) => (r.judged!.error === null ? [] : [r.judged!.error])));
+    return {
+      device: g.device, shoesId: g.shoesId, runs: rs.length, error,
+      change: error === null ? null : 1 / (1 + error) - 1,
+      last: rs[rs.length - 1].startTime,
+    };
+  }).sort((a, b) => b.last.localeCompare(a.last));
 }
 
 /** The first and last day of the runs holding a Stryd's metrics: the dates offered when a pod is added to the gear. */

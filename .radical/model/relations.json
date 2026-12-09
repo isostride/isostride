@@ -2350,7 +2350,7 @@
   },
   {
     "id": "321b7780-be89-45b5-980f-2ff15f1d7026",
-    "quote": "musi byc to powiazane ze sprzetem\nLiczona + ręczna (Rekomendowane)",
+    "quote": "musi byc to powiazane ze sprzetem",
     "relationType": "derives",
     "sourceId": "1816d998-5225-4744-b25c-3d99e28a52d0",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -2401,6 +2401,12 @@
     "relationType": "derives",
     "sourceId": "2321a720-e8a5-4e98-b1f7-b27d7518efaa",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
+  },
+  {
+    "id": "33b74899-f097-4082-aca8-3d2f433c90e7",
+    "relationType": "verifies",
+    "sourceId": "ddb461ee-4ea6-4e9a-8377-2d680e16dcdc",
+    "targetId": "81b24e28-b303-4e26-ae6c-b00457e29841"
   },
   {
     "id": "33d23ff7-83ac-41bb-930f-4edd9aa7c8d1",
@@ -3857,7 +3863,7 @@
   },
   {
     "id": "5779d66d-efee-4d82-b980-4ba6e90b7a5c",
-    "quote": "wlasnie .... doloz styda do listy sprzetu\nnie chce aby ta kalibracja byla hardcoded\nmusi byc to powiazane ze sprzetem\nLiczona + ręczna (Rekomendowane)\nZe sprzętu + wykrycie GPS (Rekomendowane)",
+    "quote": "wlasnie .... doloz styda do listy sprzetu\nnie chce aby ta kalibracja byla hardcoded\nmusi byc to powiazane ze sprzetem\nnie chce wpisywac aktualnej kalibracji ... rozgraniczaj tylko buty i sam licz z gps blad\nZe sprzętu + wykrycie GPS (Rekomendowane)\npo co ?",
     "relationType": "derives",
     "sourceId": "d576e618-27ef-4105-8583-640c5203683b",
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
@@ -5307,6 +5313,12 @@
     "targetId": "11307cf5-4302-49f7-b72d-56ae367f462a"
   },
   {
+    "id": "7b9e14a7-5020-48c5-a653-fe87faa27cab",
+    "relationType": "satisfies",
+    "sourceId": "56760cbc-efdb-4b29-a8d7-8d31e99d6377",
+    "targetId": "81b24e28-b303-4e26-ae6c-b00457e29841"
+  },
+  {
     "id": "7bf9ca75-8ab4-43c7-9e00-3eae134a07c1",
     "relationType": "verifies",
     "sourceId": "02a8e752-e87c-4e6f-adb0-9e12f5bc0a22",
@@ -6217,6 +6229,13 @@
     "relationType": "implements",
     "sourceId": "2065821d-656d-48ea-8619-7fc1a7b22651",
     "targetId": "067d7856-f2fe-4f01-b1cf-760ef5527a91"
+  },
+  {
+    "id": "9004bec6-7d8e-4980-9543-b2f1c59f8ed6",
+    "quote": "upewnij sie ze aktualny algrotym est dobry ... dzisiaj mi pokazal",
+    "relationType": "derives",
+    "sourceId": "81b24e28-b303-4e26-ae6c-b00457e29841",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "903d7e0a-6cb2-4f55-9e6b-978832f9855c",
@@ -7171,6 +7190,13 @@
     "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f"
   },
   {
+    "id": "a86a3deb-273c-4884-89c0-cf3164ab3525",
+    "quote": "kalibracja stryda jest pod buty ... kazdy ma inna\nrozgraniczaj tylko buty i sam licz z gps blad ... jak poprawie kalibracje w zegarku to blad poprostu bedzie mniejszy\npowinno byc wiecej niz 104\nTak, zawsze per buty (Rekomendowane)",
+    "relationType": "derives",
+    "sourceId": "d5edc792-0637-4848-89ad-8279057a3af6",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
+  },
+  {
     "id": "a871fdc1-e6d5-4bfa-84d0-376be96ad397",
     "relationType": "constrains",
     "sourceId": "93361e28-caed-42b4-9f93-7d5759c549ac",
@@ -7354,6 +7380,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "ac577811-e46c-4271-b5e1-d6fd2e974ee5",
+    "relationType": "verifies",
+    "sourceId": "7cf0266b-bb48-4220-a240-8565dc6fd359",
+    "targetId": "d5edc792-0637-4848-89ad-8279057a3af6"
+  },
+  {
     "id": "ac690f54-392c-4f6d-80f3-2ec4d19c7d4c",
     "quote": "no i zostaw strzalki ... usun tekst expand",
     "relationType": "derives",
@@ -7389,6 +7421,12 @@
     "relationType": "illustrates",
     "sourceId": "22c09ac4-050d-4fe3-b0e2-eedd9b8a51a3",
     "targetId": "a1eb87ee-eaa2-4c04-8c19-56379ad448ec"
+  },
+  {
+    "id": "ad273b7d-3f5f-46f7-94cb-60393f853a8f",
+    "relationType": "satisfies",
+    "sourceId": "56760cbc-efdb-4b29-a8d7-8d31e99d6377",
+    "targetId": "d5edc792-0637-4848-89ad-8279057a3af6"
   },
   {
     "id": "ad42de13-2108-4a62-8539-ed71812792d0",
