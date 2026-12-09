@@ -92,6 +92,19 @@ test('site shots', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'detached' });
 
+  // The Workouts screen: the four workouts to start from, added in the language of the shot so that their names are in it, the
+  // intervals open in the editor.
+  await page.goto('/workouts');
+  if (LANG !== 'en') await language(page, LANG);
+  await page.getByRole('button', { name: LANG === 'pl' ? 'Dodaj spokojny bieg, tempo, interwały i długi bieg' : 'Add an easy run, a tempo run, intervals and a long run' }).click();
+  const intervals = LANG === 'pl' ? 'Interwały 6 × 1 km' : 'Intervals 6 × 1 km';
+  await page.getByRole('region', { name: LANG === 'pl' ? 'Biblioteka' : 'Library' }).getByRole('button', { name: new RegExp(`^${intervals}`) }).click();
+  if (LANG !== 'en') await language(page, 'en');
+  const editorUp = async () => { await page.getByRole('img', { name: /^(The steps by their effort|Kroki według wysiłku)/ }).waitFor({ timeout: 60_000 }); await page.waitForTimeout(800); };
+  await editorUp();
+  await shot(page, 'workouts', editorUp);
+
+  await page.goto('/');
   await showList(page);
   // A session of 1 km repetitions (not the short one of a race week).
   await page.locator('tr.row', { hasText: /[4-9] × 1 km/ }).first().click();

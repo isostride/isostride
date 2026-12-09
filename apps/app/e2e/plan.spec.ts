@@ -40,6 +40,8 @@ test.describe('Training planner', () => {
     await page.getByRole('button', { name: 'Add an easy run, a tempo run, intervals and a long run' }).click();
     const library = page.getByRole('region', { name: 'Library' });
     for (const name of ['Easy run', 'Tempo run', 'Intervals 6 × 1 km', 'Long run']) await expect(library).toContainText(name);
+    // The side menu's fact follows the library at once, not at the next screen.
+    await expect(page.locator('.sidebar nav a[href="/workouts"]')).toContainText('4 workouts in the library');
 
     // A workout built: its name, a repeat of 4 × (1 km + 2:00 recovery) after the warm-up of a new workout.
     await page.getByRole('button', { name: 'New workout' }).click();

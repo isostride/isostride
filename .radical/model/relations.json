@@ -1319,6 +1319,13 @@
     "targetId": "44d77356-e7fd-4ab0-82f4-8e0e015d2cc0"
   },
   {
+    "id": "1e7d53f4-0c5d-4124-8878-ead28b14e41b",
+    "quote": "strone tez zaktulizowales?",
+    "relationType": "derives",
+    "sourceId": "46457428-4cce-44d6-9d89-b95f84507ac3",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "1e8e4b2c-2dc4-439c-96c9-bf5284c206fa",
     "relationType": "performed-by",
     "sourceId": "d9eef16a-287d-40b9-80b1-4b95052e7d4a",

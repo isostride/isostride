@@ -27,7 +27,7 @@ interface Item {
 
 /** The order of the groups, and how many of each show before anything is typed. */
 const GROUPS: Group[] = [msg('Screens'), msg('Runs'), msg('Segments'), msg('Actions')];
-const UNTYPED: Record<Group, number> = { Screens: 7, Runs: 5, Segments: 4, Actions: 2 };
+const UNTYPED: Record<Group, number> = { Screens: 8, Runs: 5, Segments: 4, Actions: 2 };
 const TYPED = 40;
 
 /** The icons of the palette, 24-unit strokes; several paths are separated by "|". */
@@ -108,7 +108,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
     (async () => {
       const go = (href: string) => () => { setOpen(false); window.dispatchEvent(new Event(SCREEN_LEAVE)); router.push(href); };
       const fixed: (Item & { hint: string })[] = [
-        // The seven screens first: with nothing typed, only they show.
+        // The eight screens first: with nothing typed, only they show.
         { group: 'Screens', glyph: 'performance', label: msg('Dashboard'), hint: msg('What matters to you, at a glance'), run: go('/dashboard') },
         { group: 'Screens', glyph: 'runs', label: msg('Log'), hint: msg('Calendar and list of your runs and measurements'), run: go('/') },
         { group: 'Screens', glyph: 'plan', label: msg('Plan'), hint: msg('Plans of weeks, their load and the form ahead'), run: go('/plan') },
