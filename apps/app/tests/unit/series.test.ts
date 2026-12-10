@@ -71,3 +71,28 @@ describe('widths of a bin in Settings', () => {
     expect(parseBins({ heartRate: 2, power: -1, speed: 'x', cadence: 0.5 })).toEqual({ heartRate: 2, cadence: 0.5 });
   });
 });
+
+describe('what the Log shows, in Settings › Screens', () => {
+  it('shows the measurements and the plan unless kept off', async () => {
+    const { parseLog, DEFAULT_LOG } = await import('@/lib/settings');
+    expect(DEFAULT_LOG).toEqual({ measurements: true, plan: true });
+    expect(parseLog(undefined)).toEqual(DEFAULT_LOG);
+    expect(parseLog('off')).toEqual(DEFAULT_LOG);
+    expect(parseLog({ plan: false })).toEqual({ measurements: true, plan: false });
+    // Only false turns one off: anything else kept there shows it.
+    expect(parseLog({ measurements: false, plan: 0 })).toEqual({ measurements: false, plan: true });
+  });
+
+  it('keeps the choice in the data folder beside the rest of the screens', async () => {
+    const { DEFAULT_LOG, readScreens, writeScreens } = await import('@/lib/settings');
+    const { makeDataFolder } = await import('../support/fixtures');
+    const folder = await makeDataFolder([]);
+    // Nothing kept yet: both shown.
+    expect((await readScreens(folder)).log).toEqual(DEFAULT_LOG);
+    const file = await readScreens(folder);
+    await writeScreens(folder, { ...file, log: { measurements: false, plan: true } });
+    const back = await readScreens(folder);
+    expect(back.log).toEqual({ measurements: false, plan: true });
+    expect(back.run).toEqual(file.run);
+  });
+});
