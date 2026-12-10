@@ -51,8 +51,8 @@ const SLOPE_SPREAD = 0.4;
  */
 export const CALIBRATION_STEP = 0.04;
 
-/** One straight stretch: the pod's speed on it, m/s, and the pod's distance over the GPS line. */
-export interface PodStretch { v: number; ratio: number }
+/** One straight stretch: its start in the run, s, the pod's speed on it, m/s, and the pod's distance over the GPS line. */
+export interface PodStretch { t: number; v: number; ratio: number }
 
 /** The pod's distance over the true one as a line in the pod's speed: ratio = a + b·(v − SPEED_REF), the speed held within vMin–vMax. */
 export interface PodLine { a: number; b: number; vMin: number; vMax: number }
@@ -78,8 +78,11 @@ export interface PodRun {
   gpsSpeed?: boolean;
   /** the correction the run's file holds now; left out: as recorded */
   applied?: PodApplied;
-  /** what the run was last judged by (lib/pipeline applyFootPods), corrected or not: the run's page says it */
-  judged?: { basis: PodBasis; podId: string | null; error: number | null; group?: PodGroup };
+  /**
+   * what the run was last judged by (lib/pipeline applyFootPods), corrected or not: the run's page says it; the line it
+   * takes and the model's line it was drawn toward, for the chart of the run's stretches (a file written before has neither)
+   */
+  judged?: { basis: PodBasis; podId: string | null; error: number | null; group?: PodGroup; line?: PodLine | null; model?: PodLine | null };
 }
 
 /** The correction a run's file was written with: the pod, what it was judged by, its error and line. */
@@ -120,6 +123,8 @@ export interface PodJudgement {
   /** the pod judged (null: the watch's own speed) */
   podId: string | null;
   line: PodLine | null;
+  /** the model of the pod's runs the run's own line was drawn toward; null with none (byGps gives it) */
+  model?: PodLine | null;
   /** the error at the run's mean speed, a share (0.068: 6.8 % too long); null with no line */
   error: number | null;
   /** the runs it was judged with (judgeAll gives it) */
@@ -155,7 +160,7 @@ export function straightStretches(s: Samples): PodStretch[] {
       let prev = start;
       for (let j = start + 1; j <= end; j++) if (s.t[j] - s.t[prev] >= PATH_STEP || j === end) { path += distance(point(prev), point(j)); prev = j; }
       const pod = s.distance[end]! - s.distance[start]!;
-      if (line >= STRETCH_MIN_METRES && path <= STRAIGHT_PATH * line && pod > 0) out.push({ v: pod / seconds, ratio: pod / line });
+      if (line >= STRETCH_MIN_METRES && path <= STRAIGHT_PATH * line && pod > 0) out.push({ t: s.t[start], v: pod / seconds, ratio: pod / line });
     }
     start = end + 1;
   }
@@ -298,7 +303,7 @@ function byGps(run: PodRun, podId: string, group: PodRun[], levels: PodRun[] = g
     line = { a: level - b * (v - SPEED_REF), b, vMin: Math.min(own.vMin, model.vMin), vMax: Math.max(own.vMax, model.vMax) };
   } else line = own && n >= GPS_STRETCHES ? own : model ?? own;
   const basis = !line ? 'none' : n >= GPS_STRETCHES ? 'gps' : 'model';
-  return { basis, podId, line, error: line ? ratioAt(line, run.speed) - 1 : null };
+  return { basis, podId, line, model, error: line ? ratioAt(line, run.speed) - 1 : null };
 }
 
 /** The group of a run for the model: its pod and its watch (a watch keeps its own calibration of a pod), its shoes (a pod's error goes with the shoes). */

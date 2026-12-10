@@ -4,6 +4,10 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### Foot pod error by pace
+- A Stryd's error is a line in the pace, not one number, and each run now shows it: its source of pace on the run's page opens a chart, and so does *By pace* on its row in the pod's window.
+- The chart shows each straight 30 s GPS stretch of the run as recorded (the pod's distance against the GPS at its pace), the run's own line, the model of the runs in the same shoes it was drawn toward, and the line its correction takes, with the error at the run's mean pace and how it changes for each 10 s faster.
+
 ### Foot pod by shoes
 - A Stryd's error is judged apart for each pair of shoes, from the GPS of their runs; nothing to type. The pod's window shows each pair with its runs, its error now and how much to change the factor set in the watch (a higher factor, a longer distance).
 - A factor changed in the watch no longer drags the runs after it toward the ones before: a step of more than 4 % starts a new period, and a run's level is drawn only toward the runs of its period.

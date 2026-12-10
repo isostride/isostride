@@ -3,7 +3,7 @@ id: "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
 type: "need"
 label: "Foot pod accuracy"
 kind: "stakeholder-note"
-source: "The runner's requests in the chats of 7–9 Dec 2026, summed up by the model."
+source: "The runner's requests in the chats of 7–10 Dec 2026, summed up by the model."
 ---
 
 A foot pod can overstate or understate the distance, and the watch takes the pace, the distance and other metrics from it. The runner needs the pod's accuracy judged in every run against a trustworthy reference, tied to the gear and the shoes it is worn with, and the metrics corrected by it.
@@ -21,3 +21,5 @@ A foot pod can overstate or understate the distance, and the watch takes the pac
 - The foot pod's calibration is set in the watch for each pair of shoes, so the runner wants the app to judge the pod for each pair of shoes on its own.
 - A higher calibration factor in the watch gives a longer distance, so a pod that measures short needs a higher factor.
 - The runner does not want to type the calibration factor: the app tells the runs apart by shoes and computes the error from the GPS by itself, so a better factor set in the watch simply shows as a smaller error.
+- A Stryd's calibration is not a constant number but a relationship with the pace, so the runner wants access to that relationship for each run.
+- The runner chose to see it both on the run's page and in the foot pod's window, as a chart of points: each straight GPS stretch at its pace, with the run's own line, the model's line and the line of the correction.

@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useOpenFolder } from '@/lib/client';
 import { podSummary, shoeSummary, strydDays, type FootpodFile, type PodBasis, type PodJudgement, type PodRun } from '@/lib/footpod';
 import { PATHS, readJson } from '@/lib/fs';
 import { readGear, type Gear } from '@/lib/gear';
 import { dateText, number, t, tn } from '@/lib/i18n';
 import { readSettings } from '@/lib/settings';
+import { PodRunChart } from './PodRunChart';
 
 /** What the card shows: every run as its foot pod was judged, the pods of the gear, whether the correction is on. */
 export interface FootpodState { runs: PodRun[]; pods: Gear[]; on: boolean; shoes?: Gear[] }
@@ -58,6 +59,8 @@ export function FootpodCard({ initial, busy, podId }: { initial: FootpodState; b
   const summary = useMemo(() => podSummary(runs, judged), [runs, judged]);
   const pending = runs.filter((r) => waiting(r, on)).length;
   const [shown, setShown] = useState(10);
+  // The run whose error against the pace is shown under its row.
+  const [open, setOpen] = useState<string | null>(null);
   // Each pair of shoes apart (a pod's calibration depends on the shoes, each pair its own; only the shoes split, the error from the GPS).
   const byShoes = useMemo(() => shoeSummary(state.runs, podId), [state.runs, podId]);
   const shoeName = (id: string | null) => (id ? state.shoes?.find((s) => s.id === id)?.name ?? '–' : t('no shoes'));
@@ -104,16 +107,25 @@ export function FootpodCard({ initial, busy, podId }: { initial: FootpodState; b
           <summary>{t('Each run ({n})', { n: number(runs.length) })}</summary>
           <div className="table-scroll" tabIndex={0} role="region" aria-label={t('Foot pod of each run')}>
           <table className="data">
-            <thead><tr><th>{t('Run')}</th><th className="num" title={t('At the run’s mean pace')}>{t('Error')}</th><th>{t('Judged by')}</th><th className="num" title={t('Straight GPS stretches of 30 s the run’s error rests on')}>{t('Stretches')}</th><th className="num" title={t('How far the stretches lie from the run’s line, the median')}>{t('Spread')}</th><th>{t('Corrected')}</th></tr></thead>
+            <thead><tr><th>{t('Run')}</th><th className="num" title={t('At the run’s mean pace')}>{t('Error')}</th><th>{t('Judged by')}</th><th className="num" title={t('Straight GPS stretches of 30 s the run’s error rests on')}>{t('Stretches')}</th><th className="num" title={t('How far the stretches lie from the run’s line, the median')}>{t('Spread')}</th><th>{t('Corrected')}</th><th><span className="sr-only">{t('Error against the pace')}</span></th></tr></thead>
             <tbody>{[...runs].reverse().slice(0, shown).map((r) => (
-              <tr key={r.id}>
+              <Fragment key={r.id}>
+              <tr>
                 <td><Link href={`/run?id=${r.id}`}>{dateText(r.startTime, { day: 'numeric', month: 'short', year: 'numeric' })}</Link> <span className="muted small">{r.device}</span></td>
                 <td className="num strong">{percent(r.judged!.error)}</td>
                 <td>{basisText(r.judged!.basis)}</td>
                 <td className="num">{number(r.stretches)}</td>
                 <td className="num">{r.spread === null ? '–' : `±${number(Math.round(r.spread * 1000) / 10)} %`}</td>
                 <td>{r.applied ? t('yes') : t('no')}</td>
+                <td>
+                  <button type="button" className="btn sm" aria-expanded={open === r.id} aria-controls={`pod-run-${r.id}`} onClick={() => setOpen(open === r.id ? null : r.id)}
+                    title={t('The pod’s error on each straight stretch of the run, against its pace')}>
+                    {open === r.id ? t('Hide') : t('By pace')}
+                  </button>
+                </td>
               </tr>
+              {open === r.id && <tr id={`pod-run-${r.id}`} className="pod-run-row"><td colSpan={7}><PodRunChart pod={r} /></td></tr>}
+              </Fragment>
             ))}</tbody>
           </table>
           </div>

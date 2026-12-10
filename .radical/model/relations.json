@@ -3425,6 +3425,13 @@
     "technology": "File System Access API"
   },
   {
+    "id": "4b2c63d9-d4dd-4416-a28a-3e1d3422aee1",
+    "quote": "The runner chose to see it both on the run's page and in the foot pod's window, as a chart of points: each straight GPS stretch at its pace, with the run's own line, the model's line and the line of the correction.",
+    "relationType": "derives",
+    "sourceId": "dfbfcdc6-5478-40f4-9948-a3ab445b9318",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
+  },
+  {
     "id": "4b2f721c-6add-4f83-9250-eed6d0bc51ff",
     "quote": "The runner found choosing the lap layout twice redundant and decided it is chosen only in step 2 of the segment editor, Run layout.",
     "relationType": "derives",
@@ -8406,6 +8413,12 @@
     "targetId": "564584c7-63b4-467a-a057-2ccd77cc6fe2"
   },
   {
+    "id": "c388468f-c226-48b4-bd15-f518b81d7afe",
+    "relationType": "satisfies",
+    "sourceId": "56760cbc-efdb-4b29-a8d7-8d31e99d6377",
+    "targetId": "dfbfcdc6-5478-40f4-9948-a3ab445b9318"
+  },
+  {
     "actions": "update the definition's instance count on the Blocks screen",
     "event": "5fa0cb15-b6b9-4119-8392-7df387ab21a4",
     "id": "c3bcc1c7-2a8f-44ff-9a30-7896025df631",
@@ -8424,6 +8437,13 @@
     "relationType": "verifies",
     "sourceId": "51b1e1de-1354-4042-b149-db1af504cf02",
     "targetId": "21175535-2832-4a69-9b60-984a3f99b920"
+  },
+  {
+    "id": "c4806728-abfd-4349-8d4e-8ca9d87151b9",
+    "quote": "A Stryd's calibration is not a constant number but a relationship with the pace, so the runner wants access to that relationship for each run.",
+    "relationType": "derives",
+    "sourceId": "dfbfcdc6-5478-40f4-9948-a3ab445b9318",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
     "id": "c4a7b80e-81a0-4422-82a9-a5b86645f7ac",
@@ -8621,6 +8641,12 @@
     "relationType": "verifies",
     "sourceId": "02308173-57c8-4489-9256-edd79dd7f2cb",
     "targetId": "a1eb87ee-eaa2-4c04-8c19-56379ad448ec"
+  },
+  {
+    "id": "c9bcb4a0-b11f-4931-b01c-cebe967f91e3",
+    "relationType": "verifies",
+    "sourceId": "b32d9db7-152c-412e-ba1b-ae27880a3308",
+    "targetId": "dfbfcdc6-5478-40f4-9948-a3ab445b9318"
   },
   {
     "id": "c9d18006-d0c7-4341-9d31-29f0cd268943",

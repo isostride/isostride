@@ -95,6 +95,23 @@ describe('Foot pod accuracy', () => {
     expect(set.error!).toBeLessThan(0.03);
   });
 
+  it('Foot pod error by pace of a run', () => {
+    // Each stretch where it starts in the run, in order, for the chart of the run's error against the pace.
+    const stretches = straightStretches(podSamples(1200, twoPaces, err));
+    expect(stretches.every((x, i) => i === 0 || x.t > stretches[i - 1].t)).toBe(true);
+    // The judgement keeps the model's line the run's own was drawn toward, and the line it takes lies between them.
+    const steady = (r: number) => podSamples(1200, () => SPEED_REF, () => r);
+    const others = [run('m1', steady(1.07), {}, undefined, '2026-10-01'), run('m2', steady(1.07), {}, undefined, '2026-10-03')];
+    const mine = run('m3', steady(1.03), {}, undefined, '2026-10-05');
+    const j = judge(mine, STRYD, [...others, mine]);
+    expect(j.model!.a).toBeCloseTo(1.07, 2);
+    expect(mine.own!.a).toBeCloseTo(1.03, 2);
+    expect(ratioAt(j.line!, mine.speed)).toBeGreaterThan(mine.own!.a);
+    expect(ratioAt(j.line!, mine.speed)).toBeLessThan(j.model!.a);
+    // A run with no pod: no model.
+    expect(judge(mine, NONE, [mine]).model).toBeUndefined();
+  });
+
   it('Foot pod calibration changed', () => {
     const steady = (r: number) => podSamples(1200, () => SPEED_REF, () => r);
     const noGps = (r: number) => ({ ...steady(r), lat: new Array(1200).fill(null), lon: new Array(1200).fill(null) });

@@ -34,7 +34,7 @@ const jobs = new Map<number, JobState>();
 let nextJob = 1;
 
 /** The jobs that only read: the worker that stays answers them. */
-const READS: readonly WorkerJob[] = ['instances', 'curve', 'similar', 'figures'];
+const READS: readonly WorkerJob[] = ['instances', 'curve', 'similar', 'figures', 'podStretches'];
 
 /**
  * The job shown: of those running, the one writing the data (an import, a recompute: the screens show its
@@ -144,7 +144,7 @@ function start(request: WorkerRequest, onProgress?: Progress, signal?: AbortSign
   });
 }
 
-type ReadRequest = Extract<WorkerRequest, { type: 'instances' | 'curve' | 'similar' | 'figures' }>;
+type ReadRequest = Extract<WorkerRequest, { type: 'instances' | 'curve' | 'similar' | 'figures' | 'podStretches' }>;
 
 /**
  * The Processing Worker that stays, for the jobs that only read (blocks not kept, curves, similar
@@ -231,7 +231,7 @@ function acrossTabs<T>(folderName: string, job: () => Promise<T>): Promise<T> {
 }
 
 /** Runs one job in a fresh Processing Worker, after the jobs writing the data before it; resolves when it is done. */
-export async function runInWorker(job: Exclude<WorkerJob, 'instances' | 'curve' | 'similar' | 'figures' | 'demo'>, handle: FileSystemDirectoryHandle, onProgress?: Progress, opts: { ifOutdated?: boolean } = {}): Promise<DoneEvent> {
+export async function runInWorker(job: Exclude<WorkerJob, 'instances' | 'curve' | 'similar' | 'figures' | 'podStretches' | 'demo'>, handle: FileSystemDirectoryHandle, onProgress?: Progress, opts: { ifOutdated?: boolean } = {}): Promise<DoneEvent> {
   const turn = writing.then(() => acrossTabs(handle.name, () => start({ type: job, handle, copy: copyId, ...opts }, onProgress)));
   writing = turn.catch(() => undefined);
   const m = await turn;
@@ -284,4 +284,12 @@ export async function figuresInWorker(stretches: SimilarQuery[], handle: FileSys
   const m = await ask({ type: 'figures', handle, stretches }, undefined, signal);
   if (m.type !== 'figures') throw new Error(t('unexpected {type}', { type: m.type }));
   return m.figures;
+}
+
+/** A run's straight GPS stretches as recorded (its foot pod's error against the pace), from the Processing Worker; null: no such run. */
+export type PodStretches = Extract<WorkerEvent, { type: 'podStretches' }>['stretches'];
+export async function podStretchesInWorker(runId: string, handle: FileSystemDirectoryHandle, signal?: AbortSignal): Promise<PodStretches> {
+  const m = await ask({ type: 'podStretches', handle, runId }, undefined, signal);
+  if (m.type !== 'podStretches') throw new Error(t('unexpected {type}', { type: m.type }));
+  return m.stretches;
 }

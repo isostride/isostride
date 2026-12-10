@@ -3075,3 +3075,9 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 
 /* A foot pod by shoes: a row for each pair (app/settings/FootpodCard). */
 .footpod-shoes { margin-top: 10px; }
+.chip.as-button { border: 0; font: inherit; font-size: 12px; cursor: pointer; }
+.chip.as-button:hover { background: color-mix(in srgb, var(--text) 8%, var(--surface-2)); color: var(--text); }
+.chip.as-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pod-run-row > td { padding: 10px 12px 14px; background: color-mix(in srgb, var(--surface-2) 40%, var(--surface)); }
+.pod-run-chart { min-width: 0; }
+.pod-run-head { margin: 0 0 4px; }
