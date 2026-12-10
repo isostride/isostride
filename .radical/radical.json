@@ -1287,6 +1287,9 @@
     { "element": "b32d9db7-152c-412e-ba1b-ae27880a3308", "name": "Foot pod error by pace of a run", "tests": [
       "apps/app/e2e/footpod.spec.ts › Foot pod accuracy › Foot pod correction switched in Settings",
       "apps/app/tests/unit/footpod.test.ts › Foot pod accuracy › Foot pod error by pace of a run"
+    ] },
+    { "element": "4c66c447-eb64-4d6e-8146-aa03e3092552", "name": "Foot pod reference on the ellipsoid", "tests": [
+      "apps/app/tests/unit/footpod.test.ts › Foot pod accuracy › Foot pod reference on the ellipsoid"
     ] }
   ]
 }

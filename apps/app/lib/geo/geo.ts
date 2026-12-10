@@ -16,6 +16,24 @@ export function distance(a: Point, b: Point): number {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/** WGS84's semi-major axis, m, and its first eccentricity squared. */
+const WGS84_A = 6378137;
+const WGS84_E2 = 0.00669437999014;
+
+/**
+ * The distance in metres of a short line (up to some kilometres) on the WGS84 ellipsoid the GPS gives its points on:
+ * its north and east parts by the meridian's and the prime vertical's radii at the line's mean latitude. Where a
+ * distance is a reference, as for a foot pod's error: the sphere of `distance` makes a line at 52° latitude 0.06 %
+ * (north–south) to 0.32 % (east–west) too short.
+ */
+export function ellipsoidDistance(a: Point, b: Point): number {
+  const phi = rad((a.lat + b.lat) / 2);
+  const w = 1 - WGS84_E2 * Math.sin(phi) ** 2;
+  const north = ((WGS84_A * (1 - WGS84_E2)) / w ** 1.5) * rad(b.lat - a.lat);
+  const east = (WGS84_A / Math.sqrt(w)) * Math.cos(phi) * rad(((b.lon - a.lon + 540) % 360) - 180);
+  return Math.hypot(north, east);
+}
+
 /** Initial bearing from a to b, degrees clockwise from north, 0..360. */
 export function bearing(a: Point, b: Point): number {
   const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat));

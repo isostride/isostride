@@ -4,6 +4,10 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### Foot pod's reference measured right
+- The straight GPS stretches a Stryd is judged on are measured on the GPS's own ellipsoid (the sphere made a line 0.06–0.32 % short, by its way) and allow for a stretch's slight bend, which the GPS smooths (a bend of 0.5 % read the pod 1 % too long). A run's error comes out about 0.4 % lower, so its corrected distance about 0.4 % longer.
+- The derived data are computed again (the app offers it).
+
 ### Foot pod error by pace
 - A Stryd's error is a line in the pace, not one number, and each run now shows it: its source of pace on the run's page opens a chart, and so does *By pace* on its row in the pod's window.
 - The chart shows each straight 30 s GPS stretch of the run as recorded (the pod's distance against the GPS at its pace), the run's own line, the model of the runs in the same shoes it was drawn toward, and the line its correction takes, with the error at the run's mean pace and how it changes for each 10 s faster.

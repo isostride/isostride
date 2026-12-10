@@ -23,3 +23,4 @@ A foot pod can overstate or understate the distance, and the watch takes the pac
 - The runner does not want to type the calibration factor: the app tells the runs apart by shoes and computes the error from the GPS by itself, so a better factor set in the watch simply shows as a smaller error.
 - A Stryd's calibration is not a constant number but a relationship with the pace, so the runner wants access to that relationship for each run.
 - The runner chose to see it both on the run's page and in the foot pod's window, as a chart of points: each straight GPS stretch at its pace, with the run's own line, the model's line and the line of the correction.
+- The runner asked whether the straight stretches are calibrated and measured correctly, and wants the reference itself corrected where the runs show it biased: the straight stretches measured on the GPS's own ellipsoid, and a slight bend of a stretch allowed for.

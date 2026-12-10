@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { calibrationPeriods, correctionOf, judge, judgeAll, needsRewrite, podRun, podSummary, ratioAt, shoeSummary, straightStretches, strydDays, SPEED_REF, type PodOfRun, type PodRun } from '@/lib/footpod';
+import { CURVE_K, calibrationPeriods, correctionOf, judge, judgeAll, needsRewrite, podRun, podSummary, ratioAt, shoeSummary, straightStretches, strydDays, SPEED_REF, type PodOfRun, type PodRun } from '@/lib/footpod';
 import type { Samples } from '@/lib/kernel';
 
-/** Metres of latitude in a degree (the haversine's sphere). */
-const M_PER_DEG = (6371008.8 * Math.PI) / 180;
+/** Metres of a degree of latitude and of longitude at 52° on the WGS84 ellipsoid (the GPS's, the stretches' lines are measured on it). */
+const W = 1 - 0.00669437999014 * Math.sin((52 * Math.PI) / 180) ** 2;
+const M_PER_DEG = ((6378137 * (1 - 0.00669437999014)) / W ** 1.5) * (Math.PI / 180);
+const M_PER_DEG_EAST = (6378137 / Math.sqrt(W)) * Math.cos((52 * Math.PI) / 180) * (Math.PI / 180);
 
 /**
  * A run of a pod: one sample a second, the true speed by the second, the pod's distance `ratio(v)` times the true
@@ -25,7 +27,7 @@ function podSamples(seconds: number, speed: (t: number) => number, ratio: (v: nu
     s.values.power!.push(250);
     pod += v * ratio(v);
     const east = turn > 0 && Math.floor(t / turn) % 2 === 1;
-    if (east) lon += v / (M_PER_DEG * Math.cos((lat * Math.PI) / 180)); else lat += v / M_PER_DEG;
+    if (east) lon += v / M_PER_DEG_EAST; else lat += v / M_PER_DEG;
   }
   return s;
 }
@@ -66,6 +68,18 @@ describe('Foot pod accuracy', () => {
     // No pod in the gear on its day: the watch's own speed, nothing to correct.
     expect(judge(r, NONE, [r])).toMatchObject({ basis: 'watch', podId: null, line: null });
     expect(correctionOf(judge(r, NONE, [r]))).toBeNull();
+  });
+
+  it('Foot pod reference on the ellipsoid', () => {
+    // Ten minutes north, then ten east (where the sphere made a line 0.32 % short): the pod 6 % too long both ways.
+    const xs = straightStretches(podSamples(1200, () => SPEED_REF, () => 1.06, 600));
+    const north = xs.filter((x) => x.t < 600).map((x) => x.ratio);
+    const east = xs.filter((x) => x.t >= 600).map((x) => x.ratio);
+    expect(north.length).toBeGreaterThan(10);
+    expect(east.length).toBeGreaterThan(10);
+    for (const r of [...north, ...east]) expect(Math.abs(r - 1.06)).toBeLessThan(0.0005);
+    // A stretch's bend lengthens its line by CURVE_K times as much: its ratio lower than the pod over the line.
+    expect(CURVE_K).toBe(2);
   });
 
   it('Foot pod error from the model', () => {
@@ -125,9 +139,9 @@ describe('Foot pod accuracy', () => {
     // Runs of each period with no GPS judged by the model of their own period.
     const tmBefore = run('t1', noGps(1.05), {}, undefined, '2026-12-04');
     const tmAfter = run('t2', noGps(1.05), {}, undefined, '2026-12-11');
-    j = judgeAll([...before, tmBefore, after, run('a2', steady(1.04), {}, undefined, '2026-12-10'), tmAfter], () => STRYD);
+    j = judgeAll([...before, tmBefore, after, run('a2', steady(1.035), {}, undefined, '2026-12-10'), tmAfter], () => STRYD);
     expect(j.get('t1')!.error).toBeCloseTo(0.08, 2);
-    expect(j.get('t2')!.error).toBeCloseTo(0.035, 2);
+    expect(j.get('t2')!.error).toBeCloseTo(0.03, 2);
     // One odd run with the next back on the level: kept in its period, drawn toward it.
     const odd = run('o1', steady(1.03), {}, undefined, '2026-12-06');
     const back = run('b4', steady(1.08), {}, undefined, '2026-12-07');
