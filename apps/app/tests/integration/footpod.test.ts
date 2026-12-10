@@ -4,7 +4,7 @@ import { PATHS, readJson } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
 import { NO_FOOT_POD, dayOf, saveRunTag, writeGear, type Gear } from '@/lib/gear';
 import type { FootpodFile } from '@/lib/footpod';
-import { importFolder, recomputeEverything, refreshContext } from '@/lib/pipeline';
+import { importFolder, podStretchesOf, recomputeEverything, refreshContext } from '@/lib/pipeline';
 import { readSettings, writeSettings } from '@/lib/settings';
 import { FILES, makeDataFolder, recordMeasure } from '../support/fixtures';
 
@@ -48,6 +48,15 @@ describe('Foot pod accuracy', () => {
     const residual = Math.abs(median(straightStretches(pod.samples).map((x) => x.ratio)) - 1);
     await recordMeasure('podResidualPercent', Math.round(residual * 10000) / 100);
     expect(residual).toBeLessThan(0.005);
+    // The run's stretches for the chart of its error against the pace: as recorded (read from its FIT file), not as corrected.
+    const recorded = (await podStretchesOf(folder, podId))!;
+    expect(recorded).toEqual(straightStretches(rawPod.samples));
+    expect(median(recorded.map((x) => x.ratio)) - 1).toBeGreaterThan(0.03);
+    expect(await podStretchesOf(folder, plainId)).toEqual(straightStretches(rawPlain.samples));
+    expect(await podStretchesOf(folder, 'no-such-run')).toBeNull();
+    // The judgement keeps the line the run takes and the model's line, for the same chart.
+    expect((await judged(podId))?.line).toEqual(pod.podCorrection!.line);
+    expect((await judged(podId))).toHaveProperty('model');
     const lapSum = pod.laps.reduce((n, l) => n + l.distance, 0);
     expect(Math.abs(lapSum / pod.distance - 1)).toBeLessThan(0.01);
     const speed = (r: RunFile) => median(r.samples.values.speed!.filter((v): v is number => v !== null && v > 1));
