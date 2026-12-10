@@ -155,4 +155,74 @@ test.describe('Training planner', () => {
     await expect(grid).toBeVisible();
     expect(await grid.evaluate((g) => g.scrollWidth <= g.clientWidth + 1)).toBe(true);
   });
+
+  test('Plan told apart from the runs in the Log', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Runs on 2, 4, 6, 7 and 9 November; today Thursday 26 November.
+    await openWithFolder(page, await fitFiles(6, '2026-11-02'));
+    await importAll(page);
+    // An easy run of the starters put on a day with a run, on a day without one gone by, and on the last day of the year.
+    await nav(page, 'Workouts');
+    await page.getByRole('button', { name: 'Add an easy run, a tempo run, intervals and a long run' }).click();
+    const editor = page.getByRole('region', { name: 'Workout', exact: true });
+    await expect(editor.getByLabel('Name')).toHaveValue('Easy run');
+    for (const day of ['2026-11-04', '2026-11-05', '2026-12-31']) {
+      await editor.getByLabel('The day to put it on').fill(day);
+      await editor.getByRole('button', { name: 'Put on the day' }).click();
+    }
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day).sort()).toEqual(['2026-11-04', '2026-11-05', '2026-12-31']);
+
+    await nav(page, 'Log');
+    const calendar = page.getByRole('region', { name: 'Calendar of runs' });
+    const day = (d: string, i: number) => calendar.locator(`.cal-week[data-week="${d}"] .cal-day`).nth(i);
+    // Opened at this week, in the middle of what the calendar shows under its heads held at the top (or as near as
+    // the page scrolls); the weeks planned ahead above it.
+    await expect(async () => {
+      const box = (await calendar.locator('.cal-week.current').boundingBox())!;
+      const head = (await calendar.locator('.cal-head').boundingBox())!;
+      const [y, end] = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight]);
+      expect(y).toBeGreaterThan(0);
+      expect(box.y).toBeGreaterThan(head.y + head.height);
+      expect(box.y + box.height).toBeLessThan(900);
+      expect(Math.abs(box.y + box.height / 2 - (head.y + head.height + 900) / 2) < 40 || y >= end - 1).toBe(true);
+    }).toPass({ timeout: 10_000 });
+    // The weeks at a glance stop at this week: the plan's weeks to come are on the calendar, not run.
+    await expect(page.locator('.glance-now')).toContainText('This week');
+    // Done: the plan a strip over its run, the two one tile; the run's own tag left to the plan's name.
+    const done = day('2026-11-02', 2).locator('.cal-entry');
+    await expect(done).toHaveCount(1);
+    await expect(done.getByRole('button', { name: /^Planned: Easy run, / })).toBeVisible();
+    await expect(done.locator('a.run-tile')).toHaveCount(1);
+    await expect(done.locator('.run-tile-tag')).toHaveCount(0);
+    // Missed: a struck line, without what it would have come to.
+    const missed = day('2026-11-02', 3).getByRole('button', { name: 'Planned: Easy run, Missed' });
+    await expect(missed.locator('.plan-tile-name')).toHaveCSS('text-decoration-line', 'line-through');
+    await expect(missed).not.toContainText('km');
+    // To come: an outline, dashed and unfilled, where a run is a filled tile.
+    const ahead = day('2026-12-28', 3).getByRole('button', { name: 'Planned: Easy run, Planned' });
+    await expect(ahead).toHaveCSS('border-top-style', 'dashed');
+    await expect(ahead).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(day('2026-11-02', 4).locator('a.run-tile')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    // A week's plan under what was run, as a share on a bar; a week with nothing run its plan alone.
+    const week = calendar.locator('.cal-week[data-week="2026-11-02"] .cal-total');
+    await expect(week.getByRole('img', { name: /^\d+ % of the plan$/ })).toBeVisible();
+    await expect(week).toContainText(/of [\d.]+ km planned/);
+    await expect(calendar.locator('.cal-week[data-week="2026-12-28"] .cal-plan-week')).toContainText('Plan');
+    // No switches nor Planner button in the Log's head: they are in Settings and the side menu.
+    const head = page.locator('.page-head');
+    await expect(head.getByRole('checkbox')).toHaveCount(0);
+    await expect(head.getByRole('link', { name: 'Planner' })).toHaveCount(0);
+
+    // The plan hidden from Settings › Screens › Log, kept in the data folder; the Log follows.
+    await nav(page, 'Settings');
+    await page.getByRole('tab', { name: 'Screens', exact: true }).click();
+    await page.getByRole('radiogroup', { name: 'Screens' }).getByRole('radio', { name: 'Log' }).click();
+    const card = page.getByRole('region', { name: 'Calendar', exact: true });
+    await expect(card.getByRole('checkbox', { name: /^Measurements/ })).toBeChecked();
+    await card.getByRole('checkbox', { name: /^Plan/ }).uncheck();
+    await expect.poll(async () => JSON.parse((await readText(page, '.isostride/user/screens.json')) || '{}').log).toEqual({ measurements: true, plan: false });
+    await nav(page, 'Log');
+    await expect(calendar.locator('a.run-tile').first()).toBeVisible();
+    await expect(calendar.locator('.plan-tile')).toHaveCount(0);
+  });
 });

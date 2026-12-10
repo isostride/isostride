@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useOpenFolder } from '@/lib/client';
 import { OverTimeCard, RunChartCard } from './DeviceCards';
 import { distanceUnit, fromPace, msg, number, t, toPace } from '@/lib/i18n';
-import { DEFAULT_BINS, DEFAULT_HEAT, DEFAULT_RUN_FIGURES, HEAT_SCALES, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, writeScreens, type FigureInfo, type HeatScale, type ScreensFile } from '@/lib/settings';
+import { DEFAULT_BINS, DEFAULT_HEAT, DEFAULT_LOG, DEFAULT_RUN_FIGURES, HEAT_SCALES, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, writeScreens, type FigureInfo, type HeatScale, type LogShown, type ScreensFile } from '@/lib/settings';
 
 /**
  * Settings, Screens (a Screens tab with a Run category where the runner sets what is shown): what each screen
@@ -20,7 +20,7 @@ import { DEFAULT_BINS, DEFAULT_HEAT, DEFAULT_RUN_FIGURES, HEAT_SCALES, RUN_FIGUR
  * The screens, a page each (Screens split into sub-pages): a small switch at the left, as the
  * views of a group of Performance ("Views inside the card"), not a second row of tabs; the one shown in the link (view=).
  */
-const SCREENS = [['run', msg('Run')], ['compare', msg('Compare')]] as const;
+const SCREENS = [['log', msg('Log')], ['run', msg('Run')], ['compare', msg('Compare')]] as const;
 type Screen = (typeof SCREENS)[number][0];
 
 export function ScreensCard() {
@@ -35,7 +35,7 @@ export function ScreensCard() {
   };
   const [file, setFile] = useState<ScreensFile | null>(null);
   useEffect(() => {
-    readScreens(folder).then(setFile).catch(() => setFile({ run: [...DEFAULT_RUN_FIGURES], bins: { ...DEFAULT_BINS }, heat: { ...DEFAULT_HEAT } }));
+    readScreens(folder).then(setFile).catch(() => setFile({ run: [...DEFAULT_RUN_FIGURES], bins: { ...DEFAULT_BINS }, heat: { ...DEFAULT_HEAT }, log: { ...DEFAULT_LOG } }));
   }, [folder]);
   if (!file) return <section className="card display-card muted small" style={{ padding: 18 }}>{t('Loading…')}</section>;
   const save = (next: ScreensFile) => {
@@ -47,7 +47,8 @@ export function ScreensCard() {
       <div className="segmented screens-switch" role="radiogroup" aria-label={t('Screens')}>
         {SCREENS.map(([k, name]) => <button key={k} type="button" role="radio" aria-checked={screen === k} className={screen === k ? 'on' : ''} onClick={() => show(k)}>{t(name)}</button>)}
       </div>
-      {/* Run: its statistics and its chart (moved from Look & feel); Compare: its Over time charts. */}
+      {/* Log: what its calendar shows (moved from the Log's head); Run: its statistics and its chart (moved from Look & feel); Compare: its Over time charts. */}
+      {screen === 'log' && <LogCard log={file.log} onChange={(log) => save({ ...file, log })} />}
       {screen === 'run' && <>
         <FigureList id="run" title={t('Statistics')} about={t('The figures under the chart of a run: of the whole run, or of the part selected. Kept in your data folder; a run shown follows a change at once.')}
           all={RUN_FIGURES} defaults={DEFAULT_RUN_FIGURES} shown={file.run} onChange={(run) => save({ ...file, run })} />
@@ -58,6 +59,32 @@ export function ScreensCard() {
         <BinsCard bins={file.bins} onChange={(bins) => save({ ...file, bins })} />
         <HeatCard heat={file.heat} onChange={(heat) => save({ ...file, heat })} />
       </>}
+    </section>
+  );
+}
+
+/**
+ * The Log: what its calendar shows beside the runs, the measurements and the planned workouts (the switches moved here
+ * from the Log's head, as the runner asked). Kept in the data folder; the Log follows a change at once.
+ */
+function LogCard({ log, onChange }: { log: LogShown; onChange: (next: LogShown) => void }) {
+  return (
+    <section className="card display-card" aria-label={t('Calendar')}>
+      <div className="settings-head"><div><h2>{t('Calendar')}</h2><p className="muted small">{t('What the calendar of the Log shows beside your runs. Kept in your data folder; the Log follows a change at once.')}</p></div></div>
+      <div className="display-row">
+        <label htmlFor="log-measurements">
+          <div className="display-name">{t('Measurements')}</div>
+          <div className="muted small">{t('Your measurements on their days: weight, resting heart rate, threshold and the rest.')}</div>
+        </label>
+        <input id="log-measurements" type="checkbox" className="switch" checked={log.measurements} onChange={(e) => onChange({ ...log, measurements: e.target.checked })} />
+      </div>
+      <div className="display-row">
+        <label htmlFor="log-plan">
+          <div className="display-name">{t('Plan')}</div>
+          <div className="muted small">{t('The planned workouts on their days, each done one joined to its run, and the plan of each week beside its totals.')}</div>
+        </label>
+        <input id="log-plan" type="checkbox" className="switch" checked={log.plan} onChange={(e) => onChange({ ...log, plan: e.target.checked })} />
+      </div>
     </section>
   );
 }

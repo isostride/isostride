@@ -14,7 +14,7 @@ import { readGear, type Gear, readRunTags, saveRunTag, tagKindsOf, type RunTag, 
 import { TagEditor } from './run/TagEditor';
 import { NO_SEARCH, isSearching, isoWeek, localDay, matchesSearch, mondayOf, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@/lib/log';
 import type { IndexedRun } from '@/lib/kernel';
-import { LOAD_MODELS, readSettings, today as todayOf, type Measurement } from '@/lib/settings';
+import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, today as todayOf, type LogShown, type Measurement } from '@/lib/settings';
 import type { MetricInfo } from '@/lib/kernel';
 import { MeasureChip, useMeasurements, useSaveMeasurements } from './measures/Measures';
 import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, todayDay, type Anchors, type Compliance, type DoneRun, type Planned } from '@/lib/plan';
@@ -26,21 +26,17 @@ const MeasureDay = dynamic(() => import('./measures/MeasureDay').then((m) => m.M
 // The day's plan, loaded when a day's plan is opened (need "Training planner").
 const PlanDay = dynamic(() => import('./plan/PlanDay').then((m) => m.PlanDay), { ssr: false });
 
-/** Whether the Log's calendar shows the planned workouts, remembered in the browser. */
-// i18n-ignore
-const PLAN_KEY = 'isostride.logPlan';
 /** A planned workout as the calendar shows it: what it comes to, and how it went. */
-interface PlannedTile { p: Planned; seconds: number; metres: number; load: number; status: Compliance; ratio: number | null }
-
-/** Whether the Log's calendar shows the measurements, remembered in the browser. */
-// i18n-ignore
-const MEASURES_KEY = 'isostride.logMeasures';
+interface PlannedTile { p: Planned; seconds: number; metres: number; load: number; status: Compliance; ratio: number | null; run: string | null }
 
 /** The view of the Runs screen, remembered in the browser. */
 const VIEW_KEY = 'strideprism.runsView';
 /** The type of a planned workout dragged over the calendar. */
 // i18n-ignore
 const PLANNED_TYPE = 'application/x-isostride-planned';
+/** How a planned workout went, as a mark before its name: done, short of it, beyond it, missed. */
+// i18n-ignore
+const PLAN_MARKS: Partial<Record<Compliance, string>> = { done: '✓', under: '▼', over: '▲', missed: '✕' };
 const DAY_NAMES = [msg('Mon'), msg('Tue'), msg('Wed'), msg('Thu'), msg('Fri'), msg('Sat'), msg('Sun')];
 const dayNumber = (d: string) => Number(d.slice(8));
 /** The calendar's dates day first: British in English ("23 Nov"), else the language's own ("23 lis"). */
@@ -67,7 +63,7 @@ function planTiles(schedule: Planned[], runs: DoneRun[], anchors: Anchors | null
   for (const p of schedule) {
     const e = estimate(p.workout, anchors);
     const c = complianceOf(p, e, matched.get(p.id) ?? null, today);
-    by.set(p.day, [...(by.get(p.day) ?? []), { p, seconds: e.seconds, metres: e.metres, load: e.load, status: c.status, ratio: c.ratio }]);
+    by.set(p.day, [...(by.get(p.day) ?? []), { p, seconds: e.seconds, metres: e.metres, load: e.load, status: c.status, ratio: c.ratio, run: matched.get(p.id)?.id ?? null }]);
   }
   return by;
 }
@@ -107,16 +103,21 @@ function RunsPage() {
   const [measureAdd, setMeasureAdd] = useState<string | undefined>(undefined);
   const [measureStatus, setMeasureStatus] = useState<string | null>(null);
   const saveMeasures = useSaveMeasurements(setMeasureStatus);
-  const [showMeasures, setShowMeasures] = useState(true);
-  useEffect(() => { try { if (localStorage.getItem(MEASURES_KEY) === 'off') setShowMeasures(false); } catch { /* the default */ } }, []);
-  const toggleMeasures = (on: boolean) => { setShowMeasures(on); try { localStorage.setItem(MEASURES_KEY, on ? 'on' : 'off'); } catch { /* not kept */ } };
+  // What the calendar shows beside the runs, set in Settings › Screens › Log (the switches moved there from the Log's head);
+  // null until read, the calendar not centred before.
+  const [shown, setShown] = useState<LogShown | null>(null);
+  useEffect(() => {
+    const read = () => { readScreens(folder).then((f) => setShown(f.log)).catch(() => setShown({ ...DEFAULT_LOG })); };
+    read();
+    window.addEventListener(SCREENS_CHANGED, read);
+    return () => window.removeEventListener(SCREENS_CHANGED, read);
+  }, [folder]);
+  const showMeasures = shown?.measurements ?? DEFAULT_LOG.measurements;
   const { catalog } = useMetrics();
   // The planner's workouts on the calendar (need "Training planner": in the Log and on a Plan screen).
   const planner = usePlanner(index);
   const [planDay, setPlanDay] = useState<string | null>(null);
-  const [showPlan, setShowPlan] = useState(true);
-  useEffect(() => { try { if (localStorage.getItem(PLAN_KEY) === 'off') setShowPlan(false); } catch { /* the default */ } }, []);
-  const togglePlan = (on: boolean) => { setShowPlan(on); try { localStorage.setItem(PLAN_KEY, on ? 'on' : 'off'); } catch { /* not kept */ } };
+  const showPlan = shown?.plan ?? DEFAULT_LOG.plan;
   const doneRuns = useMemo<DoneRun[]>(() => (index?.runs ?? []).map((r) => ({ id: r.id, day: localDay(r.startTime), distance: r.distance, duration: r.duration, laps: r.laps })), [index]);
   const plannedByDay = useMemo(() => planTiles(planner.file?.schedule ?? [], doneRuns, planner.anchors), [planner.file, planner.anchors, doneRuns]);
   const lastPlanned = showPlan ? planner.file?.schedule.at(-1)?.day : undefined;
@@ -231,6 +232,15 @@ function RunsPage() {
   const races = useMemo(() => new Map((planner.file?.applied ?? []).filter((a) => a.race).map((a) => [a.race!, planner.file!.plans.find((p) => p.id === a.plan)?.name ?? ''])), [planner.file]);
   /** the calendar is drawn with runs, or with a plan before the first run */
   const hasCalendar = runs.length > 0 || (showPlan && !!planner.file?.schedule.length);
+  // The calendar opens at this week, in the middle of the screen (the runner asked for it): the weeks gone by below it,
+  // the plan's weeks to come above. Once, when the runs and the plan are drawn (the plan's weeks, read apart, would
+  // push this week down); a link to a day opens at that day's week instead.
+  const centred = useRef(false);
+  useEffect(() => {
+    if (centred.current || !loaded || !shown || !hasCalendar || view !== 'calendar' || (showPlan && !planner.file) || params.get('day')) return;
+    centred.current = true;
+    requestAnimationFrame(() => document.querySelector('.cal-week.current')?.scrollIntoView({ block: 'center' }));
+  }, [loaded, shown, hasCalendar, view, showPlan, planner.file, params]);
   // The kinds of tag the filter offers, with the values the runs carry, the most carried first.
   const tagKinds = useMemo(() => (tags ? tagKindsOf(tags.dictionary) : []).map((k) => {
     const count = new Map<string, number>();
@@ -249,13 +259,6 @@ function RunsPage() {
               <button key={k} type="button" role="radio" aria-checked={view === k} className={view === k ? 'on' : ''} onClick={() => choose(k)}>{t(l)}</button>
             ))}
           </div>
-        )}
-        {hasCalendar && view === 'calendar' && (
-          <>
-            <label className="measure-toggle small"><input type="checkbox" checked={showMeasures} onChange={(e) => toggleMeasures(e.target.checked)} /> {t('Measurements')}</label>
-            <label className="measure-toggle small"><input type="checkbox" checked={showPlan} onChange={(e) => togglePlan(e.target.checked)} /> {t('Plan')}</label>
-            <Link className="btn sm" href="/plan">{t('Planner')}</Link>
-          </>
         )}
       </div>
 
@@ -359,9 +362,13 @@ function RunsPage() {
  * The weeks at a glance (statistics per week): this week against the average of the 4 weeks
  * before, all the runs, and the distance of the last 12 weeks as bars, the current one marked.
  */
-function WeeksAtAGlance({ weeks, runs, totalKm, since }: { weeks: LogWeek[]; runs: number; totalKm: number; since: string }) {
+function WeeksAtAGlance({ weeks: all, runs, totalKm, since }: { weeks: LogWeek[]; runs: number; totalKm: number; since: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const [box, width] = useWidth();
+  // This week and those before it: the plan's weeks to come, on the calendar too, are not weeks run (with the plan shown,
+  // "this week" was the last week planned, at 0 km, and the bars ran on into it).
+  const today = todayOf();
+  const weeks = all.filter((w) => w.start <= today);
   const now = weeks[0];
   const before = weeks.slice(1, 5);
   const avg = before.length ? before.reduce((a, w) => a + w.distance, 0) / before.length : 0;
@@ -485,42 +492,77 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog,
                     )}
                   </div>
                   {races?.has(d.date) && <span className="race-chip" title={races.get(d.date) || undefined}>{t('Race day')}</span>}
-                  {plan && (plan.get(d.date) ?? []).map((x) => (
-                    <button key={x.p.id} type="button" draggable className={`plan-tile c-${x.status}`} onClick={() => onPlanDay(d.date)}
-                      onDragStart={(e) => { e.dataTransfer.setData(PLANNED_TYPE, x.p.id); e.dataTransfer.effectAllowed = 'copyMove'; }}
-                      title={`${x.p.workout.name} · ${t(COMPLIANCE_WORDS[x.status])}${x.ratio !== null ? ` · ${Math.round(x.ratio * 100)} %` : ''}`}
-                      aria-label={t('Planned: {name}, {status}', { name: x.p.workout.name, status: t(COMPLIANCE_WORDS[x.status]) })}>
-                      <span className="plan-tile-name">{x.p.workout.name}</span>
-                      <span className="tnum">{estimateText(x)}</span>
-                    </button>
-                  ))}
-                  {d.runs.map((r) => (!match(r) ? (
-                    // A run the search did not find: a thin bar, still a way to it.
-                    <Link key={r.id} href={`/run?id=${r.id}`} className="run-tile dim" aria-label={t('{km} {unit}, not found by the search', { km: kmOf(r.distance), unit: distanceUnit() })} title={`${kmOf(r.distance)} ${distanceUnit()}`} />
-                  ) : (
-                    <Link key={r.id} href={`/run?id=${r.id}`} className={`run-tile ${fresh.has(r.id) ? 'new' : ''}`} title={[r.title, r.workoutType, r.note].filter(Boolean).join(' · ') || undefined}>
-                      <b className="tnum">{kmOf(r.distance)} {distanceUnit()}{fresh.has(r.id) && <span className="new-chip">{t('New')}</span>}</b>
-                      <span className="tnum">{duration(r.duration)} · {pace(r.avgSpeed)}</span>
-                      {(r.title || r.workoutType) && <span className="run-tile-tag">{r.title ?? r.workoutType}</span>}
-                    </Link>
-                  )))}
+                  {(() => {
+                    // The plan and the runs told apart at a glance (the runner found them running into one): a planned
+                    // workout done is one tile with its run, the plan a strip over the run; one still to come an outline
+                    // waiting to be filled; one missed a struck line. A run not planned stands as before.
+                    const ps = plan?.get(d.date) ?? [];
+                    const joined = new Map(ps.filter((x) => x.run && d.runs.some((r) => r.id === x.run && match(r))).map((x) => [x.run!, x]));
+                    const planTile = (x: PlannedTile, strip = false) => (
+                      <button key={x.p.id} type="button" draggable className={`plan-tile c-${x.status}${strip ? ' strip' : ''}`} onClick={() => onPlanDay(d.date)}
+                        onDragStart={(e) => { e.dataTransfer.setData(PLANNED_TYPE, x.p.id); e.dataTransfer.effectAllowed = 'copyMove'; }}
+                        title={`${x.p.workout.name} · ${estimateText(x)} · ${t(COMPLIANCE_WORDS[x.status])}${x.ratio !== null ? ` · ${Math.round(x.ratio * 100)} %` : ''}`}
+                        aria-label={t('Planned: {name}, {status}', { name: x.p.workout.name, status: t(COMPLIANCE_WORDS[x.status]) })}>
+                        <span className="plan-tile-line">
+                          {PLAN_MARKS[x.status] && <span className="plan-mark" aria-hidden="true">{PLAN_MARKS[x.status]}</span>}
+                          <span className="plan-tile-name">{x.p.workout.name}</span>
+                          {strip && x.ratio !== null && x.status !== 'done' && <span className="plan-ratio tnum">{number(Math.round(x.ratio * 100))} %</span>}
+                        </span>
+                        {!strip && x.status !== 'missed' && <span className="tnum">{estimateText(x)}</span>}
+                        {/* On a phone a day is a finger wide: the plan there is its distance alone, or its time. */}
+                        {!strip && x.status !== 'missed' && <span className="plan-tile-short tnum" aria-hidden="true">{x.metres > 0 ? kmOf(x.metres) : duration(x.seconds)}</span>}
+                      </button>
+                    );
+                    const runTile = (r: IndexedRun, planned: boolean) => (
+                      <Link key={r.id} href={`/run?id=${r.id}`} className={`run-tile ${fresh.has(r.id) ? 'new' : ''}`} title={[r.title, r.workoutType, r.note].filter(Boolean).join(' · ') || undefined}>
+                        <b className="tnum">{kmOf(r.distance)} {distanceUnit()}{fresh.has(r.id) && <span className="new-chip">{t('New')}</span>}</b>
+                        <span className="tnum">{duration(r.duration)} · {pace(r.avgSpeed)}</span>
+                        {/* Under its plan the plan's name says what it was. */}
+                        {!planned && (r.title || r.workoutType) && <span className="run-tile-tag">{r.title ?? r.workoutType}</span>}
+                      </Link>
+                    );
+                    return (
+                      <>
+                        {ps.filter((x) => !(x.run && joined.has(x.run))).map((x) => planTile(x))}
+                        {d.runs.map((r) => {
+                          // A run the search did not find: a thin bar, still a way to it.
+                          if (!match(r)) return <Link key={r.id} href={`/run?id=${r.id}`} className="run-tile dim" aria-label={t('{km} {unit}, not found by the search', { km: kmOf(r.distance), unit: distanceUnit() })} title={`${kmOf(r.distance)} ${distanceUnit()}`} />;
+                          const x = joined.get(r.id);
+                          return x ? <div key={r.id} className={`cal-entry c-${x.status}`}>{planTile(x, true)}{runTile(r, true)}</div> : runTile(r, false);
+                        })}
+                      </>
+                    );
+                  })()}
                   {measures && (measures.get(d.date) ?? []).map((x) => <MeasureChip key={`${x.kind}:${x.metric ?? ''}`} m={x} catalog={catalog} onOpen={() => onDay(d.date)} />)}
                 </div>
               ))}
               <div className="cal-total">
-                {plan && (() => {
-                  // The week's plan: its distance and time, against which the week's runs stand above.
-                  const ps = w.days.flatMap((d) => plan.get(d.date) ?? []);
-                  if (!ps.length) return null;
+                {(() => {
+                  // The week's plan under what was run, as a share of it on a bar (the plan no longer reads as a second
+                  // total); a week with nothing run yet shows its plan alone, as the days show theirs, an outline.
+                  const ps = plan ? w.days.flatMap((d) => plan.get(d.date) ?? []) : [];
                   const rise = jumps.get(w.start);
+                  const jump = plan && rise !== undefined && <span className="load-jump small" title={t('The load jumps {n} % over the mean of the {weeks} weeks before.', { n: Math.round(rise * 100), weeks: LOAD_JUMP_WEEKS })}>{t('Load +{n} %', { n: Math.round(rise * 100) })}</span>;
+                  if (!ps.length) return w.count ? null : <span className="muted small">{t('rest')}</span>;
+                  const planned = { metres: ps.reduce((a, x) => a + x.metres, 0), seconds: ps.reduce((a, x) => a + x.seconds, 0) };
+                  if (!w.count) return (
+                    <span className="cal-plan-week">
+                      <span className="cal-plan-label">{t('Plan')}</span>
+                      <b className="tnum">{planned.metres > 0 ? `${kmOf(planned.metres)} ${distanceUnit()}` : duration(planned.seconds)}</b>
+                      <span className="muted tnum">{planned.metres > 0 ? `${duration(planned.seconds)} · ` : ''}{tn(ps.length, '{n} workout', '{n} workouts')}</span>
+                      {jump}
+                    </span>
+                  );
+                  const share = planned.metres > 0 ? w.distance / planned.metres : planned.seconds > 0 ? w.duration / planned.seconds : 0;
                   return (
-                    <>
-                      <span className="muted tnum cal-planned">{t('Plan')}: {estimateText({ metres: ps.reduce((a, x) => a + x.metres, 0), seconds: ps.reduce((a, x) => a + x.seconds, 0) })}</span>
-                      {rise !== undefined && <span className="load-jump small" title={t('The load jumps {n} % over the mean of the {weeks} weeks before.', { n: Math.round(rise * 100), weeks: LOAD_JUMP_WEEKS })}>{t('Load +{n} %', { n: Math.round(rise * 100) })}</span>}
-                    </>
+                    <span className="cal-plan-done">
+                      <span className="cal-plan-bar" role="img" aria-label={t('{percent} % of the plan', { percent: number(Math.round(share * 100)) })}><i style={{ width: `${Math.min(100, share * 100)}%` }} /></span>
+                      <span className="muted tnum">{t('of {plan} planned', { plan: planned.metres > 0 ? `${kmOf(planned.metres)} ${distanceUnit()}` : duration(planned.seconds) })}</span>
+                      {jump}
+                    </span>
                   );
                 })()}
-                {w.count ? (
+                {w.count > 0 && (
                   <>
                     <b className="tnum">{kmOf(w.distance)} {distanceUnit()}</b>
                     <span className="muted tnum">{duration(w.duration)} · {tn(w.count, '{n} run', '{n} runs')}</span>
@@ -531,7 +573,7 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog,
                       return <span className="muted tnum cal-load">{load > 0 ? `${Math.round(load)} ${loadUnit}` : '\u00a0'}</span>;
                     })()}
                   </>
-                ) : <span className="muted small">{t('rest')}</span>}
+                )}
               </div>
             </div>
           ))}
@@ -583,7 +625,7 @@ function RunsToolbar({ search, onSearch, found, total, kinds, months }: { search
     return () => ro.disconnect();
   }, []);
   const goTo = (month: string) => document.querySelector(`.cal-month[data-month="${month}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const today = () => document.querySelector('.cal-week.current')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const today = () => document.querySelector('.cal-week.current')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   return (
     // What narrows the runs at the left, what was found and where the calendar goes at the right (the filter bar of Runs reworked
     // for its UX): the words with their icon, a tag, the distance named as one group, the tags chosen
