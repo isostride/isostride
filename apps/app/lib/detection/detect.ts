@@ -5,11 +5,11 @@ import { blockMetricsOf, asRule, type BlockDefinition, type BlockInstance, type 
 import { windowStat } from './match';
 import { ruleSegments } from './rule';
 
-/** Detects the instances of one block definition in one run (spec F10). */
-export function detectInstances(def: BlockDefinition, run: RunFile, row: IndexedRun, track: TrackPoint[]): BlockInstance[] {
+/** Detects the instances of one block definition in one run (spec F10); `usual`, the runner's usual speed at it (usualSpeeds), for an effort. */
+export function detectInstances(def: BlockDefinition, run: RunFile, row: IndexedRun, track: TrackPoint[], usual?: number | null): BlockInstance[] {
   // One model: every block is a rule (an older kind read as one); its segments, each read by its statistic.
   const rule = asRule(def.params, def.tolerances);
-  const segs = ruleSegments(rule, run, row, { track: rule.shape.type === 'route' ? track : undefined, tolerances: def.tolerances });
+  const segs = ruleSegments(rule, run, row, { track: rule.shape.type === 'route' ? track : undefined, tolerances: def.tolerances, usual });
   return segs.map((s) => withStat(buildInstance(def, run, row, s.from, s.to, { lap: s.lap ?? null, ...(s.heading === undefined ? {} : { heading: s.heading }) }), run, rule.stat, rule.stats));
 }
 
