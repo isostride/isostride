@@ -45,7 +45,7 @@ function periodAxis(by: PeriodBy, name: string): AxisDef {
   return {
     key: by, name, group: 'time',
     build: ({ facts, today }) => ({
-      key: by, name, ofDay: true, time: true,
+      key: by, name: t(name), ofDay: true, time: true,
       members: periodsOf(firstDay([facts], today), today, by).map((p) => p.start),
       memberOf: (f) => periodStart(f.day, by),
       label: (start) => {
@@ -61,7 +61,7 @@ function periodAxis(by: PeriodBy, name: string): AxisDef {
 /** A cycle of the calendar: the months of the year, the days of the week. */
 function cycleAxis(key: string, name: string, words: string[], of: (d: Date) => number): AxisDef {
   const members = words.map((_, i) => String(i + 1));
-  return { key, name, group: 'time', build: () => ({ key, name, ofDay: true, time: false, members, memberOf: (f) => String(of(noon(f.day))), label: (m) => t(words[+m - 1] ?? m) }) };
+  return { key, name, group: 'time', build: () => ({ key, name: t(name), ofDay: true, time: false, members, memberOf: (f) => String(of(noon(f.day))), label: (m) => t(words[+m - 1] ?? m) }) };
 }
 
 /** A dimension of the runs as an axis: its members those the facts' runs hold, in the order of their names, the runs with none last. */
