@@ -3,7 +3,7 @@ id: "0a27b19d-a418-49b0-a975-8ca588ffe672"
 type: "need"
 label: "Training planner"
 kind: "stakeholder-note"
-source: "The runner's requests in the chats of 8–9 Dec 2026, summed up by the model."
+source: "The runner's requests in the chats of 8–10 Dec 2026, summed up by the model."
 ---
 
 The runner plans training as well as analysing it. They need workouts and plans of several weeks built in the app, kept in step with COROS and the watch, and checked against the runs actually done.
@@ -41,3 +41,7 @@ The runner plans training as well as analysing it. They need workouts and plans 
 - The runner wants Workouts as a screen of the side menu, in the order Plan, Workouts, Segments.
 - The runner wants the site updated to show the planner and the workouts.
 - The runner wants the demo to show the planner and the workouts, so that it shows all the app can do.
+- The runner likes having the plan and the runs on one screen, but found them running into one on the Log's calendar, and wants them told apart at a glance.
+- The runner wants the Log's calendar to open with the current week in the middle of the screen.
+- The runner wants the Log's Measurements and Plan switches moved to Settings › Screens, on a page of the Log.
+- The runner wants no Planner button on the Log, the Plan screen being in the side menu already.

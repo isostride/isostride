@@ -56,6 +56,21 @@ export interface ScreensFile {
   bins: Record<string, number>;
   /** the two colours of Compare's heatmap, its fewest and its most (a heatmap of two colours, set in Settings) */
   heat: HeatScale;
+  /** what the Log's calendar shows beside the runs (set in Settings › Screens › Log, moved from the Log's head) */
+  log: LogShown;
+}
+
+/** What the Log's calendar shows beside the runs: the runner's measurements, the planned workouts. */
+export interface LogShown {
+  measurements: boolean;
+  plan: boolean;
+}
+/** Both shown until the runner turns one off. */
+export const DEFAULT_LOG: LogShown = { measurements: true, plan: true };
+/** What the Log shows as kept: each shown unless kept as false. */
+export function parseLog(v: unknown): LogShown {
+  const l = v && typeof v === 'object' ? (v as Partial<Record<keyof LogShown, unknown>>) : {};
+  return { measurements: l.measurements !== false, plan: l.plan !== false };
 }
 
 /** A heatmap's two colours: of a cell of the fewest points and of the most, between them mixed. A theme's token or a colour #rrggbb. */
@@ -101,10 +116,10 @@ export const parseRunFigures = (v: unknown): RunFigure[] => parseFigures(v, RUN_
 
 /** The statistics as the folder keeps them, under "stats". */
 export async function readScreens(folder: DataFolder): Promise<ScreensFile> {
-  const file = await readJson<{ stats?: unknown; bins?: unknown; heat?: unknown }>(folder, PATHS.screens);
-  return { run: parseRunFigures(file?.stats), bins: parseBins(file?.bins), heat: parseHeat(file?.heat) };
+  const file = await readJson<{ stats?: unknown; bins?: unknown; heat?: unknown; log?: unknown }>(folder, PATHS.screens);
+  return { run: parseRunFigures(file?.stats), bins: parseBins(file?.bins), heat: parseHeat(file?.heat), log: parseLog(file?.log) };
 }
 
 export async function writeScreens(folder: DataFolder, file: ScreensFile): Promise<void> {
-  await writeJson(folder, PATHS.screens, { stats: parseRunFigures(file.run), bins: parseBins(file.bins), heat: parseHeat(file.heat) });
+  await writeJson(folder, PATHS.screens, { stats: parseRunFigures(file.run), bins: parseBins(file.bins), heat: parseHeat(file.heat), log: parseLog(file.log) });
 }

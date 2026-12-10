@@ -257,6 +257,12 @@
     "targetId": "0e952c97-92a0-4037-846e-9154619a2261"
   },
   {
+    "id": "07a7120a-2e80-4b4c-99c0-b32197d9b1eb",
+    "relationType": "verifies",
+    "sourceId": "9c8c9961-ba9c-4a1d-879e-eb47f456b9e4",
+    "targetId": "34074068-71b4-44ee-aeff-a1933e678a93"
+  },
+  {
     "id": "07c8ce6b-9efc-46ee-bfce-9408f85457f5",
     "quote": "The runner wants the basics of browsing the calendar of runs and of searching for runs on the Runs screen.",
     "relationType": "derives",
@@ -561,6 +567,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "0d297ea0-fb85-4b1f-be5b-06966ec0024e",
+    "quote": "The runner wants the Log's Measurements and Plan switches moved to Settings › Screens, on a page of the Log.",
+    "relationType": "derives",
+    "sourceId": "38f218d7-a0b3-496d-b42b-6af0a9f6b204",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "0d2bed58-85d5-4385-9acd-a3a67e63ae8f",
     "relationType": "illustrates",
     "sourceId": "c6d5b5bc-63e5-4e1d-b3e0-9f4b74617881",
@@ -704,6 +717,12 @@
     "relationType": "references",
     "sourceId": "9d407d6d-646e-46ac-bfb9-f310b0c8fa75",
     "targetId": "989ddea4-2268-46b9-a61d-ef102ca319a6"
+  },
+  {
+    "id": "1046f108-11d9-4b4f-b2b0-62b1a6668264",
+    "relationType": "verifies",
+    "sourceId": "9c8c9961-ba9c-4a1d-879e-eb47f456b9e4",
+    "targetId": "edf14cec-c720-4d6e-b09b-f2ad6d867283"
   },
   {
     "id": "106d1342-bdfe-4820-a7fd-9890e3ec325d",
@@ -1421,6 +1440,13 @@
     "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f"
   },
   {
+    "id": "1f8e47df-1d2b-4b5a-9901-ce17e747d5b4",
+    "quote": "The runner wants a planned week marked as risky when its load is more than about 30 % above the mean of the 4 weeks before.",
+    "relationType": "derives",
+    "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "event": "9f511ed0-e887-4352-8a3c-4f2392a1f4df",
     "guard": "connected",
     "id": "1f996675-19c4-4e19-83c8-89c8a1e60061",
@@ -1630,6 +1656,12 @@
     "relationType": "implements",
     "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
     "targetId": "dfa7465c-ebda-482a-a4d9-ef5a4e2dca48"
+  },
+  {
+    "id": "231db085-0a06-4e8d-beb4-c8bc63a4c424",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "38f218d7-a0b3-496d-b42b-6af0a9f6b204"
   },
   {
     "id": "2330c057-fd59-4cc4-9a03-1f19593bf995",
@@ -2885,6 +2917,13 @@
     "targetId": "84b558e0-d87c-4134-8479-f01b164bcd47"
   },
   {
+    "id": "3ec13184-72b8-406c-8632-2fa4e1f0fd6b",
+    "quote": "The runner wants the Log's Measurements and Plan switches moved to Settings › Screens, on a page of the Log.",
+    "relationType": "derives",
+    "sourceId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "3ec918bc-6a5a-48db-8f5f-0fe690753add",
     "relationType": "satisfies",
     "sourceId": "2a60339a-0a2c-4da8-b12e-4227eba8f4d1",
@@ -2977,6 +3016,13 @@
     "relationType": "derives",
     "sourceId": "b30c512f-aa5c-473f-8c19-a7e20878b55e",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
+  },
+  {
+    "id": "41277971-d500-455e-95d4-e918b3f71ddf",
+    "quote": "The runner likes having the plan and the runs on one screen",
+    "relationType": "derives",
+    "sourceId": "edf14cec-c720-4d6e-b09b-f2ad6d867283",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "412a281d-a43f-448b-afcb-2e397d205573",
@@ -3546,6 +3592,13 @@
     "targetId": "0db745ea-3420-4638-99cc-1109dbe4b3b7"
   },
   {
+    "id": "4cf5465c-c57f-4af9-85b7-30f1a8920314",
+    "quote": "The runner wants the Log's calendar to open with the current week in the middle of the screen.",
+    "relationType": "derives",
+    "sourceId": "f60ff802-5abe-4c23-938f-d547bc115fad",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "4d1b00bf-e239-4e6b-959e-b64057db92b4",
     "relationType": "derives",
     "sourceId": "f0ce90cd-4cf5-47df-bc6f-d44ce24ec168",
@@ -3887,6 +3940,13 @@
     "relationType": "verifies",
     "sourceId": "5e113a45-b3dc-4903-869c-0bcb5ddc1796",
     "targetId": "d7bcb3de-7535-41db-a527-7363f721026a"
+  },
+  {
+    "id": "57aa105d-c68b-491f-847c-100a45937cab",
+    "quote": "found them running into one on the Log's calendar, and wants them told apart at a glance",
+    "relationType": "derives",
+    "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "57b6e26c-ad55-4eff-8397-04259084c394",
@@ -6090,6 +6150,12 @@
     "targetId": "9fa1f01b-3bbb-482f-82b5-b5262fff4029"
   },
   {
+    "id": "8c444c38-8eb0-4141-b028-45b605135b41",
+    "relationType": "verifies",
+    "sourceId": "9c8c9961-ba9c-4a1d-879e-eb47f456b9e4",
+    "targetId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382"
+  },
+  {
     "id": "8c640bfd-f289-445f-b017-c2b8b81a8913",
     "relationType": "verifies",
     "sourceId": "0a38bf41-9461-4f2e-9033-fd22a784a8b9",
@@ -6243,6 +6309,12 @@
     "relationType": "implements",
     "sourceId": "2065821d-656d-48ea-8619-7fc1a7b22651",
     "targetId": "067d7856-f2fe-4f01-b1cf-760ef5527a91"
+  },
+  {
+    "id": "8ff982fc-26c7-4454-bff1-9b21cf8a830b",
+    "relationType": "verifies",
+    "sourceId": "9c8c9961-ba9c-4a1d-879e-eb47f456b9e4",
+    "targetId": "f60ff802-5abe-4c23-938f-d547bc115fad"
   },
   {
     "id": "9004bec6-7d8e-4980-9543-b2f1c59f8ed6",
@@ -6523,6 +6595,13 @@
     "relationType": "implements",
     "sourceId": "d0291cd1-bdf1-4c49-8333-4b658a02f95d",
     "targetId": "e6909b1e-ea15-4395-b4e5-0ecdb64eef5b"
+  },
+  {
+    "id": "96cc8995-0c20-4acd-92d4-2ea7ab8bcfb2",
+    "quote": "The runner wants the Log's Measurements and Plan switches moved to Settings › Screens, on a page of the Log.",
+    "relationType": "derives",
+    "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "96d1c1cd-0338-4a94-aa6d-5c69c8c5ee7a",
@@ -9338,6 +9417,13 @@
     "targetId": "5ba5e99c-da08-4beb-bd36-da1fd533abce"
   },
   {
+    "id": "d965d990-32c6-451d-b299-b296030391df",
+    "quote": "The runner wants no Planner button on the Log, the Plan screen being in the side menu already.",
+    "relationType": "derives",
+    "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "d965fe56-c969-4ef4-b4bf-c1c6303afc23",
     "relationType": "verifies",
     "sourceId": "4694d757-ae1c-4238-b0f7-1de633e81d8a",
@@ -9512,6 +9598,12 @@
     "relationType": "verifies",
     "sourceId": "724ab40e-55d7-4a54-b7cf-c39258e6d971",
     "targetId": "043dfb4b-7f2f-463b-8d50-4a35fa4d2c5e"
+  },
+  {
+    "id": "de6ac7ec-077c-411c-9719-9b0b009fed29",
+    "relationType": "verifies",
+    "sourceId": "9c8c9961-ba9c-4a1d-879e-eb47f456b9e4",
+    "targetId": "38f218d7-a0b3-496d-b42b-6af0a9f6b204"
   },
   {
     "id": "de80fd02-7c3b-4ba8-80e0-959351675af5",

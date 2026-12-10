@@ -1290,6 +1290,9 @@
     ] },
     { "element": "4c66c447-eb64-4d6e-8146-aa03e3092552", "name": "Foot pod reference on the ellipsoid", "tests": [
       "apps/app/tests/unit/footpod.test.ts › Foot pod accuracy › Foot pod reference on the ellipsoid"
+    ] },
+    { "element": "9c8c9961-ba9c-4a1d-879e-eb47f456b9e4", "name": "Plan told apart in the Log", "tests": [
+      "e2e/plan.spec.ts › Training planner › Plan told apart from the runs in the Log"
     ] }
   ]
 }

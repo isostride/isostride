@@ -4,6 +4,14 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### Plan and runs told apart in the Log
+- A planned workout done is one tile with its run: the plan a strip over the run, ✓ in green when done as planned, ▼ or ▲ in amber with the share run when short of it or beyond it. Each day gone by used to show two tiles alike.
+- A workout to come is an outline, dashed and unfilled, where a run is a filled tile; one missed is a struck line marked ✕.
+- A week's plan stands under the distance run, as a bar of the share run and "of … km planned"; a week with nothing run yet shows its plan alone, as an outline.
+- The Log opens with this week in the middle of the calendar, and Today centres it too.
+- The weeks at a glance stop at this week: with the plan shown, "this week" was the last week planned, at 0 km.
+- The Measurements and Plan switches moved to Settings › Screens › Log, kept in the data folder; the Log's Planner button is gone, the Plan screen being in the side menu.
+
 ### Foot pod's reference measured right
 - The straight GPS stretches a Stryd is judged on are measured on the GPS's own ellipsoid (the sphere made a line 0.06–0.32 % short, by its way) and allow for a stretch's slight bend, which the GPS smooths (a bend of 0.5 % read the pod 1 % too long). A run's error comes out about 0.4 % lower, so its corrected distance about 0.4 % longer.
 - The derived data are computed again (the app offers it).
