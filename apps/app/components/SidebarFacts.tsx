@@ -37,13 +37,14 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
   useEffect(() => {
     let live = true;
     (async () => {
-      const [index, defs, recs, saved, settings, plan] = await Promise.all([
+      const [index, defs, recs, saved, settings, plan, pivots] = await Promise.all([
         readJson<RunsIndex>(folder, PATHS.runsIndex),
         readJson<BlockDefinitionsFile>(folder, PATHS.blockDefinitions),
         readJson<{ recommendations: unknown[] }>(folder, RECOMMENDATIONS_PATH),
         readJson<SavedAnalysesFile>(folder, PATHS.analyses),
         readSettings(folder),
         readPlan(folder),
+        readJson<SavedAnalysesFile>(folder, PATHS.pivots),
       ]);
       if (!live) return;
       const runs = [...(index?.runs ?? [])].sort((a, b) => a.startTime.localeCompare(b.startTime));
@@ -67,7 +68,8 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
         '/dashboard': t('What matters to you'),
         '/': runs.length ? t('{runs} · last {date}', { runs: tn(runs.length, '{n} run', '{n} runs'), date: short(last!.startTime) }) : t('No run yet'),
         '/segments': `${tn(kept, '{n} kept', '{n} kept')}${suggested ? ` · ${tn(suggested, '{n} suggested', '{n} suggested')}` : ''}`,
-        '/compare': analyses ? tn(analyses, '{n} saved analysis', '{n} saved analyses') : t('Trends, efforts, A/B'),
+        '/compare': analyses ? tn(analyses, '{n} saved comparison', '{n} saved comparisons') : t('Trends, efforts, A/B'),
+        '/analysis': pivots?.analyses.length ? tn(pivots.analyses.length, '{n} saved analysis', '{n} saved analyses') : t('Pivot of your training'),
         '/plan': planFact,
         '/workouts': plan.library.length ? tn(plan.library.length, '{n} workout in the library', '{n} workouts in the library') : t('No workout yet'),
         '/performance': form === null ? t('Load, capacity, models') : t('Form {form} today', { form: `${signOf(form)}${number(Math.abs(Math.round(form)))}` }),

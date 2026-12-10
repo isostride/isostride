@@ -56,7 +56,7 @@ export const TILE_KINDS: { kind: TileKind; title: string; of?: 'run' | 'segment'
   { kind: 'recent', title: msg('Recent runs') },
   { kind: 'run', title: msg('A run'), of: 'run' },
   { kind: 'segment', title: msg('A segment'), of: 'segment' },
-  { kind: 'analysis', title: msg('A saved analysis'), of: 'analysis' },
+  { kind: 'analysis', title: msg('A saved comparison'), of: 'analysis' },
   { kind: 'model', title: msg('A model of Fitness'), of: 'model' },
   { kind: 'perf', title: msg('A chart of Fitness'), of: 'perf' },
 ];

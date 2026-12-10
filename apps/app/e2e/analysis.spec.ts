@@ -77,7 +77,7 @@ test.describe('Analysis workspace', () => {
     await expect(page.locator('.tooltip')).toContainText('1 run');
     await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
     await expect(page.locator('.range-stats h3')).toHaveText('Selection');
-    await page.getByRole('link', { name: '← Compare' }).click();
+    await page.getByRole('link', { name: '← Comparisons' }).click();
     await expect(page).toHaveURL(/\/compare\?.*agg=run/);
     await expect(page.locator('.item-chip')).toHaveCount(2);
     // Relation: one metric against another, chosen at its axes (Over time's first two at first), swapped by a button.
@@ -108,25 +108,25 @@ test.describe('Analysis workspace', () => {
     await expect(page.locator('.dist-bar').first()).toBeVisible();
 
     // Saved (scenario "Analysis saved and opened again"): named in the app, kept with its items and view;
-    // Analysis opened from the menu is empty, and the saved analysis opens as it was.
-    await page.getByRole('button', { name: 'Save analysis' }).click();
-    const save = page.getByRole('dialog', { name: 'Save analysis' });
-    await expect(save.getByLabel('Name of the analysis')).toHaveValue(/^Fastest 10 min · since 2026-03-01 \+ Runs · since 2026-03-01…$/);
-    await save.getByLabel('Name of the analysis').fill('Spring check');
-    await save.getByRole('button', { name: 'Save analysis' }).click();
+    // Compare opened from the menu is empty, and the saved comparison opens as it was.
+    await page.getByRole('button', { name: 'Save comparison' }).click();
+    const save = page.getByRole('dialog', { name: 'Save comparison' });
+    await expect(save.getByLabel('Name of the comparison')).toHaveValue(/^Fastest 10 min · since 2026-03-01 \+ Runs · since 2026-03-01…$/);
+    await save.getByLabel('Name of the comparison').fill('Spring check');
+    await save.getByRole('button', { name: 'Save comparison' }).click();
     await expect(page).toHaveURL(/[?&]a=an-/);
     await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
     await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
-    await page.locator('.sidebar').getByRole('link', { name: /Compare$/ }).click();
+    await page.locator('.sidebar').getByRole('link', { name: /Comparisons$/ }).click();
     // Empty, an analysis saved: the list of them, no tabs.
     await expect(tabs).toHaveCount(0);
     await expect(page.locator('.item-chip')).toHaveCount(0);
     // Listed on the empty screen, each row opening its analysis, with Edit (a saved one is opened or edited);
     // no list of them in the head as well (it made little sense there).
-    await expect(page.getByRole('combobox', { name: 'Saved analyses' })).toHaveCount(0);
-    const saved = page.getByRole('region', { name: 'Your saved analyses' });
+    await expect(page.getByRole('combobox', { name: 'Saved comparisons' })).toHaveCount(0);
+    const saved = page.getByRole('region', { name: 'Your saved comparisons' });
     // A table with a head (the bare list read poorly): the analysis, its segments and runs, when it was saved.
-    await expect(saved.getByRole('columnheader')).toHaveText(['Analysis', 'Segments and runs', 'Saved', 'Edit']);
+    await expect(saved.getByRole('columnheader')).toHaveText(['Comparison', 'Segments and runs', 'Saved', 'Edit']);
     await expect(saved.locator('tbody tr').getByRole('cell')).toHaveText(['Spring check', '2', /^\w{3} \d+, 2026$/, '']);
     await expect(saved.getByRole('button', { name: 'Delete Spring check' })).toHaveCount(0);
     // Edit renames it in place; Esc leaves it.
@@ -146,12 +146,12 @@ test.describe('Analysis workspace', () => {
     await expect(page.locator('.item-chip')).toHaveCount(2, { timeout: 30_000 });
     await expect(tabs.getByRole('tab', { name: 'Distribution' })).toHaveAttribute('aria-selected', 'true');
 
-    // A saved analysis deleted from its editor in the list of the empty screen, once confirmed in the app.
+    // A saved comparison deleted from its editor in the list of the empty screen, once confirmed in the app.
     await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
-    await page.locator('.sidebar').getByRole('link', { name: /Compare$/ }).click();
+    await page.locator('.sidebar').getByRole('link', { name: /Comparisons$/ }).click();
     await saved.getByRole('button', { name: 'Edit Spring check' }).click();
     await page.getByRole('dialog', { name: 'Edit Spring check' }).getByRole('button', { name: 'Delete' }).click();
-    await page.getByRole('alertdialog', { name: 'Delete this analysis?' }).getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('alertdialog', { name: 'Delete this comparison?' }).getByRole('button', { name: 'Delete' }).click();
     await expect(saved).toHaveCount(0);
   });
 });

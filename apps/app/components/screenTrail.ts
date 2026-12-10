@@ -23,7 +23,7 @@ const PREV = 'strideprism.prevPage';
 
 /** The screens a back link can name, by path: keys of their names, shown through t(). */
 export const SCREEN_NAMES: Record<string, string> = {
-  '/': msg('Log'), '/dashboard': msg('Dashboard'), '/segments': msg('Segments'), '/compare': msg('Compare'), '/performance': msg('Fitness'), '/settings': msg('Settings'),
+  '/': msg('Log'), '/dashboard': msg('Dashboard'), '/segments': msg('Segments'), '/compare': msg('Comparisons'), '/analysis': msg('Analyses'), '/performance': msg('Fitness'), '/settings': msg('Settings'),
 };
 
 const pathOf = (url: string) => url.split('?')[0] || '/';

@@ -12,7 +12,7 @@ test.describe('Performance model', () => {
 
     // The navigation: Runs, Analysis, Performance, Settings; where the data are, over Settings, is no screen.
     const screens = page.locator('.sidebar nav a.nav-item');
-    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Segments', 'Compare', 'Fitness', 'Settings']);
+    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Segments', 'Comparisons', 'Analyses', 'Fitness', 'Settings']);
     // Under each screen a line of facts, read from the data (requirement "Side menu with the data"); no week's running.
     await expect(screens.nth(1)).toHaveAccessibleDescription(/^\d+ runs · last \w{3} \d+|^\d+ runs · last \d+ \w{3}/);
     await expect(screens.nth(4)).toHaveAccessibleDescription(/^\d+ kept/);
@@ -20,7 +20,7 @@ test.describe('Performance model', () => {
     // Settings at the bottom of the side menu, the other screens at its top.
     const side = (await page.locator('.sidebar').boundingBox())!;
     const settings = (await screens.last().boundingBox())!;
-    const performance = (await screens.nth(6).boundingBox())!;
+    const performance = (await screens.nth(7).boundingBox())!;
     expect(side.y + side.height - (settings.y + settings.height)).toBeLessThan(40);
     // Where the data are, right over Settings.
     const place = (await page.locator('.sidebar nav').getByRole('link', { name: /^Your data/ }).boundingBox())!;

@@ -1296,6 +1296,19 @@
     ] },
     { "element": "f4f7dfa7-d6a5-4063-8265-93200870c99e", "name": "Time trial in a file of its own", "tests": [
       "tests/unit/logical.test.ts › Efforts against the usual pace › A time trial of its own file is an effort, the cool-down after it is none"
+    ] },
+    { "element": "390d7a48-3f2d-4b86-bda1-6829b334fe57", "name": "Pivot set and read", "tests": [
+      "apps/app/e2e/periods.spec.ts › Analysis as a pivot › Rows, columns, values and a filter set, the totals read",
+      "apps/app/e2e/periods.spec.ts › Analysis as a pivot › A link of the former Analysis opens Compare"
+    ] },
+    { "element": "a100e95b-2194-466f-b61d-4b7ada465259", "name": "Pivot saved and suggested", "tests": [
+      "apps/app/e2e/periods.spec.ts › Analysis as a pivot › A pivot saved under a name, changed, and opened again from the list"
+    ] },
+    { "element": "890ea849-39bc-49fb-b914-94447a39d173", "name": "Pivot hierarchies computed", "tests": [
+      "apps/app/tests/unit/periods.test.ts"
+    ] },
+    { "element": "058ddfef-6462-4ddc-bc27-c56d9c956c1c", "name": "Comparison saved in Compare", "tests": [
+      "apps/app/e2e/analysis.spec.ts › Analysis workspace › Rule blocks compared, ranked and curved"
     ] }
   ]
 }

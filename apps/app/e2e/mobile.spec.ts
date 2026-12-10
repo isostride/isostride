@@ -81,7 +81,7 @@ test.describe('Layout that fits a phone', () => {
 
     // The screens are a tab bar floating at the bottom of the screen, each tab large enough for a finger; a slim bar at the top.
     const tabs = page.getByRole('navigation', { name: 'Screens' });
-    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Segments', 'Compare', 'Fitness', 'Settings']);
+    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Segments', 'Comparisons', 'Analyses', 'Fitness', 'Settings']);
     // On a phone the menu is a bar of its screens: no facts under them, no week.
     await expect(page.locator('.nav-sub').first()).toBeHidden();
     const bar = (await tabs.boundingBox())!;
@@ -152,7 +152,7 @@ test.describe('Layout that fits a phone', () => {
     await page.keyboard.press('Escape');
 
     // Analysis: each view, the Y axis's menu open; the picker is a sheet over the bars.
-    await nav(page, 'Compare');
+    await nav(page, 'Comparisons');
     await addFromPicker(page, 'All runs');
     await page.locator('.item-chip').first().waitFor({ timeout: 30_000 });
     await check('Compare · Over time', true);

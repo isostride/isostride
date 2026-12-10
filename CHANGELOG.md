@@ -4,6 +4,17 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### Analyses: a pivot of your training
+- A new screen, Analyses, after Comparisons: a pivot table whose rows and columns are each a hierarchy of levels, of time (week, month, year, the month of the year, the weekday) or of the runs (workout type, shoes, watch, heart-rate source, your kinds of tag).
+- Its values are a measure by an aggregate: the runs counted, their distance, time, load, heart rate, pace and temperature; a value of the Log, such as the weight or the resting heart rate; the fitness, fatigue, form and ACWR of the load model. Each as a sum, mean, median, min, max, first, last, or the change from the period before (December before January too).
+- A filter of dates and of the runs by their dimensions. A group of rows folds, its subtotal on its own row; a group of columns has its subtotal after its members; Overall closes both. Empty periods show, a cell with nothing is a dash, every other row is shaded.
+- With a level of time in the rows, a value picked from the table's head is charted over it; the other levels of the rows, or the top level of the columns, are its series (the six largest, stacked for sums).
+- The pivot is set in a dialog opened by the pencil on its chip, lives in the link, and is saved under a name and a description; the screen opens with the saved ones and a few suggested to keep with a click. Export as CSV.
+
+### Comparisons, and screens named by nouns
+- The Compare screen is Comparisons (Porównania), as the side menu names its other screens by nouns (Log, Workouts, Segments, Analyses); a button that does something keeps its verb (Compare this run).
+- What it saves is a comparison (Save comparison, Saved comparisons, the Dashboard's tile A saved comparison), the word analysis left to Analyses. Its save dialog has the editor's fields, the full width of the dialog.
+
 ### Plan and runs told apart in the Log
 - A planned workout done is one tile with its run: the plan a strip over the run, ✓ in green when done as planned, ▼ or ▲ in amber with the share run when short of it or beyond it. Each day gone by used to show two tiles alike.
 - A workout to come is an outline, dashed and unfilled, where a run is a filled tile; one missed is a struck line marked ✕.

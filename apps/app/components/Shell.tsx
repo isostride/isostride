@@ -66,6 +66,7 @@ const ICONS = {
   plan: 'M4 5h16v15H4z|M4 10h16|M9 3v4|M15 3v4|M8 14h3|M13 14h3',
   workouts: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M12 9v4l2.5 2|M10 2h4|M12 2v3',
   analysis: 'M3 17l6-6 4 4 8-8|M14 7h7v7',
+  periods: 'M3 3v18h18|M7 16v-4|M11 16V8|M15 16v-6|M19 16V5',
   blocks: 'M4 4h7v7H4z|M13 4h7v7h-7z|M4 13h7v7H4z|M13 13h7v7h-7z',
   ask: 'M21 12a8 8 0 0 1-11.6 7.2L4 21l1.8-5.4A8 8 0 1 1 21 12z|M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5|M12 17h.01',
   performance: 'M3.5 18a9 9 0 1 1 17 0|M12 14l4-4|M12 14h.01',
@@ -83,7 +84,8 @@ const NAV = [
   // Plan, then its workouts, then the segments: the workouts moved to the side menu, in that order.
   { href: '/workouts', label: msg('Workouts'), ico: ICONS.workouts },
   { href: '/segments', label: msg('Segments'), ico: ICONS.blocks },
-  { href: '/compare', label: msg('Compare'), ico: ICONS.analysis },
+  { href: '/compare', label: msg('Comparisons'), ico: ICONS.analysis },
+  { href: '/analysis', label: msg('Analyses'), ico: ICONS.periods },
   { href: '/performance', label: msg('Fitness'), ico: ICONS.performance },
   // Settings moved to the very bottom of the side menu.
   { href: '/settings', label: msg('Settings'), ico: ICONS.settings, end: true },

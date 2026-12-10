@@ -20,7 +20,7 @@ import { DEFAULT_BINS, DEFAULT_HEAT, DEFAULT_LOG, DEFAULT_RUN_FIGURES, HEAT_SCAL
  * The screens, a page each (Screens split into sub-pages): a small switch at the left, as the
  * views of a group of Performance ("Views inside the card"), not a second row of tabs; the one shown in the link (view=).
  */
-const SCREENS = [['log', msg('Log')], ['run', msg('Run')], ['compare', msg('Compare')]] as const;
+const SCREENS = [['log', msg('Log')], ['run', msg('Run')], ['compare', msg('Comparisons')]] as const;
 type Screen = (typeof SCREENS)[number][0];
 
 export function ScreensCard() {
@@ -102,7 +102,7 @@ const ADD = 'M12 5v14M5 12h14';
 function Badges<K extends string>({ f }: { f: FigureInfo<K> }) {
   return (
     <>
-      {f.metric && <span className="figure-badge compared" title={t('A metric of every segment: compared on the Compare screen (Trends, Efforts, A/B)')}>{t('comparable')}</span>}
+      {f.metric && <span className="figure-badge compared" title={t('A metric of every segment: compared on the Comparisons screen (Trends, Efforts, A/B)')}>{t('comparable')}</span>}
       {f.only && <span className="figure-badge">{f.only === 'run' ? t('whole run only') : t('selection only')}</span>}
     </>
   );
@@ -196,7 +196,7 @@ function BinsCard({ bins, onChange }: { bins: Record<string, number>; onChange: 
       <div className="settings-head">
         <div>
           <h2>{t('Distribution')}</h2>
-          <p className="muted small">{t('The width of a bin of each metric in the Distribution of Compare, when its resolution is Auto. Left empty, an eighth of the metric’s zones. Kept in your data folder.')}</p>
+          <p className="muted small">{t('The width of a bin of each metric in the Distribution of Comparisons, when its resolution is Auto. Left empty, an eighth of the metric’s zones. Kept in your data folder.')}</p>
         </div>
         <span className="spacer" />
         <button type="button" className="btn sm" disabled={same} onClick={() => onChange({ ...DEFAULT_BINS })}>{t('Default')}</button>
@@ -258,7 +258,7 @@ function HeatCard({ heat, onChange }: { heat: HeatScale; onChange: (next: HeatSc
       <div className="settings-head">
         <div>
           <h2>{t('Heatmap')}</h2>
-          <p className="muted small">{t('The two colours of the heatmap of Compare’s Distribution (a second metric on its y axis): the cells of the fewest efforts in the first, of the most in the second, those between mixed. Kept in your data folder.')}</p>
+          <p className="muted small">{t('The two colours of the heatmap of the Distribution of Comparisons (a second metric on its y axis): the cells of the fewest efforts in the first, of the most in the second, those between mixed. Kept in your data folder.')}</p>
         </div>
         <span className="spacer" />
         <button type="button" className="btn sm" disabled={heat.low === DEFAULT_HEAT.low && heat.high === DEFAULT_HEAT.high} onClick={() => onChange({ ...DEFAULT_HEAT })}>{t('Default')}</button>

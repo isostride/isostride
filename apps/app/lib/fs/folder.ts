@@ -58,6 +58,8 @@ export const PATHS = {
   blockDefinitions: '.isostride/user/block-definitions.json',
   /** the analyses the runner saved, by name */
   analyses: '.isostride/user/analyses.json',
+  /** the pivots of Analysis the runner saved, by name */
+  pivots: '.isostride/user/pivots.json',
   /** the tiles of the Dashboard, in their order */
   dashboard: '.isostride/user/dashboard.json',
   settings: '.isostride/user/settings.json',

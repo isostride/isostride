@@ -145,7 +145,7 @@ function BlocksPage() {
                   return (
                     // The row opens the segment in Compare (no Open buttons, a click on the row is enough); its name the link for the keyboard.
                     <tr key={d.id} className="row" onClick={() => router.push(`/compare?items=b:${d.id}:0`)}>
-                      <td className="strong"><Link className="row-link" href={`/compare?items=b:${d.id}:0`} aria-label={t('{name} in Compare', { name })} onClick={(e) => e.stopPropagation()}>{name}</Link>{rest && name !== rest && <span className="muted small block-rest">{rest}</span>}</td>
+                      <td className="strong"><Link className="row-link" href={`/compare?items=b:${d.id}:0`} aria-label={t('{name} in Comparisons', { name })} onClick={(e) => e.stopPropagation()}>{name}</Link>{rest && name !== rest && <span className="muted small block-rest">{rest}</span>}</td>
                       <td>{stretchOf(d)}</td>
                       <td className="num tnum">{number(tl?.segments ?? 0)}</td>
                       <td className="num tnum">{number(tl?.runs ?? 0)}</td>

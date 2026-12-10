@@ -1853,8 +1853,10 @@ table.data tr:hover a.row-open, table.data a.row-open:focus-visible { border-col
 
 /* ---------- saved analyses (requirement "Saved analyses") ---------- */
 .saved-analyses { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.save-name { display: grid; gap: 6px; margin: 0 0 16px; }
-.save-name input { width: 100%; }
+/* Save analysis (Compare, Analysis): the fields of the app's editor (edit-field), room for its four buttons. */
+.save-dialog { width: min(500px, 100%); }
+.save-name { margin: 0 0 14px; }
+.save-dialog .confirm-actions { margin-top: 4px; }
 .confirm-actions .spacer { flex: 1; }
 .saved-row { border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .saved-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -3118,3 +3120,57 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .pod-run-row > td { padding: 10px 12px 14px; background: color-mix(in srgb, var(--surface-2) 40%, var(--surface)); }
 .pod-run-chart { min-width: 0; }
 .pod-run-head { margin: 0 0 4px; }
+
+/* Analysis: a pivot; its four fields (rows, columns, values, filter) a row each, the label at the left. */
+.pivot-fields { display: grid; gap: 14px; }
+.pivot-chip { max-width: min(560px, 50vw); }
+.pivot-chip > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pivot-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: 12px; }
+.pivot-row > select { justify-self: start; }
+.pivot-label { padding-top: 7px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.pivot-level { display: inline-flex; align-items: center; gap: 6px; }
+.pivot-level-sep { color: var(--muted); font-size: 15px; }
+.pivot-fields .items-bar { margin: 0; align-items: center; }
+.pivot-agg { border: 0; background: transparent; font: inherit; color: var(--text-2); padding: 0 2px; cursor: pointer; field-sizing: content; }
+.pivot-agg:hover { color: var(--text); }
+.pivot-add { height: 30px; cursor: pointer; field-sizing: content; max-width: 220px; }
+.pivot-filter { display: grid; gap: 10px; min-width: 0; }
+.pivot-date { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.pivot-date input, .pivot-field input { height: 30px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); font: inherit; padding: 0 8px; }
+.pivot-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.pivot-field input { width: 110px; }
+.pivot-chip-open { border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.item-chip.on { box-shadow: inset 0 0 0 1px var(--accent); }
+.pivot-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.pivot-members { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.pivot-member { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.pivot-chart { margin-bottom: 16px; }
+.pivot-table { padding: 0; overflow-x: auto; }
+.pivot-table table.data th, .pivot-table table.data td { white-space: nowrap; }
+.pivot-table table.data tbody th { text-align: left; font-weight: 550; color: var(--text); font-size: inherit; letter-spacing: 0; text-transform: none; position: static; background: none; padding: 10px 14px 10px 20px; border-bottom: 1px solid var(--line); }
+.pivot-table table.data th.on, .pivot-table table.data td.on { background-color: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.pivot-table table.data th.on { color: var(--text); }
+.pivot-table table.data .pivot-member-head { text-align: center; color: var(--text-2); border-bottom: 0; }
+.pivot-table table.data td.pivot-total, .pivot-table table.data th.pivot-total { background-color: var(--surface-2); }
+.pivot-table tfoot th, .pivot-table tfoot td { font-weight: 650; border-top: 1px solid var(--line); padding: 10px 14px; background: var(--surface-2); color: var(--text); font-size: inherit; text-transform: none; letter-spacing: 0; }
+.pivot-table tfoot th { padding-left: 20px; text-align: left; }
+/* Zebra: every other row among its siblings (the months of a year, the weeks), the groups shaded as they are. */
+.pivot-table table.data tr.pivot-odd th, .pivot-table table.data tr.pivot-odd td { background-color: color-mix(in srgb, var(--text) 3%, var(--surface)); }
+.pivot-table table.data tr.pivot-odd td.pivot-total { background-color: color-mix(in srgb, var(--text) 3%, var(--surface-2)); }
+.pivot-table table.data tr.pivot-odd td.on { background-color: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
+.pivot-table table.data td.pivot-quiet { color: var(--muted); }
+.pivot-table-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.col-pick { border: 0; padding: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; }
+button.col-pick { cursor: pointer; }
+button.col-pick:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.col-pick small { display: block; font-size: 10px; letter-spacing: 0.04em; font-weight: 450; text-align: right; }
+.pivot-partial { margin-left: 8px; font-weight: 500; }
+.pivot-note { margin: 10px 4px 0; }
+.pivot-table-tools { display: flex; align-items: center; gap: 14px; padding: 12px 20px 4px; }
+.pivot-table-tools .spacer { flex: 1; }
+.pivot-row-label { display: inline-flex; align-items: center; gap: 6px; }
+.pivot-table table.data tr.pivot-group th, .pivot-table table.data tr.pivot-group td { background-color: color-mix(in srgb, var(--surface-2) 60%, var(--surface)); font-weight: 600; }
+.pivot-fold { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 6px; background: none; color: var(--text-2); cursor: pointer; font-size: 12px; padding: 0; }
+.pivot-fold:hover { background: var(--surface-2); color: var(--text); }
+.pivot-fold-space { display: inline-block; width: 20px; }
+@media (max-width: 720px) { .pivot-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } .pivot-label { padding-top: 0; } }

@@ -78,9 +78,9 @@ test.describe('Journeys', () => {
     await page.getByRole('button', { name: 'Back' }).click();
 
     // Block definition: on the Analysis screen, take a suggested route segment (about 4.5 min, so pace, not HR).
-    await nav(page, 'Compare');
+    await nav(page, 'Comparisons');
     // Analysis opens empty; the segment is taken from the picker.
-    await expect(page.getByText('Start an analysis with + Add segment or run.')).toBeVisible();
+    await expect(page.getByText('Start a comparison with + Add segment or run.')).toBeVisible();
     await expect(page.locator('.item-chip')).toHaveCount(0);
     await addFromPicker(page, /^1\.6 km/);
     await expect(page.locator('.item-chip')).toHaveCount(1, { timeout: 30_000 });

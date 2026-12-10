@@ -218,7 +218,7 @@ function MetricsCard() {
       <div className="settings-head">
         <div>
           <h2>{t('Metrics')}</h2>
-          <p className="muted small">{t('Every metric your files hold, with its unit as the file gives it. Its zones: the boundaries between them, separated by commas, Z1 the easiest; the ')}<Link href="/">{t('run chart')}</Link>{t(' colours them. Which way is better: Compare words a change as better or worse only where this is known; otherwise it says only higher or lower.')}</p>
+          <p className="muted small">{t('Every metric your files hold, with its unit as the file gives it. Its zones: the boundaries between them, separated by commas, Z1 the easiest; the ')}<Link href="/">{t('run chart')}</Link>{t(' colours them. Which way is better: the Comparisons screen words a change as better or worse only where this is known; otherwise it says only higher or lower.')}</p>
         </div>
         <span className="spacer" />
         {status && <span className="muted small" role="status">{t(status)}</span>}

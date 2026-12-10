@@ -125,13 +125,15 @@ export const CONTENT: Record<Lang, Content> = {
         ['Segments', 'A route you run often, the laps of a workout, or a rule you write, such as the fastest 5 minutes with the heart rate above 160. The app finds every occurrence in your runs, and a workout of your library finds the runs done as it, rep by rep.'],
         ['Change over time', 'A metric on one segment across months, each effort, run, week or month a point, with a fitted trend and the variation about it; point at the trend for its change a month.'],
         ['Series', 'The same segment split into series by shoes, heart rate sensor, watch or your own tags, shown over time, as a distribution (a histogram, or a heatmap of two metrics) or as one metric against another.'],
+        ['Pivot of your training', 'Rows and columns you set, each a hierarchy: weeks, months and years, workout types, shoes or your own tags. The values are what you choose and how they add up: the weekly load, the mean heart rate of a month, the mean weight and its change, the fitness at the end of each month. Groups fold with their subtotals, and a value is charted over time.'],
         ['Export', 'Every segment with its metrics and context as CSV.'],
       ],
       shots: [
-        ['run', 'A run in IsoStride: pace, heart rate, cadence and ground contact time of an interval session on one chart, with the laps and the map beside it.', 'A run: an interval session of 6 × 1 km, four metrics on one chart, the laps and the route.'],
+        ['run', 'A run in IsoStride: pace, heart rate, cadence and ground contact time of an interval session on one chart, with the laps and the map beside it.', 'A run: an interval session of 5 × 1 km, four metrics on one chart, the laps and the route.'],
         ['laps', 'The laps of the same session one by one: a bar a lap in each metric’s band, the 1 km reps in colour and the jogs between them grey, the heart rate at the end of each rep with its trend over the reps and its fall in the minute after each.', 'Laps one by one: the heart rate at the end of each rep, its trend and its fall in each rest.'],
-        ['trend', 'The Compare screen, Over time: the pace and ground contact time of every 1 km repetition over five months, with the trend lines and the variation about them.', 'A segment over time: every 1 km repetition over five months, with its trend.'],
-        ['ab', 'The Distribution view of Compare: the ground contact time of the 1 km repetitions in three pairs of shoes, their histograms side by side with their means.', 'Distribution: the same repetitions in three pairs of shoes, side by side.'],
+        ['trend', 'The Comparisons screen, Over time: the pace, heart rate and ground contact time of every 1 km repetition over two years, with the trend lines and the variation about them.', 'A segment over time: every 1 km repetition over two years, with its trend.'],
+        ['ab', 'The Distribution view of Comparisons: the ground contact time of the 1 km repetitions in three pairs of shoes, their histograms side by side with their means.', 'Distribution: the same repetitions in three pairs of shoes, side by side.'],
+        ['analysis', 'The Analyses screen: a pivot of the training by year and month, with the runs, distance, load, heart rate, pace and fitness of each month, each year a subtotal that folds, and the monthly load charted above.', 'Analyses: your training as a pivot, by year and month, with the load charted.'],
       ],
     },
     models: {
@@ -141,7 +143,7 @@ export const CONTENT: Record<Lang, Content> = {
       method: 'Method',
       rows: MODEL_ROWS_EN,
       shots: [
-        ['critical', 'The Fitness screen: critical speed and critical power over five months, fitted to the best efforts.', 'Critical speed and D′, critical power and W′, fitted to the best efforts of the last 90 days.'],
+        ['critical', 'The Fitness screen: critical speed and critical power over two years, fitted to the best efforts.', 'Critical speed and D′, critical power and W′, fitted to the best efforts of the last 90 days.'],
         ['form', 'The Fitness screen: daily load, fitness, fatigue and form over time.', 'Fitness, fatigue and form from the load of every run.'],
         ['curve', 'The Fitness screen: the pace curve of the last 90 days, the best of each length on it and the model fitted to them.', 'The curve of your bests, fitted as their envelope by the model chosen in Settings.'],
         ['whatif', 'The Fitness screen, What if: the pace curve now and with a 20-minute effort that did not happen, and what the models say before and after.', 'What if: an effort that did not happen, and what it would change in the curve, the predictions and VDOT.'],
@@ -160,7 +162,7 @@ export const CONTENT: Record<Lang, Content> = {
       shots: [
         ['log', 'The Log of IsoStride: a calendar of weeks, a run a tile, and between the runs the measurements on their days: a resting heart rate, a lab test with VO2max and the threshold heart rates.', 'The Log: runs and measurements in one calendar.'],
         ['measure', 'A day of the Log opened: the lab test measured that day, the tiles of what can be measured, each with the value held that day, and the form of a new VO2max.', 'A day in the Log: what was measured, and a new measurement.'],
-        ['workouts', 'The Workouts screen: the library at the left, intervals of 6 × 1 km open in the editor at the right with their steps, a bar of each step by its effort, and the time, distance and load they come to.', 'Workouts: built step by step, with what they come to.'],
+        ['workouts', 'The Workouts screen: the library at the left, intervals of 5 × 1 km open in the editor at the right with their steps, a bar of each step by its effort, and the time, distance and load they come to.', 'Workouts: built step by step, with what they come to.'],
       ],
     },
     open: {
@@ -248,13 +250,15 @@ export const CONTENT: Record<Lang, Content> = {
         ['Segmenty', 'Trasa, którą często biegasz, okrążenia z treningu albo własna reguła, na przykład najszybsze 5 minut przy tętnie powyżej 160. Aplikacja sama znajdzie wszystkie takie fragmenty w Twoich biegach, a trening z Twojej biblioteki znajdzie biegi, w których go wykonałeś, odcinek po odcinku.'],
         ['Zmiany w czasie', 'Jedna metryka na jednym segmencie przez wiele miesięcy, punktem każdy wysiłek, bieg, tydzień albo miesiąc: dopasowany trend i rozrzut wokół niego. Najedź na linię trendu, a zobaczysz zmianę na miesiąc.'],
         ['Serie', 'Ten sam segment podzielony na serie według butów, czujnika tętna, zegarka albo Twoich tagów, pokazany w czasie, jako rozkład (histogram albo mapa cieplna dwóch metryk) albo jako zależność jednej metryki od drugiej.'],
+        ['Tabela przestawna treningu', 'Wiersze i kolumny ustawiasz sam, każde jako hierarchię: tygodnie, miesiące i lata, rodzaje treningu, buty albo Twoje tagi. Wartości wybierasz razem ze sposobem liczenia: suma obciążenia w tygodniu, średnie tętno w miesiącu, średnia waga i jej zmiana, kondycja na koniec każdego miesiąca. Grupy zwijają się z sumami częściowymi, a wybraną wartość widać na wykresie w czasie.'],
         ['Eksport', 'Wszystkie segmenty z metrykami i kontekstem w jednym pliku CSV.'],
       ],
       shots: [
-        ['run', 'Bieg w IsoStride: tempo, tętno, kadencja i czas kontaktu z podłożem z treningu interwałowego na jednym wykresie, obok okrążenia i mapa.', 'Bieg: interwały 6 × 1 km. Cztery metryki na jednym wykresie, okrążenia i trasa.'],
+        ['run', 'Bieg w IsoStride: tempo, tętno, kadencja i czas kontaktu z podłożem z treningu interwałowego na jednym wykresie, obok okrążenia i mapa.', 'Bieg: interwały 5 × 1 km. Cztery metryki na jednym wykresie, okrążenia i trasa.'],
         ['laps', 'Okrążenia tego samego treningu po kolei: słupek na okrążenie w paśmie każdej metryki, powtórzenia 1 km w kolorze, a trucht między nimi na szaro; tętno na końcu każdego powtórzenia, jego trend i spadek w minutę po każdym.', 'Okrążenia po kolei: tętno na końcu powtórzeń, jego trend i spadek w każdej przerwie.'],
-        ['trend', 'Ekran Porównaj, widok W czasie: tempo i czas kontaktu z podłożem we wszystkich powtórzeniach 1 km z pięciu miesięcy, z liniami trendu i rozrzutem wokół nich.', 'Segment w czasie: wszystkie powtórzenia 1 km z pięciu miesięcy, z trendem.'],
-        ['ab', 'Widok Rozkład w Porównaj: czas kontaktu z podłożem w powtórzeniach 1 km w trzech parach butów, ich histogramy obok siebie ze średnimi.', 'Rozkład: te same powtórzenia w trzech parach butów, obok siebie.'],
+        ['trend', 'Ekran Porównania, widok W czasie: tempo, tętno i czas kontaktu z podłożem we wszystkich powtórzeniach 1 km z dwóch lat, z liniami trendu i rozrzutem wokół nich.', 'Segment w czasie: wszystkie powtórzenia 1 km z dwóch lat, z trendem.'],
+        ['ab', 'Widok Rozkład w Porównaniach: czas kontaktu z podłożem w powtórzeniach 1 km w trzech parach butów, ich histogramy obok siebie ze średnimi.', 'Rozkład: te same powtórzenia w trzech parach butów, obok siebie.'],
+        ['analysis', 'Ekran Analizy: tabela przestawna treningu według roku i miesiąca, z liczbą biegów, dystansem, obciążeniem, tętnem, tempem i kondycją każdego miesiąca, każdy rok jako zwijana suma częściowa, a nad nią miesięczne obciążenie na wykresie.', 'Analizy: trening jako tabela przestawna, według roku i miesiąca, z obciążeniem na wykresie.'],
       ],
     },
     models: {
@@ -275,7 +279,7 @@ export const CONTENT: Record<Lang, Content> = {
         ['Wydolność tlenowa', 'Współczynnik efektywności i dryf tętna względem tempa (decoupling)'],
       ],
       shots: [
-        ['critical', 'Ekran Kondycja: prędkość i moc krytyczna na przestrzeni pięciu miesięcy, dopasowane do najlepszych wysiłków.', 'Prędkość krytyczna i D′ oraz moc krytyczna i W′, dopasowane do najlepszych wysiłków z ostatnich 90 dni.'],
+        ['critical', 'Ekran Kondycja: prędkość i moc krytyczna na przestrzeni dwóch lat, dopasowane do najlepszych wysiłków.', 'Prędkość krytyczna i D′ oraz moc krytyczna i W′, dopasowane do najlepszych wysiłków z ostatnich 90 dni.'],
         ['form', 'Ekran Kondycja: dzienne obciążenie, sprawność, zmęczenie i forma w czasie.', 'Sprawność, zmęczenie i forma liczone z obciążenia każdego biegu.'],
         ['curve', 'Ekran Kondycja: krzywa tempa z ostatnich 90 dni, najlepszy wynik każdej długości na niej i dopasowany do nich model.', 'Krzywa Twoich najlepszych wyników, dopasowana jako ich obwiednia modelem wybranym w Ustawieniach.'],
         ['whatif', 'Ekran Kondycja, Co jeśli: krzywa tempa teraz i z 20-minutowym wysiłkiem, którego nie było, oraz co modele mówią przed i po.', 'Co jeśli: wysiłek, którego nie było, i co zmieniłby w krzywej, prognozach i VDOT.'],
@@ -294,7 +298,7 @@ export const CONTENT: Record<Lang, Content> = {
       shots: [
         ['log', 'Dziennik IsoStride: kalendarz tygodni, bieg jako kafelek, a między biegami pomiary w swoich dniach: tętno spoczynkowe, test laboratoryjny z VO2max i tętnami progowymi.', 'Dziennik: biegi i pomiary w jednym kalendarzu.'],
         ['measure', 'Otwarty dzień w Dzienniku: pomiary z testu laboratoryjnego z tego dnia, kafelki z tym, co można zmierzyć, każdy z wartością z tego dnia, i formularz nowego pomiaru VO2max.', 'Dzień w Dzienniku: co zmierzono, i nowy pomiar.'],
-        ['workouts', 'Ekran Treningi: biblioteka po lewej, interwały 6 × 1 km otwarte w edytorze po prawej z krokami, paskiem każdego kroku według wysiłku oraz czasem, dystansem i obciążeniem, jakie dają.', 'Treningi: budowane krok po kroku, z tym, co dają.'],
+        ['workouts', 'Ekran Treningi: biblioteka po lewej, interwały 5 × 1 km otwarte w edytorze po prawej z krokami, paskiem każdego kroku według wysiłku oraz czasem, dystansem i obciążeniem, jakie dają.', 'Treningi: budowane krok po kroku, z tym, co dają.'],
       ],
     },
     open: {

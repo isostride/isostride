@@ -27,7 +27,7 @@ interface Item {
 
 /** The order of the groups, and how many of each show before anything is typed. */
 const GROUPS: Group[] = [msg('Screens'), msg('Runs'), msg('Segments'), msg('Actions')];
-const UNTYPED: Record<Group, number> = { Screens: 8, Runs: 5, Segments: 4, Actions: 2 };
+const UNTYPED: Record<Group, number> = { Screens: 9, Runs: 5, Segments: 4, Actions: 2 };
 const TYPED = 40;
 
 /** The icons of the palette, 24-unit strokes; several paths are separated by "|". */
@@ -108,17 +108,18 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
     (async () => {
       const go = (href: string) => () => { setOpen(false); window.dispatchEvent(new Event(SCREEN_LEAVE)); router.push(href); };
       const fixed: (Item & { hint: string })[] = [
-        // The eight screens first: with nothing typed, only they show.
+        // The nine screens first: with nothing typed, only they show.
         { group: 'Screens', glyph: 'performance', label: msg('Dashboard'), hint: msg('What matters to you, at a glance'), run: go('/dashboard') },
         { group: 'Screens', glyph: 'runs', label: msg('Log'), hint: msg('Calendar and list of your runs and measurements'), run: go('/') },
         { group: 'Screens', glyph: 'plan', label: msg('Plan'), hint: msg('Plans of weeks, their load and the form ahead'), run: go('/plan') },
         { group: 'Screens', glyph: 'workouts', label: msg('Workouts'), hint: msg('Built step by step, put on a day, compared by the runs done'), run: go('/workouts') },
         { group: 'Screens', glyph: 'block', label: msg('Segments'), hint: msg('Every segment, its efforts, new ones'), run: go('/segments') },
-        { group: 'Screens', glyph: 'analysis', label: msg('Compare'), hint: msg('Trends, efforts, A/B and curves'), run: go('/compare') },
+        { group: 'Screens', glyph: 'analysis', label: msg('Comparisons'), hint: msg('Trends, efforts, A/B and curves'), run: go('/compare') },
+        { group: 'Screens', glyph: 'analysis', label: msg('Analyses'), hint: msg('Pivot of your training'), run: go('/analysis') },
         { group: 'Screens', glyph: 'performance', label: msg('Fitness'), hint: msg('The map of the models'), run: go('/performance') },
         { group: 'Screens', glyph: 'settings', label: msg('Settings'), hint: msg('Zones, gear, tags, display'), run: go('/settings') },
         { group: 'Screens', glyph: 'import', label: msg('Data'), hint: msg('The folder, recompute, another folder, integrations'), run: go('/settings') },
-        { group: 'Screens', glyph: 'ab', label: msg('A/B comparison'), hint: msg('Compare'), run: go('/compare') },
+        { group: 'Screens', glyph: 'ab', label: msg('A/B comparison'), hint: msg('Comparisons'), run: go('/compare') },
         { group: 'Screens', glyph: 'model', label: msg('Load model'), hint: msg('Settings › Models'), run: go('/settings?tab=models') },
         { group: 'Screens', glyph: 'settings', label: msg('Setup wizard'), hint: msg('Settings'), run: go('/setup') },
         { group: 'Screens', glyph: 'gear', label: msg('Gears'), hint: msg('Settings'), run: go('/settings?tab=gears') },
@@ -144,8 +145,8 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
         });
       }
       for (const d of (await readDefinitions(state.folder)).filter((x) => x.status === 'active')) {
-        all.push({ group: 'Segments', glyph: 'block', label: d.name, hint: t('Segment · Compare'), keys: 'Segment Compare', run: go(`/compare?items=b:${d.id}:0`) });
-        all.push({ group: 'Segments', glyph: 'ab', label: d.name, hint: t('Segment · Compare A/B'), keys: 'Segment Compare A/B', run: go(`/compare?items=b:${d.id}:0`) });
+        all.push({ group: 'Segments', glyph: 'block', label: d.name, hint: t('Segment · Comparisons'), keys: 'Segment Compare', run: go(`/compare?items=b:${d.id}:0`) });
+        all.push({ group: 'Segments', glyph: 'ab', label: d.name, hint: t('Segment · Comparisons, A/B'), keys: 'Segment Compare A/B', run: go(`/compare?items=b:${d.id}:0`) });
       }
       setItems(all);
     })();

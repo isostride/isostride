@@ -35,7 +35,7 @@ export function analysisQuery(query: string): string {
 /** The name a new analysis is offered: its items' names joined, or "Analysis" with none. */
 export function defaultAnalysisName(labels: string[]): string {
   const named = labels.filter((l) => l.trim());
-  if (!named.length) return t('Analysis');
+  if (!named.length) return t('Comparison');
   const text = named.join(' + ');
   return text.length > 60 ? `${text.slice(0, 59).trimEnd()}…` : text;
 }

@@ -62,7 +62,7 @@ export function CompareWidget({ query }: { query: string }) {
     return () => { live = false; controller.abort(); };
   }, [rules, handle]);
 
-  if (!data) return <p className="muted small" role="status">{t('Reading the analysis…')}</p>;
+  if (!data) return <p className="muted small" role="status">{t('Reading the comparison…')}</p>;
   const all = [...data.kept, ...[...adhoc.values()].flat()];
   const defOf = (i: AnalysisItem) => (i.kind === 'block' ? data.defs.find((d) => d.id === i.id) ?? null : i.kind === 'rule' ? rules.find((r) => r.code === i.id)?.def ?? null : null);
   const label = (i: AnalysisItem) => {
@@ -103,8 +103,8 @@ export function CompareWidget({ query }: { query: string }) {
           <OverTimeChart title={view.name} groups={groups} format={view.fmt} tick={view.tick} minSpan={view.minSpan} invert={view.invert} markers={[]} domain={domain} labels={k === 0} height={metrics.length > 1 ? 160 : 220} />
         </div>
       ))}
-      {missing > 0 && <p className="muted small">{tn(missing, 'An unsaved segment is not kept: save it in Compare to see it here.', '{n} unsaved segments are not kept: save it in Compare to see it here.')}</p>}
-      <Link className="row-open" href={`/compare?${query}`}>{t('Open in Compare →')}</Link>
+      {missing > 0 && <p className="muted small">{tn(missing, 'An unsaved segment is not kept: save it in Comparisons to see it here.', '{n} unsaved segments are not kept: save it in Comparisons to see it here.')}</p>}
+      <Link className="row-open" href={`/compare?${query}`}>{t('Open in Comparisons →')}</Link>
     </div>
   );
 }
