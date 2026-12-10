@@ -35,6 +35,12 @@ test.describe('Foot pod accuracy', () => {
     await card.getByText('Each run (3)').click();
     await expect(card.locator('.footpod-runs tbody tr')).toHaveCount(3);
     await expect(card.locator('.footpod-runs tbody tr').first()).toContainText('the GPS');
+    // A run's error against the pace under its row: each straight stretch, its own line and the line judged (requirement "Foot pod error by pace of a run").
+    await card.locator('.footpod-runs tbody tr').first().getByRole('button', { name: 'By pace' }).click();
+    await expect(card.locator('.pod-run-row .pod-stretch').first()).toBeVisible({ timeout: 30_000 });
+    await expect(card.locator('.pod-run-row')).toContainText('Correction judged, not applied');
+    await card.locator('.footpod-runs tbody tr').first().getByRole('button', { name: 'Hide' }).click();
+    await expect(card.locator('.pod-run-row')).toHaveCount(0);
 
     const index = async () => JSON.parse(await readText(page, '.isostride/derived/runs-index.json')) as { runs: { id: string; distance: number }[] };
     const before = await index();
@@ -58,6 +64,13 @@ test.describe('Foot pod accuracy', () => {
     await page.goto(`/run?id=${id}`);
     const source = page.locator('.run-source');
     await expect(source).toHaveText(/^Pace from Stryd · corrected \+\d+(\.\d)? %$/);
+    // Its source of pace opens the pod's error against the pace in the run: the stretches as recorded, the correction applied.
+    await source.click();
+    const pod = page.getByRole('dialog', { name: 'Stryd: error against the pace' });
+    await expect(pod.locator('.pod-stretch').first()).toBeVisible({ timeout: 30_000 });
+    await expect(pod).toContainText('Correction applied');
+    await pod.getByRole('button', { name: 'Close' }).click();
+    await expect(pod).toHaveCount(0);
     await page.getByRole('button', { name: 'Tags and note' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Pace and distance from').selectOption({ label: 'The watch (no foot pod)' });

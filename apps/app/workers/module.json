@@ -5,6 +5,7 @@
     "lib/copy",
     "lib/curve",
     "lib/detection",
+    "lib/footpod",
     "lib/fs",
     "lib/i18n",
     "lib/pipeline"

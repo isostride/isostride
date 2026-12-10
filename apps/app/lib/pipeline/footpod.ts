@@ -1,4 +1,4 @@
-import { correctionOf, corrected, judgeAll, needsRewrite, podRun, type FootpodFile, type PodRun } from '@/lib/footpod';
+import { correctionOf, corrected, judgeAll, needsRewrite, podRun, straightStretches, type FootpodFile, type PodRun, type PodStretch } from '@/lib/footpod';
 import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
 import { dayOf, footPodOf, readGear, readRunTags, shoesOf } from '@/lib/gear';
 import { indexRow, parseFit, runFileOf } from '@/lib/ingest';
@@ -32,7 +32,7 @@ export async function applyFootPods(folder: DataFolder): Promise<string[]> {
   for (const r of runs) {
     const j = judged.get(r.id)!;
     const want = on ? correctionOf(j) : null;
-    const seen = { basis: j.basis, podId: j.podId, error: j.error, ...(j.group ? { group: j.group } : {}) };
+    const seen = { basis: j.basis, podId: j.podId, error: j.error, ...(j.group ? { group: j.group } : {}), line: j.line, model: j.model ?? null };
     if (!needsRewrite(r.applied, want) || !rows.has(r.id)) { next.push({ ...r, judged: seen }); continue; }
     const k = rows.get(r.id)!;
     const was = await readJson<RunFile>(folder, PATHS.runFile(r.id));
@@ -69,4 +69,16 @@ async function current(folder: DataFolder, runs: PodRun[], index: RunsIndex): Pr
     out.push({ ...podRun(raw), ...(f.podCorrection ? { applied: f.podCorrection } : {}) });
   }
   return out;
+}
+
+/**
+ * A run's straight GPS stretches as recorded (for the chart of the pod's error against the pace, requirement "Foot pod
+ * error by pace of a run"): from its FIT file when its file holds a correction, so each stretch shows the pod's own
+ * error; null when the run's file is not there.
+ */
+export async function podStretchesOf(folder: DataFolder, runId: string): Promise<PodStretch[] | null> {
+  const f = await readJson<RunFile>(folder, PATHS.runFile(runId));
+  if (!f) return null;
+  const raw = f.podCorrection ? runFileOf(parseFit(await folder.readBytes(f.file)), f.file) : f;
+  return straightStretches(raw.samples);
 }

@@ -9,7 +9,7 @@ import { distanceUnit, elevationText, elevationUnit, msg, number, paceUnit, sign
 import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@/lib/gear';
 import { PATHS, readJson, readRunFile, markRunsSeen } from '@/lib/fs';
 import type { RunFile, RunsIndex } from '@/lib/kernel';
-import type { FootpodFile, PodBasis } from '@/lib/footpod';
+import type { FootpodFile, PodBasis, PodRun } from '@/lib/footpod';
 import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, levelledRun, workLaps, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
 import { date, duration, km, pace, time } from '@/lib/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
@@ -22,6 +22,8 @@ const PinButton = eager(() => import('../dashboard/PinButton').then((m) => m.Pin
 const TagEditor = eager(() => import('./TagEditor').then((m) => m.TagEditor));
 /** Compare with the previous run of a workout's layout: loaded after the screen. */
 const BalanceDialog = eager(() => import('./BalanceCard').then((m) => m.BalanceDialog));
+/** The foot pod's error against the pace in the run: loaded when it opens. */
+const PodRunDialog = eager(() => import('./PodRunDialog').then((m) => m.PodRunDialog));
 const WorkoutLink = eager(() => import('./WorkoutLink').then((m) => m.WorkoutLink));
 const SaveAsWorkout = eager(() => import('./WorkoutLink').then((m) => m.SaveAsWorkout));
 /** The map made large, coloured by a metric: loaded when it opens. */
@@ -127,6 +129,9 @@ function RunPage() {
   const [tagged, setTagged] = useState<{ workoutType: string | null; techniqueCue: string | null; tags: string[]; note: string | null }>({ workoutType: null, techniqueCue: null, tags: [], note: null });
   /** what the run's pace and distance come from (requirement "Speed source of a run"): its foot pod, as judged, or the watch */
   const [source, setSource] = useState<{ pod: string | null; basis: PodBasis; error: number | null } | null>(null);
+  /** what the run's straight stretches say of its foot pod (derived/footpod.json), and whether its window is open */
+  const [podRun, setPodRun] = useState<PodRun | null>(null);
+  const [podOpen, setPodOpen] = useState(false);
   /** the tags and the gear, read when the editor of the run's tags opens */
   const [tagEdit, setTagEdit] = useState<{ file: RunTagsFile; gear: Gear[] } | null>(null);
   /** read again after the run's tags are saved */
@@ -384,7 +389,9 @@ function RunPage() {
     })().catch(() => { if (live) setRun(null); });
     Promise.all([readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), readJson<FootpodFile>(folder, PATHS.footpod)]).then(([s, idx, pods]) => {
       const row = idx?.runs.find((r) => r.id === id);
-      const judged = pods?.runs.find((r) => r.id === id)?.judged;
+      const mine = pods?.runs.find((r) => r.id === id) ?? null;
+      const judged = mine?.judged;
+      setPodRun(mine);
       setSource(row ? { pod: row.footPod ?? null, basis: judged?.basis ?? (row.footPod ? 'none' : 'watch'), error: judged?.error ?? null } : null);
       // The zones that applied on the run's day (lib/settings/measurements), not those of today.
       setZones(row ? valuesAtOf(s)(row.startTime).zones : s.zones);
@@ -647,13 +654,14 @@ function RunPage() {
         </div>
         <span className="spacer" />
         <span className="chip">{run.device}</span>
-        {source && <SourceChip source={source} corrected={run.podCorrection?.error ?? null} />}
+        {source && <SourceChip source={source} corrected={run.podCorrection?.error ?? null} onOpen={source.pod && podRun ? () => setPodOpen(true) : null} />}
         <span className="chip">{tn(run.laps.length, '{n} lap', '{n} laps')}</span>
         {run.temperature !== null && <span className="chip">{number(run.temperature)} °C</span>}
         {[...new Set([tagged.workoutType, tagged.techniqueCue, ...tagged.tags].filter(Boolean))].map((tag) => <span key={tag} className="chip run-tag">{tag}</span>)}
         {tagged.note && <span className="muted small run-note" title={tagged.note}>✉ {tagged.note}</span>}
       </div>
       {balanceOpen && <BalanceDialog run={run} folder={folder} onClose={() => setBalanceOpen(false)} />}
+      {podOpen && podRun && source?.pod && <PodRunDialog pod={podRun} name={source.pod} onClose={() => setPodOpen(false)} />}
       {tagEdit && <TagEditor title={title ?? `${date(run.startTime)} ${time(run.startTime)}`} tag={tagEdit.file.tags[id] ?? {}} gear={tagEdit.gear} dictionary={tagEdit.file.dictionary} onSave={(tag) => void saveTags(tag)} onCancel={() => setTagEdit(null)} />}
       <div className="card run-board pin-host">
         {/* Clear selection at the card's top right, on the line of the metrics, beside Pin (moved to the top right corner, level
@@ -950,16 +958,17 @@ const signed = (share: number) => `${share >= 0 ? '+' : '−'}${number(Math.roun
 /**
  * What the run's pace and distance come from, by the watch's name (in every run the source of speed and distance,
  * Stryd or the watch, shown, and the runner can override it): the foot pod with its error and whether it is
- * corrected, the GPS when the watch took the speed from it, or the watch. A label only, not clickable (Tags and note
- * has its button), where another pod, or none, is set for the run.
+ * corrected, the GPS when the watch took the speed from it, or the watch. Another pod, or none, is set for the run in
+ * Tags and note; with a pod it opens the pod's error against the pace in the run (requirement "Foot pod error by pace of a run").
  */
-function SourceChip({ source, corrected }: { source: { pod: string | null; basis: PodBasis; error: number | null }; corrected: number | null }) {
+function SourceChip({ source, corrected, onOpen }: { source: { pod: string | null; basis: PodBasis; error: number | null }; corrected: number | null; onOpen: (() => void) | null }) {
   const { pod, basis, error } = source;
   const text = !pod || basis === 'watch' ? t('Pace from the watch')
     : basis === 'gpsSpeed' ? t('Pace from GPS · {pod} worn', { pod })
     : corrected !== null ? t('Pace from {pod} · corrected {error}', { pod, error: signed(corrected) })
     : error !== null ? t('Pace from {pod} · off by {error}, not corrected', { pod, error: signed(error) })
     : t('Pace from {pod}', { pod });
+  if (onOpen) return <button type="button" className="chip run-source as-button" onClick={onOpen} title={t('The foot pod’s error against the pace in this run; what the pace comes from is changed in Tags and note')}>{text}</button>;
   return <span className="chip run-source" title={t('What the pace and distance come from: change it in Tags and note')}>{text}</span>;
 }
 

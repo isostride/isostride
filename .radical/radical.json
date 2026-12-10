@@ -1283,6 +1283,10 @@
     ] },
     { "element": "7cf0266b-bb48-4220-a240-8565dc6fd359", "name": "Foot pod by shoes", "tests": [
       "apps/app/tests/unit/footpod.test.ts › Foot pod accuracy › Foot pod by shoes"
+    ] },
+    { "element": "b32d9db7-152c-412e-ba1b-ae27880a3308", "name": "Foot pod error by pace of a run", "tests": [
+      "apps/app/e2e/footpod.spec.ts › Foot pod accuracy › Foot pod correction switched in Settings",
+      "apps/app/tests/unit/footpod.test.ts › Foot pod accuracy › Foot pod error by pace of a run"
     ] }
   ]
 }

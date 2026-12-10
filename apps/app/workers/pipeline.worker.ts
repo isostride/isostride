@@ -4,11 +4,12 @@ import { openDataFolder } from '@/lib/copy';
 import type { BlockDefinition, BlockInstance } from '@/lib/blocks';
 import { curvesOf, type CurvePoint, type CurveSource } from '@/lib/curve';
 import { figuresOf, instancesOf, similarOf, type EffortFigures, type SimilarQuery, type SimilarResult } from '@/lib/detection';
-import { addedRuns, cached, dataStamp, importFolder, recomputeEverything, refreshBlocks, refreshContext, seedDemo } from '@/lib/pipeline';
+import { addedRuns, cached, dataStamp, importFolder, podStretchesOf, recomputeEverything, refreshBlocks, refreshContext, seedDemo } from '@/lib/pipeline';
+import type { PodStretch } from '@/lib/footpod';
 
 /** Messages between the Web App and the Processing Worker. */
-/** context: gear or tags changed; blocks: block definitions changed; instances: blocks not kept, computed now; curve: pace curves of stretches; similar: stretches like a selected one; figures: the curves of stretches by distance; demo: the next part of the demo folder made. */
-export type WorkerJob = 'import' | 'recompute' | 'context' | 'blocks' | 'instances' | 'curve' | 'similar' | 'figures' | 'demo';
+/** podStretches: a run's straight GPS stretches as recorded, for its foot pod's chart; context: gear or tags changed; blocks: block definitions changed; instances: blocks not kept, computed now; curve: pace curves of stretches; similar: stretches like a selected one; figures: the curves of stretches by distance; demo: the next part of the demo folder made. */
+export type WorkerJob = 'import' | 'recompute' | 'context' | 'blocks' | 'instances' | 'curve' | 'similar' | 'figures' | 'podStretches' | 'demo';
 /** id: the request's number, its events carry it (the worker that stays answers several requests). */
 /** copy: the id of the folder's copy in the browser, when the page keeps one (ADR "A copy in the browser on phones"). */
 /**
@@ -18,13 +19,14 @@ export type WorkerJob = 'import' | 'recompute' | 'context' | 'blocks' | 'instanc
  */
 export type WorkerRequest = { id?: number; copy?: string | null; inBrowser?: string } & (
   /** ifOutdated: a recompute only while the folder is still an older version's (the app's own rebuild), else an import */
-  | { type: Exclude<WorkerJob, 'instances' | 'curve' | 'similar' | 'figures' | 'demo'>; handle: FileSystemDirectoryHandle; ifOutdated?: boolean }
+  | { type: Exclude<WorkerJob, 'instances' | 'curve' | 'similar' | 'figures' | 'podStretches' | 'demo'>; handle: FileSystemDirectoryHandle; ifOutdated?: boolean }
   /** part: the last half year, or the next runs of the history before it; lang: the language of the demo's own texts */
   | { type: 'demo'; handle: FileSystemDirectoryHandle; part: 'recent' | 'more'; lang: 'en' | 'pl' }
   | { type: 'figures'; handle: FileSystemDirectoryHandle; stretches: SimilarQuery[] }
   | { type: 'similar'; handle: FileSystemDirectoryHandle; query: SimilarQuery }
   | { type: 'instances'; handle: FileSystemDirectoryHandle; defs: BlockDefinition[] }
   | { type: 'curve'; handle: FileSystemDirectoryHandle; sources: CurveSource[] }
+  | { type: 'podStretches'; handle: FileSystemDirectoryHandle; runId: string }
 );
 /** A request given up: it stops at its next file read. */
 export interface CancelRequest { type: 'cancel'; id: number }
@@ -39,6 +41,8 @@ export type WorkerEvent = { id?: number } & (
   | { type: 'curves'; curves: Record<string, CurvePoint[]> }
   | { type: 'similar'; result: SimilarResult }
   | { type: 'figures'; figures: Record<string, EffortFigures> }
+  /** null: the run's file is not there */
+  | { type: 'podStretches'; stretches: PodStretch[] | null }
   | { type: 'error'; message: string }
 );
 
@@ -67,7 +71,7 @@ self.onmessage = async (msg: MessageEvent<WorkerRequest | CancelRequest>) => {
   // A folder of the browser's private storage, named in place of its handle: opened here.
   if (e.data.inBrowser) e.data.handle = await (await navigator.storage.getDirectory()).getDirectoryHandle(e.data.inBrowser);
   const post = (ev: WorkerEvent) => send({ ...ev, id });
-  const reading = e.data.type === 'instances' || e.data.type === 'curve' || e.data.type === 'figures' || e.data.type === 'similar';
+  const reading = e.data.type === 'instances' || e.data.type === 'curve' || e.data.type === 'figures' || e.data.type === 'similar' || e.data.type === 'podStretches';
   // The worker that stays reads one folder through one BrowserFolder, which keeps the handles and
   // texts it learned (the page starts another worker for another folder); a writing job's worker has its own.
   const copyBroken = () => send({ type: 'copy-broken' });
@@ -98,6 +102,11 @@ self.onmessage = async (msg: MessageEvent<WorkerRequest | CancelRequest>) => {
     if (e.data.type === 'figures') {
       const stretches = e.data.stretches;
       post({ type: 'figures', figures: (await cached(folder, 'figures', JSON.stringify(stretches), () => figuresOf(folder, stretches, onProgress))).value });
+      return;
+    }
+    if (e.data.type === 'podStretches') {
+      // One run's file (and its FIT file when corrected): nothing to keep.
+      post({ type: 'podStretches', stretches: await podStretchesOf(folder, e.data.runId) });
       return;
     }
     if (e.data.type === 'similar') {
