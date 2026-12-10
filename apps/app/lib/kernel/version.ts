@@ -1,5 +1,5 @@
 /** Version of the derived-data algorithms. Bump when anything that writes derived/ changes its output. */
-export const ALGORITHM_VERSION = 13;
+export const ALGORITHM_VERSION = 14;
 /** Version of the file layout and JSON shapes in .isostride/. */
 export const SCHEMA_VERSION = 2;
 

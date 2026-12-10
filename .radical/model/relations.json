@@ -388,6 +388,13 @@
     "technology": "Garmin FIT JavaScript SDK"
   },
   {
+    "id": "0a39d1a0-32ff-4a67-a1b0-ec84b0e3e694",
+    "quote": "The runner asked whether the straight stretches are calibrated and measured correctly, and wants the reference itself corrected where the runs show it biased: the straight stretches measured on the GPS's own ellipsoid, and a slight bend of a stretch allowed for.",
+    "relationType": "derives",
+    "sourceId": "7eecea5b-36f5-4a79-9cf2-deede6425659",
+    "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
+  },
+  {
     "id": "0a4e3c8b-7343-4354-974e-58d7ba0273a1",
     "relationType": "derives",
     "sourceId": "09bf8331-d3de-41d6-bf2f-709f1b770e1f",
@@ -7323,6 +7330,12 @@
     "relationType": "navigates-to",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
     "targetId": "e6e9ebc2-7943-4771-832e-42a2814f4078"
+  },
+  {
+    "id": "aabb176b-c51f-4136-8f99-ef1fbc8418c5",
+    "relationType": "verifies",
+    "sourceId": "4c66c447-eb64-4d6e-8146-aa03e3092552",
+    "targetId": "7eecea5b-36f5-4a79-9cf2-deede6425659"
   },
   {
     "id": "aad766ef-235e-42e7-8c56-e4e963233b5e",

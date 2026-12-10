@@ -1,12 +1,12 @@
-import { distance } from '@/lib/geo';
+import { ellipsoidDistance as distance } from '@/lib/geo';
 import { metricSeries, type Lap, type MetricInfo, type PodCorrection, type Samples } from '@/lib/kernel';
 import { median } from '@/lib/stats';
 
 /**
  * A foot pod's speed and distance judged against the GPS (ADR "Foot pod judged by straight GPS stretches",
  * need "Foot pod accuracy"): the runner's Stryd made the COROS watch's distance 2 to 9 % too long. On a
- * straight stretch the line between its ends is the distance run, so the pod's ratio to it there is its
- * error; a run's error is a line in the speed, drawn toward the model of the watch's runs nearest in time.
+ * straight stretch the line between its ends (on the WGS84 ellipsoid, a slight bend allowed for) is the distance run,
+ * so the pod's ratio to it there is its error; a run's error is a line in the speed, drawn toward the model of the watch's runs nearest in time.
  */
 
 /** The metrics only a Stryd gives: a run holding one has its speed and distance from the pod (COROS names no sensor in the file). */
@@ -28,6 +28,14 @@ export const MODEL_RUNS = 20;
 /** The weight of the model's line in stretches: the level and the slope (the slope wants many more stretches). */
 const PRIOR_LEVEL = 20;
 const PRIOR_SLOPE = 100;
+/**
+ * How much a stretch's line is lengthened for its bend: the line times 1 + CURVE_K × (path over line − 1). The GPS
+ * smooths a bend, so the way run is longer than its path over 5 s steps shows. The model's choice from the runner's
+ * 118 runs judged by the GPS: a stretch's error rose by 1.9 × its bend with the speed held (a bend of 0.5 %, the error
+ * 1 % higher, the run's error 0.4 % too high); with 2 the error no longer goes with the bend, for the Stryd's runs and
+ * for the watch's own GPS distance alike.
+ */
+export const CURVE_K = 2;
 /** The speed the line is written about, m/s (5:33/km). */
 export const SPEED_REF = 3;
 /** The ratio a correction holds to: a pod outside it is broken, not miscalibrated. */
@@ -141,7 +149,8 @@ export const hasPod = (metrics: Pick<MetricInfo, 'key'>[]): boolean => metrics.s
 /**
  * The run's straight stretches: STRETCH_SECONDS of samples, each with a GPS fix and a pod distance, no
  * pause, at least STRETCH_MIN_METRES between the ends, the path over 5 s steps at most STRAIGHT_PATH
- * times the line between the ends. Stretches follow one another without overlapping.
+ * times the line between the ends. Stretches follow one another without overlapping. The line and the path on the
+ * WGS84 ellipsoid (the sphere made a line 0.06–0.32 % short); the distance run the line lengthened for its bend (CURVE_K).
  */
 export function straightStretches(s: Samples): PodStretch[] {
   const out: PodStretch[] = [];
@@ -160,7 +169,7 @@ export function straightStretches(s: Samples): PodStretch[] {
       let prev = start;
       for (let j = start + 1; j <= end; j++) if (s.t[j] - s.t[prev] >= PATH_STEP || j === end) { path += distance(point(prev), point(j)); prev = j; }
       const pod = s.distance[end]! - s.distance[start]!;
-      if (line >= STRETCH_MIN_METRES && path <= STRAIGHT_PATH * line && pod > 0) out.push({ t: s.t[start], v: pod / seconds, ratio: pod / line });
+      if (line >= STRETCH_MIN_METRES && path <= STRAIGHT_PATH * line && pod > 0) out.push({ t: s.t[start], v: pod / seconds, ratio: pod / (line * (1 + CURVE_K * (path / line - 1))) });
     }
     start = end + 1;
   }
