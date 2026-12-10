@@ -110,6 +110,13 @@ export const dimensionOf = (key: string): Dimension | null => (key.startsWith(TA
 /** The registry with the runner's kinds of tag (by id) in their place, before the shoes. */
 export const dimensionsWith = (tagIds: string[]): Dimension[] => DIMENSIONS.flatMap((d) => (d.key === 'shoes' ? [...tagIds.map(tagDimension), d] : [d]));
 
+/** True when a run's value meets a predicate; a run without the value does not. */
+export function meets(v: string | number | null, p: Predicate): boolean {
+  if ('in' in p) return v !== null && v !== '' && p.in.includes(String(v));
+  if ('contains' in p) return typeof v === 'string' && v.toLowerCase().includes(p.contains.trim().toLowerCase());
+  return typeof v === 'number' && (p.min === null || v >= p.min) && (p.max === null || v <= p.max);
+}
+
 /** True when a predicate checks something. */
 export const isSet = (p: Predicate | null | undefined): p is Predicate =>
   !!p && ('in' in p ? p.in.length > 0 : 'contains' in p ? p.contains.trim() !== '' : p.min !== null || p.max !== null);

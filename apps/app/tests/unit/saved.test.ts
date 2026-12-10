@@ -7,7 +7,7 @@ describe('Saved analyses', () => {
   it('Analysis saved, named, changed and deleted', () => {
     // The link kept without the saved analysis' own id or a one-off block link.
     expect(analysisQuery('items=b%3Ax%3A0&m=speed&a=an-1&def=x&tab=ab')).toBe('items=b%3Ax%3A0&m=speed&tab=ab');
-    expect(defaultAnalysisName([])).toBe('Analysis');
+    expect(defaultAnalysisName([])).toBe('Comparison');
     expect(defaultAnalysisName(['Promenade', ' ', 'Best 5 km'])).toBe('Promenade + Best 5 km');
     expect(defaultAnalysisName(['x'.repeat(80)])).toHaveLength(60);
     // A new one goes first; the same name again gets a number.

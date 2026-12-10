@@ -62,7 +62,7 @@ export function CompareWidget({ query }: { query: string }) {
     return () => { live = false; controller.abort(); };
   }, [rules, handle]);
 
-  if (!data) return <p className="muted small" role="status">{t('Reading the analysis…')}</p>;
+  if (!data) return <p className="muted small" role="status">{t('Reading the comparison…')}</p>;
   const all = [...data.kept, ...[...adhoc.values()].flat()];
   const defOf = (i: AnalysisItem) => (i.kind === 'block' ? data.defs.find((d) => d.id === i.id) ?? null : i.kind === 'rule' ? rules.find((r) => r.code === i.id)?.def ?? null : null);
   const label = (i: AnalysisItem) => {

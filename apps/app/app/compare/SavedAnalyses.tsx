@@ -58,7 +58,7 @@ export function SavedAnalyses({ folder, query, labels, hasItems, onOpen }: {
     if (saved) onOpen(linkOf(saved));
   };
   const remove = async () => {
-    if (!current || !(await confirm({ title: t('Delete this analysis?'), message: t('“{name}” goes from your saved analyses. The segments and runs in it stay.', { name: current.name }), confirm: t('Delete'), danger: true }))) return;
+    if (!current || !(await confirm({ title: t('Delete this comparison?'), message: t('“{name}” goes from your saved comparisons. The segments and runs in it stay.', { name: current.name }), confirm: t('Delete'), danger: true }))) return;
     setList(await changeAnalyses(folder, (now) => removeAnalysis(now, current.id)));
     setDialog(false);
     const q = new URLSearchParams(query);
@@ -71,7 +71,7 @@ export function SavedAnalyses({ folder, query, labels, hasItems, onOpen }: {
       {/* No list to open one from here (it made little sense): the saved analyses are listed on the empty screen, each opened by its row. */}
       {/* Nothing to save, no button (a disabled one is only noise on the empty screen). */}
       {(hasItems || current) && <button type="button" className="btn" onClick={() => setDialog(true)}>
-        {current ? (changed ? t('Save changes…') : t('Saved')) : t('Save analysis')}
+        {current ? (changed ? t('Save changes…') : t('Saved')) : t('Save comparison')}
       </button>}
       {dialog && <SaveDialog query={query} current={current} changed={changed} offered={current?.name ?? defaultAnalysisName(labels)} onSave={save} onDelete={remove} onClose={() => setDialog(false)} />}
       {confirmDialog}
@@ -101,19 +101,19 @@ function SaveDialog({ query, current, changed, offered, onSave, onDelete, onClos
   }, []);
   return (
     <div className="confirm-backdrop" onClick={onClose}>
-      <form ref={box} className="confirm-dialog" role="dialog" aria-modal="true" aria-label={t('Save analysis')} onClick={(e) => e.stopPropagation()}
+      <form ref={box} className="confirm-dialog save-dialog" role="dialog" aria-modal="true" aria-label={t('Save comparison')} onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => { e.preventDefault(); onSave(name, !current, views, description); }}>
-        <h2>{current ? t('Save this analysis') : t('Save analysis')}</h2>
+        <h2>{current ? t('Save this comparison') : t('Save comparison')}</h2>
         <p>{t('What is shown (its segments and runs, metrics and tab) is kept in your data folder under this name, to open again from the list.')}</p>
-        <label className="field save-name"><span>{t('Name')}</span><input ref={input} value={name} onChange={(e) => setName(e.target.value)} aria-label={t('Name of the analysis')} /></label>
-        <label className="field save-name"><span>{t('Description')}</span><textarea className="input analysis-desc-input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('What this analysis shows, and why you keep it')} aria-label={t('Description of the analysis')} /></label>
+        <label className="edit-field save-name"><span>{t('Name')}</span><input ref={input} value={name} onChange={(e) => setName(e.target.value)} aria-label={t('Name of the comparison')} /></label>
+        <label className="edit-field save-name"><span>{t('Description')}</span><textarea className="input analysis-desc-input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('What this comparison shows, and why you keep it')} aria-label={t('Description of the comparison')} /></label>
         <ViewsPick views={views} onChange={setViews} />
         <div className="confirm-actions">
           {current && <button type="button" className="btn danger" onClick={onDelete}>{t('Delete')}</button>}
           <span className="spacer" />
           <button type="button" className="btn" onClick={onClose}>{t('Cancel')}</button>
           {current && <button type="button" className="btn" onClick={() => onSave(name, true, views, description)}>{t('Save as new')}</button>}
-          <button type="submit" className="btn primary" disabled={!!current && !changed && !viewsChanged && name.trim() === current.name && description.trim() === (current.description ?? '')}>{current ? t('Save') : t('Save analysis')}</button>
+          <button type="submit" className="btn primary" disabled={!!current && !changed && !viewsChanged && name.trim() === current.name && description.trim() === (current.description ?? '')}>{current ? t('Save') : t('Save comparison')}</button>
         </div>
       </form>
     </div>
@@ -152,7 +152,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
   };
   const offered = suggestions.length > 0 && (
     // As the suggested tags: a dashed chip each, added with a click, its segment and what it shows in its title.
-    <div className="tag-suggestions saved-suggestions" role="group" aria-label={t('Suggested analyses')}>
+    <div className="tag-suggestions saved-suggestions" role="group" aria-label={t('Suggested comparisons')}>
       <span className="muted small">{t('Suggestions')}</span>
       {suggestions.map((s) => (
         <button key={s.key} type="button" className="tag-suggestion" aria-label={t('Add {name}', { name: t(s.name) })} title={`${t(s.about)} · ${nameOf(s)}`} onClick={() => void addSuggested(s)}>+ {t(s.name)}</button>
@@ -174,7 +174,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
   };
   /** Deleted from its editor, once confirmed in the app. */
   const remove = async (a: SavedAnalysis) => {
-    if (!list || !(await confirm({ title: t('Delete this analysis?'), message: t('“{name}” goes from your saved analyses. The segments and runs in it stay.', { name: a.name }), confirm: t('Delete'), danger: true }))) return;
+    if (!list || !(await confirm({ title: t('Delete this comparison?'), message: t('“{name}” goes from your saved comparisons. The segments and runs in it stay.', { name: a.name }), confirm: t('Delete'), danger: true }))) return;
     setEditing(null);
     setList(await changeAnalyses(folder, (now) => removeAnalysis(now, a.id)));
   };
@@ -182,10 +182,10 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
   if (!list?.length) return <>{list && empty}{offered && <div className="card saved-list saved-offer">{offered}</div>}{confirmDialog}</>;
   return (
     // A table of the app's own: a head, a row for each, the name opening it (the bare table had no head and looked poor).
-    <section className="card saved-list" aria-label={t('Your saved analyses')}>
-      <h2 className="chart-title">{t('Saved analyses')} <span className="muted">· {list.length}</span></h2>
-      <table className="data saved-table" aria-label={t('Saved analyses')}>
-        <thead><tr><th>{t('Analysis')}</th><th className="num">{t('Segments and runs')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Edit')}</span></th></tr></thead>
+    <section className="card saved-list" aria-label={t('Your saved comparisons')}>
+      <h2 className="chart-title">{t('Saved comparisons')} <span className="muted">· {list.length}</span></h2>
+      <table className="data saved-table" aria-label={t('Saved comparisons')}>
+        <thead><tr><th>{t('Comparison')}</th><th className="num">{t('Segments and runs')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Edit')}</span></th></tr></thead>
         <tbody>
           {list.map((a) => (
             // The whole row opens it, as on the Segments screen; Edit only edits.
@@ -205,9 +205,9 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
       {editing && (() => {
         const a = list.find((x) => x.id === editing.id)!;
         return (
-          <EditDialog kind="analysis" kindLabel={t('Saved analysis')} title={a.name} onSave={() => void rename()} onCancel={() => setEditing(null)} onDelete={() => void remove(a)} canSave={!!editing.name.trim()}>
+          <EditDialog kind="analysis" kindLabel={t('Saved comparison')} title={a.name} onSave={() => void rename()} onCancel={() => setEditing(null)} onDelete={() => void remove(a)} canSave={!!editing.name.trim()}>
             <label className="edit-field">{t('Name')}<input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
-            <label className="edit-field">{t('Description')}<textarea className="input analysis-desc-input" rows={3} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} placeholder={t('What this analysis shows, and why you keep it')} /></label>
+            <label className="edit-field">{t('Description')}<textarea className="input analysis-desc-input" rows={3} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} placeholder={t('What this comparison shows, and why you keep it')} /></label>
             <ViewsPick views={editing.views} onChange={(views) => setEditing({ ...editing, views })} />
           </EditDialog>
         );
@@ -228,7 +228,7 @@ function ViewsPick({ views, onChange }: { views: AnalysisView[]; onChange: (view
   return (
     <fieldset className="views-pick">
       <legend>{t('Views')}</legend>
-      <p className="muted small">{t('The views this analysis makes sense in; the others are greyed out.')}</p>
+      <p className="muted small">{t('The views this comparison makes sense in; the others are greyed out.')}</p>
       {ANALYSIS_VIEWS.map((v) => {
         const on = views.includes(v);
         return (

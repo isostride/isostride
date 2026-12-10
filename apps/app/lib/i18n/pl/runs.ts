@@ -279,6 +279,7 @@ export const RUNS: Dictionary = {
   '{n} kept': { one: '{n} zachowany', few: '{n} zachowane', many: '{n} zachowanych', other: '{n} zachowanego' },
   '{n} suggested': { one: '{n} proponowany', few: '{n} proponowane', many: '{n} proponowanych', other: '{n} proponowanego' },
   '{n} saved analyses': { one: '{n} zapisana analiza', few: '{n} zapisane analizy', many: '{n} zapisanych analiz', other: '{n} zapisanej analizy' },
+  '{n} saved comparisons': { one: '{n} zapisane porównanie', few: '{n} zapisane porównania', many: '{n} zapisanych porównań', other: '{n} zapisanego porównania' },
   'Trends, efforts, A/B': 'Trendy, wysiłki, A/B',
   'Form {form} today': 'Forma {form} dziś',
   '{pct} % of the plan done': '{pct} % planu zrobione',

@@ -587,6 +587,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "0d74212d-0fcd-4685-bf51-8f3fe57dca20",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "d837be07-b0cb-4165-b9ef-cfc333d165af"
+  },
+  {
     "id": "0d8f2c61-3b08-4e72-bd85-5dd2b943081c",
     "relationType": "satisfies",
     "sourceId": "340e82f0-6223-4f6f-85eb-5418fff8ddec",
@@ -1255,6 +1261,13 @@
     "relationType": "derives",
     "sourceId": "3a807173-78c6-4e65-a07c-6d1aed8a072b",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "1a5a6d96-2c4a-4f6c-bc81-84d09ec56b22",
+    "quote": "The runner wants an analysis saved.\nThe runner wants Analysis to open with the list of the saved analyses first, as Compare does.",
+    "relationType": "derives",
+    "sourceId": "d837be07-b0cb-4165-b9ef-cfc333d165af",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
     "id": "1a698c6b-df04-4b9c-a9d3-54d73d78e4e8",
@@ -3393,6 +3406,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "494e4d51-6cc3-440e-ad8b-47a73a82c911",
+    "relationType": "derives",
+    "sourceId": "e8bb9ffb-0654-41f5-9db4-030694a5cfc1",
+    "targetId": "f255b943-a25d-4573-bade-2c89f8619615"
+  },
+  {
     "id": "495c0433-912d-4e61-bbd8-6b81566c7b6c",
     "quote": "The runner wants Compare's split and its aggregation over time made general as series and resolution, in every view, with no verdict and up to 6 series, the rest as other.",
     "relationType": "derives",
@@ -3667,6 +3686,13 @@
     "targetId": "5126b424-ff43-4f89-a418-179569e7e47d"
   },
   {
+    "id": "4edf5f30-1128-44c8-9bd9-888545f7589e",
+    "quote": "The runner found the chart lost with a hierarchy of rows and wants it to follow the hierarchy.",
+    "relationType": "derives",
+    "sourceId": "84aa1ba3-b8a9-4f21-af87-7a5eb9d10cc6",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "4f219eb8-252c-4faf-b983-bdeb23424f9a",
     "relationType": "verifies",
     "sourceId": "b826479a-dc99-4bb2-b1d5-bf4fb6ea36f4",
@@ -3785,6 +3811,12 @@
     "relationType": "references",
     "sourceId": "2f223517-a575-43e4-bac5-c331d15faa41",
     "targetId": "be3423a1-1145-46d6-97c5-40b0abf4f00b"
+  },
+  {
+    "id": "53d24782-0f27-47f4-a7ff-4187df22dee1",
+    "relationType": "verifies",
+    "sourceId": "a100e95b-2194-466f-b61d-4b7ada465259",
+    "targetId": "d837be07-b0cb-4165-b9ef-cfc333d165af"
   },
   {
     "id": "53deb353-e6c2-4875-9d9b-a090bfaa3f14",
@@ -5166,6 +5198,12 @@
     "targetId": "ae98bcc0-d501-45fc-b39d-c304e5a7b242"
   },
   {
+    "id": "76317e92-629c-447a-b7d6-67d8ab5f4675",
+    "relationType": "satisfies",
+    "sourceId": "f9e138ff-25a7-4b62-811a-26b2e9def8e4",
+    "targetId": "e8bb9ffb-0654-41f5-9db4-030694a5cfc1"
+  },
+  {
     "id": "763f29fa-d0f4-4b68-ad17-eb17e6f32af9",
     "relationType": "verifies",
     "sourceId": "6172cc9d-2288-4fe7-b704-f2627f10c17e",
@@ -5604,6 +5642,12 @@
     "relationType": "derives",
     "sourceId": "81ad7b9e-17ca-4f1c-9679-239bec871155",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "80193dbb-704b-4c5f-a749-8bb554f13f72",
+    "relationType": "verifies",
+    "sourceId": "890ea849-39bc-49fb-b914-94447a39d173",
+    "targetId": "e8bb9ffb-0654-41f5-9db4-030694a5cfc1"
   },
   {
     "id": "8039f074-ff04-4833-b8ae-465809961b0f",
@@ -6871,6 +6915,12 @@
     "targetId": "a07463a7-0792-4e04-89c9-288eaaa8cd70"
   },
   {
+    "id": "9cd1a82c-505d-4e37-9b27-b25dfba86c06",
+    "relationType": "verifies",
+    "sourceId": "390d7a48-3f2d-4b86-bda1-6829b334fe57",
+    "targetId": "e8bb9ffb-0654-41f5-9db4-030694a5cfc1"
+  },
+  {
     "id": "9cf4b17a-fa65-4472-a020-37e8f2431103",
     "relationType": "verifies",
     "sourceId": "1af66a05-73bb-48db-98b3-52ea80bc807d",
@@ -7397,6 +7447,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "aa1f06dc-e843-4dfd-96ad-adf286db4647",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0"
+  },
+  {
     "id": "aa64129c-dbb2-4d20-920a-566b33cda5f1",
     "quote": "the system proposes a definition when it finds at least 5 instances of a route segment\norigin (manual, recommendation)",
     "relationType": "derives",
@@ -7464,6 +7520,13 @@
     "relationType": "illustrates",
     "sourceId": "3326b1ec-d31e-42a2-8e92-81f30f7ec6ef",
     "targetId": "f0ce90cd-4cf5-47df-bc6f-d44ce24ec168"
+  },
+  {
+    "id": "ab77b386-fe05-4ab1-acba-3e1964157976",
+    "quote": "The runner chose a screen of its own, Analysis, apart from Compare.\nThe runner wants a pivot they control, with measures and aggregates.\nThe runner wants to set the rows, the columns and a filter.\nThe runner wants rows and columns set as hierarchies, the table then hierarchical with subtotals.\nThe runner wants the pivot set from a pencil on its chip, in a dialog, as Compare is set.\nThe runner wants no lines under the numbers and the rows striped as a zebra.\nThe runner found Fold all and Unfold all moving away from the pointer.\nthe load (TRIMP) summed by week and by month, the mean heart rate by month, the mean body weight and how the weight changed",
+    "relationType": "derives",
+    "sourceId": "e8bb9ffb-0654-41f5-9db4-030694a5cfc1",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
     "id": "aba43952-89ab-4d45-9c01-115f1cc2c081",
@@ -7929,6 +7992,12 @@
     "targetId": "db7bc61d-5dad-4fc7-a241-5d1fa31ca854"
   },
   {
+    "id": "b4f4a5d7-7997-496a-b064-a1af6295847a",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "e8bb9ffb-0654-41f5-9db4-030694a5cfc1"
+  },
+  {
     "id": "b557c036-b189-4838-9db9-2f5457e082f2",
     "quote": "People use this front end on their own devices, browsers and networks, some with disabilities and assistive technology. It has to load and respond quickly on an ordinary phone, work in the browsers its users have, be usable by everyone, look and behave consistently, and be built on a framework the team knows and that keeps receiving fixes. The choices and the numbers it is held to must be written down and checked, not rediscovered after users complain. The checks assume one front end per repository with its package.json at the root, a versions.txt listing the endoflife.date products and cycles in use, server templates (htmx) under templates/ or src/, and a RUM table rum_events(name, value, page_group, received_at) fed by the page.",
     "relationType": "derives",
@@ -8208,6 +8277,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "bb02b321-b1e8-48f1-a53b-c8f60fbff4a8",
+    "quote": "The runner wants what Compare saves called comparisons, the word analysis left to Analysis.\nThe runner found the save dialog of Compare and of Analysis looking poor.",
+    "relationType": "derives",
+    "sourceId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "bb153b3b-c629-490e-90f4-7339e17662c1",
     "relationType": "verifies",
     "sourceId": "929d3f69-cf3e-4522-95d1-a5424b36e37f",
@@ -8254,6 +8330,12 @@
     "relationType": "illustrates",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
     "targetId": "05240177-b3c1-4608-8c25-f98e141ec0cb"
+  },
+  {
+    "id": "bc3bef3c-f35e-424b-acf3-13ffaaa38c08",
+    "relationType": "verifies",
+    "sourceId": "058ddfef-6462-4ddc-bc27-c56d9c956c1c",
+    "targetId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0"
   },
   {
     "id": "bc9058a0-7eb9-41ad-92cf-d3bd0d8f6a3b",
@@ -8524,6 +8606,12 @@
     "targetId": "dfbfcdc6-5478-40f4-9948-a3ab445b9318"
   },
   {
+    "id": "c3a0ea64-18e2-465a-940b-dac66cacb69c",
+    "relationType": "verifies",
+    "sourceId": "390d7a48-3f2d-4b86-bda1-6829b334fe57",
+    "targetId": "84aa1ba3-b8a9-4f21-af87-7a5eb9d10cc6"
+  },
+  {
     "actions": "update the definition's instance count on the Blocks screen",
     "event": "5fa0cb15-b6b9-4119-8392-7df387ab21a4",
     "id": "c3bcc1c7-2a8f-44ff-9a30-7896025df631",
@@ -8714,6 +8802,12 @@
     "relationType": "performed-by",
     "sourceId": "70770ea5-10de-41bf-9824-60c3c792bc52",
     "targetId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9"
+  },
+  {
+    "id": "c89d2b0a-cc12-4521-adb5-d627c7bd3658",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "84aa1ba3-b8a9-4f21-af87-7a5eb9d10cc6"
   },
   {
     "id": "c8b9f9dc-0f71-4969-a3bd-a371c90cb454",

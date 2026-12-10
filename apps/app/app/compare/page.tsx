@@ -477,7 +477,7 @@ function AnalysisPage() {
             <>
               {/* The analyses saved; none: one line (the head's button starts one, its list makes a new segment too, so the two buttons differ). */}
               <SavedList folder={folder} onOpen={(q) => router.replace(`/compare${q ? `?${q}` : ''}`)}
-                empty={<p className="muted analysis-start">{t('Start an analysis with + Add segment or run.')}</p>} />
+                empty={<p className="muted analysis-start">{t('Start a comparison with + Add segment or run.')}</p>} />
             </>
           )}
         </div>

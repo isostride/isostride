@@ -34,7 +34,7 @@ export function ChartKindSwitch({ kind, onKind, timeName, vertical = true, off =
     return (
       <div className="tabs page-tabs chart-kind-tabs" role="tablist" aria-label={t('Chart')}>
         {kinds.map((k) => [k, NAMES[k]] as const).map(([k, n]) => (
-          <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} disabled={off.includes(k)} title={off.includes(k) ? t('Not a view of this analysis') : undefined} onClick={() => onKind(k)}>
+          <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} disabled={off.includes(k)} title={off.includes(k) ? t('Not a view of this comparison') : undefined} onClick={() => onKind(k)}>
             <ChartKindIcon kind={k} />
             <span>{name(k, n)}</span>
           </button>

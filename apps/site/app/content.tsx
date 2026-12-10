@@ -125,6 +125,7 @@ export const CONTENT: Record<Lang, Content> = {
         ['Segments', 'A route you run often, the laps of a workout, or a rule you write, such as the fastest 5 minutes with the heart rate above 160. The app finds every occurrence in your runs, and a workout of your library finds the runs done as it, rep by rep.'],
         ['Change over time', 'A metric on one segment across months, each effort, run, week or month a point, with a fitted trend and the variation about it; point at the trend for its change a month.'],
         ['Series', 'The same segment split into series by shoes, heart rate sensor, watch or your own tags, shown over time, as a distribution (a histogram, or a heatmap of two metrics) or as one metric against another.'],
+        ['Pivot of your training', 'Rows and columns you set, each a hierarchy: weeks, months and years, workout types, shoes or your own tags. The values are what you choose and how they add up: the weekly load, the mean heart rate of a month, the mean weight and its change, the fitness at the end of each month. Groups fold with their subtotals, and a value is charted over time.'],
         ['Export', 'Every segment with its metrics and context as CSV.'],
       ],
       shots: [
@@ -248,6 +249,7 @@ export const CONTENT: Record<Lang, Content> = {
         ['Segmenty', 'Trasa, którą często biegasz, okrążenia z treningu albo własna reguła, na przykład najszybsze 5 minut przy tętnie powyżej 160. Aplikacja sama znajdzie wszystkie takie fragmenty w Twoich biegach, a trening z Twojej biblioteki znajdzie biegi, w których go wykonałeś, odcinek po odcinku.'],
         ['Zmiany w czasie', 'Jedna metryka na jednym segmencie przez wiele miesięcy, punktem każdy wysiłek, bieg, tydzień albo miesiąc: dopasowany trend i rozrzut wokół niego. Najedź na linię trendu, a zobaczysz zmianę na miesiąc.'],
         ['Serie', 'Ten sam segment podzielony na serie według butów, czujnika tętna, zegarka albo Twoich tagów, pokazany w czasie, jako rozkład (histogram albo mapa cieplna dwóch metryk) albo jako zależność jednej metryki od drugiej.'],
+        ['Tabela przestawna treningu', 'Wiersze i kolumny ustawiasz sam, każde jako hierarchię: tygodnie, miesiące i lata, rodzaje treningu, buty albo Twoje tagi. Wartości wybierasz razem ze sposobem liczenia: suma obciążenia w tygodniu, średnie tętno w miesiącu, średnia waga i jej zmiana, kondycja na koniec każdego miesiąca. Grupy zwijają się z sumami częściowymi, a wybraną wartość widać na wykresie w czasie.'],
         ['Eksport', 'Wszystkie segmenty z metrykami i kontekstem w jednym pliku CSV.'],
       ],
       shots: [

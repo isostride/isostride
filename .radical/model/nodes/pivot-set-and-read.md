@@ -1,0 +1,8 @@
+---
+id: "390d7a48-3f2d-4b86-bda1-6829b334fe57"
+type: "scenario"
+label: "Pivot set and read"
+given: "a folder of 12 runs from 1 September 2026"
+then: "the list comes first with one line and + New analysis; the new pivot is by week, newest first, the week in progress marked so far, the load's sum charted; nothing changes before Save; the total of the runs counted is 12, each year a subtotal row that folds; the filter shows as Filtered on the chip; closing returns to the list"
+when: "the runner opens Analysis, starts a new analysis, changes the distance's aggregate in the pencil's dialog, keeps the runs counted alone by year › month across the weekdays, folds and unfolds, filters by the weekday and closes the pivot"
+---

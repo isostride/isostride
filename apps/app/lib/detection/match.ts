@@ -1,5 +1,5 @@
 import { dayOfTime, isPace, runningGap, secondsPerKm, type IndexedRun, type RunFile } from '@/lib/kernel';
-import { TOTALS, efficiencyOf, predicates, type BlockMetric, type Conditions, type MeasureCondition, type Predicate, type RunFilter, type Stat } from '@/lib/blocks';
+import { TOTALS, efficiencyOf, meets, predicates, type BlockMetric, type Conditions, type MeasureCondition, type RunFilter, type Stat } from '@/lib/blocks';
 
 /**
  * Which runs and stretches a rule takes (the detection's, in the Processing Worker, and the editor's
@@ -8,13 +8,6 @@ import { TOTALS, efficiencyOf, predicates, type BlockMetric, type Conditions, ty
  * run by. Apart from the rule's shape, name and link (lib/blocks), which every screen naming a segment
  * loads: in the detection, which no screen imports, it stays out of their scripts (ADR "Built with React").
  */
-
-/** True when a run's value meets a predicate; a run without the value does not. */
-export function meets(v: string | number | null, p: Predicate): boolean {
-  if ('in' in p) return v !== null && v !== '' && p.in.includes(String(v));
-  if ('contains' in p) return typeof v === 'string' && v.toLowerCase().includes(p.contains.trim().toLowerCase());
-  return typeof v === 'number' && (p.min === null || v >= p.min) && (p.max === null || v <= p.max);
-}
 
 /** A run as a rule reads it, for the detection's cache key: its value of each dimension the rule checks, in the registry's order. */
 export function runKeyParts(f: RunFilter, r: IndexedRun): (string | number | null)[] {
