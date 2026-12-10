@@ -2,7 +2,7 @@ import { angleBetween, distance, type TrackPoint } from '@/lib/geo';
 import { metricSeries, sampleHold, type IndexedRun, type Lap, type RunFile } from '@/lib/kernel';
 import type { RouteSegment } from './segments';
 import { movingPart } from './instance';
-import { EFFORT_TARGETS, effortIn, effortName, patternKey, patternName, patternOf, tagName, workoutTypes } from './logical';
+import { EFFORT_GAIN, EFFORT_TARGETS, effortGain, effortName, fastestFragment, patternKey, patternName, patternOf, tagName, usualSpeeds, workoutTypes } from './logical';
 import { findPasses } from './routeMatch';
 import { SAVED_WORDS, asRule, basisOf, defaultTolerances, lapKey, routeName, structureName, DEFAULT_TOLERANCES, membersChosen, type BlockDefinition, type RefPoint, type Recommendation } from '@/lib/blocks';
 
@@ -46,16 +46,17 @@ function meanSpeed(run: RunFile, from: number, to: number): number {
 
 /**
  * What the suggestions need of a run beyond its track, kept for each run (derived/blocks-cache.json):
- * its laps and length, and the standard efforts found in it. A run file read once gives them; the
- * suggestions after the next import do not read it again.
+ * its laps and length, and the speed of its fastest stretch of each standard effort's length. A run
+ * file read once gives them; the suggestions after the next import do not read it again. Whether a
+ * stretch is an effort is read against the usual pace then, which the runs around it change.
  */
 export interface RunFacts {
   id: string;
   distance: number;
   duration: number;
   laps: Lap[];
-  /** the standard efforts the run holds, as `${kind}:${target}` */
-  efforts: string[];
+  /** the speed of the run's fastest stretch of each standard length it is long enough for, m/s, by `${kind}:${target}` */
+  fastest: Record<string, number>;
 }
 
 const effortKey = (kind: 'time' | 'distance', target: number) => `${kind}:${target}`;
@@ -67,12 +68,21 @@ export function factsOf(run: RunFile): RunFacts {
     distance: run.distance,
     duration: run.duration,
     laps: run.laps,
-    efforts: EFFORT_TARGETS.filter(({ kind, target }) => effortIn(run, kind, target)).map(({ kind, target }) => effortKey(kind, target)),
+    fastest: Object.fromEntries(EFFORT_TARGETS.flatMap(({ kind, target }) => {
+      const f = fastestFragment(run, kind, target);
+      return f && f.to > f.from ? [[effortKey(kind, target), f.distance / (f.to - f.from)]] : [];
+    })),
   };
 }
 
-const isFacts = (r: RunFile | RunFacts): r is RunFacts => 'efforts' in r;
-const hasEffort = (r: RunFile | RunFacts, kind: 'time' | 'distance', target: number) => (isFacts(r) ? r.efforts.includes(effortKey(kind, target)) : !!effortIn(r, kind, target));
+const isFacts = (r: RunFile | RunFacts): r is RunFacts => 'fastest' in r;
+/** Whether a run holds an effort of a length: its fastest stretch of it EFFORT_GAIN faster than the usual pace (lib/detection/logical). */
+function hasEffort(r: RunFile | RunFacts, kind: 'time' | 'distance', target: number, usual: number | null): boolean {
+  const key = effortKey(kind, target);
+  const speed = isFacts(r) ? r.fastest[key] : factsOf(r).fastest[key];
+  const gain = speed === undefined ? null : effortGain(speed, usual);
+  return gain !== null && gain >= EFFORT_GAIN;
+}
 
 /** The paces of a run's passes over a route segment, s/km: the measure of a pass's pace condition. */
 export function passPaces(seg: { track: RefPoint[] }, run: RunFile, track: TrackPoint[]): number[] {
@@ -154,9 +164,10 @@ function logicalRecommendations(runs: (RunFile | RunFacts)[], defs: BlockDefinit
   const out: Recommendation[] = [];
   // No pace band and no effort-before check: an effort follows its warm-up by nature.
   const tolerances = { ...defaultTolerances('effort'), effortBeforeMax: null };
+  const usual = usualSpeeds(rows);
   for (const { kind, target } of EFFORT_TARGETS) {
     if (shapesOf(defs).some((r) => r.shape.type === 'fastest' && r.shape.effort && r.shape.kind === kind && r.shape.target === target)) continue;
-    const found = runs.filter((r) => hasEffort(r, kind, target));
+    const found = runs.filter((r) => hasEffort(r, kind, target, usual.get(r.id) ?? null));
     if (found.length < MIN_STRUCTURE_WORKOUTS) continue;
     const rec = { params: { type: 'effort', kind, target } as const, tolerances, runs: found.length, instances: found.length };
     out.push({ id: `rec-effort-${kind}:${target}`, name: effortName(kind, target), ...rec, basis: basis(rec) });

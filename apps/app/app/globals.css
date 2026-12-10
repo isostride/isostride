@@ -965,17 +965,21 @@ table.stats-grid td { white-space: nowrap; }
 .curve-head .chart-title { margin: 0; }
 .curve-head .chart-title { flex: 1; min-width: 240px; }
 .effort-split small { display: inline-block; min-width: 40px; }
-/* The table of best efforts fits its card: values on one line; narrower, the heart rate's column goes, then the effort's (a dot by the run). */
+/* The table of best efforts fits its card, never scrolled: values on one line, the columns sharing the width, a run's long
+   title cut short; narrower, the heart rate's column and the effort's go (a dot by the run): in a third of the Dashboard
+   the effort's chips and a run's title ("8 Dec · 25min TT") ran past the card and the table scrolled. */
 .efforts-card { container-type: inline-size; }
 .efforts-table th, .efforts-table td { white-space: nowrap; }
-.efforts-table .effort-run { display: inline-flex; align-items: center; gap: 6px; }
-.efforts-table .effort-run a { overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.efforts-table .effort-run { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+.efforts-table .effort-run a { overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 220px; }
+.efforts-table .effort-split { min-width: 0; }
 .efforts-table .narrow-only { display: none; }
 .efforts-table .narrow-text { display: none; }
-@container (max-width: 680px) { .efforts-table .col-hr { display: none; } }
+@container (max-width: 680px) {
+  .efforts-table .col-hr, .efforts-table .col-effort { display: none; }
+  .efforts-table .narrow-only { display: inline-block; flex: none; }
+}
 @container (max-width: 480px) {
-  .efforts-table .col-effort { display: none; }
-  .efforts-table .narrow-only { display: inline-block; }
   .efforts-table { font-size: 12.5px; }
   table.data.efforts-table thead th, table.data.efforts-table td { padding-left: 5px; padding-right: 5px; }
   table.data.efforts-table thead th:first-child, table.data.efforts-table td:first-child { padding-left: 8px; }

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { DEFAULT_TOLERANCES, defaultTolerances, type BlockDefinition, type BlockParams } from '@/lib/blocks';
-import { detectInstances, recommend } from '@/lib/detection';
+import { detectInstances, factsOf, recommend, usualSpeeds } from '@/lib/detection';
 import type { RunFile } from '@/lib/kernel';
 import { rowFor, syntheticRun } from '../support/synthetic';
 
@@ -43,6 +43,44 @@ describe('Effort blocks on any route', () => {
     const c = run('e', '2026-10-22', [[600, EASY], [1200, FAST], [600, EASY]]);
     const recs = recommend([], [a, b, c, easy], new Map(), [], [a, b, c, easy].map((r) => rowFor(r)));
     expect(recs.map((r) => r.name)).toContain('5 km effort');
+  });
+});
+
+describe('Efforts against the usual pace', () => {
+  // The author's 25 min time trial (8 Dec 2026): a warm-up, the time trial and a cool-down, each a file of its own,
+  // the cool-down starting slower still; the runner's usual pace 6:00/km.
+  const warmUp = () => run('w', '2026-12-08', [[900, EASY]]);
+  const trial = () => run('tt', '2026-12-08', [[1500, FAST]]);
+  const coolDown = () => run('cd', '2026-12-08', [[270, 1000 / 480], [540, 1000 / 350]]);
+  const tenMin = def({ type: 'effort', kind: 'time', target: 600 });
+
+  it('A time trial of its own file is an effort, the cool-down after it is none', () => {
+    const [tt, cd] = [trial(), coolDown()];
+    const [i] = detectInstances(tenMin, tt, rowFor(tt), [], EASY);
+    expect([i.end - i.start, i.context.block.pace]).toEqual([600, 240]);
+    expect(detectInstances(tenMin, cd, rowFor(cd), [], EASY)).toEqual([]);
+  });
+
+  it('The usual pace is the median of the runs of the 90 days up to a run', () => {
+    const rows = [
+      { id: 'old', startTime: '2026-08-01T07:00:00Z', distance: 1000, duration: 600 },
+      { id: 'a', startTime: '2026-11-01T07:00:00Z', distance: 3000, duration: 1000 },
+      { id: 'b', startTime: '2026-11-20T07:00:00Z', distance: 2000, duration: 1000 },
+      { id: 'short', startTime: '2026-11-25T07:00:00Z', distance: 2000, duration: 400 },
+      { id: 'c', startTime: '2026-12-01T07:00:00Z', distance: 4000, duration: 1000 },
+    ];
+    const usual = usualSpeeds(rows);
+    // "old" is past 90 days at "c", a run under 10 min makes none.
+    expect([usual.get('old'), usual.get('a'), usual.get('c'), usual.get('short')]).toEqual([1000 / 600, 3, 3, 3]);
+  });
+
+  it('A day of efforts in their own files proposes the effort', () => {
+    const runs = ['2026-12-01', '2026-12-04', '2026-12-08'].flatMap((d, k) => [run(`w${k}`, d, [[900, EASY]]), run(`t${k}`, d, [[1500, FAST]]), run(`c${k}`, d, [[270, 1000 / 480], [540, 1000 / 350]])]);
+    const easy = Array.from({ length: 6 }, (_, k) => run(`e${k}`, `2026-11-${String(10 + k).padStart(2, '0')}`, [[2400, EASY]]));
+    const all = [...easy, ...runs];
+    const recs = recommend([], all.map(factsOf), new Map(), [], all.map((r) => rowFor(r)));
+    const ten = recs.find((r) => r.name === '10-minute effort')!;
+    expect(ten.runs).toBe(3);
   });
 });
 
@@ -121,14 +159,15 @@ describe('Heart rate window per block', () => {
   it('Heart rate from the same minute of every effort', () => {
     const thirty = { ...def({ type: 'effort', kind: 'time', target: 1800 }), tolerances: { ...defaultTolerances('effort'), effortBeforeMax: null } };
     expect(thirty.tolerances.hrSkip).toBe(300);
+    // The runner's usual pace the easy one: these runs are mostly the effort, their own average no measure.
     for (const r of efforts) {
-      const [i] = detectInstances(thirty, r, rowFor(r), []);
+      const [i] = detectInstances(thirty, r, rowFor(r), [], EASY);
       expect(i.status).toBe('accepted');
       expect(i.metrics.heartRate).toBe(170);
     }
     // A block without the attribute has heart rate over the whole block, wherever it starts in the run.
     const whole = { ...def({ type: 'effort', kind: 'time', target: 1800 }), tolerances: { ...DEFAULT_TOLERANCES, effortBeforeMax: null } };
-    const [w] = detectInstances(whole, early, rowFor(early), []);
+    const [w] = detectInstances(whole, early, rowFor(early), [], EASY);
     expect(w.status).toBe('accepted');
     expect(w.metrics.heartRate).toBeCloseTo((300 * 150 + 1500 * 170) / 1800, 0);
   });

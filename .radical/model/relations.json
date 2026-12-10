@@ -904,6 +904,12 @@
     "targetId": "22398764-dd5b-45b9-9d1e-db0474ec13dc"
   },
   {
+    "id": "1481753d-7d5d-4a78-9f4d-ff993ea49e77",
+    "relationType": "verifies",
+    "sourceId": "f4f7dfa7-d6a5-4063-8265-93200870c99e",
+    "targetId": "c647f82f-e4f1-4c37-b71e-08a72a967714"
+  },
+  {
     "id": "148832fa-0e49-452f-89c4-8b430f8f77d1",
     "quote": "The default matching tolerances come from the preliminary analysis of 18 Nov 2026, and the user can change them in the block definition.\nchange tolerances",
     "relationType": "derives",
@@ -7072,6 +7078,13 @@
     "relationType": "derives",
     "sourceId": "fc096078-5721-4cd6-8985-9ecb06d18b9d",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "a3acd11d-297c-4b18-9d1a-c46974e63ae0",
+    "quote": "The runner chose to judge an effort against their usual pace instead of against the rest of the run.",
+    "relationType": "derives",
+    "sourceId": "c647f82f-e4f1-4c37-b71e-08a72a967714",
+    "targetId": "d8330461-6c8f-421a-83d5-21db64606357"
   },
   {
     "id": "a3d12096-bcff-4b22-89f6-3dd49ed068c7",

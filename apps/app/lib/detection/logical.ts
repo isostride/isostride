@@ -11,42 +11,65 @@ export { effortName, fastestFragment, followsPattern, patternKey, patternName, p
  */
 
 /**
- * An effort is at least this much faster than the rest of its run (model's choice: on the
- * author's runs 8 % caught every faster finish and interval set; 15 % keeps the clear efforts).
+ * An effort is at least this much faster than the runner's usual pace (model's choice: on the
+ * author's runs 15 % keeps the time trials, tempo runs and interval sets, and leaves the easy runs).
  */
 export const EFFORT_GAIN = 0.15;
-/** Below this much running outside the fragment there is no "rest of the run" to compare with. */
-const MIN_REST_SECONDS = 120;
-const STOPPED_SPEED = 0.5;
+/** The usual pace is that of the runs of this many days up to the run's start, its own included. */
+export const USUAL_DAYS = 90;
+/** Runs shorter than this (a warm-up of its own, a stride) do not make the usual pace. */
+const USUAL_MIN_SECONDS = 600;
+const DAY = 86_400_000;
 
-/** How much faster a fragment is than the moving rest of its run (0.1 = 10 %); null when the run has no rest to speak of. */
-export function effortGain(run: RunFile, from: number, to: number, fragmentDistance: number): number | null {
+/**
+ * The runner's usual speed at each run (m/s): the median of the average speeds of the runs of the
+ * USUAL_DAYS days up to its start, its own included; null when there is none of USUAL_MIN_SECONDS.
+ *
+ * An effort was judged against the rest of its own run, and a time trial recorded as a file of its own,
+ * the warm-up and the cool-down in others, had no slower rest: it was no effort, and the cool-down after
+ * it, slow but slower still at its start, was one (the author's 25 min time trial, 8 Dec 2026).
+ */
+export function usualSpeeds(rows: Pick<IndexedRun, 'id' | 'startTime' | 'distance' | 'duration'>[]): Map<string, number | null> {
+  const timed = rows.map((r) => ({ id: r.id, at: Date.parse(r.startTime), speed: r.duration >= USUAL_MIN_SECONDS && r.distance > 0 ? r.distance / r.duration : null })).sort((a, b) => a.at - b.at);
+  const out = new Map<string, number | null>();
+  let first = 0;
+  timed.forEach((r, k) => {
+    while (timed[first].at <= r.at - USUAL_DAYS * DAY) first++;
+    const speeds = timed.slice(first, k + 1).flatMap((x) => (x.speed === null ? [] : [x.speed])).sort((a, b) => a - b);
+    out.set(r.id, speeds.length ? speeds[speeds.length >> 1] : null);
+  });
+  return out;
+}
+
+/** A run's own average moving speed (m/s): the usual speed of a run judged with no others. */
+function ownSpeed(run: RunFile): number | null {
   const { t } = run.samples;
   const speed = metricSeries(run.samples, 'speed');
-  let restSeconds = 0;
-  for (let i = 0; i < t.length; i++) {
-    const v = speed[i];
-    if ((t[i] < from || t[i] >= to) && v !== null && v >= STOPPED_SPEED) restSeconds += sampleHold(t, i);
-  }
-  const restDistance = run.distance - fragmentDistance;
-  if (restSeconds < MIN_REST_SECONDS || restDistance <= 0 || to <= from) return null;
-  return fragmentDistance / (to - from) / (restDistance / restSeconds) - 1;
+  let seconds = 0;
+  for (let i = 0; i < t.length; i++) { const v = speed[i]; if (v !== null && v >= 0.5) seconds += sampleHold(t, i); }
+  return seconds > 0 && run.distance > 0 ? run.distance / seconds : null;
 }
 
 /**
  * The run's effort of this length, if it has one: its fastest fragment that starts the way the
  * block starts (standing: right after a stop; flying: on the move), at least EFFORT_GAIN faster
- * than the rest of the run.
+ * than the usual speed (usualSpeeds; the run's own average when not given). The rest of the run
+ * does not count: a time trial is one however fast the rest of it.
  */
-export function effortIn(run: RunFile, kind: 'time' | 'distance', target: number, start: BlockStart = 'any'): { from: number; to: number; gain: number } | null {
+export function effortIn(run: RunFile, kind: 'time' | 'distance', target: number, start: BlockStart = 'any', usual?: number | null): { from: number; to: number; gain: number } | null {
   const { t } = run.samples;
   const speed = metricSeries(run.samples, 'speed');
   const stops = stopTimes(t, speed);
   const allow = start === 'any' ? undefined : (time: number) => startKind(t, speed, time, stops) === start;
   const f = fastestFragment(run, kind, target, allow);
   if (!f) return null;
-  const gain = effortGain(run, f.from, f.to, f.distance);
+  const gain = effortGain(f.distance / (f.to - f.from), usual === undefined ? ownSpeed(run) : usual);
   return gain !== null && gain >= EFFORT_GAIN ? { from: f.from, to: f.to, gain } : null;
+}
+
+/** How much faster a speed is than the usual one (0.1 = 10 %); null without a usual speed. */
+export function effortGain(speed: number, usual: number | null): number | null {
+  return usual && usual > 0 && Number.isFinite(speed) ? speed / usual - 1 : null;
 }
 
 /** Standard lengths an effort is proposed for (model's choice). */

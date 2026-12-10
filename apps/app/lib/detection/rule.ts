@@ -159,7 +159,7 @@ function steady(rule: Rule, run: RunFile, acc: Int32Array | null): Segment[] {
 }
 
 /** The segments of one run a rule selects: none when the run is not one the rule draws from. */
-export function ruleSegments(rule: Rule, run: RunFile, row: IndexedRun, ctx: { track?: TrackPoint[]; tolerances?: Tolerances } = {}): Segment[] {
+export function ruleSegments(rule: Rule, run: RunFile, row: IndexedRun, ctx: { track?: TrackPoint[]; tolerances?: Tolerances; /** the runner's usual speed at the run, m/s (usualSpeeds), for an effort */ usual?: number | null } = {}): Segment[] {
   if (!matchesRunFilter(rule.runs, row)) return [];
   // Runs of a layout of laps, identical or similar (requirement "Segments by lap layout").
   const layout = rule.runs.layout;
@@ -178,8 +178,8 @@ export function ruleSegments(rule: Rule, run: RunFile, row: IndexedRun, ctx: { t
   // The stretches a reference finds, then the conditions on each.
   let candidates: Segment[] | null = null;
   if (shape.type === 'fastest') {
-    // Run as an effort: the run's fastest stretch of the length, when it is one.
-    const e = effortIn(run, shape.kind, shape.target, c.start);
+    // Run as an effort: the run's fastest stretch of the length, when it is one (against the usual pace).
+    const e = effortIn(run, shape.kind, shape.target, c.start, ctx.usual);
     candidates = e ? [{ from: e.from, to: e.to }] : [];
   } else if (shape.type === 'span') {
     // A part of the run by its position: from a time or a distance to another (or the end); none when the run stops short of it.

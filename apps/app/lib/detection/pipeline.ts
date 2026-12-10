@@ -6,6 +6,7 @@ import { findPasses } from './routeMatch';
 import { RECOMMENDATIONS_PATH, SAVED_WORDS, asRule, basisOf, fromRecommendation, predicates, readDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type ContextField, type Recommendation } from '@/lib/blocks';
 import { matchesRunFilter, runKeyParts } from './match';
 import { detectInstances } from './detect';
+import { usualSpeeds } from './logical';
 import { MIN_ROUTE_INSTANCES, MIN_STRUCTURE_WORKOUTS, factsOf, passPaces, recommend, type RunFacts } from './recommend';
 
 export interface BlocksReport {
@@ -59,14 +60,17 @@ function fingerprint(text: string): string {
  * file, its distance with it), and what was kept of the run before is then of another run.
  */
 const asRead = (r: Pick<IndexedRun, 'id' | 'distance'>) => `${r.id}@${Math.round(r.distance * 10) / 10}`;
-const runKey = (r: IndexedRun) => fingerprint(JSON.stringify([asRead(r), r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps, ...(r.tags ? [r.tags] : []), ...(r.measured ? [r.measured] : [])]));
+/** The usual speed as a key holds it (an effort is judged against it: a run's efforts change with the runs around it). */
+const usualKey = (u: number | null | undefined) => (u === null || u === undefined ? null : Math.round(u * 1000) / 1000);
+const runKey = (r: IndexedRun, usual: number | null | undefined) => fingerprint(JSON.stringify([asRead(r), usualKey(usual), r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps, ...(r.tags ? [r.tags] : []), ...(r.measured ? [r.measured] : [])]));
 /**
  * A run as one block reads it: its id (its figures do not change) and the values of the dimensions the
  * block's filter checks, only those (lib/blocks/dimensions; a suggestion filters by none but a workout
  * type: new shoes leave its counts).
  */
-function runKeyFor(def: BlockDefinition, r: IndexedRun): string {
-  return fingerprint(JSON.stringify([asRead(r), ...runKeyParts(asRule(def.params, def.tolerances).runs, r)]));
+function runKeyFor(def: BlockDefinition, r: IndexedRun, usual: number | null | undefined): string {
+  const rule = asRule(def.params, def.tolerances);
+  return fingerprint(JSON.stringify([asRead(r), ...(rule.shape.type === 'fastest' && rule.shape.effort ? [usualKey(usual)] : []), ...runKeyParts(rule.runs, r)]));
 }
 
 /** A block as detection reads it: what it selects and how. */
@@ -115,6 +119,7 @@ export async function runBlocks(folder: DataFolder): Promise<BlocksReport> {
   const index = await readJson<RunsIndex>(folder, PATHS.runsIndex);
   const rows = index?.runs ?? [];
   const byId = new Map(rows.map((r) => [r.id, r]));
+  const usual = usualSpeeds(rows);
   const defs = await readDefinitions(folder);
   const active = defs.filter((d) => d.status === 'active');
   const keptCache = await readJson<BlocksCache>(folder, PATHS.blocksCache);
@@ -165,7 +170,7 @@ export async function runBlocks(folder: DataFolder): Promise<BlocksReport> {
     const k = `${i.definitionId}|${i.runId}`;
     grouped.set(k, [...(grouped.get(k) ?? []), i]);
   }
-  const keys = { defs: Object.fromEntries(active.map((d) => [d.id, defKey(d)])), runs: Object.fromEntries(runIds.map((id) => [id, runKey(byId.get(id)!)])) };
+  const keys = { defs: Object.fromEntries(active.map((d) => [d.id, defKey(d)])), runs: Object.fromEntries(runIds.map((id) => [id, runKey(byId.get(id)!, usual.get(id))])) };
   const unchanged = (def: BlockDefinition, id: string) => !!oldKeys && oldKeys.defs[def.id] === keys.defs[def.id] && oldKeys.runs[id] === keys.runs[id];
   const routes = segments.filter((seg) => seg.passes >= MIN_ROUTE_INSTANCES).map((seg) => ({ seg, route: fingerprint(JSON.stringify(seg.track)) }));
 
@@ -180,7 +185,7 @@ export async function runBlocks(folder: DataFolder): Promise<BlocksReport> {
     for (const def of active) {
       if (unchanged(def, id) || !mayFind(def, track)) continue;
       const run = await fileOf(id);
-      if (run) detected.set(`${def.id}|${id}`, detectInstances(def, run, row, track));
+      if (run) detected.set(`${def.id}|${id}`, detectInstances(def, run, row, track, usual.get(id)));
     }
     if (!cache.facts[asRead(row)]) {
       const run = await fileOf(id);
@@ -227,17 +232,17 @@ export async function runBlocks(folder: DataFolder): Promise<BlocksReport> {
     const row = byId.get(id)!;
     const track = tracks.get(id)!;
     for (const { def, sugg } of suggested) {
-      const k = `${sugg}|${runKeyFor(def, row)}`;
+      const k = `${sugg}|${runKeyFor(def, row, usual.get(id))}`;
       if (cache.accepted[k] !== undefined) continue;
       const run = mayFind(def, track) ? await fileOf(id) : null;
-      cache.accepted[k] = run ? detectInstances(def, run, row, track).filter((i) => i.status === 'accepted').length : 0;
+      cache.accepted[k] = run ? detectInstances(def, run, row, track, usual.get(id)).filter((i) => i.status === 'accepted').length : 0;
     }
   }
   for (const { rec, def, sugg } of suggested) {
     let accepted = 0;
     const acceptedRuns = new Set<string>();
     for (const id of runIds) {
-      const k = `${sugg}|${runKeyFor(def, byId.get(id)!)}`;
+      const k = `${sugg}|${runKeyFor(def, byId.get(id)!, usual.get(id))}`;
       usedAccepted.add(k);
       accepted += cache.accepted[k];
       if (cache.accepted[k]) acceptedRuns.add(id);
@@ -271,13 +276,14 @@ export async function instancesOf(folder: DataFolder, defs: BlockDefinition[], o
   const out: Record<string, BlockInstance[]> = Object.fromEntries(defs.map((d) => [d.id, []]));
   const rows = (index?.runs ?? []).filter((row) => defs.some((d) => d.params.type !== 'rule' || matchesRunFilter(d.params.runs, row)));
   const needTrack = defs.some((d) => asRule(d.params, d.tolerances).shape.type === 'route');
+  const usual = usualSpeeds(index?.runs ?? []);
   let done = 0;
   for (const row of rows) {
     const run = await readRunFile(folder, row.id);
     onProgress?.({ done: ++done, total: rows.length, file: row.file });
     if (!run) continue;
     const track = needTrack ? resample(run.samples.lat, run.samples.lon, run.samples.t, 10) : [];
-    for (const def of defs) out[def.id].push(...detectInstances(def, run, row, track));
+    for (const def of defs) out[def.id].push(...detectInstances(def, run, row, track, usual.get(row.id)));
   }
   return out;
 }
@@ -324,7 +330,8 @@ export async function rejoinInstances(folder: DataFolder): Promise<void> {
   // Detection would find the same: the runs as it reads them now are those it detected for.
   const cache = await readJson<BlocksCache>(folder, PATHS.blocksCache);
   if (cache?.keys && cache.algorithmVersion === ALGORITHM_VERSION) {
-    const runs = Object.fromEntries(Object.keys(cache.keys.runs).map((id) => [id, rows.has(id) ? runKey(rows.get(id)!) : cache.keys!.runs[id]]));
+    const usual = usualSpeeds(index.runs);
+    const runs = Object.fromEntries(Object.keys(cache.keys.runs).map((id) => [id, rows.has(id) ? runKey(rows.get(id)!, usual.get(id)) : cache.keys!.runs[id]]));
     await writeJson(folder, PATHS.blocksCache, { ...cache, keys: { ...cache.keys, runs } } satisfies BlocksCache);
   }
 }

@@ -1293,6 +1293,9 @@
     ] },
     { "element": "9c8c9961-ba9c-4a1d-879e-eb47f456b9e4", "name": "Plan told apart in the Log", "tests": [
       "e2e/plan.spec.ts › Training planner › Plan told apart from the runs in the Log"
+    ] },
+    { "element": "f4f7dfa7-d6a5-4063-8265-93200870c99e", "name": "Time trial in a file of its own", "tests": [
+      "tests/unit/logical.test.ts › Efforts against the usual pace › A time trial of its own file is an effort, the cool-down after it is none"
     ] }
   ]
 }
