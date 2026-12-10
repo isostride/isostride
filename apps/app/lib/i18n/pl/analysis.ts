@@ -79,4 +79,6 @@ export const ANALYSIS: Dictionary = {
   'Saved analyses': 'Zapisane analizy',
   'Saved analysis': 'Zapisana analiza',
   'Suggested analyses': 'Sugerowane analizy',
+  // The screen, named as the others by what it holds: the saved analyses.
+  Analyses: 'Analizy',
 };

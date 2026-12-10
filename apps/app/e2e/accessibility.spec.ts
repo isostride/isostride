@@ -21,7 +21,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       await page.emulateMedia({ colorScheme: scheme });
       if (scheme === 'light') await setUpWithBlock(page);
       else await page.reload();
-      for (const screen of ['Dashboard', 'Log', 'Plan', 'Workouts', 'Compare', 'Analysis', 'Fitness', 'Settings']) {
+      for (const screen of ['Dashboard', 'Log', 'Plan', 'Workouts', 'Comparisons', 'Analyses', 'Fitness', 'Settings']) {
         await nav(page, screen);
         await page.getByRole('heading', { level: 1, name: screen }).waitFor();
         await page.waitForTimeout(200);
@@ -29,7 +29,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       }
       // The views of Compare on the block taken: Over time with its Y axis's menu open, the A/B split as series in
       // Distribution, a heatmap, Relation.
-      await nav(page, 'Compare');
+      await nav(page, 'Comparisons');
       await addFromPicker(page, /^1\.6 km northeast/);
       await page.getByRole('img', { name: /^Over time · / }).first().waitFor({ timeout: 30_000 });
       await page.locator('.axis-pick.y .axis-menu-button').first().click();
@@ -78,7 +78,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       found.push(...(await serious(page, `Splash (${scheme})`, '.splash')));
       await page.keyboard.press('Escape');
       // The picker of the Analysis screen: its list.
-      await nav(page, 'Compare');
+      await nav(page, 'Comparisons');
       const dialog = await openPicker(page);
       found.push(...(await serious(page, `Picker list (${scheme})`)));
       await page.keyboard.press('Escape');

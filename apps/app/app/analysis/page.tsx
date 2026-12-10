@@ -6,7 +6,7 @@ import { eager } from '@/components';
 import { t } from '@/lib/i18n';
 
 // The content loads after the frame of the page (ADR "Built with React": 200 KB of script per route).
-const Analysis = eager(() => import('./Analysis').then((m) => m.Analysis), () => <div className="page wide-page"><div className="page-head"><h1>{t('Analysis')}</h1></div></div>);
+const Analysis = eager(() => import('./Analysis').then((m) => m.Analysis), () => <div className="page wide-page"><div className="page-head"><h1>{t('Analyses')}</h1></div></div>);
 
 /** What the Analysis screen's own link carries: the pivot's rows, columns, values and filter, the value charted, and the saved analysis open. */
 const OWN = new Set(['rows', 'cols', 'values', 'col', 'filter', 'a']);
@@ -31,6 +31,6 @@ function AnalysisPage() {
     if (def && !q.has('items')) { q.delete('def'); q.set('items', `b:${def}:0`); }
     router.replace(`/compare?${q.toString()}`);
   }, [former, router, params]);
-  if (former) return <div className="page muted">{t('Opening Compare…')}</div>;
+  if (former) return <div className="page muted">{t('Opening Comparisons…')}</div>;
   return <Analysis />;
 }

@@ -211,7 +211,7 @@ function AddTile({ tiles, data, onAdd, onReset }: { tiles: Tile[]; data: Data; o
             <select className="select" aria-label={t('Which')} value={chosen} onChange={(e) => setRef(e.target.value)}>
               {choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
-          ) : <span className="muted small">{of === 'run' ? t('No run yet: import your runs.') : of === 'segment' ? t('No segment yet: make one on the Segments screen.') : t('No saved comparison yet: save one in Compare.')}</span>}
+          ) : <span className="muted small">{of === 'run' ? t('No run yet: import your runs.') : of === 'segment' ? t('No segment yet: make one on the Segments screen.') : t('No saved comparison yet: save one in Comparisons.')}</span>}
         </label>
       )}
       <button type="button" className="btn primary" disabled={taken || (!!of && !chosen)} onClick={() => onAdd(kind, chosen || undefined, name)}>{taken ? t('On the dashboard') : t('Add')}</button>

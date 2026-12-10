@@ -95,7 +95,7 @@ export const RUNS: Dictionary = {
   '{n} laps': { one: '{n} okrążenie', few: '{n} okrążenia', many: '{n} okrążeń', other: '{n} okrążenia' },
   "The run's title, workout type, form focus, shoes and a note": 'Tytuł biegu, rodzaj treningu, akcent techniczny, buty i notatka',
   'Tags and note': 'Tagi i notatka',
-  'Open this run in Compare, beside your segments and other runs': 'Otwórz ten bieg w Porównaj, obok twoich segmentów i innych biegów',
+  'Open this run in Comparisons, beside your segments and other runs': 'Otwórz ten bieg w Porównaniach, obok twoich segmentów i innych biegów',
   'Compare this run': 'Porównaj ten bieg',
   'Metrics shown': 'Pokazane metryki',
   'Up to {n} metrics at once: turn one off first': 'Najwyżej {n} metryki naraz: najpierw wyłącz jedną',

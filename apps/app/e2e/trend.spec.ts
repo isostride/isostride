@@ -20,7 +20,7 @@ test.describe('Denormalized index files', () => {
     await nav(page, 'Log');
     await page.getByRole('heading', { level: 1, name: 'Log' }).waitFor();
     await page.evaluate(() => { (window as any).__opened.length = 0; });
-    await nav(page, 'Compare');
+    await nav(page, 'Comparisons');
     await addFromPicker(page, /^1\.6 km northeast/);
     await chooseMetrics(page, ['Pace']);
     await expect(page.getByRole('img', { name: 'Over time · Pace (min/km)' })).toBeVisible();
@@ -40,7 +40,7 @@ test.describe('Show trend', () => {
   test('Trend draws noise threshold and gear changes', async ({ page }) => {
     // The promenade northbound: five passes meet the conditions, from August to October, on one watch.
     await setUpWithBlock(page, { files: fitFiles(200, '2026-08-03'), gear: GEAR_AUTUMN, block: /^1\.0 km northeast/ });
-    await nav(page, 'Compare');
+    await nav(page, 'Comparisons');
     await addFromPicker(page, /^1\.0 km northeast/);
     await chooseMetrics(page, ['Pace']);
     const chart = page.getByRole('img', { name: 'Over time · Pace (min/km)' });
@@ -81,7 +81,7 @@ test.describe('Analysis workspace', () => {
     const charts = async (on: boolean) => {
       await nav(page, 'Settings');
       await page.getByRole('tab', { name: 'Screens' }).click();
-      await page.getByRole('radiogroup', { name: 'Screens' }).getByRole('radio', { name: 'Compare' }).click();
+      await page.getByRole('radiogroup', { name: 'Screens' }).getByRole('radio', { name: 'Comparisons' }).click();
       for (const name of [/^Join points/, /^Trend line/]) await page.getByRole('checkbox', { name }).setChecked(on);
       // Back to Compare as it was left, however many entries Settings added.
       while (!/\/compare\?/.test(page.url())) await page.goBack();

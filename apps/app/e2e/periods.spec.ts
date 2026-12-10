@@ -5,8 +5,8 @@ test.describe('Analysis as a pivot', () => {
   test('Rows, columns, values and a filter set, the totals read', async ({ page }) => {
     await openWithFolder(page, await fitFiles(12, '2026-09-01'));
     await importAll(page);
-    await nav(page, 'Analysis');
-    await page.getByRole('heading', { level: 1, name: 'Analysis' }).waitFor();
+    await nav(page, 'Analyses');
+    await page.getByRole('heading', { level: 1, name: 'Analyses' }).waitFor();
     // As Compare: the saved analyses first (none yet), a new one started from the head.
     await expect(page.getByText('Start a pivot with + New analysis.')).toBeVisible();
     await page.getByRole('button', { name: '+ New analysis' }).click();
@@ -88,8 +88,8 @@ test.describe('Analysis as a pivot', () => {
   test('A pivot saved under a name, changed, and opened again from the list', async ({ page }) => {
     await openWithFolder(page, await fitFiles(6, '2026-09-01'));
     await importAll(page);
-    await nav(page, 'Analysis');
-    await page.getByRole('heading', { level: 1, name: 'Analysis' }).waitFor();
+    await nav(page, 'Analyses');
+    await page.getByRole('heading', { level: 1, name: 'Analyses' }).waitFor();
     await page.goto('/analysis?rows=year%2Cmonth&values=runs.count');
     await page.getByRole('region', { name: 'The pivot' }).waitFor();
 
@@ -125,7 +125,7 @@ test.describe('Analysis as a pivot', () => {
     await expect(suggested.getByRole('button', { name: 'Add Weekly training' })).toHaveCount(0);
     // Counted in the side menu, as the screens' facts follow it.
     await nav(page, 'Log');
-    await expect(page.locator('.sidebar').getByRole('link', { name: /Analysis$/ })).toHaveAccessibleDescription('2 saved analyses');
+    await expect(page.locator('.sidebar').getByRole('link', { name: /Analyses$/ })).toHaveAccessibleDescription('2 saved analyses');
   });
 
   test('A link of the former Analysis opens Compare', async ({ page }) => {

@@ -196,7 +196,7 @@ export function Analysis() {
     <div className="page-head">
       <div>
         <div className="eyebrow">{t('Your training as a pivot: rows, columns, values and a filter')}</div>
-        <h1>{t('Analysis')}</h1>
+        <h1>{t('Analyses')}</h1>
       </div>
       <span className="spacer" />
       {chip}
@@ -216,7 +216,7 @@ export function Analysis() {
         <div className="page-head">
           <div>
             <div className="eyebrow">{t('Your training as a pivot: rows, columns, values and a filter')}</div>
-            <h1>{t('Analysis')}</h1>
+            <h1>{t('Analyses')}</h1>
           </div>
           <span className="spacer" />
           <button type="button" className="btn primary" onClick={() => router.replace('/analysis?rows=week')}>{t('+ New analysis')}</button>

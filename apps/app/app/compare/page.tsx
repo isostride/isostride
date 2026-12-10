@@ -429,7 +429,7 @@ function AnalysisPage() {
     await keep(t('Deleting {name}', { name: segmentName(d) }), (ds) => ds.filter((x) => x.id !== d.id));
   };
 
-  if (!loaded) return <div className="page wide-page"><div className="page-head"><h1>{t('Compare')}</h1></div>{failed && <ReadError onRetry={reload} />}</div>;
+  if (!loaded) return <div className="page wide-page"><div className="page-head"><h1>{t('Comparisons')}</h1></div>{failed && <ReadError onRetry={reload} />}</div>;
 
   const computing = items.some((i) => i.kind === 'rule' && !adhoc.has(i.id));
   const editingDef = editing ? defOf(editing) : null;
@@ -437,7 +437,7 @@ function AnalysisPage() {
   return (
     <div className="page wide-page">
       <div className="page-head">
-        <h1>{t('Compare')}</h1>
+        <h1>{t('Comparisons')}</h1>
         <span className="spacer" />
         {/* What is compared, in the head at the left of Save analysis (moved up, to its left): the
             segments and runs added, each named, edited, saved or taken away. */}
@@ -504,7 +504,7 @@ function AnalysisPage() {
         <div className="analysis-panel">
           {finding && <div className="card empty" role="status">{finding}</div>}
           {/* One card, its views at its left (switches between the kinds of view, instead of Trends and Efforts A/B). */}
-          <Expandable className="card chart pin-host compare-card" title={t('Compare')}>
+          <Expandable className="card chart pin-host compare-card" title={t('Comparisons')}>
             <PinButton folder={folder} kind="compare" target={pinQuery} name={t('Over time · {items}', { items: items.map(label).join(', ') })} />
             <CompareViews items={viewItems} metrics={metrics} onToggleMetric={toggleMetric} axes={axes} onAxes={setAxes} kind={kind} onSwap={swap} evened={corrected} onEvened={setCorrected}
               seriesBy={seriesBy} onSeriesBy={(s) => setParam('series', s === 'item' ? null : s, 'cut')} seriesItem={seriesItem} onSeriesItem={(id) => setParam('si', id, 'cut')}

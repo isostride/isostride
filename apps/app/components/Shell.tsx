@@ -84,8 +84,8 @@ const NAV = [
   // Plan, then its workouts, then the segments: the workouts moved to the side menu, in that order.
   { href: '/workouts', label: msg('Workouts'), ico: ICONS.workouts },
   { href: '/segments', label: msg('Segments'), ico: ICONS.blocks },
-  { href: '/compare', label: msg('Compare'), ico: ICONS.analysis },
-  { href: '/analysis', label: msg('Analysis'), ico: ICONS.periods },
+  { href: '/compare', label: msg('Comparisons'), ico: ICONS.analysis },
+  { href: '/analysis', label: msg('Analyses'), ico: ICONS.periods },
   { href: '/performance', label: msg('Fitness'), ico: ICONS.performance },
   // Settings moved to the very bottom of the side menu.
   { href: '/settings', label: msg('Settings'), ico: ICONS.settings, end: true },

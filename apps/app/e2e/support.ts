@@ -252,7 +252,7 @@ export async function compareView(page: Page, name: 'Over time' | 'Distribution'
 
 /** On the Analysis screen, which opens empty: removes whatever a link put there, to start from no item. */
 export async function clearAnalysis(page: Page): Promise<void> {
-  await page.getByRole('heading', { name: 'Compare' }).waitFor();
+  await page.getByRole('heading', { name: 'Comparisons' }).waitFor();
   const remove = page.locator('.item-chip').getByRole('button', { name: /^Remove / });
   while (await remove.count()) await remove.first().click();
 }
@@ -284,7 +284,7 @@ export async function setUpWithBlock(page: Page, { files = fitFiles(30, '2026-05
   await chooseFolder(page);
   await page.getByRole('heading', { name: 'Log' }).waitFor();
   await importAll(page);
-  await nav(page, 'Compare');
+  await nav(page, 'Comparisons');
   await clearAnalysis(page);
   await addFromPicker(page, block);
   await page.locator('.item-chip').first().waitFor({ timeout: 30_000 });

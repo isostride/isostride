@@ -20,3 +20,5 @@ Compare looks at segments and runs one by one. The runner also wants the trainin
 - The runner found Fold all and Unfold all moving away from the pointer.
 - The runner wants what Compare saves called comparisons, the word analysis left to Analysis.
 - The runner found the save dialog of Compare and of Analysis looking poor.
+- The runner found Compare the only verb among the names of the screens, and chose Comparisons instead.
+- The runner chose Analyses for the screen Analysis, to match.
