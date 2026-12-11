@@ -4356,6 +4356,13 @@
     "targetId": "4a505b0a-85aa-48d7-88dc-748a60da8680"
   },
   {
+    "id": "6192e45a-48ce-441c-9611-781ef5914e5f",
+    "quote": "The runner asked for a pie chart among the ways of drawing it.",
+    "relationType": "derives",
+    "sourceId": "3aee3ee7-96da-4702-b24b-017e723dd1cf",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "61995dde-9aad-4cd9-bc89-76d659e8d0a9",
     "relationType": "illustrates",
     "sourceId": "338e617d-2563-4e79-997a-bf7596ac10aa",
@@ -4945,6 +4952,12 @@
     "relationType": "references",
     "sourceId": "3614e7f4-9407-407b-a23b-56e0b424d992",
     "targetId": "c68701bb-cda9-41a6-a434-1fb4199752aa"
+  },
+  {
+    "id": "6fff344e-b1db-433c-ab7c-0f06ffc58624",
+    "relationType": "verifies",
+    "sourceId": "6cdafc2b-2119-4301-a654-718da268e572",
+    "targetId": "3aee3ee7-96da-4702-b24b-017e723dd1cf"
   },
   {
     "id": "70231481-1741-4094-a518-eb7e9d667877",
@@ -6439,6 +6452,13 @@
     "targetId": "8cf1c005-f4b2-4f81-bb4c-c03e064266fd"
   },
   {
+    "id": "90d0d016-eb41-4d99-a942-2d5598927f22",
+    "quote": "The runner wants several columns of a pivot shown on one chart.\n- The runner wants the way the chart is drawn chosen, not only lines and bars.",
+    "relationType": "derives",
+    "sourceId": "84aa1ba3-b8a9-4f21-af87-7a5eb9d10cc6",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "9103d4ea-4cc1-45ae-95f1-29aeecc57f28",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -7831,6 +7851,12 @@
     "sourceId": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8",
     "targetId": "7f6ed566-2dac-4505-af87-88711fdd8c66",
     "technology": "MCP over HTTPS, OAuth 2.0 PKCE"
+  },
+  {
+    "id": "b1007e1c-02c7-45cd-822f-49c8fad3ed98",
+    "relationType": "verifies",
+    "sourceId": "390d7a48-3f2d-4b86-bda1-6829b334fe57",
+    "targetId": "3aee3ee7-96da-4702-b24b-017e723dd1cf"
   },
   {
     "id": "b11f2123-ba4d-4089-864b-c2a58ecc4c68",
@@ -11207,6 +11233,12 @@
     "relationType": "verifies",
     "sourceId": "c21bb240-ba44-4e8c-9e34-28b5722a4b13",
     "targetId": "e994cb73-b961-4a9d-8334-de1cd8a785e4"
+  },
+  {
+    "id": "fe3c21a0-38d7-4cdf-a711-2d764c526fb3",
+    "relationType": "satisfies",
+    "sourceId": "f9e138ff-25a7-4b62-811a-26b2e9def8e4",
+    "targetId": "3aee3ee7-96da-4702-b24b-017e723dd1cf"
   },
   {
     "id": "fe3e8ce8-7d3e-4f95-952d-b49f8d310d92",

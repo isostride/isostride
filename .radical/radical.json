@@ -1317,6 +1317,9 @@
       "apps/app/e2e/block-definition.spec.ts › Every block on one screen › Block built from a rule with a live count",
       "apps/app/e2e/runs.spec.ts › Search runs › Runs searched and the calendar browsed",
       "apps/app/e2e/performance.spec.ts › Performance model › Load model set and form drawn"
+    ] },
+    { "element": "6cdafc2b-2119-4301-a654-718da268e572", "name": "Pie without a period", "tests": [
+      "apps/app/e2e/periods.spec.ts › Analysis as a pivot › A pie of the parts of a sum when the rows hold no period"
     ] }
   ]
 }

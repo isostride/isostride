@@ -30,3 +30,6 @@ Compare looks at segments and runs one by one. The runner also wants the trainin
 - The runner wants what Statistics saves called a pivot (a table), not an analysis.
 - The runner wants the link of Statistics to say statistics, not analysis.
 - The runner wants a new pivot to open in its editor at once, with no value set.
+- The runner wants several columns of a pivot shown on one chart.
+- The runner wants the way the chart is drawn chosen, not only lines and bars.
+- The runner asked for a pie chart among the ways of drawing it.

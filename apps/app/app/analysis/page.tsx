@@ -5,7 +5,7 @@ import { Suspense, useEffect } from 'react';
 import { t } from '@/lib/i18n';
 
 /** What a link of the pivot carries (its rows, columns, values and filter, the value charted, the saved one open). */
-const PIVOT = new Set(['rows', 'cols', 'values', 'col', 'filter', 'a']);
+const PIVOT = new Set(['rows', 'cols', 'values', 'col', 'chart', 'filter', 'a']);
 
 export default function FormerAnalysisPage() {
   return <Suspense><Former /></Suspense>;

@@ -25,6 +25,23 @@ test.describe('Analysis as a pivot', () => {
     await expect(table.getByRole('button', { name: 'Load sum' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('region', { name: 'Load · sum' }).getByRole('img')).toBeVisible();
 
+    // Several values on one chart: a second head joins it, each unit on its own scale; drawn as lines when chosen.
+    await table.getByRole('button', { name: 'Distance sum' }).click();
+    await expect(table.getByRole('button', { name: 'Distance sum' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/col=distance\.sum%2Cload\.sum/);
+    const both = page.getByRole('region', { name: 'Distance · sum, Load · sum' });
+    await expect(both).toContainText('each value on its own scale');
+    await expect(both.getByRole('radio', { name: 'Bars', exact: true })).toHaveAttribute('aria-checked', 'true');
+    await both.getByRole('radio', { name: 'Lines' }).click();
+    await expect(page).toHaveURL(/chart=line/);
+    await expect(both.locator('polyline.tc-line')).toHaveCount(2);
+    // A head clicked again leaves the chart; the last one stays.
+    await table.getByRole('button', { name: 'Distance sum' }).click();
+    await expect(table.getByRole('button', { name: 'Distance sum' })).toHaveAttribute('aria-pressed', 'false');
+    await table.getByRole('button', { name: 'Load sum' }).click();
+    await expect(table.getByRole('button', { name: 'Load sum' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('region', { name: 'Load · sum' }).getByRole('radio', { name: 'Bars', exact: true }).click();
+
     // The pivot a chip in the head, as Compare's items: its pencil opens the editor of its four fields.
     const edit = async () => {
       await page.getByRole('button', { name: /^Edit Runs · count/ }).click();
@@ -58,6 +75,13 @@ test.describe('Analysis as a pivot', () => {
     await expect(total).toHaveText('12');
     // The chart along the finest level of periods of the rows: the months, not the years above them.
     await expect(page.getByRole('region', { name: 'Runs · count' })).toContainText(/The last \d+ months?/);
+    // As a pie: the runs' parts by the day of the week, every run in the middle.
+    const runsChart = page.getByRole('region', { name: 'Runs · count' });
+    await runsChart.getByRole('radio', { name: 'Pie' }).click();
+    await expect(page).toHaveURL(/chart=pie/);
+    await expect(runsChart.locator('.pie-slice').first()).toBeAttached();
+    await expect(runsChart.getByRole('img', { name: 'Runs · count' })).toContainText('12');
+    await expect(runsChart.locator('.pie-legend')).toContainText('Monday');
     // The year a group of its months, its subtotal on its own row: folded, its months hidden.
     const year = table.getByRole('row').filter({ has: page.getByRole('button', { name: 'Fold 2026' }) });
     await expect(year.locator('td').last()).toHaveText('12');
@@ -149,6 +173,17 @@ test.describe('Analysis as a pivot', () => {
     // The group offered in the editor's list of values.
     await page.getByRole('button', { name: /^Edit Critical pace · last/ }).click();
     await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Add a value' }).locator('optgroup[label="Capacity"] option')).toHaveText(['Critical pace', 'D′', 'Critical power', 'W′', 'VDOT', 'Predicted 5 km', 'Predicted 10 km', 'Predicted half marathon', 'Predicted marathon']);
+  });
+
+  test('A pie of the parts of a sum when the rows hold no period', async ({ page }) => {
+    await openWithFolder(page, await fitFiles(12, '2026-09-01'));
+    await importAll(page);
+    await page.goto('/statistics?rows=weekday&values=runs.count,distance.mean&col=runs.count,distance.mean');
+    const chart = page.getByRole('region', { name: 'Runs · count, Distance · mean' });
+    // No time to draw along: a pie, no other kind offered; a mean is not a part of a whole.
+    await expect(chart.getByRole('radiogroup', { name: 'Chart as' })).toHaveCount(0);
+    await expect(chart.getByRole('img', { name: 'Runs · count' })).toContainText('12');
+    await expect(chart).toContainText('Distance · mean: not parts of a whole, so not in a pie.');
   });
 
   test('A link of the former Analysis opens Compare', async ({ page }) => {

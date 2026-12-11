@@ -58,10 +58,10 @@ async function demo(page: Page) {
 
 /**
  * Statistics: a pivot by year and month, the training and the fitness markers of Capacity side by side, the
- * critical pace charted month by month.
+ * critical pace and the critical power charted together month by month, each on its own scale.
  */
 async function analysis(page: Page) {
-  await page.goto('/statistics?rows=year,month&values=distance.sum,load.sum,pace.mean,cs.last,cp.last,vdot.last&col=cs.last');
+  await page.goto('/statistics?rows=year,month&values=distance.sum,load.sum,pace.mean,cs.last,cp.last,vdot.last&col=cs.last,cp.last&chart=line');
   const table = page.getByRole('region', { name: 'The pivot' });
   await expect(table.locator('tfoot td').nth(3)).toHaveText(/\d:\d\d/, { timeout: 120_000 });
   await page.waitForTimeout(3000);
