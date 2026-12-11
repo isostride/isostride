@@ -430,7 +430,7 @@ export function Analysis() {
     // The scales: values of one unit share one (a pace beside the critical pace), any other has its own.
     const unitOf = (vi: number) => {
       const v = values[vi];
-      if (v.aggregate === 'count') return 'count';
+      if (v.aggregate === 'count') return 'count'; // i18n-ignore: a key of the scale, not shown
       const unit = v.measure.text(1234.5, sources).replace(/[\d\s.,:+−-]/g, '');
       return `${v.aggregate === 'change' ? '±' : ''}${unit || v.measure.key}`;
     };
