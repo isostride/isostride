@@ -10,6 +10,7 @@ import { date } from '@/lib/format';
 import { PATHS, readJson } from '@/lib/fs';
 import { msg, number, t } from '@/lib/i18n';
 import type { RunsIndex } from '@/lib/kernel';
+import { AnalysesTabs } from '../compare/AnalysesTabs';
 import { builderOptions } from './options';
 import type { BuilderOptions } from './RuleBuilder';
 
@@ -17,7 +18,7 @@ import type { BuilderOptions } from './RuleBuilder';
 const BlockSheet = eager(() => import('./BlockSheet').then((m) => m.BlockSheet));
 
 export default function BlocksPageWrapper() {
-  return <Suspense fallback={<div className="page wide-page blocks-page"><div className="page-head"><h1>{t('Segments')}</h1></div></div>}><BlocksPage /></Suspense>;
+  return <Suspense fallback={<div className="page wide-page blocks-page"><div className="page-head"><h1>{t('Analyses')}</h1></div></div>}><BlocksPage /></Suspense>;
 }
 
 /** A new block as the editor opens it: the fastest 5 minutes of every run. */
@@ -111,10 +112,12 @@ function BlocksPage() {
   return (
     <div className="page wide-page blocks-page">
       <div className="page-head">
-        <h1>{t('Segments')}</h1>
+        <h1>{t('Analyses')}</h1>
         <span className="spacer" />
         <button type="button" className="btn primary" disabled={!options} onClick={() => setEditing({ def: newBlock(), kept: false, title: msg('New segment') })}>{t('New segment')}</button>
       </div>
+      {/* A tab of Analyses: a comparison is of segments (the runner moved them there). */}
+      <AnalysesTabs tab="segments" />
       <p className="muted small blocks-lead">
         {t('A segment is the same part of each of your runs (a route, your best 5 km, every lap of a workout…); each time you ran it is an effort, so you can follow it over time and compare. Make one here, or select a part of a run and press Find similar.')}
       </p>
@@ -145,7 +148,7 @@ function BlocksPage() {
                   return (
                     // The row opens the segment in Compare (no Open buttons, a click on the row is enough); its name the link for the keyboard.
                     <tr key={d.id} className="row" onClick={() => router.push(`/compare?items=b:${d.id}:0`)}>
-                      <td className="strong"><Link className="row-link" href={`/compare?items=b:${d.id}:0`} aria-label={t('{name} in Comparisons', { name })} onClick={(e) => e.stopPropagation()}>{name}</Link>{rest && name !== rest && <span className="muted small block-rest">{rest}</span>}</td>
+                      <td className="strong"><Link className="row-link" href={`/compare?items=b:${d.id}:0`} aria-label={t('{name} in Analyses', { name })} onClick={(e) => e.stopPropagation()}>{name}</Link>{rest && name !== rest && <span className="muted small block-rest">{rest}</span>}</td>
                       <td>{stretchOf(d)}</td>
                       <td className="num tnum">{number(tl?.segments ?? 0)}</td>
                       <td className="num tnum">{number(tl?.runs ?? 0)}</td>

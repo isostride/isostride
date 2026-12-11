@@ -3,19 +3,19 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EditButton, EditDialog, ReadError, useDataVersion } from '@/components';
-import { ADDITIVE, columnOrder, periodStart, pivot, type PeriodBy, type PivotNode } from '@/lib/analysis';
-import { useLocale, useOpenFolder } from '@/lib/client';
+import { ADDITIVE, columnOrder, periodStart, pivot, type Fact, type PeriodBy, type PivotNode } from '@/lib/analysis';
+import { runInWorker, useLocale, useOpenFolder } from '@/lib/client';
 import { PATHS, readJson } from '@/lib/fs';
 import { number, signOf, t, tn } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { formSeries } from '@/lib/load';
-import { LOAD_MODELS, readSettings, type SettingsFile } from '@/lib/settings';
+import { dayOfTime, type IndexedRun, type RunsIndex } from '@/lib/kernel';
+import { criticalByRun, formSeries, markersOverTime, summariesCurrent, vdotOverTime, type LoadSummary } from '@/lib/load';
+import { LOAD_MODELS, readSettings, valuesAtOf, type SettingsFile } from '@/lib/settings';
 import { TimeChart, type TimeSeries } from '../performance/TimeChart';
 import type { BuilderOptions } from '../segments/RuleBuilder';
 import { axisDefs, axisName, isFiltered, keeps, parseFilter, type ShownAxis } from './axes';
 import { PivotFields, valueName, type PivotConfig } from './Fields';
 import { SavedPivotList, SavedPivots } from './Saved';
-import { AGGREGATE_NAMES, DEFAULT_VALUES, parseValues, valueId, valueText, type Sources } from './measures';
+import { AGGREGATE_NAMES, DEFAULT_VALUES, parseValues, valueId, valueText, type MarkersWeek, type ModelThreshold, type Sources } from './measures';
 
 /** The periods the chart shows, the latest: a year of weeks, five years of months, every year. */
 const CHARTED: Record<string, number> = { week: 52, month: 60, year: Infinity };
@@ -48,11 +48,13 @@ interface Data {
 export function Analysis() {
   const params = useSearchParams();
   const router = useRouter();
-  const { folder } = useOpenFolder();
+  const { folder, handle } = useOpenFolder();
   const version = useDataVersion();
   useLocale();
   const [data, setData] = useState<Data | null>(null);
   const [options, setOptions] = useState<BuilderOptions | null>(null);
+  /** the runs' summaries (their best efforts), read once a value of Capacity asks for them */
+  const [summaries, setSummaries] = useState<Record<string, LoadSummary> | null>(null);
   const [failed, setFailed] = useState(false);
   const [again, setAgain] = useState(0);
   /** the groups of rows folded, by their keys */
@@ -77,6 +79,7 @@ export function Analysis() {
         if (!live) return;
         const runs = index?.runs ?? [];
         setData({ runs, settings });
+        setSummaries(null);
         // What the runs offer to split and filter by: the runner's names of the kinds of tag, the ranges held.
         import('../segments/options').then((m) => m.builderOptions(folder, runs)).then((o) => { if (live) setOptions(o); }).catch(() => undefined);
       })
@@ -87,6 +90,23 @@ export function Analysis() {
   const today = localDay(new Date());
   const listed = params.get('values');
   const values = useMemo(() => parseValues(listed) ?? DEFAULT_VALUES, [listed]);
+  const needsSummaries = values.some((v) => v.measure.efforts);
+  const summariesRead = summaries !== null;
+  useEffect(() => {
+    if (!needsSummaries || summariesRead || !data) return;
+    let live = true;
+    (async () => {
+      const read = () => readJson<{ version?: number; algorithmVersion?: number; runs: Record<string, LoadSummary> }>(folder, PATHS.loadSummaries);
+      let file = await read();
+      // Summaries of an earlier version are built again once, in the Processing Worker, as Performance does.
+      if (data.runs.length && !summariesCurrent(file)) {
+        await runInWorker('context', handle);
+        file = await read();
+      }
+      if (live) setSummaries(file?.runs ?? {});
+    })().catch(() => { if (live) setSummaries({}); });
+    return () => { live = false; };
+  }, [needsSummaries, summariesRead, data, folder, handle]);
   const filterText = params.get('filter');
   const filter = useMemo(() => parseFilter(filterText), [filterText]);
   const defs = useMemo(() => axisDefs(options), [options]);
@@ -101,14 +121,43 @@ export function Analysis() {
   const sources = useMemo((): Sources | null => {
     if (!data) return null;
     const { runs, settings } = data;
+    let markers: MarkersWeek[] | null = null;
+    let thresholds: Record<ModelThreshold, Fact<IndexedRun>[]> | null = null;
     const loaded = runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number }));
     return {
       runs,
       measurements: settings.measurements ?? [],
       days: formSeries(loaded, settings.performance, today),
       loadUnit: LOAD_MODELS.find((m) => m.key === settings.performance.load)?.unit ?? '',
+      markers: () => {
+        if (!summaries) return [];
+        if (!markers) {
+          const weeks = markersOverTime(runs, summaries, today, settings.performance.curve);
+          const vdots = vdotOverTime(weeks);
+          markers = weeks.map((w, i) => ({ ...w, vdot: vdots[i].vdot, day: w.end < today ? w.end : today }));
+        }
+        return markers;
+      },
+      modelThresholds: () => {
+        if (!summaries) return { thresholdPace: [], thresholdPower: [] };
+        if (!thresholds) {
+          const at = valuesAtOf(settings);
+          const speed = criticalByRun(runs, summaries, 'speed');
+          const power = criticalByRun(runs, summaries, 'power');
+          // A run whose day holds no value of the Log: the model's, as the load model takes it there.
+          const ofRuns = (by: Record<string, number | null>, held: (r: IndexedRun) => number | null, as: (v: number) => number) => runs.flatMap((r) => {
+            const v = by[r.id];
+            return held(r) === null && typeof v === 'number' && v > 0 ? [{ day: dayOfTime(r.startTime), value: as(v), run: r }] : [];
+          });
+          thresholds = {
+            thresholdPace: ofRuns(speed, (r) => at(r.startTime).thresholdPace, (v) => 1000 / v),
+            thresholdPower: ofRuns(power, (r) => at(r.startTime).thresholdPower, (v) => v),
+          };
+        }
+        return thresholds;
+      },
     };
-  }, [data, today]);
+  }, [data, summaries, today]);
 
   const table = useMemo(() => {
     if (!sources) return null;
@@ -196,7 +245,7 @@ export function Analysis() {
     <div className="page-head">
       <div>
         <div className="eyebrow">{t('Your training as a pivot: rows, columns, values and a filter')}</div>
-        <h1>{t('Analyses')}</h1>
+        <h1>{t('Statistics')}</h1>
       </div>
       <span className="spacer" />
       {chip}
@@ -216,13 +265,13 @@ export function Analysis() {
         <div className="page-head">
           <div>
             <div className="eyebrow">{t('Your training as a pivot: rows, columns, values and a filter')}</div>
-            <h1>{t('Analyses')}</h1>
+            <h1>{t('Statistics')}</h1>
           </div>
           <span className="spacer" />
-          <button type="button" className="btn primary" onClick={() => router.replace('/analysis?rows=week')}>{t('+ New analysis')}</button>
+          <button type="button" className="btn primary" onClick={() => router.replace('/analysis?rows=week')}>{t('+ New pivot')}</button>
         </div>
         <SavedPivotList folder={folder} levels={levels} onOpen={(q) => { latest.current = q; router.replace(`/analysis${q ? `?${q}` : ''}`); }}
-          empty={<p className="muted analysis-start">{t('Start a pivot with + New analysis.')}</p>} />
+          empty={<p className="muted analysis-start">{t('Start with + New pivot.')}</p>} />
       </div>
     );
   }
@@ -233,7 +282,7 @@ export function Analysis() {
   const { rowAxes, colAxes, result } = table;
   // The editor of the pivot (the app's one editor: a dialog in the middle, nothing changed before Save).
   const fields = editing && (
-    <EditDialog kind="analysis" kindLabel={t('Analysis')} title={summary} wide onCancel={() => setEditing(null)} onSave={() => { apply(editing); setEditing(null); }}>
+    <EditDialog kind="analysis" kindLabel={t('Pivot')} title={summary} wide onCancel={() => setEditing(null)} onSave={() => { apply(editing); setEditing(null); }}>
       <PivotFields config={editing} defs={defs} options={options} runs={data.runs} onChange={(change) => setEditing((c) => (c ? change(c) : c))} />
     </EditDialog>
   );

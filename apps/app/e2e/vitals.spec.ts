@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXPORT = path.join(ROOT, '.next-build');
 /** web-vitals, loaded by the test only (never part of the app, nothing sent over the network); found where npm put it (the workspaces' root). */
 const WEB_VITALS = [ROOT, path.resolve(ROOT, '../..')].map((d) => path.join(d, 'node_modules/web-vitals/dist/web-vitals.iife.js')).find((f) => fs.existsSync(f))!;
-const SCREENS = [['Log', '/'], ['Comparisons', '/compare'], ['Fitness', '/performance'], ['Settings', '/settings']] as const;
+const SCREENS = [['Log', '/'], ['Analyses', '/compare'], ['Fitness', '/performance'], ['Settings', '/settings']] as const;
 const BUDGET = { lcp: 2500, cls: 0, tbt: 200, inp: 200, scriptKB: 220 };
 
 async function instrument(page: Page) {
@@ -64,7 +64,7 @@ test.describe('Core Web Vitals met', () => {
     const worst = { lcp: 0, cls: 0, tbt: 0, inp: 0, scriptKB: 0 };
     const rows: string[] = [];
     for (const [name, screen] of SCREENS) {
-      const url = name === 'Comparisons' ? analysis : screen;
+      const url = name === 'Analyses' ? analysis : screen;
       await page.goto(url);
       await page.getByRole('heading', { level: 1, name }).waitFor();
       await page.waitForTimeout(500);
@@ -75,7 +75,7 @@ test.describe('Core Web Vitals met', () => {
     }
     // INP in the journeys' interactions: the trend's metrics and the same pace, the A/B split (series in Distribution).
     await page.goto(analysis);
-    await page.getByRole('heading', { level: 1, name: 'Comparisons' }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'Analyses' }).waitFor();
     await chooseMetrics(page, ['Pace', 'Heart rate', 'Cadence']);
     await page.getByRole('checkbox', { name: 'Same pace' }).click();
     worst.inp = Math.max(worst.inp, (await vitals(page)).INP);

@@ -545,7 +545,7 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
           <span className="segment-conditions-head">{t('Conditions')}</span>
           {chipBody('runs', t('Runs'), runKeys, t('every run'), runGroups,
             // What a comparison splits by is left out of the segment (the runner's choice of a hint): one segment, split in Compare.
-            <p className="muted small builder-note">{t('To compare by a dimension (shoes, weight, the hour …), leave it out here and split the segment by it in Comparisons.')}</p>)}
+            <p className="muted small builder-note">{t('To compare by a dimension (shoes, weight, the hour …), leave it out here and split the segment by it in Analyses.')}</p>)}
         </div>
       </section>
       <section className="builder-section" aria-label={t('Segment')}>

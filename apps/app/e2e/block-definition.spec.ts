@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { addField, addFromPicker, chooseMetrics, compareView, saveSegment, clearAnalysis, fitFiles, headGap, importAll, nav, openPicker, openRun, openWithFolder, setChart, showList } from './support';
+import { addField, addFromPicker, chooseMetrics, compareView, saveSegment, clearAnalysis, fitFiles, headGap, importAll, nav, openPicker, openRun, openWithFolder, setChart, showList, toSegments } from './support';
 
 test.describe('Accept or reject recommendation', () => {
   test('Accept recommendation', async ({ page }) => {
     await openWithFolder(page, await fitFiles(30, '2026-05-01'));
     await importAll(page);
-    await nav(page, 'Comparisons');
+    await nav(page, 'Analyses');
     await clearAnalysis(page);
     // Add segment or run at the right of the head, as New segment on Segments.
     const head = page.locator('.page-head');
@@ -92,7 +92,7 @@ test.describe('Definition from selection', () => {
     // Similar efforts (scenario "Similar segments found and overlaid"), compared in Compare: Compare similar
     // on the run brings the same route and the same profile as unsaved segments, Over time open.
     await page.getByRole('link', { name: 'Compare similar' }).click();
-    await expect(page.getByRole('heading', { name: 'Comparisons', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Analyses', level: 1 })).toBeVisible();
     const views = page.getByRole('tablist', { name: 'Chart' });
     await expect(views.getByRole('tab')).toHaveText(['Over time', 'Distribution', 'Relation']);
     const route = page.locator('.item-chip', { hasText: /^Same route as \w{3} \d+, 2026 · \d\.\d km/ });
@@ -143,7 +143,7 @@ test.describe('Block attributes', () => {
   test('Effort block shows its attributes', async ({ page }) => {
     await openWithFolder(page, await fitFiles(200, '2026-08-03'));
     await importAll(page);
-    await nav(page, 'Comparisons');
+    await nav(page, 'Analyses');
     await clearAnalysis(page);
     await addFromPicker(page, /effort/);
     const chip = page.locator('.item-chip', { hasText: /effort/ });
@@ -175,12 +175,13 @@ test.describe('Every block on one screen', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(first.getByText('COROS test')).toBeVisible();
 
-    // Blocks, after the Log, the Plan and the Workouts in the menu: the runner's blocks, and the one editor of a new one.
+    // Segments, a tab of Analyses after the Log, the Plan and the Workouts in the menu: the runner's segments, and the one editor of a new one.
     const items = page.locator('.sidebar nav a');
     await expect(items.nth(1)).toContainText('Log');
-    await expect(items.nth(4)).toContainText('Segments');
-    await nav(page, 'Segments');
-    await expect(page.getByRole('heading', { name: 'Segments', level: 1 })).toBeVisible();
+    await expect(items.nth(4)).toContainText('Analyses');
+    await toSegments(page);
+    await expect(page.getByRole('heading', { name: 'Analyses', level: 1 })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Segments' })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('button', { name: 'New segment' }).click();
     const dialog = page.getByRole('dialog', { name: 'New segment' });
     const count = dialog.locator('.preview-count');
@@ -237,7 +238,7 @@ test.describe('Every block on one screen', () => {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('COROS test');
     // Changed in the same editor from the Blocks screen: the fastest 5 minutes with the heart rate never below 100.
-    await nav(page, 'Segments');
+    await toSegments(page);
     await row.getByRole('button', { name: /^Edit / }).click();
     const sheet = page.getByRole('dialog', { name: 'Segment' });
     await sheet.getByRole('radio', { name: 'Part of the run' }).click();
@@ -290,7 +291,7 @@ test.describe('Every block on one screen', () => {
     await expect(tiles.locator('h2')).toHaveText(['This week', 'Last run', 'Form today', 'Weekly distance', 'COROS test', segName, 'VO2max as VDOT'], { timeout: 30_000 });
     await expect(page.getByRole('region', { name: segName })).toContainText(/\d:\d\d \/km/);
     await expect(page.getByRole('region', { name: 'Weekly distance' })).toHaveClass(/size-3/);
-    await nav(page, 'Segments');
+    await toSegments(page);
     // Esc closes the editor; Delete in its row, once confirmed, removes the block from the screen.
     await table.getByRole('row').nth(1).getByRole('button', { name: /^Edit / }).click();
     await expect(sheet).toBeVisible();
@@ -327,7 +328,7 @@ test.describe('Every block on one screen', () => {
     // The runs of 2 to 29 March: two of them 5 min + 25 min + 2 × 3 min.
     await openWithFolder(page, await fitFiles(16, '2026-03-02'));
     await importAll(page);
-    await nav(page, 'Segments');
+    await toSegments(page);
     await page.getByRole('button', { name: 'New segment' }).click();
     const dialog = page.getByRole('dialog', { name: 'New segment' });
     const count = dialog.locator('.preview-count');
@@ -376,7 +377,7 @@ test.describe('Every block on one screen', () => {
       await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Saved · loads recomputed', { timeout: 60_000 });
       await page.keyboard.press('Escape');
     }
-    await nav(page, 'Segments');
+    await toSegments(page);
     await page.getByRole('button', { name: 'New segment' }).click();
     const dialog = page.getByRole('dialog', { name: 'New segment' });
     const count = dialog.locator('.preview-count');

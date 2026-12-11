@@ -16,6 +16,7 @@ import { runName, segmentName, similarName } from './names';
 import { runHref } from './links';
 import type { BuilderOptions } from '../segments/RuleBuilder';
 import { isUnsaved, keepUnsaved, readUnsaved } from './unsaved';
+import { AnalysesTabs } from './AnalysesTabs';
 
 // The tabs' parts load when the tab is first opened (ADR "Built with React": 200 KB of script per route).
 /** The views of the segments' efforts: over time, their distribution, one metric against another (and a split of them in two). */
@@ -429,7 +430,7 @@ function AnalysisPage() {
     await keep(t('Deleting {name}', { name: segmentName(d) }), (ds) => ds.filter((x) => x.id !== d.id));
   };
 
-  if (!loaded) return <div className="page wide-page"><div className="page-head"><h1>{t('Comparisons')}</h1></div>{failed && <ReadError onRetry={reload} />}</div>;
+  if (!loaded) return <div className="page wide-page"><div className="page-head"><h1>{t('Analyses')}</h1></div>{failed && <ReadError onRetry={reload} />}</div>;
 
   const computing = items.some((i) => i.kind === 'rule' && !adhoc.has(i.id));
   const editingDef = editing ? defOf(editing) : null;
@@ -437,7 +438,7 @@ function AnalysisPage() {
   return (
     <div className="page wide-page">
       <div className="page-head">
-        <h1>{t('Comparisons')}</h1>
+        <h1>{t('Analyses')}</h1>
         <span className="spacer" />
         {/* What is compared, in the head at the left of Save analysis (moved up, to its left): the
             segments and runs added, each named, edited, saved or taken away. */}
@@ -462,6 +463,7 @@ function AnalysisPage() {
         {/* At the right of the head, as New segment on Segments (Add segment or run on the right, the same as there). */}
         <button className="btn primary" disabled={items.length >= MAX_ITEMS || !!busy} onClick={() => setAdding(true)}>{t('+ Add segment or run')}</button>
       </div>
+      <AnalysesTabs tab="comparisons" />
 
       {outdated && (
         <div className="banner warn">

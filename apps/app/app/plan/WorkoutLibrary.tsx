@@ -113,7 +113,7 @@ function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: A
  */
 function CompareDone({ workout }: { workout: Workout }) {
   const layout = workoutLayout(workout);
-  if (!comparable(layout)) return <button type="button" className="btn" disabled title={t('The Comparisons screen finds runs by their laps: give the workout a rep of a time or a distance and another step')}>{t('Compare the runs done')}</button>;
+  if (!comparable(layout)) return <button type="button" className="btn" disabled title={t('The Analyses screen finds runs by their laps: give the workout a rep of a time or a distance and another step')}>{t('Compare the runs done')}</button>;
   const code = encodeRule(ruleOf({ type: 'pattern', laps: layout, tolerance: WORKOUT_TOLERANCE, workout: workout.name || t('Workout') }));
-  return <Link className="btn" href={`/compare?items=q:${code}:0`} title={t('The runs lapped as its steps, rep by rep, in Comparisons')}>{t('Compare the runs done')}</Link>;
+  return <Link className="btn" href={`/compare?items=q:${code}:0`} title={t('The runs lapped as its steps, rep by rep, in Analyses')}>{t('Compare the runs done')}</Link>;
 }

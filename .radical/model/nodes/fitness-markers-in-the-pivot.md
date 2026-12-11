@@ -1,0 +1,8 @@
+---
+id: "ad7b8bce-4173-4a6b-942c-db4939c94500"
+type: "requirement"
+label: "Fitness markers in the pivot"
+action: "offer among the values of the pivot, as a group Capacity, the fitness markers of Performance › Capacity at the end of each week, fitted to the best efforts of the 90 days up to it: the critical pace (the critical speed as a pace), D′, the critical power, W′, VDOT and the predicted times of 5 km, 10 km, the half marathon and the marathon, each a value of a day falling on the week's Sunday (the current week's on today), its last value of a period at first; take the Log's threshold pace and threshold power, where the Log holds none (an entry left to the runs, or none at all), as the model gives them at each run: the critical speed or power of the 90 days up to it; name the Log's threshold power Threshold power in the pivot; read the runs' summaries only when such a value is in the pivot"
+ears_type: "ubiquitous"
+rationale: "The runner wanted the critical power and pace among the values, found their threshold pace empty in the pivot because the model, not a measurement, gives it, and chose the name Threshold power. Model's choices: the other markers of Capacity (D′, W′, VDOT, the predicted times of 5 km, 10 km, the half marathon and the marathon) offered beside the critical pace and power; the markers fitted week by week to the bests of the 90 days up to each week, as Performance fits them; the last of a period at first, with first, mean, min, max and the change offered as for the load model's values; the threshold given by the model at each run as the load model takes it (rTSS), from the same 90 days; a suggested analysis Capacity by month; the name Critical pace, the value shown as a pace."
+---

@@ -137,7 +137,7 @@ function Curve({ now, runs, metric, onMetric, focus, model }: { now: Performance
         {c ? (power
           ? <>{t('Critical power')} <b className="tnum">{number(Math.round(c.rate))} W</b>{t(', the power you could hold for about half an hour to an hour; W′')} <b className="tnum">{number(c.reserve / 1000, 1)} kJ</b>{t(', the work above it you can spend.')}</>
           : <>{t('Critical speed')} <b className="tnum">{fmtPace(c.rate)} {paceUnit()}</b>{t(', the pace you could hold for about half an hour to an hour; D′')} <b className="tnum">{number(Math.round(c.reserve))} m</b>{t(', the distance above it you can spend.')}</>)
-          : t('The curve needs bests of at least three lengths of 2–20 minutes.')}{' '}{t('The Comparisons screen draws the curves of runs, periods or shoes side by side.')}
+          : t('The curve needs bests of at least three lengths of 2–20 minutes.')}{' '}{t('The Analyses screen draws the curves of runs, periods or shoes side by side.')}
       </p>
       <CurveModelNote curve={drawn} metric={metric} />
     </div>

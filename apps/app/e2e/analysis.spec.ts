@@ -77,7 +77,7 @@ test.describe('Analysis workspace', () => {
     await expect(page.locator('.tooltip')).toContainText('1 run');
     await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
     await expect(page.locator('.range-stats h3')).toHaveText('Selection');
-    await page.getByRole('link', { name: '← Comparisons' }).click();
+    await page.getByRole('link', { name: '← Analyses' }).click();
     await expect(page).toHaveURL(/\/compare\?.*agg=run/);
     await expect(page.locator('.item-chip')).toHaveCount(2);
     // Relation: one metric against another, chosen at its axes (Over time's first two at first), swapped by a button.
@@ -117,7 +117,7 @@ test.describe('Analysis workspace', () => {
     await expect(page).toHaveURL(/[?&]a=an-/);
     await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
     await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
-    await page.locator('.sidebar').getByRole('link', { name: /Comparisons$/ }).click();
+    await page.locator('.sidebar').getByRole('link', { name: /Analyses$/ }).click();
     // Empty, an analysis saved: the list of them, no tabs.
     await expect(tabs).toHaveCount(0);
     await expect(page.locator('.item-chip')).toHaveCount(0);
@@ -148,7 +148,7 @@ test.describe('Analysis workspace', () => {
 
     // A saved comparison deleted from its editor in the list of the empty screen, once confirmed in the app.
     await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
-    await page.locator('.sidebar').getByRole('link', { name: /Comparisons$/ }).click();
+    await page.locator('.sidebar').getByRole('link', { name: /Analyses$/ }).click();
     await saved.getByRole('button', { name: 'Edit Spring check' }).click();
     await page.getByRole('dialog', { name: 'Edit Spring check' }).getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('alertdialog', { name: 'Delete this comparison?' }).getByRole('button', { name: 'Delete' }).click();

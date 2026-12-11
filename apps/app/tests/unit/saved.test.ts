@@ -3,7 +3,7 @@ import { analysisChanged, analysisQuery, defaultAnalysisName, removeAnalysis, up
 
 const NOW = new Date('2026-11-22T12:00:00Z');
 
-describe('Saved analyses', () => {
+describe('Saved pivots', () => {
   it('Analysis saved, named, changed and deleted', () => {
     // The link kept without the saved analysis' own id or a one-off block link.
     expect(analysisQuery('items=b%3Ax%3A0&m=speed&a=an-1&def=x&tab=ab')).toBe('items=b%3Ax%3A0&m=speed&tab=ab');

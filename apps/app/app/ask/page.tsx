@@ -23,5 +23,5 @@ function AskRedirect() {
     if (shape.type === 'run' && p.get('metric')) q.set('m', p.get('metric')!);
     router.replace(`/compare?${q.toString()}`);
   }, [p, router]);
-  return <div className="page muted">{t('Opening in Comparisons…')}</div>;
+  return <div className="page muted">{t('Opening in Analyses…')}</div>;
 }

@@ -16,13 +16,13 @@ describe('Back to the previous screen', () => {
     recordAddress(s, '/compare', '/');
     recordAddress(s, '/compare?items=b1&tab=segments', '/compare');
     recordAddress(s, '/run?id=r1', '/compare?items=b1&tab=segments');
-    expect(backTarget(s)).toEqual({ href: '/compare?items=b1&tab=segments', label: 'Comparisons', viaHistory: true });
+    expect(backTarget(s)).toEqual({ href: '/compare?items=b1&tab=segments', label: 'Analyses', viaHistory: true });
     // The run's own link changing (its view in the address) changes nothing.
     recordAddress(s, '/run?id=r1&from=60&to=600', '/run?id=r1');
-    expect(backTarget(s)).toEqual({ href: '/compare?items=b1&tab=segments', label: 'Comparisons', viaHistory: true });
+    expect(backTarget(s)).toEqual({ href: '/compare?items=b1&tab=segments', label: 'Analyses', viaHistory: true });
     // A second run opened from the first: still back to Compare, by its link (the page right behind is the first run).
     recordAddress(s, '/run?id=r2', '/run?id=r1&from=60&to=600');
-    expect(backTarget(s)).toEqual({ href: '/compare?items=b1&tab=segments', label: 'Comparisons', viaHistory: false });
+    expect(backTarget(s)).toEqual({ href: '/compare?items=b1&tab=segments', label: 'Analyses', viaHistory: false });
     // From the calendar with a search: back to it, named Runs.
     recordAddress(s, '/?q=tempo', '/run?id=r2');
     recordAddress(s, '/run?id=r3', '/?q=tempo');
@@ -44,7 +44,7 @@ describe('Back to the previous screen', () => {
       .toEqual({ href: '/run?id=20261013-184900&from=60&to=600', label: 'Run of {date}', run: '20261013-184900', steps: 2 });
     // An address that only redirects, or of another site, is passed over; Segments and Compare as they were left.
     expect(previousPage(['/segments?id=b1', '/blocks', '', '/run?id=r1'], 3)).toEqual({ href: '/segments?id=b1', label: 'Segments', steps: 3 });
-    expect(previousPage(['/compare?items=r:r1:0&tab=reps', '/run?id=r1'], 1)?.label).toBe('Comparisons');
+    expect(previousPage(['/compare?items=r:r1:0&tab=reps', '/run?id=r1'], 1)?.label).toBe('Analyses');
     // Nothing of the app behind (the run opened in a new tab): none.
     expect(previousPage(['/run?id=r1'], 0)).toBeNull();
     expect(previousPage(['', '/run?id=r1'], 1)).toBeNull();

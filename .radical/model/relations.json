@@ -1011,6 +1011,13 @@
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
+    "id": "15b88b4e-984a-4717-9528-e2fbd0929ffc",
+    "quote": "The runner moved the segments into the comparisons, as a comparison is of segments, a tab of that screen. The runner renamed the screen of the pivots Statistics, and the screen of the comparisons Analyses.",
+    "relationType": "derives",
+    "sourceId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "16114dbf-6d28-4b70-b2bd-c0413fd47d38",
     "quote": "The runner wants the Trend screen replaced by an Analysis screen where one or several blocks and runs are added and compared on the same charts.",
     "relationType": "derives",
@@ -1242,6 +1249,12 @@
     "relationType": "verifies",
     "sourceId": "aa326b0c-6268-4a06-919c-2df55b327a96",
     "targetId": "f60ff802-5abe-4c23-938f-d547bc115fad"
+  },
+  {
+    "id": "19c5e494-cf3d-42ca-a65a-fcfa6f611b03",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "ad7b8bce-4173-4a6b-942c-db4939c94500"
   },
   {
     "id": "19d02338-2ea3-4e82-ac49-0d062b24a02d",
@@ -3604,6 +3617,13 @@
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
+    "id": "4cbdeb9b-fcb2-4d10-8f3b-3c28d31b113a",
+    "quote": "The runner wants the critical power and the critical pace among the values of the pivot, with the other fitness markers.",
+    "relationType": "derives",
+    "sourceId": "ad7b8bce-4173-4a6b-942c-db4939c94500",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "4ce58e5a-dac8-40ad-ae23-d2b1a91d6d06",
     "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
@@ -3848,6 +3868,12 @@
     "relationType": "verifies",
     "sourceId": "1967c672-d7f0-47ea-9dba-c24e20fed16f",
     "targetId": "a5bf8f78-aab7-4b71-a287-27998a9beed6"
+  },
+  {
+    "id": "54a6bbbd-25b7-44d8-96fa-e600781cfea0",
+    "relationType": "verifies",
+    "sourceId": "e32340ed-79e4-45d1-952b-a8d3911ef666",
+    "targetId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0"
   },
   {
     "id": "54ad1de7-1ba1-44ed-8125-3dd8def0a342",
@@ -9320,6 +9346,13 @@
     "targetId": "2321a720-e8a5-4e98-b1f7-b27d7518efaa"
   },
   {
+    "id": "d3d66c11-69bf-4813-a4cf-1a0c4823f8b4",
+    "quote": "The runner chose Threshold power as the pivot's name of the Log's threshold power, apart from the critical power.",
+    "relationType": "derives",
+    "sourceId": "ad7b8bce-4173-4a6b-942c-db4939c94500",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "d3e352d5-a660-4c00-8a3f-30faa2ec2070",
     "relationType": "verifies",
     "sourceId": "96611c36-6ecc-48e7-8d69-eff2445961e1",
@@ -9910,6 +9943,12 @@
     "relationType": "verifies",
     "sourceId": "6ce047df-9636-4978-af1d-efc85a227f6d",
     "targetId": "a5a8aff6-8927-434e-bd7d-6a4a6f338bac"
+  },
+  {
+    "id": "e2c44dd7-fea5-4b58-bc54-b6b5d45ca804",
+    "relationType": "verifies",
+    "sourceId": "a103693e-cc65-44cf-a725-fa695ae3fc7b",
+    "targetId": "ad7b8bce-4173-4a6b-942c-db4939c94500"
   },
   {
     "id": "e2d75541-26b5-4e2d-872d-c1ec2378880f",
@@ -10689,6 +10728,13 @@
     "relationType": "transition",
     "sourceId": "6b11a415-b088-4586-89ea-9fb7e42cbc83",
     "targetId": "34a7c588-f3e2-46d4-95de-01ef5d3ef2f5"
+  },
+  {
+    "id": "f46fd496-fd2c-4b66-ab3a-a8906f32e9ef",
+    "quote": "The runner found the threshold pace empty in the pivot: theirs is not measured but given by the model, and they want the model's value there.",
+    "relationType": "derives",
+    "sourceId": "ad7b8bce-4173-4a6b-942c-db4939c94500",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
     "id": "f4748f47-b264-4bc2-b8e9-de555b0909e7",

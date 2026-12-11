@@ -199,8 +199,8 @@ export const PLAN: Dictionary = {
   'Cool-down': 'Schłodzenie',
   // A workout and its runs (the runner's "czy trening to nie jest rodzaj segmentu?", "tak zrob 1,2,3,4").
   'Compare the runs done': 'Porównaj wykonania',
-  'The Comparisons screen finds runs by their laps: give the workout a rep of a time or a distance and another step': 'Porównania znajdują biegi po okrążeniach: daj treningowi odcinek na czas lub dystans i drugi krok',
-  'The runs lapped as its steps, rep by rep, in Comparisons': 'Biegi z okrążeniami jak jego kroki, odcinek po odcinku, w Porównaniach',
+  'The Analyses screen finds runs by their laps: give the workout a rep of a time or a distance and another step': 'Analizy znajdują biegi po okrążeniach: daj treningowi odcinek na czas lub dystans i drugi krok',
+  'The runs lapped as its steps, rep by rep, in Analyses': 'Biegi z okrążeniami jak jego kroki, odcinek po odcinku, w Analizach',
   'Workout of {day}': 'Trening z {day}',
   'The workout could not be saved.': 'Nie udało się zapisać treningu.',
   "Keep this run's laps as a workout of the library: each lap a step, the faster ones the reps at their pace": 'Zachowaj okrążenia tego biegu jako trening w bibliotece: każde okrążenie to krok, szybsze to odcinki w ich tempie',

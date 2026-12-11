@@ -205,6 +205,13 @@ export async function nav(page: Page, name: string): Promise<void> {
   await page.locator('.sidebar').getByRole('link', { name: new RegExp(`${name.replace('/', '\\/')}$`) }).click();
 }
 
+/** The Segments tab of Analyses (the segments moved into the comparisons). */
+export async function toSegments(page: Page): Promise<void> {
+  await nav(page, 'Analyses');
+  await page.getByRole('tab', { name: 'Segments' }).click();
+  await page.waitForURL(/\/segments/);
+}
+
 /** May 2026 in one pair of shoes, June in another: Compare's series can split a segment's efforts by shoes. */
 export const GEAR_MAY_JUNE = {
   gear: [
@@ -252,7 +259,7 @@ export async function compareView(page: Page, name: 'Over time' | 'Distribution'
 
 /** On the Analysis screen, which opens empty: removes whatever a link put there, to start from no item. */
 export async function clearAnalysis(page: Page): Promise<void> {
-  await page.getByRole('heading', { name: 'Comparisons' }).waitFor();
+  await page.getByRole('heading', { name: 'Analyses', level: 1 }).waitFor();
   const remove = page.locator('.item-chip').getByRole('button', { name: /^Remove / });
   while (await remove.count()) await remove.first().click();
 }
@@ -284,7 +291,7 @@ export async function setUpWithBlock(page: Page, { files = fitFiles(30, '2026-05
   await chooseFolder(page);
   await page.getByRole('heading', { name: 'Log' }).waitFor();
   await importAll(page);
-  await nav(page, 'Comparisons');
+  await nav(page, 'Analyses');
   await clearAnalysis(page);
   await addFromPicker(page, block);
   await page.locator('.item-chip').first().waitFor({ timeout: 30_000 });

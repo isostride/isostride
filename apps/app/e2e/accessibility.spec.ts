@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { addFromPicker, compareView, nav, openPicker, openRun, recordMeasure, setUpWithBlock } from './support';
+import { addFromPicker, compareView, nav, openPicker, openRun, recordMeasure, setUpWithBlock, toSegments } from './support';
 
 /** WCAG 2.2 AA rules axe checks automatically (ADR "Built with React"). */
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -21,7 +21,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       await page.emulateMedia({ colorScheme: scheme });
       if (scheme === 'light') await setUpWithBlock(page);
       else await page.reload();
-      for (const screen of ['Dashboard', 'Log', 'Plan', 'Workouts', 'Comparisons', 'Analyses', 'Fitness', 'Settings']) {
+      for (const screen of ['Dashboard', 'Log', 'Plan', 'Workouts', 'Analyses', 'Statistics', 'Fitness', 'Settings']) {
         await nav(page, screen);
         await page.getByRole('heading', { level: 1, name: screen }).waitFor();
         await page.waitForTimeout(200);
@@ -29,7 +29,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       }
       // The views of Compare on the block taken: Over time with its Y axis's menu open, the A/B split as series in
       // Distribution, a heatmap, Relation.
-      await nav(page, 'Comparisons');
+      await nav(page, 'Analyses');
       await addFromPicker(page, /^1\.6 km northeast/);
       await page.getByRole('img', { name: /^Over time · / }).first().waitFor({ timeout: 30_000 });
       await page.locator('.axis-pick.y .axis-menu-button').first().click();
@@ -78,12 +78,12 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       found.push(...(await serious(page, `Splash (${scheme})`, '.splash')));
       await page.keyboard.press('Escape');
       // The picker of the Analysis screen: its list.
-      await nav(page, 'Comparisons');
+      await nav(page, 'Analyses');
       const dialog = await openPicker(page);
       found.push(...(await serious(page, `Picker list (${scheme})`)));
       await page.keyboard.press('Escape');
       // The Blocks screen, and the one editor of a block with the segments counted.
-      await nav(page, 'Segments');
+      await toSegments(page);
       found.push(...(await serious(page, `Segments (${scheme})`)));
       await page.getByRole('button', { name: 'New segment' }).click();
       await page.getByRole('dialog', { name: 'New segment' }).locator('.preview-count', { hasText: /efforts? in/ }).waitFor({ timeout: 30_000 });

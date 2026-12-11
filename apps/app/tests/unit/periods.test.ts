@@ -10,7 +10,7 @@ const run = (day: string, km: number, minutes: number, hr: number | null = null,
   distance: km * 1000, duration: minutes * 60, avgSpeed: (km * 1000) / (minutes * 60), avgHeartRate: hr,
   temperature: null, hasGps: true, laps: 1, metrics: ['speed', 'heartRate'], algorithmVersion: 1, load,
 });
-const sources = (s: Partial<Sources>): Sources => ({ runs: [], measurements: [], days: [], loadUnit: 'TRIMP', ...s });
+const sources = (s: Partial<Sources>): Sources => ({ runs: [], measurements: [], days: [], loadUnit: 'TRIMP', markers: () => [], modelThresholds: () => ({ thresholdPace: [], thresholdPower: [] }), ...s });
 const facts = (...xs: [string, number][]): Fact[] => xs.map(([day, value]) => ({ day, value }));
 
 describe('Analysis by period', () => {
@@ -69,6 +69,26 @@ describe('Analysis by period', () => {
     const s = sources({ runs: [run('2026-12-08', 8, 40), run('2026-12-09', 5, 30, null, 40)], measurements: [{ day: '2026-12-01', kind: 'weight', value: 70.4 }] });
     expect(measureOf('load')!.facts(s)).toEqual([{ day: '2026-12-09', value: 40, run: s.runs[1] }]);
     expect(measureOf('weight')!.facts(s)).toEqual([{ day: '2026-12-01', value: 70.4 }]);
+  });
+
+  it('The fitness markers are facts of the day their week ends, a week without one none', () => {
+    const week = (day: string, cs: number | null, cp: number | null) => ({ end: day, day, cs, dPrime: cs && 200, cp, wPrime: cp && 18000, runs: 4, vdot: 50, predictions: [{ distance: 5000, seconds: 1200 }] });
+    const s = sources({ markers: () => [week('2026-11-29', 4, 300), week('2026-12-06', null, null), week('2026-12-10', 4.2, 310)] });
+    expect(measureOf('cs')!.facts(s)).toEqual([{ day: '2026-11-29', value: 250 }, { day: '2026-12-10', value: 1000 / 4.2 }]);
+    expect(measureOf('cp')!.facts(s).map((f) => f.value)).toEqual([300, 310]);
+    expect(measureOf('p5k')!.facts(s).map((f) => f.value)).toEqual([1200, 1200, 1200]);
+    expect(measureOf('cs')!.usual).toBe('last');
+    expect(measureOf('cs')!.invert).toBe(true);
+  });
+
+  it('A threshold is what the Log holds, and the model\'s at the runs where it holds none', () => {
+    const s = sources({
+      measurements: [{ day: '2026-11-01', kind: 'thresholdPace', value: 270 }, { day: '2026-11-20', kind: 'thresholdPace', value: null }],
+      modelThresholds: () => ({ thresholdPace: [{ day: '2026-11-25', value: 262 }], thresholdPower: [] }),
+    });
+    expect(measureOf('thresholdPace')!.facts(s)).toEqual([{ day: '2026-11-01', value: 270 }, { day: '2026-11-25', value: 262 }]);
+    expect(measureOf('thresholdPace')!.efforts).toBe(true);
+    expect(measureOf('weight')!.efforts).toBeFalsy();
   });
 
   it('The values a link holds: those it does not know left out, each once', () => {

@@ -643,7 +643,7 @@ function RunPage() {
           <button type="button" className="btn" onClick={() => void editTags()} title={t("The run's title, workout type, form focus, shoes and a note")}>
             <ActionIcon d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z|M7.5 7.5h.01" />{t('Tags and note')}
           </button>
-          <Link className="btn" href={`/compare?items=r:${run.id}:0`} title={t('Open this run in Comparisons, beside your segments and other runs')}>
+          <Link className="btn" href={`/compare?items=r:${run.id}:0`} title={t('Open this run in Analyses, beside your segments and other runs')}>
             <ActionIcon d="M3 17l6-6 4 4 8-8|M14 7h7v7" />{t('Compare this run')}
           </Link>
           <button type="button" className="btn" onClick={() => setBalanceOpen(true)} title={t('How much of the reserve above your critical speed (D′) is left through the run')}>

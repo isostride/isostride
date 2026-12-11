@@ -49,7 +49,7 @@ export function SavedPivots({ folder, query, offered, onOpen }: {
     if (saved) onOpen(linkOf(saved));
   };
   const remove = async () => {
-    if (!current || !(await confirm({ title: t('Delete this analysis?'), message: t('“{name}” goes from your saved analyses. Your runs and measurements stay.', { name: current.name }), confirm: t('Delete'), danger: true }))) return;
+    if (!current || !(await confirm({ title: t('Delete this pivot?'), message: t('“{name}” goes from your saved pivots. Your runs and measurements stay.', { name: current.name }), confirm: t('Delete'), danger: true }))) return;
     setList(await change(folder, (now) => removeAnalysis(now, current.id)));
     setDialog(false);
     const q = new URLSearchParams(query);
@@ -59,7 +59,7 @@ export function SavedPivots({ folder, query, offered, onOpen }: {
 
   return (
     <div className="saved-analyses">
-      <button type="button" className="btn" onClick={() => setDialog(true)}>{current ? (changed ? t('Save changes…') : t('Saved')) : t('Save analysis')}</button>
+      <button type="button" className="btn" onClick={() => setDialog(true)}>{current ? (changed ? t('Save changes…') : t('Saved')) : t('Save pivot')}</button>
       {dialog && <SaveDialog current={current} changed={changed} offered={current?.name ?? offered} onSave={save} onDelete={remove} onClose={() => setDialog(false)} />}
       {confirmDialog}
     </div>
@@ -86,18 +86,18 @@ function SaveDialog({ current, changed, offered, onSave, onDelete, onClose }: {
   const same = !!current && !changed && name.trim() === current.name && description.trim() === (current.description ?? '');
   return (
     <div className="confirm-backdrop" onClick={onClose}>
-      <form ref={box} className="confirm-dialog save-dialog" role="dialog" aria-modal="true" aria-label={t('Save analysis')} onClick={(e) => e.stopPropagation()}
+      <form ref={box} className="confirm-dialog save-dialog" role="dialog" aria-modal="true" aria-label={t('Save pivot')} onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => { e.preventDefault(); onSave(name, !current, description); }}>
-        <h2>{current ? t('Save this analysis') : t('Save analysis')}</h2>
+        <h2>{current ? t('Save this pivot') : t('Save pivot')}</h2>
         <p>{t('The pivot as it is set (its rows, columns, values and filter) is kept in your data folder under this name, to open again from the list.')}</p>
-        <label className="edit-field save-name"><span>{t('Name')}</span><input ref={input} value={name} onChange={(e) => setName(e.target.value)} aria-label={t('Name of the analysis')} /></label>
-        <label className="edit-field save-name"><span>{t('Description')}</span><textarea className="input analysis-desc-input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('What this analysis shows, and why you keep it')} aria-label={t('Description of the analysis')} /></label>
+        <label className="edit-field save-name"><span>{t('Name')}</span><input ref={input} value={name} onChange={(e) => setName(e.target.value)} aria-label={t('Name of the pivot')} /></label>
+        <label className="edit-field save-name"><span>{t('Description')}</span><textarea className="input analysis-desc-input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('What this pivot shows, and why you keep it')} aria-label={t('Description of the pivot')} /></label>
         <div className="confirm-actions">
           {current && <button type="button" className="btn danger" onClick={onDelete}>{t('Delete')}</button>}
           <span className="spacer" />
           <button type="button" className="btn" onClick={onClose}>{t('Cancel')}</button>
           {current && <button type="button" className="btn" onClick={() => onSave(name, true, description)}>{t('Save as new')}</button>}
-          <button type="submit" className="btn primary" disabled={same}>{current ? t('Save') : t('Save analysis')}</button>
+          <button type="submit" className="btn primary" disabled={same}>{current ? t('Save') : t('Save pivot')}</button>
         </div>
       </form>
     </div>
@@ -131,7 +131,7 @@ export function SavedPivotList({ folder, levels, onOpen, empty }: {
   const suggestions = PIVOT_SUGGESTIONS.filter((s) => !list.some((a) => a.id === pivotSuggestionId(s.key)));
   const offered = suggestions.length > 0 && (
     // As Compare's suggested analyses: a dashed chip each, kept with a click, what it shows in its title.
-    <div className="tag-suggestions saved-suggestions" role="group" aria-label={t('Suggested analyses')}>
+    <div className="tag-suggestions saved-suggestions" role="group" aria-label={t('Suggested pivots')}>
       <span className="muted small">{t('Suggestions')}</span>
       {suggestions.map((s) => (
         <button key={s.key} type="button" className="tag-suggestion" aria-label={t('Add {name}', { name: t(s.name) })} title={t(s.about)} onClick={() => void addSuggested(s)}>+ {t(s.name)}</button>
@@ -153,14 +153,14 @@ export function SavedPivotList({ folder, levels, onOpen, empty }: {
     })));
   };
   const remove = async (a: SavedAnalysis) => {
-    if (!(await confirm({ title: t('Delete this analysis?'), message: t('“{name}” goes from your saved analyses. Your runs and measurements stay.', { name: a.name }), confirm: t('Delete'), danger: true }))) return;
+    if (!(await confirm({ title: t('Delete this pivot?'), message: t('“{name}” goes from your saved pivots. Your runs and measurements stay.', { name: a.name }), confirm: t('Delete'), danger: true }))) return;
     setEditing(null);
     setList(await change(folder, (now) => removeAnalysis(now, a.id)));
   };
   return (
-    <section className="card saved-list" aria-label={t('Your saved analyses')}>
-      <h2 className="chart-title">{t('Saved analyses')} <span className="muted">· {list.length}</span></h2>
-      <table className="data saved-table" aria-label={t('Saved analyses')}>
+    <section className="card saved-list" aria-label={t('Your saved pivots')}>
+      <h2 className="chart-title">{t('Saved pivots')} <span className="muted">· {list.length}</span></h2>
+      <table className="data saved-table" aria-label={t('Saved pivots')}>
         <thead><tr><th>{t('Analysis')}</th><th>{t('Rows')}</th><th>{t('Columns')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Edit')}</span></th></tr></thead>
         <tbody>
           {list.map((a) => {
@@ -185,9 +185,9 @@ export function SavedPivotList({ folder, levels, onOpen, empty }: {
       {editing && (() => {
         const a = list.find((x) => x.id === editing.id)!;
         return (
-          <EditDialog kind="analysis" kindLabel={t('Saved analysis')} title={a.name} onSave={() => void rename()} onCancel={() => setEditing(null)} onDelete={() => void remove(a)} canSave={!!editing.name.trim()}>
+          <EditDialog kind="analysis" kindLabel={t('Saved pivot')} title={a.name} onSave={() => void rename()} onCancel={() => setEditing(null)} onDelete={() => void remove(a)} canSave={!!editing.name.trim()}>
             <label className="edit-field">{t('Name')}<input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
-            <label className="edit-field">{t('Description')}<textarea className="input analysis-desc-input" rows={3} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} placeholder={t('What this analysis shows, and why you keep it')} /></label>
+            <label className="edit-field">{t('Description')}<textarea className="input analysis-desc-input" rows={3} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} placeholder={t('What this pivot shows, and why you keep it')} /></label>
           </EditDialog>
         );
       })()}

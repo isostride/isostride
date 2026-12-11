@@ -34,7 +34,7 @@ test('Every screen holds still', async ({ page }) => {
   await putFitFiles(page, await fitFiles(30, '2026-08-20'));
   await chooseFolder(page);
   await importAll(page);
-  await nav(page, 'Comparisons');
+  await nav(page, 'Analyses');
   await addFromPicker(page, /^All runs/);
   await page.locator('.item-chip').first().waitFor({ timeout: 60_000 });
   await page.waitForTimeout(3000);

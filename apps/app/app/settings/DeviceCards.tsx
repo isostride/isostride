@@ -53,7 +53,7 @@ export function OverTimeCard() {
   const [chart, setChart] = useChartSettings();
   return (
     <section className="card display-card" aria-label={t('Over time charts')}>
-      <div className="settings-head"><div><h2>{t('Over time charts')}</h2><p className="muted small">{t('How the Over time charts of Comparisons draw. Kept in this browser.')}</p></div></div>
+      <div className="settings-head"><div><h2>{t('Over time charts')}</h2><p className="muted small">{t('How the Over time charts of Analyses draw. Kept in this browser.')}</p></div></div>
       <div className="display-row">
         <label htmlFor="chart-join">
           <div className="display-name">{t('Join points')}</div>
