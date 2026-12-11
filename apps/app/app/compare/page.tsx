@@ -16,6 +16,7 @@ import { runName, segmentName, similarName } from './names';
 import { runHref } from './links';
 import type { BuilderOptions } from '../segments/RuleBuilder';
 import { isUnsaved, keepUnsaved, readUnsaved } from './unsaved';
+import { ComparisonsTabs } from './ComparisonsTabs';
 
 // The tabs' parts load when the tab is first opened (ADR "Built with React": 200 KB of script per route).
 /** The views of the segments' efforts: over time, their distribution, one metric against another (and a split of them in two). */
@@ -462,6 +463,7 @@ function AnalysisPage() {
         {/* At the right of the head, as New segment on Segments (Add segment or run on the right, the same as there). */}
         <button className="btn primary" disabled={items.length >= MAX_ITEMS || !!busy} onClick={() => setAdding(true)}>{t('+ Add segment or run')}</button>
       </div>
+      <ComparisonsTabs tab="comparisons" />
 
       {outdated && (
         <div className="banner warn">

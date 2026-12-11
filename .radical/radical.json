@@ -1309,6 +1309,17 @@
     ] },
     { "element": "058ddfef-6462-4ddc-bc27-c56d9c956c1c", "name": "Comparison saved in Compare", "tests": [
       "apps/app/e2e/analysis.spec.ts › Analysis workspace › Rule blocks compared, ranked and curved"
+    ] },
+    { "element": "a103693e-cc65-44cf-a725-fa695ae3fc7b", "name": "Fitness markers pivoted", "tests": [
+      "apps/app/e2e/periods.spec.ts › Analysis as a pivot › The fitness markers of Capacity as values: critical pace and power, VDOT"
+    ] },
+    { "element": "e32340ed-79e4-45d1-952b-a8d3911ef666", "name": "Segments a tab of Comparisons", "tests": [
+      "apps/app/e2e/block-definition.spec.ts › Every block on one screen › Block built from a rule with a live count",
+      "apps/app/e2e/runs.spec.ts › Search runs › Runs searched and the calendar browsed",
+      "apps/app/e2e/performance.spec.ts › Performance model › Load model set and form drawn"
+    ] },
+    { "element": "6cdafc2b-2119-4301-a654-718da268e572", "name": "Pie without a period", "tests": [
+      "apps/app/e2e/periods.spec.ts › Analysis as a pivot › A pie of the parts of a sum when the rows hold no period"
     ] }
   ]
 }

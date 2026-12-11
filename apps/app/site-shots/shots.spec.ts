@@ -43,9 +43,8 @@ async function shot(page: Page, name: string, after?: () => Promise<void>) {
   if (LANG !== 'en') await language(page, 'en');
 }
 
-test('site shots', async ({ page }) => {
-  test.setTimeout(900_000);
-  // The demo made in the language of the shots, then the app driven in English.
+/** The demo made in the language of the shots, the two years whole; then the app driven in English. */
+async function demo(page: Page) {
   await page.goto('/');
   await page.evaluate((l) => localStorage.setItem('isostride.language', l), LANG);
   await page.goto('/dashboard?demo');
@@ -55,6 +54,23 @@ test('site shots', async ({ page }) => {
   await expect(bar.getByRole('status')).toHaveCount(0, { timeout: 600_000 });
   if (LANG !== 'en') await language(page, 'en');
   await page.waitForTimeout(4000);
+}
+
+/**
+ * Statistics: a pivot by year and month, the training and the fitness markers of Capacity side by side, the
+ * critical pace and the critical power charted together month by month, each on its own scale.
+ */
+async function analysis(page: Page) {
+  await page.goto('/statistics?rows=year,month&values=distance.sum,load.sum,pace.mean,cs.last,cp.last,vdot.last&col=cs.last,cp.last&chart=line');
+  const table = page.getByRole('region', { name: 'The pivot' });
+  await expect(table.locator('tfoot td').nth(3)).toHaveText(/\d:\d\d/, { timeout: 120_000 });
+  await page.waitForTimeout(3000);
+  await shot(page, 'analysis');
+}
+
+test('site shots', async ({ page }) => {
+  test.setTimeout(900_000);
+  await demo(page);
 
   await page.goto('/dashboard');
   await page.locator('.perf-widget, .tile, [class*="tile"]').first().waitFor({ timeout: 60_000 }).catch(() => undefined);
@@ -121,7 +137,7 @@ test('site shots', async ({ page }) => {
   await expect.poll(() => new URL(page.url()).searchParams.get('c')).toBe('laps~end');
   await shot(page, 'laps');
 
-  await nav(page, 'Compare');
+  await nav(page, 'Comparisons');
   await clearAnalysis(page);
   await addFromPicker(page, KM_REPS);
   await page.locator('.item-chip').first().waitFor({ timeout: 60_000 });
@@ -168,4 +184,13 @@ test('site shots', async ({ page }) => {
   await page.getByRole('img', { name: 'Pace curve now and with the effort' }).waitFor({ timeout: 60_000 });
   await page.waitForTimeout(3000);
   await shot(page, 'whatif');
+
+  await analysis(page);
+});
+
+/** The Statistics shot alone: npx playwright test -c playwright.shots.config.ts -g "analysis shot". */
+test('analysis shot', async ({ page }) => {
+  test.setTimeout(900_000);
+  await demo(page);
+  await analysis(page);
 });

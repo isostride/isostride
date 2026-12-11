@@ -4,6 +4,8 @@ import type { Dictionary } from '../i18n';
 export const COMPARE: Dictionary = {
   // The screen, its tabs and its head.
   'Opening Comparisons…': 'Otwieram Porównania…',
+  'Opening Statistics…': 'Otwieram Statystyki…',
+  'Comparisons sections': 'Sekcje porównań',
   'Opening in Comparisons…': 'Otwieram w Porównaniach…',
   'Opening Segments…': 'Otwieram Segmenty…',
   Efforts: 'Wysiłki',

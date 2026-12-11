@@ -3145,6 +3145,18 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .pivot-members { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .pivot-member { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .pivot-chart { margin-bottom: 16px; }
+/* The Statistics pie: a ring a value, its parts listed beside it; several rings side by side. */
+.pie-row { display: flex; flex-wrap: wrap; gap: 20px 40px; }
+.pie-cell { min-width: 0; }
+.pie-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.pie-chart { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin: 0; }
+.pie-chart svg { flex: none; }
+.pie-slice { transition: opacity 0.12s; }
+.pie-legend { border-collapse: collapse; font-size: 13px; }
+.pie-legend th { text-align: left; font-weight: 500; padding: 3px 16px 3px 0; white-space: nowrap; }
+.pie-legend th .key-dot { margin-right: 8px; }
+.pie-legend td { padding: 3px 0 3px 14px; }
+.pie-legend tr.on th, .pie-legend tr.on td { font-weight: 700; }
 .pivot-table { padding: 0; overflow-x: auto; }
 .pivot-table table.data th, .pivot-table table.data td { white-space: nowrap; }
 .pivot-table table.data tbody th { text-align: left; font-weight: 550; color: var(--text); font-size: inherit; letter-spacing: 0; text-transform: none; position: static; background: none; padding: 10px 14px 10px 20px; border-bottom: 1px solid var(--line); }

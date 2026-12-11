@@ -10,7 +10,7 @@ import { FilterBar } from './FilterBar';
 import { Levels } from './Levels';
 import { AGGREGATE_NAMES, DEFAULT_VALUES, GROUP_NAMES, MEASURES, valueId, type MeasureGroup, type Value } from './measures';
 
-const GROUPS: MeasureGroup[] = ['runs', 'log', 'model'];
+const GROUPS: MeasureGroup[] = ['runs', 'log', 'model', 'capacity'];
 
 /** What a pivot is set to: its levels of rows and of columns, its values and its filter. */
 export interface PivotConfig {

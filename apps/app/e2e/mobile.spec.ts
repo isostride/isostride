@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test, type Page } from '@playwright/test';
-import { addFromPicker, compareView, fakeFolderPicker, fitFiles, nav, putFitFiles, recordMeasure } from './support';
+import { addFromPicker, compareView, fakeFolderPicker, fitFiles, nav, putFitFiles, recordMeasure, toSegments } from './support';
 
 // A phone: its width, a touch screen (requirement "Layout that fits a phone").
 test.use({ ...devices['Pixel 7'] });
@@ -81,7 +81,7 @@ test.describe('Layout that fits a phone', () => {
 
     // The screens are a tab bar floating at the bottom of the screen, each tab large enough for a finger; a slim bar at the top.
     const tabs = page.getByRole('navigation', { name: 'Screens' });
-    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Segments', 'Comparisons', 'Analyses', 'Fitness', 'Settings']);
+    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Comparisons', 'Statistics', 'Fitness', 'Settings']);
     // On a phone the menu is a bar of its screens: no facts under them, no week.
     await expect(page.locator('.nav-sub').first()).toBeHidden();
     const bar = (await tabs.boundingBox())!;
@@ -141,7 +141,7 @@ test.describe('Layout that fits a phone', () => {
     await check('Run', true);
 
     // Segments, and a new segment's rule in the dialog: each field's name over its choices.
-    await nav(page, 'Segments');
+    await toSegments(page);
     await page.getByRole('button', { name: 'New segment' }).click();
     const rule = page.getByRole('dialog');
     // On the phone each field's name over its choices: which part of the run, then its choices under it.

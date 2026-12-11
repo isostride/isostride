@@ -10,6 +10,7 @@ import { date } from '@/lib/format';
 import { PATHS, readJson } from '@/lib/fs';
 import { msg, number, t } from '@/lib/i18n';
 import type { RunsIndex } from '@/lib/kernel';
+import { ComparisonsTabs } from '../compare/ComparisonsTabs';
 import { builderOptions } from './options';
 import type { BuilderOptions } from './RuleBuilder';
 
@@ -17,7 +18,7 @@ import type { BuilderOptions } from './RuleBuilder';
 const BlockSheet = eager(() => import('./BlockSheet').then((m) => m.BlockSheet));
 
 export default function BlocksPageWrapper() {
-  return <Suspense fallback={<div className="page wide-page blocks-page"><div className="page-head"><h1>{t('Segments')}</h1></div></div>}><BlocksPage /></Suspense>;
+  return <Suspense fallback={<div className="page wide-page blocks-page"><div className="page-head"><h1>{t('Comparisons')}</h1></div></div>}><BlocksPage /></Suspense>;
 }
 
 /** A new block as the editor opens it: the fastest 5 minutes of every run. */
@@ -111,10 +112,12 @@ function BlocksPage() {
   return (
     <div className="page wide-page blocks-page">
       <div className="page-head">
-        <h1>{t('Segments')}</h1>
+        <h1>{t('Comparisons')}</h1>
         <span className="spacer" />
         <button type="button" className="btn primary" disabled={!options} onClick={() => setEditing({ def: newBlock(), kept: false, title: msg('New segment') })}>{t('New segment')}</button>
       </div>
+      {/* A tab of Comparisons: a comparison is of segments (the runner moved them there). */}
+      <ComparisonsTabs tab="segments" />
       <p className="muted small blocks-lead">
         {t('A segment is the same part of each of your runs (a route, your best 5 km, every lap of a workout…); each time you ran it is an effort, so you can follow it over time and compare. Make one here, or select a part of a run and press Find similar.')}
       </p>

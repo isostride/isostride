@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { RECOMMENDATIONS_PATH, type BlockDefinitionsFile } from '@/lib/blocks';
+import type { BlockDefinitionsFile } from '@/lib/blocks';
 import type { SavedAnalysesFile } from '@/lib/compare';
 import { PATHS, readJson, type DataFolder } from '@/lib/fs';
 import type { RunsIndex } from '@/lib/kernel';
@@ -37,10 +37,9 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
   useEffect(() => {
     let live = true;
     (async () => {
-      const [index, defs, recs, saved, settings, plan, pivots] = await Promise.all([
+      const [index, defs, saved, settings, plan, pivots] = await Promise.all([
         readJson<RunsIndex>(folder, PATHS.runsIndex),
         readJson<BlockDefinitionsFile>(folder, PATHS.blockDefinitions),
-        readJson<{ recommendations: unknown[] }>(folder, RECOMMENDATIONS_PATH),
         readJson<SavedAnalysesFile>(folder, PATHS.analyses),
         readSettings(folder),
         readPlan(folder),
@@ -50,7 +49,6 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
       const runs = [...(index?.runs ?? [])].sort((a, b) => a.startTime.localeCompare(b.startTime));
       const last = runs[runs.length - 1] ?? null;
       const kept = (defs?.definitions ?? []).filter((d) => d.status === 'active').length;
-      const suggested = recs?.recommendations.length ?? 0;
       const analyses = saved?.analyses.length ?? 0;
       // The form today, as the Dashboard and Performance compute it.
       const days = formSeries(runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), settings.performance, localToday());
@@ -67,9 +65,9 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
       onFacts({
         '/dashboard': t('What matters to you'),
         '/': runs.length ? t('{runs} · last {date}', { runs: tn(runs.length, '{n} run', '{n} runs'), date: short(last!.startTime) }) : t('No run yet'),
-        '/segments': `${tn(kept, '{n} kept', '{n} kept')}${suggested ? ` · ${tn(suggested, '{n} suggested', '{n} suggested')}` : ''}`,
-        '/compare': analyses ? tn(analyses, '{n} saved comparison', '{n} saved comparisons') : t('Trends, efforts, A/B'),
-        '/analysis': pivots?.analyses.length ? tn(pivots.analyses.length, '{n} saved analysis', '{n} saved analyses') : t('Pivot of your training'),
+        // Comparisons holds the comparisons and the segments they compare.
+        '/compare': [analyses ? tn(analyses, '{n} saved comparison', '{n} saved comparisons') : t('Trends, efforts, A/B'), kept ? tn(kept, '{n} segment', '{n} segments') : ''].filter(Boolean).join(' · '),
+        '/statistics': pivots?.analyses.length ? tn(pivots.analyses.length, '{n} saved pivot', '{n} saved pivots') : t('Pivot of your training'),
         '/plan': planFact,
         '/workouts': plan.library.length ? tn(plan.library.length, '{n} workout in the library', '{n} workouts in the library') : t('No workout yet'),
         '/performance': form === null ? t('Load, capacity, models') : t('Form {form} today', { form: `${signOf(form)}${number(Math.abs(Math.round(form)))}` }),

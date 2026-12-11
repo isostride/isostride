@@ -3,19 +3,20 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EditButton, EditDialog, ReadError, useDataVersion } from '@/components';
-import { ADDITIVE, columnOrder, periodStart, pivot, type PeriodBy, type PivotNode } from '@/lib/analysis';
-import { useLocale, useOpenFolder } from '@/lib/client';
+import { ADDITIVE, columnOrder, periodStart, pivot, type Fact, type PeriodBy, type PivotNode } from '@/lib/analysis';
+import { runInWorker, useLocale, useOpenFolder } from '@/lib/client';
 import { PATHS, readJson } from '@/lib/fs';
-import { number, signOf, t, tn } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { formSeries } from '@/lib/load';
-import { LOAD_MODELS, readSettings, type SettingsFile } from '@/lib/settings';
-import { TimeChart, type TimeSeries } from '../performance/TimeChart';
+import { msg, number, signOf, t, tn } from '@/lib/i18n';
+import { dayOfTime, type IndexedRun, type RunsIndex } from '@/lib/kernel';
+import { criticalByRun, formSeries, markersOverTime, summariesCurrent, vdotOverTime, type LoadSummary } from '@/lib/load';
+import { LOAD_MODELS, readSettings, valuesAtOf, type SettingsFile } from '@/lib/settings';
+import { TimeChart, type TimeScale, type TimeSeries } from '../performance/TimeChart';
+import { PieChart, type PieSlice } from './PieChart';
 import type { BuilderOptions } from '../segments/RuleBuilder';
 import { axisDefs, axisName, isFiltered, keeps, parseFilter, type ShownAxis } from './axes';
 import { PivotFields, valueName, type PivotConfig } from './Fields';
 import { SavedPivotList, SavedPivots } from './Saved';
-import { AGGREGATE_NAMES, DEFAULT_VALUES, parseValues, valueId, valueText, type Sources } from './measures';
+import { AGGREGATE_NAMES, DEFAULT_VALUES, parseValues, valueId, valueText, type MarkersWeek, type ModelThreshold, type Sources, type Value } from './measures';
 
 /** The periods the chart shows, the latest: a year of weeks, five years of months, every year. */
 const CHARTED: Record<string, number> = { week: 52, month: 60, year: Infinity };
@@ -24,6 +25,9 @@ const PERIOD_KEYS: string[] = ['week', 'month', 'year'];
 const MAX_SERIES = 6;
 // i18n-ignore: colours, not texts
 const COLORS = Array.from({ length: MAX_SERIES }, (_, i) => `var(--series-${i + 1})`);
+/** The ways of drawing the chart: chosen by its head, by the values at first (sums as stacked bars, the rest as lines); a ring of the parts of a sum. */
+const CHART_KINDS = [['line', msg('Lines')], ['area', msg('Areas')], ['bar', msg('Bars')], ['stack', msg('Stacked bars')], ['dots', msg('Points')], ['pie', msg('Pie')]] as const;
+type ChartKind = (typeof CHART_KINDS)[number][0];
 
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const noon = (day: string) => new Date(`${day}T12:00:00`);
@@ -48,11 +52,13 @@ interface Data {
 export function Analysis() {
   const params = useSearchParams();
   const router = useRouter();
-  const { folder } = useOpenFolder();
+  const { folder, handle } = useOpenFolder();
   const version = useDataVersion();
   useLocale();
   const [data, setData] = useState<Data | null>(null);
   const [options, setOptions] = useState<BuilderOptions | null>(null);
+  /** the runs' summaries (their best efforts), read once a value of Capacity asks for them */
+  const [summaries, setSummaries] = useState<Record<string, LoadSummary> | null>(null);
   const [failed, setFailed] = useState(false);
   const [again, setAgain] = useState(0);
   /** the groups of rows folded, by their keys */
@@ -77,6 +83,7 @@ export function Analysis() {
         if (!live) return;
         const runs = index?.runs ?? [];
         setData({ runs, settings });
+        setSummaries(null);
         // What the runs offer to split and filter by: the runner's names of the kinds of tag, the ranges held.
         import('../segments/options').then((m) => m.builderOptions(folder, runs)).then((o) => { if (live) setOptions(o); }).catch(() => undefined);
       })
@@ -87,6 +94,23 @@ export function Analysis() {
   const today = localDay(new Date());
   const listed = params.get('values');
   const values = useMemo(() => parseValues(listed) ?? DEFAULT_VALUES, [listed]);
+  const needsSummaries = values.some((v) => v.measure.efforts);
+  const summariesRead = summaries !== null;
+  useEffect(() => {
+    if (!needsSummaries || summariesRead || !data) return;
+    let live = true;
+    (async () => {
+      const read = () => readJson<{ version?: number; algorithmVersion?: number; runs: Record<string, LoadSummary> }>(folder, PATHS.loadSummaries);
+      let file = await read();
+      // Summaries of an earlier version are built again once, in the Processing Worker, as Performance does.
+      if (data.runs.length && !summariesCurrent(file)) {
+        await runInWorker('context', handle);
+        file = await read();
+      }
+      if (live) setSummaries(file?.runs ?? {});
+    })().catch(() => { if (live) setSummaries({}); });
+    return () => { live = false; };
+  }, [needsSummaries, summariesRead, data, folder, handle]);
   const filterText = params.get('filter');
   const filter = useMemo(() => parseFilter(filterText), [filterText]);
   const defs = useMemo(() => axisDefs(options), [options]);
@@ -101,14 +125,43 @@ export function Analysis() {
   const sources = useMemo((): Sources | null => {
     if (!data) return null;
     const { runs, settings } = data;
+    let markers: MarkersWeek[] | null = null;
+    let thresholds: Record<ModelThreshold, Fact<IndexedRun>[]> | null = null;
     const loaded = runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number }));
     return {
       runs,
       measurements: settings.measurements ?? [],
       days: formSeries(loaded, settings.performance, today),
       loadUnit: LOAD_MODELS.find((m) => m.key === settings.performance.load)?.unit ?? '',
+      markers: () => {
+        if (!summaries) return [];
+        if (!markers) {
+          const weeks = markersOverTime(runs, summaries, today, settings.performance.curve);
+          const vdots = vdotOverTime(weeks);
+          markers = weeks.map((w, i) => ({ ...w, vdot: vdots[i].vdot, day: w.end < today ? w.end : today }));
+        }
+        return markers;
+      },
+      modelThresholds: () => {
+        if (!summaries) return { thresholdPace: [], thresholdPower: [] };
+        if (!thresholds) {
+          const at = valuesAtOf(settings);
+          const speed = criticalByRun(runs, summaries, 'speed');
+          const power = criticalByRun(runs, summaries, 'power');
+          // A run whose day holds no value of the Log: the model's, as the load model takes it there.
+          const ofRuns = (by: Record<string, number | null>, held: (r: IndexedRun) => number | null, as: (v: number) => number) => runs.flatMap((r) => {
+            const v = by[r.id];
+            return held(r) === null && typeof v === 'number' && v > 0 ? [{ day: dayOfTime(r.startTime), value: as(v), run: r }] : [];
+          });
+          thresholds = {
+            thresholdPace: ofRuns(speed, (r) => at(r.startTime).thresholdPace, (v) => 1000 / v),
+            thresholdPower: ofRuns(power, (r) => at(r.startTime).thresholdPower, (v) => v),
+          };
+        }
+        return thresholds;
+      },
     };
-  }, [data, today]);
+  }, [data, summaries, today]);
 
   const table = useMemo(() => {
     if (!sources) return null;
@@ -131,7 +184,7 @@ export function Analysis() {
     for (const [k, v] of Object.entries(changes)) { if (v === null) q.delete(k); else q.set(k, v); }
     const s = q.toString();
     latest.current = s;
-    router.replace(`/analysis${s ? `?${s}` : ''}`);
+    router.replace(`/statistics${s ? `?${s}` : ''}`);
   };
   /** The pivot as the link sets it, and its editor's draft while the pencil's dialog is open. */
   const config: PivotConfig = { rows: rowKeys, cols: colKeys, values, filter };
@@ -176,10 +229,10 @@ export function Analysis() {
     URL.revokeObjectURL(a.href);
   };
 
-  // The pivot in a few words: its first values, by its levels of rows, across those of the columns; the name a new saved analysis is offered.
+  // The pivot in a few words: its first values, by its levels of rows, across those of the columns; the name a new saved pivot is offered.
   const namesOf = (keys: string[]) => keys.map((k) => { const d = defs.find((x) => x.key === k); return d ? axisName(d, options) : k; }).join(' › ');
   const levelNames = namesOf(rowKeys);
-  const offered = values.length ? `${values.slice(0, 2).map(valueName).join(', ')}${values.length > 2 ? '…' : ''}${levelNames ? ` · ${t('by {axis}', { axis: levelNames })}` : ''}` : t('Analysis');
+  const offered = values.length ? `${values.slice(0, 2).map(valueName).join(', ')}${values.length > 2 ? '…' : ''}${levelNames ? ` · ${t('by {axis}', { axis: levelNames })}` : ''}` : t('Pivot');
   const summary = `${offered}${colKeys.length ? ` × ${namesOf(colKeys)}` : ''}`;
 
   // The pivot as a chip at the left of the head (as Compare's items): its pencil opens the editor of its four fields, × closes it for the list of the saved ones.
@@ -188,7 +241,7 @@ export function Analysis() {
       <span title={summary}>{summary}</span>
       {isFiltered(filter) && <span className="chip small">{t('Filtered')}</span>}
       <EditButton small name={summary} onClick={() => setEditing(config)} />
-      <button type="button" className="item-remove" aria-label={t('Close the pivot')} onClick={() => { latest.current = ''; router.replace('/analysis'); }}>×</button>
+      <button type="button" className="item-remove" aria-label={t('Close the pivot')} onClick={() => { latest.current = ''; router.replace('/statistics'); }}>×</button>
     </span>
   );
 
@@ -196,13 +249,20 @@ export function Analysis() {
     <div className="page-head">
       <div>
         <div className="eyebrow">{t('Your training as a pivot: rows, columns, values and a filter')}</div>
-        <h1>{t('Analyses')}</h1>
+        <h1>{t('Statistics')}</h1>
       </div>
       <span className="spacer" />
       {chip}
-      <SavedPivots folder={folder} query={params.toString()} offered={offered} onOpen={(q) => { latest.current = q; router.replace(`/analysis${q ? `?${q}` : ''}`); }} />
+      <SavedPivots folder={folder} query={params.toString()} offered={offered} onOpen={(q) => { latest.current = q; router.replace(`/statistics${q ? `?${q}` : ''}`); }} />
       {table && !table.empty && <button className="btn" onClick={exportCsv}>{t('Export CSV')}</button>}
     </div>
+  );
+
+  // The editor of the pivot (the app's one editor: a dialog in the middle, nothing changed before Save).
+  const fields = editing && data && (
+    <EditDialog kind="analysis" kindLabel={t('Pivot')} title={params.toString() ? summary : t('New pivot')} wide onCancel={() => setEditing(null)} onSave={() => { apply(editing); setEditing(null); }}>
+      <PivotFields config={editing} defs={defs} options={options} runs={data.runs} onChange={(change) => setEditing((c) => (c ? change(c) : c))} />
+    </EditDialog>
   );
 
   // No pivot in the link: the saved ones, each opened by its row, and a new one started (as Compare opens).
@@ -216,13 +276,15 @@ export function Analysis() {
         <div className="page-head">
           <div>
             <div className="eyebrow">{t('Your training as a pivot: rows, columns, values and a filter')}</div>
-            <h1>{t('Analyses')}</h1>
+            <h1>{t('Statistics')}</h1>
           </div>
           <span className="spacer" />
-          <button type="button" className="btn primary" onClick={() => router.replace('/analysis?rows=week')}>{t('+ New analysis')}</button>
+          {/* A new pivot opens in its editor at once, by week with no value yet (the runner's wish): Save shows it, Cancel stays on the list. */}
+          <button type="button" className="btn primary" disabled={!data} onClick={() => setEditing({ ...config, values: [] })}>{t('+ New pivot')}</button>
         </div>
-        <SavedPivotList folder={folder} levels={levels} onOpen={(q) => { latest.current = q; router.replace(`/analysis${q ? `?${q}` : ''}`); }}
-          empty={<p className="muted analysis-start">{t('Start a pivot with + New analysis.')}</p>} />
+        {fields}
+        <SavedPivotList folder={folder} levels={levels} onOpen={(q) => { latest.current = q; router.replace(`/statistics${q ? `?${q}` : ''}`); }}
+          empty={<p className="muted analysis-start">{t('Start with + New pivot.')}</p>} />
       </div>
     );
   }
@@ -231,12 +293,6 @@ export function Analysis() {
   if (!table || !sources || !data) return <div className="page wide-page">{head}<div className="card chart muted small" style={{ padding: 18 }} role="status">{t('Reading the runs…')}</div></div>;
 
   const { rowAxes, colAxes, result } = table;
-  // The editor of the pivot (the app's one editor: a dialog in the middle, nothing changed before Save).
-  const fields = editing && (
-    <EditDialog kind="analysis" kindLabel={t('Analysis')} title={summary} wide onCancel={() => setEditing(null)} onSave={() => { apply(editing); setEditing(null); }}>
-      <PivotFields config={editing} defs={defs} options={options} runs={data.runs} onChange={(change) => setEditing((c) => (c ? change(c) : c))} />
-    </EditDialog>
-  );
 
   if (table.empty || !values.length) {
     return (
@@ -246,61 +302,163 @@ export function Analysis() {
     );
   }
 
-  // The value charted: chosen from a head of the table, the load's sum at first.
-  const charted = Math.max(0, values.findIndex((v) => valueId(v) === (params.get('col') ?? 'load.sum')));
-  const cv = values[charted];
-  // The chart's time: the finest level of periods of the rows (in a year › month, the months); none, no chart.
+  // The values charted: chosen from the heads of the table (several at once), the load's sum at first.
+  const colIds = (params.get('col') ?? 'load.sum').split(',');
+  const chartedSet = values.map((v, i) => (colIds.includes(valueId(v)) ? i : -1)).filter((i) => i >= 0).slice(0, MAX_SERIES);
+  const chartedList = chartedSet.length ? chartedSet : [0];
+  const isCharted = (vi: number) => chartedList.includes(vi);
+  /** A head clicked: its value joins the chart, or leaves it unless it is the last. */
+  const toggleCharted = (vi: number) => {
+    const next = isCharted(vi) ? chartedList.filter((i) => i !== vi) : [...chartedList, vi].sort((a, b) => a - b);
+    if (next.length) set({ col: next.map((i) => valueId(values[i])).join(',') });
+  };
+  // The chart's time: the finest level of periods of the rows (in a year › month, the months). Without one, the parts of a
+  // sum or a count still make a ring (the distance by shoes); nothing else charts.
   const timeLevel = rowAxes.map((a) => PERIOD_KEYS.includes(a.key)).lastIndexOf(true);
-  const chartable = timeLevel >= 0;
+  const hasTime = timeLevel >= 0;
+  /** A sum or a count: its parts add up to a whole, a ring of them says something. */
+  const pieable = (vi: number) => ADDITIVE.includes(values[vi].aggregate);
+  const chartable = hasTime || values.some((_, vi) => pieable(vi));
   // Values of a day have no member of a dimension of the runs: said under the table when it is split so.
   const dayValues = values.filter((v) => v.measure.group !== 'runs');
   const byRuns = [...rowKeys, ...colKeys].some((k) => defs.find((d) => d.key === k)?.group === 'runs');
 
   const chart = (() => {
     if (!chartable) return null;
-    const timeKey = rowAxes[timeLevel].key;
+    const timeKey = hasTime ? rowAxes[timeLevel].key : null;
     // The other levels of the rows make the series (the shoes in shoes › month); other levels of periods
     // (the year above its months) say nothing the time does not. With none, the columns' top level does.
-    const seriesLevels = rowAxes.map((a, l) => l).filter((l) => l !== timeLevel && !PERIOD_KEYS.includes(rowAxes[l].key));
-    const depth = Math.max(timeLevel, ...seriesLevels);
+    // Without a time, the rows' top level makes the parts.
+    const seriesLevels = hasTime ? rowAxes.map((a, l) => l).filter((l) => l !== timeLevel && !PERIOD_KEYS.includes(rowAxes[l].key)) : [0];
+    const depth = Math.max(hasTime ? timeLevel : 0, ...seriesLevels);
     const nodes: PivotNode[] = [];
     const collect = (n: PivotNode) => { if (n.depth === depth) nodes.push(n); else n.children.forEach(collect); };
     collect(result.rows);
     const byRows = seriesLevels.length > 0;
     const tops = byRows ? [] : result.cols.children;
     const colsOf = tops.length ? tops : [result.cols];
-    /** Each series: its key, its name, and its value in each period. */
-    const lines = new Map<string, { label: string; at: Map<string, number | null> }>();
-    for (const n of nodes) {
-      for (const c of colsOf) {
-        const key = byRows ? seriesLevels.map((l) => n.path[l]).join('\u001f') : c.key;
-        const label = byRows ? seriesLevels.map((l) => rowAxes[l].label(n.path[l])).join(' · ') : c.depth < 0 ? valueName(cv) : labelOf(colAxes, c);
-        const line = lines.get(key) ?? { label, at: new Map() };
-        line.at.set(n.path[timeLevel], result.cell(charted, n, c));
-        lines.set(key, line);
-      }
-    }
-    const periods = [...new Set(nodes.map((n) => n.path[timeLevel]))].sort();
-    const shown = periods.slice(Math.max(0, periods.length - CHARTED[timeKey]));
+    const periodOf = (n: PivotNode) => (hasTime ? n.path[timeLevel] : '');
+    const periods = [...new Set(nodes.map(periodOf))].sort();
+    const shown = timeKey ? periods.slice(Math.max(0, periods.length - CHARTED[timeKey])) : periods;
     const times = shown.map((m) => noon(m).getTime());
-    const name = valueName(cv);
-    const bars = ADDITIVE.includes(cv.aggregate) || cv.aggregate === 'change';
-    // The largest series, as many as there are colours, in their order.
-    const all = [...lines.entries()].map(([key, l], i) => ({ key, i, label: l.label, values: shown.map((m) => l.at.get(m) ?? null) }));
-    const kept = all.map((x) => ({ ...x, size: x.values.reduce((a: number, v) => a + Math.abs(v ?? 0), 0) })).sort((a, b) => b.size - a.size).slice(0, MAX_SERIES).sort((a, b) => a.i - b.i);
-    const many = kept.length > 1;
-    const series: TimeSeries[] = kept.map((x, k) => ({
-      key: x.key || valueId(cv), label: x.label, color: COLORS[k], kind: bars ? 'bar' : 'line', values: x.values,
-      stack: bars && many && cv.aggregate !== 'change' ? 'all' : undefined, marks: bars ? undefined : x.values.map((v) => v !== null),
-    }));
+    const several = chartedList.length > 1;
+    /** Each series of a value (a member of the split, or the value whole): its key, its name, its value in each period. */
+    const membersOf = (vi: number) => {
+      const lines = new Map<string, { label: string; at: Map<string, number | null> }>();
+      for (const n of nodes) {
+        for (const c of colsOf) {
+          const key = byRows ? seriesLevels.map((l) => n.path[l]).join('\u001f') : c.key;
+          const label = byRows ? seriesLevels.map((l) => rowAxes[l].label(n.path[l])).join(' · ') : c.depth < 0 ? '' : labelOf(colAxes, c);
+          const line = lines.get(key) ?? { label, at: new Map() };
+          line.at.set(periodOf(n), result.cell(vi, n, c));
+          lines.set(key, line);
+        }
+      }
+      return [...lines.entries()].map(([key, l], i) => {
+        const vs = shown.map((m) => l.at.get(m) ?? null);
+        return { key, i, label: l.label, values: vs, size: vs.reduce((a: number, v) => a + Math.abs(v ?? 0), 0) };
+      });
+    };
+    const chosen = params.get('chart');
+    const anyPie = chartedList.some(pieable);
+    const additive = chartedList.every((vi) => ADDITIVE.includes(values[vi].aggregate) || values[vi].aggregate === 'change');
+    const name = chartedList.map((vi) => valueName(values[vi])).join(', ');
+    const first = values[chartedList[0]];
     const splitBy = byRows ? seriesLevels.map((l) => rowAxes[l].name).join(' · ') : colAxes[0]?.name;
-    const span = timeKey === 'year' ? t('Every year') : timeKey === 'week' ? tn(times.length, 'The last {n} week', 'The last {n} weeks') : tn(times.length, 'The last {n} month', 'The last {n} months');
+    const span = timeKey === null ? '' : timeKey === 'year' ? t('Every year') : timeKey === 'week' ? tn(times.length, 'The last {n} week', 'The last {n} weeks') : tn(times.length, 'The last {n} month', 'The last {n} months');
+    const picked0 = chartedList.map((vi) => membersOf(vi));
+    const kind: ChartKind = !hasTime ? 'pie'
+      : CHART_KINDS.some(([k]) => k === chosen) && (chosen !== 'pie' || anyPie) ? chosen as ChartKind
+      : additive ? (picked0[0].length > 1 && !several ? 'stack' : 'bar') : 'line';
+    const head = (extra: string, hidden: number) => (
+      <div className="curve-head">
+        <h3 className="chart-title">{name}{extra ? ` · ${t('by {axis}', { axis: extra })}` : ''} <span className="muted small">{span ? `· ${span}` : ''}{hidden > 0 ? ` · ${t('{n} more not drawn', { n: hidden })}` : ''}</span></h3>
+        {hasTime && (
+          <div className="segmented" role="radiogroup" aria-label={t('Chart as')}>
+            {CHART_KINDS.map(([k, label]) => {
+              const off = k === 'pie' && !anyPie;
+              return <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} disabled={off} title={off ? t('A pie shows the parts of a sum or a count') : undefined} onClick={() => set({ chart: k })}>{t(label)}</button>;
+            })}
+          </div>
+        )}
+      </div>
+    );
+
+    if (kind === 'pie') {
+      // A ring a value: the parts of its sum over the periods shown (the shoes' distance), or, unsplit, its periods.
+      const rings = chartedList.filter(pieable).map((vi) => {
+        const members = picked0[chartedList.indexOf(vi)];
+        const parts = members.length > 1 || !hasTime
+          ? members.map((m) => ({ key: m.key || 'all', label: m.label || valueName(values[vi]), value: m.values.reduce((a: number, v) => a + (v ?? 0), 0) }))
+          : shown.map((m, i) => ({ key: m, label: rowAxes[timeLevel].label(m), value: members[0]?.values[i] ?? 0 }));
+        // The largest parts, as many as there are colours less one; the rest one part, Other.
+        const sorted = parts.filter((x) => x.value > 0).sort((x, y) => y.value - x.value);
+        const kept = sorted.length > MAX_SERIES ? sorted.slice(0, MAX_SERIES - 1) : sorted;
+        const rest = sorted.slice(kept.length).reduce((a, x) => a + x.value, 0);
+        const slices: PieSlice[] = [
+          ...kept.map((x, k) => ({ ...x, color: COLORS[k] })),
+          ...(rest > 0 ? [{ key: '\u0000other', label: t('Other'), value: rest, color: 'var(--muted)' }] : []),
+        ];
+        return { vi, slices, unsplit: !(members.length > 1 || !hasTime) };
+      });
+      const not = chartedList.filter((vi) => !pieable(vi));
+      const by = rings.some((r) => r.unsplit) && hasTime ? rowAxes[timeLevel].name : splitBy;
+      return (
+        <section className="card chart pivot-chart" aria-label={name}>
+          {head(by ?? '', 0)}
+          <div className="pie-row">
+            {rings.map(({ vi, slices }) => (
+              <div key={vi} className="pie-cell">
+                {rings.length > 1 && <h4 className="pie-title">{valueName(values[vi])}</h4>}
+                <PieChart label={valueName(values[vi])} slices={slices} format={(v) => valueText(values[vi], v, sources)} />
+              </div>
+            ))}
+          </div>
+          {not.length > 0 && <p className="chart-note">{t('{values}: not parts of a whole, so not in a pie.', { values: not.map((vi) => valueName(values[vi])).join(', ') })}</p>}
+        </section>
+      );
+    }
+
+    // Each value charted, split by the members: as many of the largest as share the colours among the values.
+    const perValue = Math.max(1, Math.floor(MAX_SERIES / chartedList.length));
+    let hidden = 0;
+    const picked = chartedList.flatMap((vi, j) => {
+      const all = picked0[j];
+      hidden += Math.max(0, all.length - perValue);
+      return [...all].sort((a, b) => b.size - a.size).slice(0, perValue).sort((a, b) => a.i - b.i).map((x) => ({ ...x, vi, cv: values[vi] }));
+    });
+    // The scales: values of one unit share one (a pace beside the critical pace), any other has its own.
+    const unitOf = (vi: number) => {
+      const v = values[vi];
+      if (v.aggregate === 'count') return 'count'; // i18n-ignore: a key of the scale, not shown
+      const unit = v.measure.text(1234.5, sources).replace(/[\d\s.,:+−-]/g, '');
+      return `${v.aggregate === 'change' ? '±' : ''}${unit || v.measure.key}`;
+    };
+    const scaleKeys = [...new Set(chartedList.map(unitOf))];
+    const bars = kind === 'bar' || kind === 'stack';
+    const series: TimeSeries[] = picked.map((x, k) => ({
+      key: `${valueId(x.cv)}${x.key ? `-${x.key}` : ''}`.replace(/[^\w-]/g, '_'),
+      label: several ? [valueName(x.cv), x.label].filter(Boolean).join(' · ') : x.label || valueName(x.cv),
+      color: COLORS[k % COLORS.length], kind: bars ? 'bar' : kind === 'dots' ? 'dots' : 'line', values: x.values,
+      stack: kind === 'stack' ? unitOf(x.vi) : undefined, area: kind === 'area',
+      marks: kind === 'line' || kind === 'area' ? x.values.map((v) => v !== null) : undefined,
+      scale: unitOf(x.vi),
+    }));
+    const cvOf = new Map(series.map((s, k) => [s.key, picked[k].cv]));
+    const tickOf = (cv: Value) => (v: number, d: number) => (cv.aggregate === 'count' ? number(v, d) : cv.aggregate === 'change' ? `${signOf(v, d)}${cv.measure.tick(Math.abs(v), d)}` : cv.measure.tick(v, d));
+    const invertOf = (cv: Value) => !!cv.measure.invert && cv.aggregate !== 'change';
+    const scales: Record<string, TimeScale> = Object.fromEntries(scaleKeys.map((key) => {
+      const cv = values[chartedList.find((vi) => unitOf(vi) === key)!];
+      return [key, { tick: tickOf(cv), invert: invertOf(cv), zero: bars }];
+    }));
     return (
       <section className="card chart pivot-chart" aria-label={name}>
-        <h3 className="chart-title">{name}{splitBy ? ` · ${t('by {axis}', { axis: splitBy })}` : ''} <span className="muted small">· {span}{all.length > MAX_SERIES ? ` · ${t('the {n} largest of {all}', { n: MAX_SERIES, all: all.length })}` : ''}</span></h3>
-        <TimeChart label={name} times={times} zero={bars} invert={cv.measure.invert && cv.aggregate !== 'change'} series={series}
-          format={(v) => valueText(cv, v, sources)}
-          tick={(v, _s, d) => (cv.aggregate === 'count' ? number(v, d) : cv.aggregate === 'change' ? `${signOf(v, d)}${cv.measure.tick(Math.abs(v), d)}` : cv.measure.tick(v, d))} />
+        {head(splitBy ?? '', hidden)}
+        <TimeChart label={name} times={times} zero={bars} invert={invertOf(first)} series={series}
+          scales={scaleKeys.length > 1 ? scales : undefined}
+          format={(v, s) => valueText(cvOf.get(s.key) ?? first, v, sources)}
+          tick={(v, _s, d) => tickOf(first)(v, d)}
+          note={scaleKeys.length > 1 ? t('each value on its own scale: the first on the left, the second on the right') : undefined} />
       </section>
     );
   })();
@@ -323,9 +481,9 @@ export function Analysis() {
   const valueHead = (vi: number, key: string, total: boolean) => {
     const content = <>{t(values[vi].measure.name)} <small>{t(AGGREGATE_NAMES[values[vi].aggregate])}</small></>;
     return (
-      <th key={key} scope="col" className={`num${vi === charted && chartable ? ' on' : ''}${total ? ' pivot-total' : ''}`}>
+      <th key={key} scope="col" className={`num${isCharted(vi) && chartable ? ' on' : ''}${total ? ' pivot-total' : ''}`}>
         {chartable
-          ? <button type="button" className="col-pick" aria-pressed={vi === charted} title={t('Chart this value')} onClick={() => set({ col: valueId(values[vi]) })}>{content}</button>
+          ? <button type="button" className="col-pick" aria-pressed={isCharted(vi)} title={isCharted(vi) ? t('Take this value off the chart') : t('Add this value to the chart')} onClick={() => toggleCharted(vi)}>{content}</button>
           : <span className="col-pick">{content}</span>}
       </th>
     );
@@ -365,7 +523,7 @@ export function Analysis() {
           {label}{thisPeriod(rowAxes, r) && <span className="chip small pivot-partial">{t('so far')}</span>}
           </span>
         </th>
-        {cols.flatMap((c) => values.map((_, vi) => cell(vi, r, c, `${(c.depth < 0 && n) || c.children.length ? ' pivot-total' : ''}${!n && vi === charted && chartable ? ' on' : ''}`)))}
+        {cols.flatMap((c) => values.map((_, vi) => cell(vi, r, c, `${(c.depth < 0 && n) || c.children.length ? ' pivot-total' : ''}${!n && isCharted(vi) && chartable ? ' on' : ''}`)))}
       </tr>,
     );
     if (open) rowChildren(rowAxes, r).forEach((x, k) => rowOf(x, k));

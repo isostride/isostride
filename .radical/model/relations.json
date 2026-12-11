@@ -1011,6 +1011,13 @@
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
+    "id": "15b88b4e-984a-4717-9528-e2fbd0929ffc",
+    "quote": "The runner moved the segments into the comparisons, as a comparison is of segments, a tab of that screen. The runner renamed the screen of the pivots Statistics, and kept the name Comparisons for the screen of the comparisons.",
+    "relationType": "derives",
+    "sourceId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "16114dbf-6d28-4b70-b2bd-c0413fd47d38",
     "quote": "The runner wants the Trend screen replaced by an Analysis screen where one or several blocks and runs are added and compared on the same charts.",
     "relationType": "derives",
@@ -1242,6 +1249,12 @@
     "relationType": "verifies",
     "sourceId": "aa326b0c-6268-4a06-919c-2df55b327a96",
     "targetId": "f60ff802-5abe-4c23-938f-d547bc115fad"
+  },
+  {
+    "id": "19c5e494-cf3d-42ca-a65a-fcfa6f611b03",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "ad7b8bce-4173-4a6b-942c-db4939c94500"
   },
   {
     "id": "19d02338-2ea3-4e82-ac49-0d062b24a02d",
@@ -1991,6 +2004,13 @@
     "relationType": "satisfies",
     "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
     "targetId": "cf881669-ade1-4276-8e27-b57217debcd7"
+  },
+  {
+    "id": "298e796f-7f63-4f50-9914-15d5d3897c48",
+    "quote": "The runner wants the link of Statistics to say statistics, not analysis.",
+    "relationType": "derives",
+    "sourceId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
     "id": "29e169d8-0b06-4508-8e7c-44dc3b5e6a12",
@@ -3604,6 +3624,13 @@
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
+    "id": "4cbdeb9b-fcb2-4d10-8f3b-3c28d31b113a",
+    "quote": "The runner wants the critical power and the critical pace among the values of the pivot, with the other fitness markers.",
+    "relationType": "derives",
+    "sourceId": "ad7b8bce-4173-4a6b-942c-db4939c94500",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "4ce58e5a-dac8-40ad-ae23-d2b1a91d6d06",
     "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
@@ -3848,6 +3875,12 @@
     "relationType": "verifies",
     "sourceId": "1967c672-d7f0-47ea-9dba-c24e20fed16f",
     "targetId": "a5bf8f78-aab7-4b71-a287-27998a9beed6"
+  },
+  {
+    "id": "54a6bbbd-25b7-44d8-96fa-e600781cfea0",
+    "relationType": "verifies",
+    "sourceId": "e32340ed-79e4-45d1-952b-a8d3911ef666",
+    "targetId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0"
   },
   {
     "id": "54ad1de7-1ba1-44ed-8125-3dd8def0a342",
@@ -4323,6 +4356,13 @@
     "targetId": "4a505b0a-85aa-48d7-88dc-748a60da8680"
   },
   {
+    "id": "6192e45a-48ce-441c-9611-781ef5914e5f",
+    "quote": "The runner asked for a pie chart among the ways of drawing it.",
+    "relationType": "derives",
+    "sourceId": "3aee3ee7-96da-4702-b24b-017e723dd1cf",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "61995dde-9aad-4cd9-bc89-76d659e8d0a9",
     "relationType": "illustrates",
     "sourceId": "338e617d-2563-4e79-997a-bf7596ac10aa",
@@ -4628,6 +4668,13 @@
     "targetId": "2a806f79-6dc3-47f8-a33b-88c625f9e044"
   },
   {
+    "id": "688e231e-536f-4138-9b18-92db5963b9c2",
+    "quote": "The runner wants what Statistics saves called a pivot (a table), not an analysis.",
+    "relationType": "derives",
+    "sourceId": "d837be07-b0cb-4165-b9ef-cfc333d165af",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "68963725-9c9a-44f9-a97a-ed00d144202f",
     "relationType": "satisfies",
     "sourceId": "b493eda5-2af5-4894-8ad8-5ddd03cd76ff",
@@ -4905,6 +4952,12 @@
     "relationType": "references",
     "sourceId": "3614e7f4-9407-407b-a23b-56e0b424d992",
     "targetId": "c68701bb-cda9-41a6-a434-1fb4199752aa"
+  },
+  {
+    "id": "6fff344e-b1db-433c-ab7c-0f06ffc58624",
+    "relationType": "verifies",
+    "sourceId": "6cdafc2b-2119-4301-a654-718da268e572",
+    "targetId": "3aee3ee7-96da-4702-b24b-017e723dd1cf"
   },
   {
     "id": "70231481-1741-4094-a518-eb7e9d667877",
@@ -5244,6 +5297,13 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "917c2241-0a24-4062-a058-0ca2df470b18"
+  },
+  {
+    "id": "77a1b5c7-4827-49a8-bbf0-b7b8de6e9a91",
+    "quote": "The runner wants a new pivot to open in its editor at once, with no value set.",
+    "relationType": "derives",
+    "sourceId": "d837be07-b0cb-4165-b9ef-cfc333d165af",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
     "id": "77b804d6-c0ac-4874-918a-3893c0b1f608",
@@ -6390,6 +6450,13 @@
     "relationType": "satisfies",
     "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
     "targetId": "8cf1c005-f4b2-4f81-bb4c-c03e064266fd"
+  },
+  {
+    "id": "90d0d016-eb41-4d99-a942-2d5598927f22",
+    "quote": "The runner wants several columns of a pivot shown on one chart.\n- The runner wants the way the chart is drawn chosen, not only lines and bars.",
+    "relationType": "derives",
+    "sourceId": "84aa1ba3-b8a9-4f21-af87-7a5eb9d10cc6",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
     "id": "9103d4ea-4cc1-45ae-95f1-29aeecc57f28",
@@ -7784,6 +7851,12 @@
     "sourceId": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8",
     "targetId": "7f6ed566-2dac-4505-af87-88711fdd8c66",
     "technology": "MCP over HTTPS, OAuth 2.0 PKCE"
+  },
+  {
+    "id": "b1007e1c-02c7-45cd-822f-49c8fad3ed98",
+    "relationType": "verifies",
+    "sourceId": "390d7a48-3f2d-4b86-bda1-6829b334fe57",
+    "targetId": "3aee3ee7-96da-4702-b24b-017e723dd1cf"
   },
   {
     "id": "b11f2123-ba4d-4089-864b-c2a58ecc4c68",
@@ -9320,6 +9393,13 @@
     "targetId": "2321a720-e8a5-4e98-b1f7-b27d7518efaa"
   },
   {
+    "id": "d3d66c11-69bf-4813-a4cf-1a0c4823f8b4",
+    "quote": "The runner chose Threshold power as the pivot's name of the Log's threshold power, apart from the critical power.",
+    "relationType": "derives",
+    "sourceId": "ad7b8bce-4173-4a6b-942c-db4939c94500",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "d3e352d5-a660-4c00-8a3f-30faa2ec2070",
     "relationType": "verifies",
     "sourceId": "96611c36-6ecc-48e7-8d69-eff2445961e1",
@@ -9910,6 +9990,12 @@
     "relationType": "verifies",
     "sourceId": "6ce047df-9636-4978-af1d-efc85a227f6d",
     "targetId": "a5a8aff6-8927-434e-bd7d-6a4a6f338bac"
+  },
+  {
+    "id": "e2c44dd7-fea5-4b58-bc54-b6b5d45ca804",
+    "relationType": "verifies",
+    "sourceId": "a103693e-cc65-44cf-a725-fa695ae3fc7b",
+    "targetId": "ad7b8bce-4173-4a6b-942c-db4939c94500"
   },
   {
     "id": "e2d75541-26b5-4e2d-872d-c1ec2378880f",
@@ -10691,6 +10777,13 @@
     "targetId": "34a7c588-f3e2-46d4-95de-01ef5d3ef2f5"
   },
   {
+    "id": "f46fd496-fd2c-4b66-ab3a-a8906f32e9ef",
+    "quote": "The runner found the threshold pace empty in the pivot: theirs is not measured but given by the model, and they want the model's value there.",
+    "relationType": "derives",
+    "sourceId": "ad7b8bce-4173-4a6b-942c-db4939c94500",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "f4748f47-b264-4bc2-b8e9-de555b0909e7",
     "relationType": "constrains",
     "sourceId": "4657ac26-ce37-4d24-a2cf-0e02511d9e0a",
@@ -11140,6 +11233,12 @@
     "relationType": "verifies",
     "sourceId": "c21bb240-ba44-4e8c-9e34-28b5722a4b13",
     "targetId": "e994cb73-b961-4a9d-8334-de1cd8a785e4"
+  },
+  {
+    "id": "fe3c21a0-38d7-4cdf-a711-2d764c526fb3",
+    "relationType": "satisfies",
+    "sourceId": "f9e138ff-25a7-4b62-811a-26b2e9def8e4",
+    "targetId": "3aee3ee7-96da-4702-b24b-017e723dd1cf"
   },
   {
     "id": "fe3e8ce8-7d3e-4f95-952d-b49f8d310d92",
