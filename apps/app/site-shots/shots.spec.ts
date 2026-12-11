@@ -57,11 +57,11 @@ async function demo(page: Page) {
 }
 
 /**
- * Analyses: a pivot by year and month, the training and the fitness markers of Capacity side by side, the
+ * Statistics: a pivot by year and month, the training and the fitness markers of Capacity side by side, the
  * critical pace charted month by month.
  */
 async function analysis(page: Page) {
-  await page.goto('/analysis?rows=year,month&values=distance.sum,load.sum,pace.mean,cs.last,cp.last,vdot.last&col=cs.last');
+  await page.goto('/statistics?rows=year,month&values=distance.sum,load.sum,pace.mean,cs.last,cp.last,vdot.last&col=cs.last');
   const table = page.getByRole('region', { name: 'The pivot' });
   await expect(table.locator('tfoot td').nth(3)).toHaveText(/\d:\d\d/, { timeout: 120_000 });
   await page.waitForTimeout(3000);
@@ -137,7 +137,7 @@ test('site shots', async ({ page }) => {
   await expect.poll(() => new URL(page.url()).searchParams.get('c')).toBe('laps~end');
   await shot(page, 'laps');
 
-  await nav(page, 'Analyses');
+  await nav(page, 'Comparisons');
   await clearAnalysis(page);
   await addFromPicker(page, KM_REPS);
   await page.locator('.item-chip').first().waitFor({ timeout: 60_000 });
@@ -188,7 +188,7 @@ test('site shots', async ({ page }) => {
   await analysis(page);
 });
 
-/** The Analyses shot alone: npx playwright test -c playwright.shots.config.ts -g "analysis shot". */
+/** The Statistics shot alone: npx playwright test -c playwright.shots.config.ts -g "analysis shot". */
 test('analysis shot', async ({ page }) => {
   test.setTimeout(900_000);
   await demo(page);

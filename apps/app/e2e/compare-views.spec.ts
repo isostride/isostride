@@ -70,7 +70,7 @@ test.describe('Values under the pointer', () => {
   test('A bin, a cell and a trend line say their values', async ({ page }) => {
     // The promenade northbound: passes from August to October, a trend over them.
     await setUpWithBlock(page, { files: fitFiles(200, '2026-08-03'), gear: GEAR_AUTUMN, block: /^1\.0 km northeast/ });
-    await nav(page, 'Analyses');
+    await nav(page, 'Comparisons');
     await addFromPicker(page, /^1\.0 km northeast/);
     await chooseMetrics(page, ['Pace']);
     const chart = page.getByRole('img', { name: 'Over time · Pace (min/km)' });
@@ -114,7 +114,7 @@ test.describe('Values under the pointer', () => {
 test.describe('Same pace beside the resolution', () => {
   test('Same pace switched off and explained', async ({ page }) => {
     await setUpWithBlock(page, { files: fitFiles(200, '2026-08-03'), gear: GEAR_AUTUMN, block: /^1\.0 km northeast/ });
-    await nav(page, 'Analyses');
+    await nav(page, 'Comparisons');
     await addFromPicker(page, /^1\.0 km northeast/);
     await chooseMetrics(page, ['Heart rate']);
     await expect(page.getByRole('img', { name: 'Over time · Heart rate (bpm)' })).toBeVisible();

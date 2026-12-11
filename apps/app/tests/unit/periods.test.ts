@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aggregateFacts, columnOrder, firstDay, nextStart, periodStart, periodsCsv, periodsOf, pivot, type Fact, type PivotNode } from '@/lib/analysis';
-import { axisDefs, keeps, NO_FILTER } from '@/app/analysis/axes';
-import { DEFAULT_VALUES, measureOf, parseValues, valueId, type Sources } from '@/app/analysis/measures';
+import { axisDefs, keeps, NO_FILTER } from '@/app/statistics/axes';
+import { DEFAULT_VALUES, measureOf, parseValues, valueId, type Sources } from '@/app/statistics/measures';
 import type { IndexedRun } from '@/lib/kernel';
 
 /** A run at 7:00 local time on a day. */

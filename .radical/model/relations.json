@@ -1012,7 +1012,7 @@
   },
   {
     "id": "15b88b4e-984a-4717-9528-e2fbd0929ffc",
-    "quote": "The runner moved the segments into the comparisons, as a comparison is of segments, a tab of that screen. The runner renamed the screen of the pivots Statistics, and the screen of the comparisons Analyses.",
+    "quote": "The runner moved the segments into the comparisons, as a comparison is of segments, a tab of that screen. The runner renamed the screen of the pivots Statistics, and kept the name Comparisons for the screen of the comparisons.",
     "relationType": "derives",
     "sourceId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0",
     "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
@@ -2004,6 +2004,13 @@
     "relationType": "satisfies",
     "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
     "targetId": "cf881669-ade1-4276-8e27-b57217debcd7"
+  },
+  {
+    "id": "298e796f-7f63-4f50-9914-15d5d3897c48",
+    "quote": "The runner wants the link of Statistics to say statistics, not analysis.",
+    "relationType": "derives",
+    "sourceId": "5abcfe89-c6b0-439a-bd2b-f3646ea02ba0",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
     "id": "29e169d8-0b06-4508-8e7c-44dc3b5e6a12",
@@ -4654,6 +4661,13 @@
     "targetId": "2a806f79-6dc3-47f8-a33b-88c625f9e044"
   },
   {
+    "id": "688e231e-536f-4138-9b18-92db5963b9c2",
+    "quote": "The runner wants what Statistics saves called a pivot (a table), not an analysis.",
+    "relationType": "derives",
+    "sourceId": "d837be07-b0cb-4165-b9ef-cfc333d165af",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "68963725-9c9a-44f9-a97a-ed00d144202f",
     "relationType": "satisfies",
     "sourceId": "b493eda5-2af5-4894-8ad8-5ddd03cd76ff",
@@ -5270,6 +5284,13 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "917c2241-0a24-4062-a058-0ca2df470b18"
+  },
+  {
+    "id": "77a1b5c7-4827-49a8-bbf0-b7b8de6e9a91",
+    "quote": "The runner wants a new pivot to open in its editor at once, with no value set.",
+    "relationType": "derives",
+    "sourceId": "d837be07-b0cb-4165-b9ef-cfc333d165af",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
     "id": "77b804d6-c0ac-4874-918a-3893c0b1f608",

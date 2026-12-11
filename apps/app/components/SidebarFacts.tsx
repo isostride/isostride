@@ -65,9 +65,9 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
       onFacts({
         '/dashboard': t('What matters to you'),
         '/': runs.length ? t('{runs} · last {date}', { runs: tn(runs.length, '{n} run', '{n} runs'), date: short(last!.startTime) }) : t('No run yet'),
-        // Analyses holds the comparisons and the segments they compare.
+        // Comparisons holds the comparisons and the segments they compare.
         '/compare': [analyses ? tn(analyses, '{n} saved comparison', '{n} saved comparisons') : t('Trends, efforts, A/B'), kept ? tn(kept, '{n} segment', '{n} segments') : ''].filter(Boolean).join(' · '),
-        '/analysis': pivots?.analyses.length ? tn(pivots.analyses.length, '{n} saved pivot', '{n} saved pivots') : t('Pivot of your training'),
+        '/statistics': pivots?.analyses.length ? tn(pivots.analyses.length, '{n} saved pivot', '{n} saved pivots') : t('Pivot of your training'),
         '/plan': planFact,
         '/workouts': plan.library.length ? tn(plan.library.length, '{n} workout in the library', '{n} workouts in the library') : t('No workout yet'),
         '/performance': form === null ? t('Load, capacity, models') : t('Form {form} today', { form: `${signOf(form)}${number(Math.abs(Math.round(form)))}` }),

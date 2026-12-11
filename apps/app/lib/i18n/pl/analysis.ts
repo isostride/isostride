@@ -9,6 +9,7 @@ export const ANALYSIS: Dictionary = {
   Filtered: 'Filtr',
   'Close the pivot': 'Zamknij tabelę',
   '+ New pivot': '+ Nowa tabela',
+  'New pivot': 'Nowa tabela',
   'Start with + New pivot.': 'Zacznij przyciskiem + Nowa tabela.',
   Rows: 'Wiersze',
   Columns: 'Kolumny',
@@ -89,6 +90,4 @@ export const ANALYSIS: Dictionary = {
   'Saved pivots': 'Zapisane tabele',
   'Saved pivot': 'Zapisana tabela',
   'Suggested pivots': 'Sugerowane tabele',
-  // The screen, named as the others by what it holds: the saved analyses.
-  Analyses: 'Analizy',
 };

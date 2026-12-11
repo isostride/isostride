@@ -43,7 +43,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
     await page.getByLabel('What the folder holds').waitFor();
     await importDone(page);
     // Block definition: on the Analysis screen, the picker opens with the search focused; Enter takes the first block found in the runs.
-    await tabTo(page, 'link', /Analyses$/);
+    await tabTo(page, 'link', /Comparisons$/);
     await page.keyboard.press('Enter');
     await tabTo(page, 'button', '+ Add segment or run');
     await page.keyboard.press('Enter');
@@ -59,7 +59,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
     await expect(page.getByRole('checkbox', { name: /^Heart rate/ })).toBeChecked();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('img', { name: 'Over time · Heart rate (bpm)' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1, name: 'Analyses' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Comparisons' })).toBeVisible();
     // The A/B comparison: Distribution, a tab over the chart, its series split by a field.
     await tabTo(page, 'tab', 'Distribution');
     await page.keyboard.press('Enter');

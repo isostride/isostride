@@ -12,7 +12,7 @@ function TrendRedirect() {
     const def = params.get('def');
     router.replace(def ? `/compare?items=b:${def}:0` : '/compare');
   }, [params, router]);
-  return <div className="page"><div className="page-head"><h1>{t('Analyses')}</h1></div></div>;
+  return <div className="page"><div className="page-head"><h1>{t('Comparisons')}</h1></div></div>;
 }
 
 export default function TrendPage() {

@@ -103,8 +103,8 @@ export function CompareWidget({ query }: { query: string }) {
           <OverTimeChart title={view.name} groups={groups} format={view.fmt} tick={view.tick} minSpan={view.minSpan} invert={view.invert} markers={[]} domain={domain} labels={k === 0} height={metrics.length > 1 ? 160 : 220} />
         </div>
       ))}
-      {missing > 0 && <p className="muted small">{tn(missing, 'An unsaved segment is not kept: save it in Analyses to see it here.', '{n} unsaved segments are not kept: save it in Analyses to see it here.')}</p>}
-      <Link className="row-open" href={`/compare?${query}`}>{t('Open in Analyses →')}</Link>
+      {missing > 0 && <p className="muted small">{tn(missing, 'An unsaved segment is not kept: save it in Comparisons to see it here.', '{n} unsaved segments are not kept: save it in Comparisons to see it here.')}</p>}
+      <Link className="row-open" href={`/compare?${query}`}>{t('Open in Comparisons →')}</Link>
     </div>
   );
 }

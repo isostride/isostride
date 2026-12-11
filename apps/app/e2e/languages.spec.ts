@@ -112,7 +112,7 @@ test.describe('App in English and Polish', () => {
     await page.locator('.sel-figures').waitFor();
     await expect(page.locator('.sel-figures [data-figure="distance"] dd')).toHaveText(/^\d+,\d{2} km$/);
     await check('Run');
-    for (const [href, screen] of [['/segments', 'Segments'], ['/compare', 'Analyses'], ['/performance', 'Fitness'], ['/settings', 'Data']] as const) {
+    for (const [href, screen] of [['/segments', 'Segments'], ['/compare', 'Comparisons'], ['/performance', 'Fitness'], ['/settings', 'Data']] as const) {
       await page.goto(href);
       await page.waitForTimeout(1500);
       await check(screen);

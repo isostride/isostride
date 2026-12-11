@@ -5,7 +5,7 @@ test.describe('Accept or reject recommendation', () => {
   test('Accept recommendation', async ({ page }) => {
     await openWithFolder(page, await fitFiles(30, '2026-05-01'));
     await importAll(page);
-    await nav(page, 'Analyses');
+    await nav(page, 'Comparisons');
     await clearAnalysis(page);
     // Add segment or run at the right of the head, as New segment on Segments.
     const head = page.locator('.page-head');
@@ -92,7 +92,7 @@ test.describe('Definition from selection', () => {
     // Similar efforts (scenario "Similar segments found and overlaid"), compared in Compare: Compare similar
     // on the run brings the same route and the same profile as unsaved segments, Over time open.
     await page.getByRole('link', { name: 'Compare similar' }).click();
-    await expect(page.getByRole('heading', { name: 'Analyses', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Comparisons', level: 1 })).toBeVisible();
     const views = page.getByRole('tablist', { name: 'Chart' });
     await expect(views.getByRole('tab')).toHaveText(['Over time', 'Distribution', 'Relation']);
     const route = page.locator('.item-chip', { hasText: /^Same route as \w{3} \d+, 2026 · \d\.\d km/ });
@@ -143,7 +143,7 @@ test.describe('Block attributes', () => {
   test('Effort block shows its attributes', async ({ page }) => {
     await openWithFolder(page, await fitFiles(200, '2026-08-03'));
     await importAll(page);
-    await nav(page, 'Analyses');
+    await nav(page, 'Comparisons');
     await clearAnalysis(page);
     await addFromPicker(page, /effort/);
     const chip = page.locator('.item-chip', { hasText: /effort/ });
@@ -175,12 +175,12 @@ test.describe('Every block on one screen', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(first.getByText('COROS test')).toBeVisible();
 
-    // Segments, a tab of Analyses after the Log, the Plan and the Workouts in the menu: the runner's segments, and the one editor of a new one.
+    // Segments, a tab of Comparisons after the Log, the Plan and the Workouts in the menu: the runner's segments, and the one editor of a new one.
     const items = page.locator('.sidebar nav a');
     await expect(items.nth(1)).toContainText('Log');
-    await expect(items.nth(4)).toContainText('Analyses');
+    await expect(items.nth(4)).toContainText('Comparisons');
     await toSegments(page);
-    await expect(page.getByRole('heading', { name: 'Analyses', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Comparisons', level: 1 })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Segments' })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('button', { name: 'New segment' }).click();
     const dialog = page.getByRole('dialog', { name: 'New segment' });

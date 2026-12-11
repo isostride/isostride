@@ -20,7 +20,7 @@ test.describe('Every metric offered everywhere', () => {
     await expect(page.getByRole('button', { name: /Respiration/ })).toHaveCount(0);
 
     // Compare: all runs, Form Power among its metrics, a column of the CSV export.
-    await nav(page, 'Analyses');
+    await nav(page, 'Comparisons');
     await clearAnalysis(page);
     await addFromPicker(page, /^All runs/);
     await expect(page.locator('.item-chip')).toHaveCount(1, { timeout: 30_000 });

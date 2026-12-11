@@ -5,17 +5,17 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 ## Unreleased
 
 ### Statistics: a pivot of your training
-- A new screen, Statistics (Statystyki), after Analyses: a pivot table whose rows and columns are each a hierarchy of levels, of time (week, month, year, the month of the year, the weekday) or of the runs (workout type, shoes, watch, heart-rate source, your kinds of tag).
+- A new screen, Statistics (Statystyki), after Comparisons: a pivot table whose rows and columns are each a hierarchy of levels, of time (week, month, year, the month of the year, the weekday) or of the runs (workout type, shoes, watch, heart-rate source, your kinds of tag).
 - Its values are a measure by an aggregate: the runs counted, their distance, time, load, heart rate, pace and temperature; a value of the Log, such as the weight or the resting heart rate; the fitness, fatigue, form and ACWR of the load model. Each as a sum, mean, median, min, max, first, last, or the change from the period before (December before January too).
 - A filter of dates and of the runs by their dimensions. A group of rows folds, its subtotal on its own row; a group of columns has its subtotal after its members; Overall closes both. Empty periods show, a cell with nothing is a dash, every other row is shaded.
 - With a level of time in the rows, a value picked from the table's head is charted over it; the other levels of the rows, or the top level of the columns, are its series (the six largest, stacked for sums).
-- The pivot is set in a dialog opened by the pencil on its chip, lives in the link, and is saved as a pivot under a name and a description; the screen opens with the saved ones and a few suggested to keep with a click. Export as CSV.
+- The pivot is set in a dialog opened by the pencil on its chip (a new one opens in it at once, by week with no value yet), lives in the link (/statistics; a link of /analysis opens there), and is saved as a pivot under a name and a description; the screen opens with the saved ones and a few suggested to keep with a click. Export as CSV.
 - The fitness markers of Fitness › Capacity are values too, week by week from the best efforts of the 90 days up to each: the critical pace and D′, the critical power and W′, VDOT and the predicted 5 km, 10 km, half marathon and marathon; a suggested pivot, Capacity by month, shows them.
 - The threshold pace and power the Log leaves to the runs are the model's at each run (the critical speed or power of the 90 days up to it), as the load model takes them; they were empty. The Log's threshold power is named Threshold power here, apart from the critical power.
 
-### Analyses: the comparisons and their segments, screens named by nouns
-- The Compare screen is Analyses (Analizy), as the side menu names its other screens by nouns (Log, Workouts, Statistics); a button that does something keeps its verb (Compare this run).
-- The segments are a tab of it, beside its comparisons, as a comparison is of segments: Segments has left the side menu, and Analyses' line there counts the saved comparisons and the segments. The command palette still finds Segments.
+### Comparisons and their segments, screens named by nouns
+- The Compare screen is Comparisons (Porównania), as the side menu names its other screens by nouns (Log, Workouts, Statistics); a button that does something keeps its verb (Compare this run).
+- The segments are a tab of it, beside its comparisons, as a comparison is of segments: Segments has left the side menu, and the line of Comparisons there counts the saved comparisons and the segments. The command palette still finds Segments.
 - What it saves is a comparison (Save comparison, Saved comparisons, the Dashboard's tile A saved comparison); what Statistics saves is a pivot (Polish tabela). Both save dialogs have the editor's fields, the full width of the dialog.
 
 ### Plan and runs told apart in the Log

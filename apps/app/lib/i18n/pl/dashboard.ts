@@ -14,7 +14,8 @@ export const DASHBOARD: Dictionary = {
   'Every metric your files hold, with its unit as the file gives it. Its zones: the boundaries between them, separated by commas, Z1 the easiest; the ':
     'Każda metryka z twoich plików, z jednostką podaną w pliku. Jej strefy: granice między nimi, rozdzielone przecinkami, Z1 najłatwiejsza; strefy koloruje ',
   'run chart': 'wykres biegu',
-  ' colours them. Which way is better: the Analyses screen words a change as better or worse only where this is known; otherwise it says only higher or lower.': '. Który kierunek jest lepszy: ekran Analizy nazywa zmianę lepszą lub gorszą tylko tam, gdzie to wiadomo; inaczej mówi tylko, że wartość wzrosła lub spadła.',
+  ' colours them. Which way is better: the Comparisons screen words a change as better or worse only where this is known; otherwise it says only higher or lower.':
+    '. Który kierunek jest lepszy: ekran Porównania nazywa zmianę lepszą lub gorszą tylko tam, gdzie to wiadomo; inaczej mówi tylko, że wartość wzrosła lub spadła.',
   'Default zones': 'Domyślne strefy',
   Saved: 'Zapisano',
   'These are the default zones, for trying the app: common cadence and running form zones. Change them to yours and save.':
@@ -132,7 +133,7 @@ export const DASHBOARD: Dictionary = {
   Which: 'Który',
   'No run yet: import your runs.': 'Nie ma jeszcze biegów: zaimportuj swoje biegi.',
   'No segment yet: make one on the Segments screen.': 'Nie ma jeszcze segmentów: utwórz jeden na ekranie Segmenty.',
-  'No saved comparison yet: save one in Analyses.': 'Nie ma jeszcze zapisanych porównań: zapisz jedno w Analizach.',
+  'No saved comparison yet: save one in Comparisons.': 'Nie ma jeszcze zapisanych porównań: zapisz jedno w Porównaniach.',
   'On the dashboard': 'Na pulpicie',
   'Remove all': 'Usuń wszystkie',
   // The tiles and the kinds of tile.

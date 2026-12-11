@@ -26,4 +26,7 @@ Compare looks at segments and runs one by one. The runner also wants the trainin
 - The runner found the threshold pace empty in the pivot: theirs is not measured but given by the model, and they want the model's value there.
 - The runner chose Threshold power as the pivot's name of the Log's threshold power, apart from the critical power.
 - The runner moved the segments into the comparisons, as a comparison is of segments, a tab of that screen.
-- The runner renamed the screen of the pivots Statistics, and the screen of the comparisons Analyses.
+- The runner renamed the screen of the pivots Statistics, and kept the name Comparisons for the screen of the comparisons.
+- The runner wants what Statistics saves called a pivot (a table), not an analysis.
+- The runner wants the link of Statistics to say statistics, not analysis.
+- The runner wants a new pivot to open in its editor at once, with no value set.

@@ -180,7 +180,7 @@ export function Analysis() {
     for (const [k, v] of Object.entries(changes)) { if (v === null) q.delete(k); else q.set(k, v); }
     const s = q.toString();
     latest.current = s;
-    router.replace(`/analysis${s ? `?${s}` : ''}`);
+    router.replace(`/statistics${s ? `?${s}` : ''}`);
   };
   /** The pivot as the link sets it, and its editor's draft while the pencil's dialog is open. */
   const config: PivotConfig = { rows: rowKeys, cols: colKeys, values, filter };
@@ -225,10 +225,10 @@ export function Analysis() {
     URL.revokeObjectURL(a.href);
   };
 
-  // The pivot in a few words: its first values, by its levels of rows, across those of the columns; the name a new saved analysis is offered.
+  // The pivot in a few words: its first values, by its levels of rows, across those of the columns; the name a new saved pivot is offered.
   const namesOf = (keys: string[]) => keys.map((k) => { const d = defs.find((x) => x.key === k); return d ? axisName(d, options) : k; }).join(' › ');
   const levelNames = namesOf(rowKeys);
-  const offered = values.length ? `${values.slice(0, 2).map(valueName).join(', ')}${values.length > 2 ? '…' : ''}${levelNames ? ` · ${t('by {axis}', { axis: levelNames })}` : ''}` : t('Analysis');
+  const offered = values.length ? `${values.slice(0, 2).map(valueName).join(', ')}${values.length > 2 ? '…' : ''}${levelNames ? ` · ${t('by {axis}', { axis: levelNames })}` : ''}` : t('Pivot');
   const summary = `${offered}${colKeys.length ? ` × ${namesOf(colKeys)}` : ''}`;
 
   // The pivot as a chip at the left of the head (as Compare's items): its pencil opens the editor of its four fields, × closes it for the list of the saved ones.
@@ -237,7 +237,7 @@ export function Analysis() {
       <span title={summary}>{summary}</span>
       {isFiltered(filter) && <span className="chip small">{t('Filtered')}</span>}
       <EditButton small name={summary} onClick={() => setEditing(config)} />
-      <button type="button" className="item-remove" aria-label={t('Close the pivot')} onClick={() => { latest.current = ''; router.replace('/analysis'); }}>×</button>
+      <button type="button" className="item-remove" aria-label={t('Close the pivot')} onClick={() => { latest.current = ''; router.replace('/statistics'); }}>×</button>
     </span>
   );
 
@@ -249,9 +249,16 @@ export function Analysis() {
       </div>
       <span className="spacer" />
       {chip}
-      <SavedPivots folder={folder} query={params.toString()} offered={offered} onOpen={(q) => { latest.current = q; router.replace(`/analysis${q ? `?${q}` : ''}`); }} />
+      <SavedPivots folder={folder} query={params.toString()} offered={offered} onOpen={(q) => { latest.current = q; router.replace(`/statistics${q ? `?${q}` : ''}`); }} />
       {table && !table.empty && <button className="btn" onClick={exportCsv}>{t('Export CSV')}</button>}
     </div>
+  );
+
+  // The editor of the pivot (the app's one editor: a dialog in the middle, nothing changed before Save).
+  const fields = editing && data && (
+    <EditDialog kind="analysis" kindLabel={t('Pivot')} title={params.toString() ? summary : t('New pivot')} wide onCancel={() => setEditing(null)} onSave={() => { apply(editing); setEditing(null); }}>
+      <PivotFields config={editing} defs={defs} options={options} runs={data.runs} onChange={(change) => setEditing((c) => (c ? change(c) : c))} />
+    </EditDialog>
   );
 
   // No pivot in the link: the saved ones, each opened by its row, and a new one started (as Compare opens).
@@ -268,9 +275,11 @@ export function Analysis() {
             <h1>{t('Statistics')}</h1>
           </div>
           <span className="spacer" />
-          <button type="button" className="btn primary" onClick={() => router.replace('/analysis?rows=week')}>{t('+ New pivot')}</button>
+          {/* A new pivot opens in its editor at once, by week with no value yet (the runner's wish): Save shows it, Cancel stays on the list. */}
+          <button type="button" className="btn primary" disabled={!data} onClick={() => setEditing({ ...config, values: [] })}>{t('+ New pivot')}</button>
         </div>
-        <SavedPivotList folder={folder} levels={levels} onOpen={(q) => { latest.current = q; router.replace(`/analysis${q ? `?${q}` : ''}`); }}
+        {fields}
+        <SavedPivotList folder={folder} levels={levels} onOpen={(q) => { latest.current = q; router.replace(`/statistics${q ? `?${q}` : ''}`); }}
           empty={<p className="muted analysis-start">{t('Start with + New pivot.')}</p>} />
       </div>
     );
@@ -280,12 +289,6 @@ export function Analysis() {
   if (!table || !sources || !data) return <div className="page wide-page">{head}<div className="card chart muted small" style={{ padding: 18 }} role="status">{t('Reading the runs…')}</div></div>;
 
   const { rowAxes, colAxes, result } = table;
-  // The editor of the pivot (the app's one editor: a dialog in the middle, nothing changed before Save).
-  const fields = editing && (
-    <EditDialog kind="analysis" kindLabel={t('Pivot')} title={summary} wide onCancel={() => setEditing(null)} onSave={() => { apply(editing); setEditing(null); }}>
-      <PivotFields config={editing} defs={defs} options={options} runs={data.runs} onChange={(change) => setEditing((c) => (c ? change(c) : c))} />
-    </EditDialog>
-  );
 
   if (table.empty || !values.length) {
     return (

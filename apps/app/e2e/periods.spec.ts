@@ -7,9 +7,16 @@ test.describe('Analysis as a pivot', () => {
     await importAll(page);
     await nav(page, 'Statistics');
     await page.getByRole('heading', { level: 1, name: 'Statistics' }).waitFor();
-    // As Analyses: the saved pivots first (none yet), a new one started from the head.
+    // As Comparisons: the saved pivots first (none yet), a new one started from the head.
     await expect(page.getByText('Start with + New pivot.')).toBeVisible();
     await page.getByRole('button', { name: '+ New pivot' }).click();
+    // Its editor at once, by week with no value yet: nothing shows before Save.
+    const fresh = page.getByRole('dialog', { name: /New pivot/ });
+    await expect(fresh.getByRole('group', { name: 'Rows' }).getByRole('button', { name: 'Remove Week' })).toBeVisible();
+    await expect(fresh.getByRole('group', { name: 'Values' }).getByRole('button', { name: /^Remove / })).toHaveCount(0);
+    await expect(page).toHaveURL(/\/statistics$/);
+    await fresh.getByRole('button', { name: 'The usual values' }).click();
+    await fresh.getByRole('button', { name: 'Save' }).click();
 
     // By week at first, newest first, the week in progress so far; the usual values, the load's sum charted.
     const table = page.getByRole('region', { name: 'The pivot' });
@@ -81,7 +88,7 @@ test.describe('Analysis as a pivot', () => {
     await expect(total).toHaveText('12');
     // × closes the pivot for the list of the saved ones.
     await page.getByRole('button', { name: 'Close the pivot' }).click();
-    await expect(page).toHaveURL(/\/analysis$/);
+    await expect(page).toHaveURL(/\/statistics$/);
     await expect(page.getByRole('button', { name: '+ New pivot' })).toBeVisible();
   });
 
@@ -90,7 +97,7 @@ test.describe('Analysis as a pivot', () => {
     await importAll(page);
     await nav(page, 'Statistics');
     await page.getByRole('heading', { level: 1, name: 'Statistics' }).waitFor();
-    await page.goto('/analysis?rows=year%2Cmonth&values=runs.count');
+    await page.goto('/statistics?rows=year%2Cmonth&values=runs.count');
     await page.getByRole('region', { name: 'The pivot' }).waitFor();
 
     await page.getByRole('button', { name: 'Save pivot' }).click();
@@ -109,7 +116,7 @@ test.describe('Analysis as a pivot', () => {
     await expect(page.getByRole('button', { name: 'Save changes…' })).toBeVisible();
 
     // The list Analysis opens with: the saved one, its levels, opened by its row as it was saved.
-    await page.goto('/analysis');
+    await page.goto('/statistics');
     const list = page.getByRole('table', { name: 'Saved pivots' });
     await expect(list.getByRole('row', { name: /Runs by month/ })).toContainText('Year › Month');
     await list.getByRole('button', { name: 'Open Runs by month' }).click();
@@ -118,7 +125,7 @@ test.describe('Analysis as a pivot', () => {
     await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
 
     // A suggested pivot kept with a click, as Compare's: saved, and no longer suggested.
-    await page.goto('/analysis');
+    await page.goto('/statistics');
     const suggested = page.getByRole('group', { name: 'Suggested pivots' });
     await suggested.getByRole('button', { name: 'Add Weekly training' }).click();
     await expect(list.getByRole('button', { name: 'Open Weekly training' })).toBeVisible();
@@ -131,7 +138,7 @@ test.describe('Analysis as a pivot', () => {
   test('The fitness markers of Capacity as values: critical pace and power, VDOT', async ({ page }) => {
     await openWithFolder(page, await fitFiles(12, '2026-09-01'));
     await importAll(page);
-    await page.goto('/analysis?rows=month&values=cs.last,cp.last,vdot.last,thresholdPace.last,thresholdPower.last');
+    await page.goto('/statistics?rows=month&values=cs.last,cp.last,vdot.last,thresholdPace.last,thresholdPower.last');
     const table = page.getByRole('region', { name: 'The pivot' });
     // The Log's threshold power named apart from the critical power of Capacity.
     for (const name of ['Critical pace last', 'Critical power last', 'VDOT last', 'Threshold power last']) await expect(table.getByRole('button', { name })).toBeVisible();
@@ -148,5 +155,8 @@ test.describe('Analysis as a pivot', () => {
     await openWithFolder(page, await fitFiles(2, '2026-09-01'));
     await page.goto('/analysis?v=dist');
     await expect(page).toHaveURL(/\/compare\?v=dist/);
+    // A link of the pivot from before Statistics opens there, with all it carries.
+    await page.goto('/analysis?rows=month&values=runs.count');
+    await expect(page).toHaveURL(/\/statistics\?rows=month&values=runs.count$/);
   });
 });

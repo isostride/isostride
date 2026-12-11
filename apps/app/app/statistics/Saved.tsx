@@ -161,7 +161,7 @@ export function SavedPivotList({ folder, levels, onOpen, empty }: {
     <section className="card saved-list" aria-label={t('Your saved pivots')}>
       <h2 className="chart-title">{t('Saved pivots')} <span className="muted">· {list.length}</span></h2>
       <table className="data saved-table" aria-label={t('Saved pivots')}>
-        <thead><tr><th>{t('Analysis')}</th><th>{t('Rows')}</th><th>{t('Columns')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Edit')}</span></th></tr></thead>
+        <thead><tr><th>{t('Pivot')}</th><th>{t('Rows')}</th><th>{t('Columns')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Edit')}</span></th></tr></thead>
         <tbody>
           {list.map((a) => {
             const l = levels(a.query);

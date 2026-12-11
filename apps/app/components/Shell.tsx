@@ -83,9 +83,9 @@ const NAV = [
   { href: '/plan', label: msg('Plan'), ico: ICONS.plan },
   // Plan, then its workouts: the workouts moved to the side menu, in that order.
   { href: '/workouts', label: msg('Workouts'), ico: ICONS.workouts },
-  // The segments are a tab of Analyses, as what the comparisons compare (the runner's choice).
-  { href: '/compare', label: msg('Analyses'), ico: ICONS.analysis, also: ['/segments'] },
-  { href: '/analysis', label: msg('Statistics'), ico: ICONS.periods },
+  // The segments are a tab of Comparisons, as what the comparisons compare (the runner's choice).
+  { href: '/compare', label: msg('Comparisons'), ico: ICONS.analysis, also: ['/segments'] },
+  { href: '/statistics', label: msg('Statistics'), ico: ICONS.periods },
   { href: '/performance', label: msg('Fitness'), ico: ICONS.performance },
   // Settings moved to the very bottom of the side menu.
   { href: '/settings', label: msg('Settings'), ico: ICONS.settings, end: true },
@@ -134,7 +134,7 @@ export function Shell({ children }: { children: ReactNode }) {
   if (path.startsWith('/coros') || path.startsWith('/folder') || path.startsWith('/data')) return <>{children}</>;
   if (state.status !== 'open') return <Welcome />;
 
-  // A screen is active on its own link and on those of its tabs (Analyses on /segments).
+  // A screen is active on its own link and on those of its tabs (Comparisons on /segments).
   const active = (href: string) => (href === '/' ? path === '/' || path.startsWith('/run') : [href, ...(NAV.find((n) => n.href === href && 'also' in n) as { also?: string[] } | undefined)?.also ?? []].some((h) => path.startsWith(h)));
   return (
     <div className={`shell ${collapsed ? 'collapsed' : ''}`}>

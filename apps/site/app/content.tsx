@@ -131,8 +131,8 @@ export const CONTENT: Record<Lang, Content> = {
       shots: [
         ['run', 'A run in IsoStride: pace, heart rate, cadence and ground contact time of an interval session on one chart, with the laps and the map beside it.', 'A run: an interval session of 5 × 1 km, four metrics on one chart, the laps and the route.'],
         ['laps', 'The laps of the same session one by one: a bar a lap in each metric’s band, the 1 km reps in colour and the jogs between them grey, the heart rate at the end of each rep with its trend over the reps and its fall in the minute after each.', 'Laps one by one: the heart rate at the end of each rep, its trend and its fall in each rest.'],
-        ['trend', 'The Analyses screen, Over time: the pace, heart rate and ground contact time of every 1 km repetition over two years, with the trend lines and the variation about them.', 'A segment over time: every 1 km repetition over two years, with its trend.'],
-        ['ab', 'The Distribution view of Analyses: the ground contact time of the 1 km repetitions in three pairs of shoes, their histograms side by side with their means.', 'Distribution: the same repetitions in three pairs of shoes, side by side.'],
+        ['trend', 'The Comparisons screen, Over time: the pace, heart rate and ground contact time of every 1 km repetition over two years, with the trend lines and the variation about them.', 'A segment over time: every 1 km repetition over two years, with its trend.'],
+        ['ab', 'The Distribution view of Comparisons: the ground contact time of the 1 km repetitions in three pairs of shoes, their histograms side by side with their means.', 'Distribution: the same repetitions in three pairs of shoes, side by side.'],
         ['analysis', 'The Statistics screen: a pivot of the training by year and month, with the distance, load and pace of each month beside its critical pace, critical power and VDOT, each year a subtotal that folds, and the critical pace charted month by month above.', 'Statistics: your training as a pivot, by year and month, beside the critical pace and power.'],
       ],
     },
@@ -256,8 +256,8 @@ export const CONTENT: Record<Lang, Content> = {
       shots: [
         ['run', 'Bieg w IsoStride: tempo, tętno, kadencja i czas kontaktu z podłożem z treningu interwałowego na jednym wykresie, obok okrążenia i mapa.', 'Bieg: interwały 5 × 1 km. Cztery metryki na jednym wykresie, okrążenia i trasa.'],
         ['laps', 'Okrążenia tego samego treningu po kolei: słupek na okrążenie w paśmie każdej metryki, powtórzenia 1 km w kolorze, a trucht między nimi na szaro; tętno na końcu każdego powtórzenia, jego trend i spadek w minutę po każdym.', 'Okrążenia po kolei: tętno na końcu powtórzeń, jego trend i spadek w każdej przerwie.'],
-        ['trend', 'Ekran Analizy, widok W czasie: tempo, tętno i czas kontaktu z podłożem we wszystkich powtórzeniach 1 km z dwóch lat, z liniami trendu i rozrzutem wokół nich.', 'Segment w czasie: wszystkie powtórzenia 1 km z dwóch lat, z trendem.'],
-        ['ab', 'Widok Rozkład w Analizach: czas kontaktu z podłożem w powtórzeniach 1 km w trzech parach butów, ich histogramy obok siebie ze średnimi.', 'Rozkład: te same powtórzenia w trzech parach butów, obok siebie.'],
+        ['trend', 'Ekran Porównania, widok W czasie: tempo, tętno i czas kontaktu z podłożem we wszystkich powtórzeniach 1 km z dwóch lat, z liniami trendu i rozrzutem wokół nich.', 'Segment w czasie: wszystkie powtórzenia 1 km z dwóch lat, z trendem.'],
+        ['ab', 'Widok Rozkład w Porównaniach: czas kontaktu z podłożem w powtórzeniach 1 km w trzech parach butów, ich histogramy obok siebie ze średnimi.', 'Rozkład: te same powtórzenia w trzech parach butów, obok siebie.'],
         ['analysis', 'Ekran Statystyki: tabela przestawna treningu według roku i miesiąca, z dystansem, obciążeniem i tempem każdego miesiąca obok tempa krytycznego, mocy krytycznej i VDOT, każdy rok jako zwijana suma częściowa, a nad nią tempo krytyczne miesiąc po miesiącu.', 'Statystyki: trening jako tabela przestawna, według roku i miesiąca, obok tempa i mocy krytycznej.'],
       ],
     },

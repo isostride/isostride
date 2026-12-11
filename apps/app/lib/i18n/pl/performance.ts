@@ -119,7 +119,7 @@ export const PERFORMANCE: Dictionary = {
   ', the pace you could hold for about half an hour to an hour; D′': ', tempo, które utrzymasz przez mniej więcej od pół godziny do godziny; D′',
   ', the distance above it you can spend.': ', dystans ponad nią, który możesz wydać.',
   'The curve needs bests of at least three lengths of 2–20 minutes.': 'Krzywa potrzebuje najlepszych wyników co najmniej trzech długości od 2 do 20 minut.',
-  'The Analyses screen draws the curves of runs, periods or shoes side by side.': 'Ekran Analizy rysuje krzywe biegów, okresów lub butów obok siebie.',
+  'The Comparisons screen draws the curves of runs, periods or shoes side by side.': 'Ekran Porównania rysuje krzywe biegów, okresów lub butów obok siebie.',
 
   // Critical speed and power, predictions and VDOT.
   'same as 90 days ago': 'tak samo jak 90 dni temu',

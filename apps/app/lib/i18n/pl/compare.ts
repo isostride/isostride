@@ -3,9 +3,10 @@ import type { Dictionary } from '../i18n';
 /** Compare: trends, efforts, A/B, the pace and power curve. */
 export const COMPARE: Dictionary = {
   // The screen, its tabs and its head.
-  'Opening Analyses…': 'Otwieram Analizy…',
-  'Analyses sections': 'Sekcje analiz',
-  'Opening in Analyses…': 'Otwieram w Analizach…',
+  'Opening Comparisons…': 'Otwieram Porównania…',
+  'Opening Statistics…': 'Otwieram Statystyki…',
+  'Comparisons sections': 'Sekcje porównań',
+  'Opening in Comparisons…': 'Otwieram w Porównaniach…',
   'Opening Segments…': 'Otwieram Segmenty…',
   Efforts: 'Wysiłki',
   'Export CSV': 'Eksportuj CSV',
@@ -184,8 +185,8 @@ export const COMPARE: Dictionary = {
   'Open {name}': 'Otwórz {name}',
   'Reading the comparison…': 'Wczytuję porównanie…',
   'An unsaved segment': 'Niezapisany segment',
-  '{n} unsaved segments are not kept: save it in Analyses to see it here.': { one: 'Niezapisany segment nie jest zachowany: zapisz go na ekranie Analizy, aby go tu zobaczyć.', few: '{n} niezapisane segmenty nie są zachowane: zapisz je na ekranie Analizy, aby je tu zobaczyć.', many: '{n} niezapisanych segmentów nie jest zachowanych: zapisz je na ekranie Analizy, aby je tu zobaczyć.', other: '{n} niezapisanego segmentu nie jest zachowane: zapisz je na ekranie Analizy, aby je tu zobaczyć.' },
-  'Open in Analyses →': 'Otwórz w Analizach →',
+  '{n} unsaved segments are not kept: save it in Comparisons to see it here.': { one: 'Niezapisany segment nie jest zachowany: zapisz go na ekranie Porównania, aby go tu zobaczyć.', few: '{n} niezapisane segmenty nie są zachowane: zapisz je na ekranie Porównania, aby je tu zobaczyć.', many: '{n} niezapisanych segmentów nie jest zachowanych: zapisz je na ekranie Porównania, aby je tu zobaczyć.', other: '{n} niezapisanego segmentu nie jest zachowane: zapisz je na ekranie Porównania, aby je tu zobaczyć.' },
+  'Open in Comparisons →': 'Otwórz w Porównaniach →',
   // Efforts by run (the Rep by rep tab merged into Efforts).
   Chart: 'Wykres',
   Change: 'Zmiana',
