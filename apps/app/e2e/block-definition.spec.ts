@@ -291,6 +291,8 @@ test.describe('Every block on one screen', () => {
     await expect(tiles.locator('h2')).toHaveText(['This week', 'Last run', 'Form today', 'Weekly distance', 'COROS test', segName, 'VO2max as VDOT'], { timeout: 30_000 });
     await expect(page.getByRole('region', { name: segName })).toContainText(/\d:\d\d \/km/);
     await expect(page.getByRole('region', { name: 'Weekly distance' })).toHaveClass(/size-3/);
+    // A model's tile: under its value now, the last half year of it.
+    await expect(page.getByRole('region', { name: 'VO2max as VDOT' }).getByRole('img', { name: 'VO2max as VDOT, the last half year' })).toBeVisible();
     await toSegments(page);
     // Esc closes the editor; Delete in its row, once confirmed, removes the block from the screen.
     await table.getByRole('row').nth(1).getByRole('button', { name: /^Edit / }).click();

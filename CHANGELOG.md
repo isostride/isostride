@@ -15,6 +15,12 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - The fitness markers of Fitness › Capacity are values too, week by week from the best efforts of the 90 days up to each: the critical pace and D′, the critical power and W′, VDOT and the predicted 5 km, 10 km, half marathon and marathon; a suggested pivot, Capacity by month, shows them.
 - The threshold pace and power the Log leaves to the runs are the model's at each run (the critical speed or power of the 90 days up to it), as the load model takes them; they were empty. The Log's threshold power is named Threshold power here, apart from the critical power.
 
+### Dashboard: widgets that fill their tile
+- A widget fills its tile: beside a taller one its charts grow to the tile's foot, and Recent runs lists as many runs as it has room for.
+- A new tile, Today: today's training against the plan, set in the tile to show tomorrow too. With room it writes each workout's steps out, shows its description whole and, under the days, the week: the kilometres planned and run, day by day.
+- A pivot of Statistics, a saved pivot or a saved comparison can be pinned to the Dashboard.
+- A model's tile draws the last half year of its value, for every model that has a history.
+
 ### Comparisons and their segments, screens named by nouns
 - The Compare screen is Comparisons (Porównania), as the side menu names its other screens by nouns (Log, Workouts, Statistics); a button that does something keeps its verb (Compare this run).
 - The segments are a tab of it, beside its comparisons, as a comparison is of segments: Segments has left the side menu, and the line of Comparisons there counts the saved comparisons and the segments. The command palette still finds Segments.

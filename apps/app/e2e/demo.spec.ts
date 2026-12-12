@@ -89,5 +89,23 @@ test.describe('Demo', () => {
     await expect(today().getByRole('region', { name: 'Tomorrow', exact: true })).toBeVisible();
     await page.reload();
     await expect(today().getByRole('region', { name: 'Tomorrow', exact: true })).toBeVisible({ timeout: 30_000 });
+
+    // A widget fills its tile: beside a taller one the workouts of the day reach the foot of theirs;
+    // by itself in its row again, it is as tall as what it holds.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const height = async () => (await today().boundingBox())!.height;
+    const alone = await height();
+    const width = async (times: number) => {
+      await page.getByRole('button', { name: 'Customize' }).click();
+      for (let i = 0; i < times; i++) await page.getByRole('button', { name: /^Width of Load · Form/ }).click();
+      await page.getByRole('button', { name: 'Done' }).click();
+    };
+    await width(1);
+    await expect.poll(height, { timeout: 30_000 }).toBeGreaterThan(alone + 150);
+    const left = () => today().evaluate((el) => el.querySelector('a.row-open')!.getBoundingClientRect().top - Math.max(...[...el.querySelectorAll('.dash-today-item, .dash-today-week')].map((x) => x.getBoundingClientRect().bottom)));
+    await expect.poll(left).toBeLessThan(30);
+    await expect(today().getByRole('region', { name: 'Tomorrow', exact: true }).getByRole('listitem').getByRole('listitem').first()).toBeVisible();
+    await width(2);
+    await expect.poll(height, { timeout: 30_000 }).toBeLessThan(alone + 5);
   });
 });

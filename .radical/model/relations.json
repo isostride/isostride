@@ -1782,6 +1782,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "23ede85e-3f86-426c-b8e9-dcfa23d7ab43",
+    "quote": "The runner wants the tiles of the models on the Dashboard to show a chart of the last weeks under their value.",
+    "relationType": "derives",
+    "sourceId": "dd058d84-510d-44da-8058-68b2f97b9858",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
     "id": "241cdf13-c2f9-4ce9-a4cf-80a8eb1a3069",
     "relationType": "verifies",
     "sourceId": "678a6e8e-8ac5-457f-8b34-0da495bc93b8",
@@ -2328,6 +2335,12 @@
     "relationType": "verifies",
     "sourceId": "d180eb71-c70c-4c5a-8761-65426bcce3e6",
     "targetId": "8690d92b-9be0-4782-8993-56acf708796a"
+  },
+  {
+    "id": "2f25b246-2989-47f7-9714-c7f9eaccc0a7",
+    "relationType": "verifies",
+    "sourceId": "5cd179d8-78b9-4b40-9368-a417a2a8c9a2",
+    "targetId": "dd058d84-510d-44da-8058-68b2f97b9858"
   },
   {
     "id": "2f7323e4-5ca0-4df9-b2a3-9ecccb37d75e",
@@ -2948,6 +2961,12 @@
     "relationType": "derives",
     "sourceId": "08dca63c-e46f-40a1-bcd7-2a1716ad5ea8",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "3dfe94c6-fe5b-4f29-8bfe-aa1aee3a5af1",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "92579bf2-051f-4105-9f1a-9dcb12819ae9"
   },
   {
     "id": "3e4029d4-53ca-4f8b-9ce9-0f9a6d98e337",
@@ -3675,6 +3694,12 @@
     "targetId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358"
   },
   {
+    "id": "4ddb9b6f-31e8-40dd-9172-ab0d6c6b40e2",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "dd058d84-510d-44da-8058-68b2f97b9858"
+  },
+  {
     "id": "4dee96e0-78a9-4341-81d7-bbf555b77290",
     "relationType": "constrains",
     "sourceId": "6f9ae10d-bb61-43c7-b0d8-c0b4996e419f",
@@ -3704,6 +3729,13 @@
     "relationType": "verifies",
     "sourceId": "6129c4ff-92cb-4550-b38c-7cd6bd728cf4",
     "targetId": "c811d742-0659-4f3a-b7b9-da09229a7bf0"
+  },
+  {
+    "id": "4e88873a-c8d3-433d-a25a-6993fe41d992",
+    "quote": "The runner wants the widgets of the Dashboard smarter, able to fill the area of their tile instead of leaving it empty.",
+    "relationType": "derives",
+    "sourceId": "92579bf2-051f-4105-9f1a-9dcb12819ae9",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "4e93d26e-7404-4675-8860-045f82ccd5da",
@@ -4111,6 +4143,12 @@
     "relationType": "derives",
     "sourceId": "0db745ea-3420-4638-99cc-1109dbe4b3b7",
     "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
+  },
+  {
+    "id": "5a8bcef5-07e8-4637-8a64-1e09ae9fe04e",
+    "relationType": "verifies",
+    "sourceId": "9615efa2-4ec2-45f1-b58f-15fe017d4c6d",
+    "targetId": "92579bf2-051f-4105-9f1a-9dcb12819ae9"
   },
   {
     "id": "5aaae808-44c2-4a62-995f-0dc86cad9a06",
@@ -7231,6 +7269,13 @@
     "quote": "The runner wants the side menu to show facts under the Plan, such as the share of the plan done.",
     "relationType": "derives",
     "sourceId": "ca5872d9-75d4-48c7-a7c7-33c2f1e74e8d",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
+    "id": "a2caf1b9-7205-46b7-92a2-eb0b4f3e4571",
+    "quote": "The runner questioned the look of the widget of the day when it filled its tile with large blocks of colour over a description cut short.",
+    "relationType": "derives",
+    "sourceId": "e269c440-9dbd-4020-b629-5da8c42c7303",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
@@ -10540,6 +10585,12 @@
     "relationType": "satisfies",
     "sourceId": "7e47fd98-2218-4d27-b2e9-81cc404c4533",
     "targetId": "e34e41c2-1850-4479-8a3f-380d7834213d"
+  },
+  {
+    "id": "edfc5960-52f0-424c-bbec-ede7062733f3",
+    "relationType": "verifies",
+    "sourceId": "9615efa2-4ec2-45f1-b58f-15fe017d4c6d",
+    "targetId": "e269c440-9dbd-4020-b629-5da8c42c7303"
   },
   {
     "id": "ee1f9030-8fca-47f6-a750-e98955e5e22c",

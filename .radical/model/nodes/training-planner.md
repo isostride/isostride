@@ -47,3 +47,4 @@ The runner plans training as well as analysing it. They need workouts and plans 
 - The runner wants no Planner button on the Log, the Plan screen being in the side menu already.
 - The runner found the COROS account, its runs and the planner's import and sending running into one another in Settings › Data, all alike and COROS named in three places, and wants them told apart.
 - The runner wants a widget of the day on the Dashboard, today's training and plan, set in the widget itself to show today alone or today and tomorrow.
+- The runner questioned the look of the widget of the day when it filled its tile with large blocks of colour over a description cut short.

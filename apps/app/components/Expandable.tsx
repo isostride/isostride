@@ -14,13 +14,14 @@ import { keepTabInside } from './focusTrap';
  * How much taller than drawn on its screen a chart is drawn on the whole screen: the charts of the card share the room
  * the rest of it leaves (1 on its screen). Each chart registers the height it is drawn at, so the room is shared by them.
  */
-interface Room { scale: number; register(h: number): () => void }
-const RoomContext = createContext<Room>({ scale: 1, register: () => () => undefined });
+export interface Room { /** on the whole screen */ full: boolean; scale: number; register(h: number): () => void }
+export const RoomContext = createContext<Room>({ full: false, scale: 1, register: () => () => undefined });
 
 /** The height to draw a chart of `height` px at: that height on its screen, its share of the screen when expanded. */
 export function useExpandedHeight(height: number): number {
   const { scale, register } = useContext(RoomContext);
-  useEffect(() => register(height), [register, height]);
+  // Before the paint: a tile gives its charts the room it has left as they are drawn (FillRoom).
+  useLayoutEffect(() => register(height), [register, height]);
   return Math.round(height * scale);
 }
 
@@ -148,7 +149,7 @@ export function Expandable({ title, className = '', as: Tag = 'div', label, styl
     const natural = Math.max(el.scrollHeight > room ? el.scrollHeight : 0, ...[...el.children].map((c) => c.getBoundingClientRect().bottom - top));
     setScale(Math.min(MOST_SCALE, Math.max(LEAST_SCALE, 1 + (room - natural) / total)));
   }, [full, measure]);
-  const value = useMemo<Room>(() => ({ scale, register }), [scale, register]);
+  const value = useMemo<Room>(() => ({ full, scale, register }), [full, scale, register]);
   const expand = full ? null : <ExpandButton onClick={open} className={typeof children === 'function' ? '' : 'expand-corner'} />;
   return (
     <Tag ref={ref as RefObject<HTMLDivElement>} className={`${className} expandable ${full ? 'expanded' : ''}`} style={style} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? t('{chart}, expanded', { chart: title }) : label}>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { RunChart, clampDomain, clock, rollingMean, smoothSpan, type Domain, type RunLine } from '@/components';
+import { RunChart, WithExpandedHeight, clampDomain, clock, rollingMean, smoothSpan, type Domain, type RunLine } from '@/components';
 import { PATHS, readJson, type DataFolder, readRunFile } from '@/lib/fs';
 import { duration, km, pace } from '@/lib/format';
 import { distanceUnit, paceUnit, t } from '@/lib/i18n';
@@ -55,9 +55,11 @@ export function RunWidget({ folder, id, metrics }: { folder: DataFolder; id: str
         <span><b className="tnum">{duration(run.duration)}</b></span>
         <span><b className="tnum">{pace(run.distance / run.duration)}</b> {paceUnit()}</span>
       </div>
+      <WithExpandedHeight height={Math.max(150, lines.length * 55)}>{(height) => (
       <RunChart x={view.x} total={view.total} lines={lines} focus={focus} onFocus={setFocus} domain={domain}
         onDomain={(d) => setZoom(d[0] <= 0 && d[1] >= view.total ? null : d)} laps={view.laps} cursor={cursor} onCursor={setCursor}
-        selection={null} onSelect={(b) => setZoom(clampDomain([b.from, b.to], view.total))} head={head} height={Math.max(150, lines.length * 55)} />
+        selection={null} onSelect={(b) => setZoom(clampDomain([b.from, b.to], view.total))} head={head} height={height} />
+      )}</WithExpandedHeight>
       <Link className="row-open" href={`/run?id=${run.id}`}>{t('Open the run →')}</Link>
     </div>
   );
