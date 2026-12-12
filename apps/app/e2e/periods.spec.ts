@@ -157,6 +157,19 @@ test.describe('Analysis as a pivot', () => {
     // Counted in the side menu, as the screens' facts follow it.
     await nav(page, 'Log');
     await expect(page.locator('.sidebar').getByRole('link', { name: /Statistics$/ })).toHaveAccessibleDescription('2 saved pivots');
+
+    // Pinned to the Dashboard (the runner wanted Statistics pinned there): a saved pivot from its row, and the pivot shown from its chart.
+    await page.goto('/statistics');
+    const pinSaved = list.getByRole('button', { name: 'Pin Weekly training to the dashboard' });
+    await pinSaved.click();
+    await expect(pinSaved).toHaveAttribute('aria-pressed', 'true');
+    await list.getByRole('button', { name: 'Open Runs by month' }).click();
+    const pinChart = page.locator('.pivot-chart').getByRole('button', { name: /^Pin Runs · count.* to the dashboard$/ });
+    await pinChart.click();
+    await expect(pinChart).toHaveAttribute('aria-pressed', 'true');
+    await nav(page, 'Dashboard');
+    await expect(page.getByRole('region', { name: 'Weekly training', exact: true }).getByRole('link', { name: 'Statistics →' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('region', { name: /^Runs · count/ }).getByRole('link', { name: 'Statistics →' })).toBeVisible();
   });
 
   test('The fitness markers of Capacity as values: critical pace and power, VDOT', async ({ page }) => {

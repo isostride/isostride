@@ -16,8 +16,8 @@ const PART_WORDS: Record<ImportPart, string> = { schedule: msg('The calendar'), 
 const PARTS_KEY = 'isostride.corosImportParts';
 
 /**
- * The planner with COROS, in Settings › Data under the COROS account (moved there, as the runner asked):
- * the planner's file read here, the connection given by the card above it, so connecting there enables it at once.
+ * The planner with COROS, in Settings › Data in the COROS card, beside its runs (moved there, as the runner asked):
+ * the planner's file read here, the connection given by the card it is in, so connecting there enables it at once.
  */
 export function CorosPlanner({ conn }: { conn: CorosConnection | null }) {
   const planner = usePlanner(null);
@@ -31,6 +31,8 @@ export function CorosPlanner({ conn }: { conn: CorosConnection | null }) {
  */
 function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanFile) => Promise<void>; demo: boolean; conn: CorosConnection | null }) {
   const [work, setWork] = useState<string | null>(null);
+  /** the part whose task runs, its progress said there */
+  const [where, setWhere] = useState<'import' | 'send'>('import');
   const [chosen, setChosen] = useState<Set<string> | null>(null);
   /** what the last import found changed here and on COROS, each until the runner chooses */
   const [conflicts, setConflicts] = useState<PlanConflict[]>([]);
@@ -47,27 +49,29 @@ function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanF
   const days = useMemo(() => file.schedule.filter((p) => p.day >= today && daysBetween(today, p.day) <= COROS_AHEAD_DAYS && isStructured(p.workout.sport) && !p.workout.coros?.planId && corosState(p.workout) !== 'synced'), [file, today]);
   const library = useMemo(() => file.library.filter((w) => isStructured(w.sport) && corosState(w) !== 'synced'), [file]);
   const picked = chosen ?? new Set(days.map((p) => p.id));
-  const off = demo ? t('Off in the demo') : null;
+  /** off in the demo: the card it is in says why */
+  const off = demo;
 
   /** A task with COROS, its progress shown while it runs and what it did told after. */
-  const withWork = async (what: string, task: Parameters<typeof withCoros>[0]) => {
+  const withWork = async (part: 'import' | 'send', what: string, task: Parameters<typeof withCoros>[0]) => {
+    setWhere(part);
     setWork(what);
     notify({ text: await withCoros(task) });
     setWork(null);
   };
-  const doImport = () => withWork(t('Reading COROS…'), async (call) => {
+  const doImport = () => withWork('import', t('Reading COROS…'), async (call) => {
     const { file: next, report } = await importFromCoros(file, call, { today, parts, progress: (what, done, total) => setWork(`${t(PART_WORDS[what])} · ${done + 1} / ${total}`) });
     await save(next);
     setConflicts(report.conflicts);
     return importText(report);
   });
-  const doSend = () => withWork(t('Sending to COROS…'), async (call) => {
+  const doSend = () => withWork('send', t('Sending to COROS…'), async (call) => {
     const { file: next, report } = await sendPlanned(file, [...picked], call, today);
     await save(next);
     setChosen(null);
     return exportText(report);
   });
-  const doSendLibrary = () => withWork(t('Sending to COROS…'), async (call) => {
+  const doSendLibrary = () => withWork('send', t('Sending to COROS…'), async (call) => {
     let next = file;
     const texts: string[] = [];
     for (const w of library) {
@@ -82,26 +86,8 @@ function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanF
 
   return (
     <div className="plan-coros" aria-label={t('Workouts and plans with COROS')} role="group">
-      <section className={`card plan-coros-card ${off ? 'off' : ''}`} aria-label={t('Import from COROS')}>
-        <h3>{t('Import from COROS')}</h3>
-        <p className="muted small">{t('Brings your COROS calendar ({back} days back to {ahead} days ahead), your workout library and your plans, each with its steps. What you changed here since is kept as it is here; what COROS no longer has goes.', { back: IMPORT_BACK_DAYS, ahead: COROS_AHEAD_DAYS })}</p>
-        <div className="plan-action-row" role="group" aria-label={t('What to import')}>
-          <span className="muted small">{t('Import')}</span>
-          {IMPORT_PARTS.map((p) => (
-            <label key={p} className="small"><input type="checkbox" checked={parts.includes(p)} onChange={(e) => togglePart(p, e.target.checked)} /> {t(PART_WORDS[p])}</label>
-          ))}
-          <span className="muted small">{t('The library and the plans are read workout by workout: a large library takes a while.')}</span>
-        </div>
-        <div className="plan-action-row">
-          <button type="button" className="btn primary" disabled={!conn || !!work || !!off || !parts.length} onClick={doImport}>{t('Import from COROS')}</button>
-          {file.imported && <span className="muted small">{t('Last imported {when}', { when: dateText(file.imported, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</span>}
-          {work && <span className="muted small" role="status">{work}</span>}
-        </div>
-        {off && <p className="integration-off small">{off}</p>}
-      </section>
-
       {conflicts.length > 0 && (
-        <section className="card plan-coros-card" aria-label={t('Changed here and on COROS')}>
+        <section className="integration-part plan-conflicts" aria-label={t('Changed here and on COROS')}>
           <h3>{t('Changed here and on COROS')}</h3>
           <p className="muted small">{t('The import kept these as they are here. Take COROS’s version of each, or keep yours.')}</p>
           <ul className="plan-send-list">
@@ -117,33 +103,54 @@ function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanF
         </section>
       )}
 
-      <section className={`card plan-coros-card ${off ? 'off' : ''}`} aria-label={t('Send to COROS')}>
-        <h3>{t('Send the calendar to COROS')}</h3>
-        <p className="muted small">{t('The planned runs from today to {n} days ahead that COROS has not got, or that you changed here since. On the watch after its next sync.', { n: COROS_AHEAD_DAYS })}</p>
-        {!days.length ? <p className="muted small">{t('Nothing to send: COROS has every planned run as it is here.')}</p> : (
-          <ul className="plan-send-list">
-            {days.map((p) => (
-              <li key={p.id}>
-                <label className="small">
-                  <input type="checkbox" checked={picked.has(p.id)} onChange={(e) => { const s = new Set(picked); if (e.target.checked) s.add(p.id); else s.delete(p.id); setChosen(s); }} />
-                  <b>{dayShort(p.day)}</b> {p.workout.name} <span className="muted">· {t(SPORT_WORDS[p.workout.sport])} · {t(COROS_STATE_WORDS[corosState(p.workout)])}{p.workout.coros?.date && p.workout.coros.date !== p.day ? ` · ${t('moved here from {day}', { day: dayShort(p.workout.coros.date) })}` : ''}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="plan-action-row">
-          <button type="button" className="btn primary" disabled={!conn || !!work || !!off || !picked.size} onClick={doSend}>{tn(picked.size, 'Send {n} workout', 'Send {n} workouts')}</button>
+      <section className="integration-part" aria-label={t('Import from COROS')}>
+        <span className="integration-way">{t('From COROS')}</span>
+        <h3>{t('Workouts and plans')}</h3>
+        <p className="muted small">{t('Brings your COROS calendar ({back} days back to {ahead} days ahead), your workout library and your plans, each with its steps. What you changed here since is kept as it is here; what COROS no longer has goes.', { back: IMPORT_BACK_DAYS, ahead: COROS_AHEAD_DAYS })}</p>
+        <div className="plan-import-parts" role="group" aria-label={t('What to import')}>
+          {IMPORT_PARTS.map((p) => (
+            <label key={p} className="small"><input type="checkbox" checked={parts.includes(p)} onChange={(e) => togglePart(p, e.target.checked)} /> {t(PART_WORDS[p])}</label>
+          ))}
         </div>
-        <p className="muted small">{t('COROS’s tools cannot move or remove a workout on its calendar: one moved here is put on its new day, and you remove the old one in the COROS app. A workout of a plan of COROS is changed in the COROS app.')}</p>
+        <p className="muted small">{t('The library and the plans are read workout by workout: a large library takes a while.')}</p>
+        <div className="plan-action-row">
+          <button type="button" className="btn primary" disabled={!conn || !!work || !!off || !parts.length} onClick={doImport}>{t('Import from COROS')}</button>
+          {file.imported && <span className="muted small">{t('Last imported {when}', { when: dateText(file.imported, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</span>}
+        </div>
+        {work && where === 'import' && <span className="muted small" role="status">{work}</span>}
       </section>
 
-      <section className={`card plan-coros-card ${off ? 'off' : ''}`} aria-label={t('Send the library to COROS')}>
-        <h3>{t('Send the library to COROS')}</h3>
-        <p className="muted small">{library.length ? tn(library.length, '{n} workout of the library is not on COROS as it is here.', '{n} workouts of the library are not on COROS as they are here.') : t('COROS has every run of the library as it is here.')}</p>
-        <div className="plan-action-row">
-          <button type="button" className="btn" disabled={!conn || !!work || !!off || !library.length} onClick={doSendLibrary}>{t('Send the library')}</button>
+      <section className="integration-part" aria-label={t('Send to COROS')}>
+        <span className="integration-way to">{t('To COROS')}</span>
+        <h3>{t('Planned here')}</h3>
+        <div className="plan-send-part" aria-label={t('Send the calendar to COROS')} role="group">
+          <h4>{t('The calendar')}</h4>
+          <p className="muted small">{t('The planned runs from today to {n} days ahead that COROS has not got, or that you changed here since. On the watch after its next sync.', { n: COROS_AHEAD_DAYS })}</p>
+          {!days.length ? <p className="muted small">{t('Nothing to send: COROS has every planned run as it is here.')}</p> : (
+            <ul className="plan-send-list">
+              {days.map((p) => (
+                <li key={p.id}>
+                  <label className="small">
+                    <input type="checkbox" checked={picked.has(p.id)} onChange={(e) => { const s = new Set(picked); if (e.target.checked) s.add(p.id); else s.delete(p.id); setChosen(s); }} />
+                    <span><b>{dayShort(p.day)}</b> {p.workout.name} <span className="muted">· {t(SPORT_WORDS[p.workout.sport])} · {t(COROS_STATE_WORDS[corosState(p.workout)])}{p.workout.coros?.date && p.workout.coros.date !== p.day ? ` · ${t('moved here from {day}', { day: dayShort(p.workout.coros.date) })}` : ''}</span></span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="plan-action-row">
+            <button type="button" className="btn primary" disabled={!conn || !!work || !!off || !picked.size} onClick={doSend}>{tn(picked.size, 'Send {n} workout', 'Send {n} workouts')}</button>
+          </div>
+          <p className="muted small">{t('COROS’s tools cannot move or remove a workout on its calendar: one moved here is put on its new day, and you remove the old one in the COROS app. A workout of a plan of COROS is changed in the COROS app.')}</p>
         </div>
+        <div className="plan-send-part" aria-label={t('Send the library to COROS')} role="group">
+          <h4>{t('The library')}</h4>
+          <p className="muted small">{library.length ? tn(library.length, '{n} workout of the library is not on COROS as it is here.', '{n} workouts of the library are not on COROS as they are here.') : t('COROS has every run of the library as it is here.')}</p>
+          <div className="plan-action-row">
+            <button type="button" className="btn" disabled={!conn || !!work || !!off || !library.length} onClick={doSendLibrary}>{t('Send the library')}</button>
+          </div>
+        </div>
+        {work && where === 'send' && <span className="muted small" role="status">{work}</span>}
       </section>
     </div>
   );

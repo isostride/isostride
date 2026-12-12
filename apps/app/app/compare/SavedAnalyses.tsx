@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { EditButton, EditDialog, useConfirm, useFocusTrap } from '@/components';
+import { PinButton } from '../dashboard/PinButton';
 import { readDefinitions, type BlockDefinition, type BlockInstancesFile } from '@/lib/blocks';
 import { SAVED_PARAM, ANALYSIS_VIEWS, analysisChanged, viewsOf, withViews, type AnalysisView, parseItems, defaultAnalysisName, removeAnalysis, suggestAnalyses, suggestionId, upsertAnalysis, type AnalysisSuggestion, type SavedAnalysesFile, type SavedAnalysis } from '@/lib/compare';
 import { date } from '@/lib/format';
@@ -185,7 +186,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
     <section className="card saved-list" aria-label={t('Your saved comparisons')}>
       <h2 className="chart-title">{t('Saved comparisons')} <span className="muted">· {list.length}</span></h2>
       <table className="data saved-table" aria-label={t('Saved comparisons')}>
-        <thead><tr><th>{t('Comparison')}</th><th className="num">{t('Segments and runs')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Edit')}</span></th></tr></thead>
+        <thead><tr><th>{t('Comparison')}</th><th className="num">{t('Segments and runs')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Pin and edit')}</span></th></tr></thead>
         <tbody>
           {list.map((a) => (
             // The whole row opens it, as on the Segments screen; Edit only edits.
@@ -196,7 +197,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
               </td>
               <td className="num tnum">{number(parseItems(new URLSearchParams(a.query).get('items')).length)}</td>
               <td className="num tnum muted">{date(a.savedAt)}</td>
-              <td className="row-actions" onClick={(e) => e.stopPropagation()}><EditButton name={a.name} onClick={() => setEditing({ id: a.id, name: a.name, views: viewsOf(a.query), description: a.description ?? '' })} /></td>
+              <td className="row-actions" onClick={(e) => e.stopPropagation()}><PinButton inline folder={folder} kind="analysis" target={a.id} name={a.name} /><EditButton name={a.name} onClick={() => setEditing({ id: a.id, name: a.name, views: viewsOf(a.query), description: a.description ?? '' })} /></td>
             </tr>
           ))}
         </tbody>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { EditButton, EditDialog, useConfirm, useFocusTrap } from '@/components';
+import { PinButton } from '../dashboard/PinButton';
 import { date } from '@/lib/format';
 import { SAVED_PARAM, analysisChanged, removeAnalysis, upsertAnalysis, type SavedAnalysesFile, type SavedAnalysis } from '@/lib/compare';
 import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
@@ -161,7 +162,7 @@ export function SavedPivotList({ folder, levels, onOpen, empty }: {
     <section className="card saved-list" aria-label={t('Your saved pivots')}>
       <h2 className="chart-title">{t('Saved pivots')} <span className="muted">· {list.length}</span></h2>
       <table className="data saved-table" aria-label={t('Saved pivots')}>
-        <thead><tr><th>{t('Pivot')}</th><th>{t('Rows')}</th><th>{t('Columns')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Edit')}</span></th></tr></thead>
+        <thead><tr><th>{t('Pivot')}</th><th>{t('Rows')}</th><th>{t('Columns')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Pin and edit')}</span></th></tr></thead>
         <tbody>
           {list.map((a) => {
             const l = levels(a.query);
@@ -175,7 +176,7 @@ export function SavedPivotList({ folder, levels, onOpen, empty }: {
                 <td className="muted">{l.rows || '–'}</td>
                 <td className="muted">{l.cols || '–'}</td>
                 <td className="num tnum muted">{date(a.savedAt)}</td>
-                <td className="row-actions" onClick={(e) => e.stopPropagation()}><EditButton name={a.name} onClick={() => setEditing({ id: a.id, name: a.name, description: a.description ?? '' })} /></td>
+                <td className="row-actions" onClick={(e) => e.stopPropagation()}><PinButton inline folder={folder} kind="saved-pivot" target={a.id} name={a.name} /><EditButton name={a.name} onClick={() => setEditing({ id: a.id, name: a.name, description: a.description ?? '' })} /></td>
               </tr>
             );
           })}

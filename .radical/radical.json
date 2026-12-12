@@ -4,7 +4,7 @@
     { "element": "39491f93-4fcc-4f9c-960b-e12750deef8f", "name": "Web App", "paths": ["apps/app/app"] },
     { "element": "244fc1c2-dda7-40cd-ab1e-27a047cccdc1", "name": "App Shell", "paths": ["apps/app/components"] },
     { "element": "d0291cd1-bdf1-4c49-8333-4b658a02f95d", "name": "Folder Access", "paths": ["apps/app/lib/client", "apps/app/lib/fs/browserFolder.ts", "apps/app/lib/copy"] },
-    { "element": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8", "name": "COROS Sync", "paths": ["apps/app/lib/coros", "apps/app/app/data/CorosCard.tsx", "apps/app/app/coros"] },
+    { "element": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8", "name": "COROS Sync", "paths": ["apps/app/lib/coros", "apps/app/app/settings/CorosCard.tsx", "apps/app/app/coros"] },
     { "element": "d87e0d82-063d-4c7c-b571-c0a59b6a4ef7", "name": "Processing Worker", "paths": ["apps/app/workers"] },
     { "element": "ce42067b-80ea-40e1-a577-39607ab89630", "name": "Ingest", "paths": ["apps/app/lib/ingest"] },
     { "element": "31df2b33-7d61-4128-bd2a-a8fd73481b33", "name": "Prepare", "paths": ["apps/app/lib/prepare"] },
@@ -1320,6 +1320,17 @@
     ] },
     { "element": "6cdafc2b-2119-4301-a654-718da268e572", "name": "Pie without a period", "tests": [
       "apps/app/e2e/periods.spec.ts › Analysis as a pivot › A pie of the parts of a sum when the rows hold no period"
+    ] },
+    { "element": "0a06893f-d7c1-4feb-ad48-a320181c95a5", "name": "COROS told apart in one card", "tests": [
+      "e2e/plan.spec.ts › Training planner › Workout built, planned, moved and removed; plan applied",
+      "e2e/demo.spec.ts › Demo › Demo offered on the Welcome screen"
+    ] },
+    { "element": "e566488d-5d0d-454b-83da-1d540f0a857b", "name": "Pivots pinned to the Dashboard", "tests": [
+      "e2e/periods.spec.ts › Analysis as a pivot › A pivot saved under a name, changed, and opened again from the list",
+      "tests/unit/dashboard.test.ts › Dashboard › A pivot of Statistics, a saved pivot and the day pinned"
+    ] },
+    { "element": "e2ae927e-34df-437f-a147-098577aae02d", "name": "Today and tomorrow on the Dashboard", "tests": [
+      "e2e/demo.spec.ts › Demo › Demo offered on the Welcome screen"
     ] }
   ]
 }

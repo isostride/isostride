@@ -63,4 +63,16 @@ describe('Dashboard', () => {
     tiles = resizeTile(tiles, 'weekly');
     expect(sizeOf(tiles.find((t) => t.id === 'weekly')!)).toBe(1);
   });
+
+  it('A pivot of Statistics, a saved pivot and the day pinned', () => {
+    // A pivot pinned from its chart by its link, a saved one from its row by its id: the whole row each, as a chart pinned.
+    let tiles = addTile(DEFAULT_TILES, 'pivot', 'rows=week&values=load.sum', { name: 'Load · sum · by Week' });
+    tiles = addTile(tiles, 'saved-pivot', 'p-1', { name: 'Weekly training' });
+    expect(tiles.slice(-2).map((t) => [t.id, sizeOf(t)])).toEqual([['pivot:rows=week&values=load.sum', 3], ['saved-pivot:p-1', 3]]);
+    expect(hasTile(tiles, 'saved-pivot', 'p-1')).toBe(true);
+    // Today a third of the row, tomorrow kept in its setting.
+    tiles = addTile(tiles, 'today');
+    expect(sizeOf(tiles.at(-1)!)).toBe(1);
+    expect(addTile(tiles, 'today')).toBe(tiles);
+  });
 });

@@ -136,8 +136,11 @@ test.describe('Training planner', () => {
     await expect(page.getByRole('tab', { name: 'COROS' })).toHaveCount(0);
     await nav(page, 'Settings');
     const integrations = page.getByRole('region', { name: /^Integrations/ });
-    await expect(integrations.getByRole('region', { name: 'COROS', exact: true })).toContainText('Not connected');
-    const planner = integrations.getByRole('group', { name: 'Workouts and plans with COROS' });
+    // One card of COROS, not three: its account in its head, the planner's parts in it.
+    const coros = integrations.getByRole('region', { name: 'COROS', exact: true });
+    await expect(coros).toHaveCount(1);
+    await expect(coros).toContainText('Not connected');
+    const planner = coros.getByRole('group', { name: 'Workouts and plans with COROS' });
     await expect(planner.getByRole('button', { name: 'Import from COROS' })).toBeDisabled();
     // The calendar alone imported unless more is chosen.
     const parts = planner.getByRole('group', { name: 'What to import' });

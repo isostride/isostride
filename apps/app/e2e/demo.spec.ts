@@ -76,5 +76,18 @@ test.describe('Demo', () => {
     await period.getByRole('radio', { name: '1 year' }).click();
     await expect(period.getByRole('radio', { name: '1 year' })).toBeChecked();
     expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(80);
+
+    // Today on the Dashboard (the runner wanted a widget of the day): added in Customize, set in itself to show tomorrow too, the setting kept.
+    await page.getByRole('button', { name: 'Customize' }).click();
+    await page.getByRole('combobox', { name: 'Tile' }).selectOption({ label: 'Today: training and plan' });
+    await page.getByRole('group', { name: 'Add a tile' }).getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
+    const today = () => page.locator('.dash-tile', { has: page.locator('.dash-today') });
+    await expect(today().getByRole('region', { name: 'Today', exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(today().getByRole('region', { name: 'Tomorrow', exact: true })).toHaveCount(0);
+    await today().getByRole('radio', { name: 'Today and tomorrow' }).click();
+    await expect(today().getByRole('region', { name: 'Tomorrow', exact: true })).toBeVisible();
+    await page.reload();
+    await expect(today().getByRole('region', { name: 'Tomorrow', exact: true })).toBeVisible({ timeout: 30_000 });
   });
 });

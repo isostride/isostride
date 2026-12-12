@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { runInWorker, setValue, getValue, useOpenFolder } from '@/lib/client';
 import {
   COROS_CHANNEL,
@@ -59,11 +59,13 @@ function failure(e: unknown): string {
 
 /**
  * COROS in the Integrations of the Data screen (requirements "COROS account connected", "Runs fetched
- * from COROS", "COROS fetch stopped kept"; ADR "COROS through its MCP server"): connect the runner's
- * COROS account in a window of COROS, fetch the runs the folder has not got into it and import them,
- * disconnect. The connection is read by the screen before it is drawn (layout shift 0).
+ * from COROS", "COROS fetch stopped kept"; ADR "COROS through its MCP server"): one card for the
+ * service, the account at its top (connect in a window of COROS, disconnect), and under it what is
+ * done with it, each in a part of its own marked by its way: the runs fetched into the folder, then
+ * the planner's parts given as children (the runner found the account and the planner's cards, all
+ * alike, running into one another). The connection is read by the screen before it is drawn (layout shift 0).
  */
-export function CorosCard({ initial, busy, off, onChange }: { initial: CorosConnection | null; busy: boolean; /** told each connection kept or let go (the planner's COROS cards under it) */ onChange?: (c: CorosConnection | null) => void; /** why the integration cannot be used here (the demo): the card is shown greyed, its buttons disabled */ off?: string }) {
+export function CorosCard({ initial, busy, off, onChange, children }: { initial: CorosConnection | null; busy: boolean; /** told each connection kept or let go (the planner's parts in the card) */ onChange?: (c: CorosConnection | null) => void; /** why the integration cannot be used here (the demo): the card is shown greyed, its buttons disabled */ off?: string; /** the planner's parts, beside the runs' */ children?: ReactNode }) {
   const { folder, handle } = useOpenFolder();
   const [conn, setConn] = useState<CorosConnection | null>(initial);
   /** what is being done now: connecting, or fetching with its count */
@@ -134,41 +136,45 @@ export function CorosCard({ initial, busy, off, onChange }: { initial: CorosConn
 
   const working = work !== null || busy;
   return (
-    <section className={`card folder-page coros-card ${off ? 'off' : ''}`} aria-label="COROS" aria-disabled={off ? true : undefined}>
-      <div className="folder-top">
+    <section className={`card integration coros-card ${off ? 'off' : ''}`} aria-label="COROS" aria-disabled={off ? true : undefined}>
+      <div className="integration-head">
         <span className="folder-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="7" /><path d="M12 9v3l2 1.5" /><path d="M9 2h6M9 22h6" /></svg>
         </span>
         <div className="coros-name">
           <b>COROS</b>
-          <span className="muted small">
+          <span className={`integration-state small ${conn && !off ? 'on' : ''}`}>
             {off ? t('Off in the demo') : conn ? t('Connected since {date}', { date: dateText(conn.connectedAt, { day: 'numeric', month: 'short', year: 'numeric' }) }) : t('Not connected')}
           </span>
         </div>
-      </div>
-      <div className="folder-actions">
-        {conn && !off ? (
-          <>
-            <button type="button" className="btn primary" onClick={fetchRuns} disabled={working}>{t('Fetch runs from COROS')}</button>
+        <div className="folder-actions">
+          {conn && !off ? (
             <button type="button" className="btn ghost" onClick={disconnect} disabled={working}>{t('Disconnect')}</button>
-          </>
-        ) : (
-          <button type="button" className="btn primary" onClick={connect} disabled={working || !!off}>{t('Connect COROS')}</button>
-        )}
-      </div>
-      {work && (
-        <div className="folder-progress" role="status">
-          <span className="muted small">
-            {work.kind === 'connect' ? t('Waiting for COROS: sign in and allow IsoStride in its window…') : t('Fetching from COROS · {done} / {total} runs', { done: work.done, total: work.total || '…' })}
-          </span>
-          {work.kind === 'fetch' && <div className="progress"><div style={{ width: work.total ? `${(100 * work.done) / work.total}%` : '3%' }} /></div>}
+          ) : (
+            <button type="button" className="btn primary" onClick={connect} disabled={working || !!off}>{t('Connect COROS')}</button>
+          )}
         </div>
-      )}
-      {off && <p className="integration-off small">{off}</p>}
-      <div className="folder-notes muted small">
-        <p><b>{t('Fetch runs from COROS')}</b> {t('brings the FIT files of your runs from your COROS account into this folder (the last 30 days at first, then since the last fetch) and imports them. COROS gives at most 50 files a day.')}</p>
-        <p><b>{t('Connect COROS')}</b> {t('signs you in on COROS’s own page. The sign-in is kept in this browser only, not in the folder, and goes to no one but COROS.')}</p>
       </div>
+      {work?.kind === 'connect' && <p className="muted small integration-wait" role="status">{t('Waiting for COROS: sign in and allow IsoStride in its window…')}</p>}
+      {off && <p className="integration-off small">{off}</p>}
+      <div className="integration-body">
+        <section className="integration-part" aria-label={t('Runs')}>
+          <span className="integration-way">{t('From COROS')}</span>
+          <h3>{t('Runs')}</h3>
+          <p className="muted small">{t('The FIT files of your runs, from your COROS account into this folder (the last 30 days at first, then since the last fetch), imported at once. COROS gives at most 50 files a day.')}</p>
+          <div className="plan-action-row">
+            <button type="button" className="btn primary" onClick={fetchRuns} disabled={!conn || !!off || working}>{t('Fetch runs from COROS')}</button>
+          </div>
+          {work?.kind === 'fetch' && (
+            <div className="folder-progress" role="status">
+              <span className="muted small">{t('Fetching from COROS · {done} / {total} runs', { done: work.done, total: work.total || '…' })}</span>
+              <div className="progress"><div style={{ width: work.total ? `${(100 * work.done) / work.total}%` : '3%' }} /></div>
+            </div>
+          )}
+        </section>
+        {children}
+      </div>
+      <p className="integration-foot muted small"><b>{t('Connect COROS')}</b> {t('signs you in on COROS’s own page. The sign-in is kept in this browser only, not in the folder, and goes to no one but COROS.')}</p>
     </section>
   );
 }

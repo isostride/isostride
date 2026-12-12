@@ -23,6 +23,8 @@ const ModelTiles = eager(() => import('./ModelTiles').then((m) => m.ModelTiles))
 const RunWidget = eager(() => import('../run/RunWidget').then((m) => m.RunWidget));
 const CompareWidget = eager(() => import('../compare/CompareWidget').then((m) => m.CompareWidget));
 const PerformanceView = eager(() => import('../performance/Body').then((m) => m.Body));
+const PivotWidget = eager(() => import('../statistics/Analysis').then((m) => m.Analysis));
+const TodayTile = eager(() => import('./TodayTile').then((m) => m.TodayTile));
 
 /** The models a tile can show, by key, as Performance names them (keys, shown with t()). */
 const MODELS: [string, string][] = [
@@ -51,6 +53,8 @@ interface Data {
   defs: BlockDefinition[];
   efforts: BlockInstance[];
   analyses: SavedAnalysis[];
+  /** the saved pivots of Statistics */
+  pivots: SavedAnalysis[];
   fitnessDays: number;
   fatigueDays: number;
 }
@@ -78,15 +82,16 @@ export function DashboardPage() {
   useEffect(() => {
     let live = true;
     (async () => {
-      const [list, index, defs, inst, saved, settings] = await Promise.all([
+      const [list, index, defs, inst, saved, pivots, settings] = await Promise.all([
         readDashboard(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), readDefinitions(folder),
-        readJson<BlockInstancesFile>(folder, PATHS.blockInstances), readJson<SavedAnalysesFile>(folder, PATHS.analyses), readSettings(folder),
+        readJson<BlockInstancesFile>(folder, PATHS.blockInstances), readJson<SavedAnalysesFile>(folder, PATHS.analyses),
+        readJson<SavedAnalysesFile>(folder, PATHS.pivots), readSettings(folder),
       ]);
       if (!live) return;
       setTiles(list);
       setData({
         runs: [...(index?.runs ?? [])].sort((a, b) => a.startTime.localeCompare(b.startTime)), defs: defs.filter((d) => d.status === 'active'),
-        efforts: inst?.instances ?? [], analyses: saved?.analyses ?? [], fitnessDays: settings.performance.fitnessDays, fatigueDays: settings.performance.fatigueDays,
+        efforts: inst?.instances ?? [], analyses: saved?.analyses ?? [], pivots: pivots?.analyses ?? [], fitnessDays: settings.performance.fitnessDays, fatigueDays: settings.performance.fatigueDays,
       });
     })().catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
@@ -152,6 +157,9 @@ export function DashboardPage() {
       {!tiles.length && <div className="card empty">{t('No tile yet. Press')} <b>{t('Customize')}</b> {t('and add what matters to you.')}</div>}
       <div className="dash-grid">
         {tiles.map((tile) => {
+          // Today and, as the tile is set in itself, tomorrow: kept with the tile.
+          if (tile.kind === 'today') return frame(tile.id, t('Today'), <TodayTile runs={data.runs} days={tile.opts === 'tomorrow' ? 'tomorrow' : 'today'}
+            onDays={(d) => change(tiles.map((x) => { if (x.id !== tile.id) return x; const next = { ...x }; if (d === 'tomorrow') next.opts = d; else delete next.opts; return next; }))} />);
           if (tile.kind === 'week') return frame(tile.id, t('This week'), <WeekTile runs={data.runs} today={today} />);
           if (tile.kind === 'weekly') return frame(tile.id, t('Weekly distance'), <WeeklyTile runs={data.runs} today={today} />, true);
           if (tile.kind === 'last') return frame(tile.id, t('Last run'), last ? <RunTile folder={folder} run={last} named /> : <p className="muted small">{t('No run yet.')}</p>, !!last);
@@ -170,6 +178,11 @@ export function DashboardPage() {
             ), true);
           }
           if (tile.kind === 'compare' && tile.ref) return frame(tile.id, tile.name ?? t('Over time'), <CompareWidget query={tile.ref} />, true);
+          if (tile.kind === 'pivot' && tile.ref) return frame(tile.id, tile.name ?? t('Statistics'), <PivotWidget query={tile.ref} />, true);
+          if (tile.kind === 'saved-pivot') {
+            const a = data.pivots.find((x) => x.id === tile.ref);
+            return frame(tile.id, a?.name ?? tile.name ?? t('Saved pivot'), a ? <PivotWidget query={a.query} /> : <p className="muted small">{t('This pivot is not there any more.')}</p>, !!a);
+          }
           if (tile.kind === 'form') return frame(tile.id, t('Form today'), <FormTile runs={data.runs} fitnessDays={data.fitnessDays} fatigueDays={data.fatigueDays} />, true);
           if (tile.kind === 'recent') return frame(tile.id, t('Recent runs'), <RecentTile runs={data.runs} />);
           if (tile.kind === 'segment') {
@@ -192,7 +205,7 @@ export function DashboardPage() {
 function AddTile({ tiles, data, onAdd, onReset }: { tiles: Tile[]; data: Data; onAdd: (kind: TileKind, ref?: string, name?: string) => void; onReset: () => void }) {
   const [kind, setKind] = useState<TileKind>('week');
   const of = TILE_KINDS.find((k) => k.kind === kind)?.of;
-  const choices: [string, string][] = of === 'perf' ? TABS.filter((x) => x.key !== 'whatif').flatMap((x) => x.views.map((v): [string, string] => [`${x.key}/${v.key}`, perfName(`${x.key}/${v.key}`)])) : of === 'run' ? [...data.runs].reverse().map((r) => [r.id, `${runTitle(r)} · ${km(r.distance)} ${distanceUnit()}`]) : of === 'segment' ? data.defs.map((d) => [d.id, d.name]) : of === 'analysis' ? data.analyses.map((a) => [a.id, a.name]) : of === 'model' ? MODELS.map(([k, n]) => [k, t(n)]) : [];
+  const choices: [string, string][] = of === 'perf' ? TABS.filter((x) => x.key !== 'whatif').flatMap((x) => x.views.map((v): [string, string] => [`${x.key}/${v.key}`, perfName(`${x.key}/${v.key}`)])) : of === 'run' ? [...data.runs].reverse().map((r) => [r.id, `${runTitle(r)} · ${km(r.distance)} ${distanceUnit()}`]) : of === 'segment' ? data.defs.map((d) => [d.id, d.name]) : of === 'analysis' ? data.analyses.map((a) => [a.id, a.name]) : of === 'pivot' ? data.pivots.map((a) => [a.id, a.name]) : of === 'model' ? MODELS.map(([k, n]) => [k, t(n)]) : [];
   const [ref, setRef] = useState('');
   const chosen = of ? (choices.some(([id]) => id === ref) ? ref : choices[0]?.[0] ?? '') : undefined;
   const taken = tiles.some((x) => x.kind === kind && x.ref === (chosen || undefined));
@@ -211,7 +224,7 @@ function AddTile({ tiles, data, onAdd, onReset }: { tiles: Tile[]; data: Data; o
             <select className="select" aria-label={t('Which')} value={chosen} onChange={(e) => setRef(e.target.value)}>
               {choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
-          ) : <span className="muted small">{of === 'run' ? t('No run yet: import your runs.') : of === 'segment' ? t('No segment yet: make one on the Segments screen.') : t('No saved comparison yet: save one in Comparisons.')}</span>}
+          ) : <span className="muted small">{of === 'run' ? t('No run yet: import your runs.') : of === 'segment' ? t('No segment yet: make one on the Segments screen.') : of === 'pivot' ? t('No saved pivot yet: save one in Statistics.') : t('No saved comparison yet: save one in Comparisons.')}</span>}
         </label>
       )}
       <button type="button" className="btn primary" disabled={taken || (!!of && !chosen)} onClick={() => onAdd(kind, chosen || undefined, name)}>{taken ? t('On the dashboard') : t('Add')}</button>
