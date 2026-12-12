@@ -1038,6 +1038,12 @@
     "targetId": "18a5c677-7eb9-4ef2-8d2b-57004eba40d6"
   },
   {
+    "id": "164a0479-a8a7-4ce0-ad5e-993971a59a86",
+    "relationType": "verifies",
+    "sourceId": "0a06893f-d7c1-4feb-ad48-a320181c95a5",
+    "targetId": "4fd2dc8f-22f5-47f6-9cb5-f229309d3f18"
+  },
+  {
     "id": "16730caa-b5ee-4e8c-a3ae-bea99a5116e4",
     "relationType": "illustrates",
     "sourceId": "c6d5b5bc-63e5-4e1d-b3e0-9f4b74617881",
@@ -2369,6 +2375,12 @@
     "relationType": "derives",
     "sourceId": "2a806f79-6dc3-47f8-a33b-88c625f9e044",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "3130cdf1-9b31-44f7-bba5-99864a5befac",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "9da29772-0581-4bcb-979a-075d0ad8b9d1"
   },
   {
     "id": "316237c7-2ff7-46bc-9c6f-9e7fdbeee8f0",
@@ -4299,6 +4311,12 @@
     "targetId": "b216608f-bffe-457b-9a77-8a87ae614c9d"
   },
   {
+    "id": "60579bdc-8c27-445f-b471-fef248678a18",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "e269c440-9dbd-4020-b629-5da8c42c7303"
+  },
+  {
     "id": "608d0e54-338c-45ec-9c3e-743ad826e429",
     "quote": "The runner wants the segment editor, a long form with too many fields, structured as a real step-by-step wizard, its matches listed only when opened.",
     "relationType": "derives",
@@ -4348,6 +4366,13 @@
     "relationType": "satisfies",
     "sourceId": "dcc9c750-4930-43ec-b29a-96d8cc3419e7",
     "targetId": "50fdf59d-10e8-4536-ad17-d8805203fa4b"
+  },
+  {
+    "id": "61524bf6-aa3a-457d-82b1-ebc715b9711e",
+    "quote": "The runner found the COROS account, its runs and the planner's import and sending running into one another in Settings › Data, all alike and COROS named in three places, and wants them told apart.",
+    "relationType": "derives",
+    "sourceId": "4fd2dc8f-22f5-47f6-9cb5-f229309d3f18",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "61577a48-b8ac-40c3-a8eb-bfc53d7349df",
@@ -4801,6 +4826,13 @@
     "targetId": "e59886da-dd99-4f9a-a722-ee9026468a35"
   },
   {
+    "id": "6b3137a5-6e87-4901-898c-6785496a271a",
+    "quote": "The runner wants the pivots of Statistics and the comparisons pinned to the Dashboard.",
+    "relationType": "derives",
+    "sourceId": "9da29772-0581-4bcb-979a-075d0ad8b9d1",
+    "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
     "id": "6b6e9db4-69be-4ce5-9f52-7d8bb28b4096",
     "relationType": "satisfies",
     "sourceId": "d87e0d82-063d-4c7c-b571-c0a59b6a4ef7",
@@ -4811,6 +4843,12 @@
     "relationType": "emits",
     "sourceId": "af580e00-9fde-4182-89d8-479d71707a14",
     "targetId": "0965031c-0b71-4b28-b698-63d5fc5d9f2a"
+  },
+  {
+    "id": "6bfd1473-c2b9-44b7-9e13-9017d207506f",
+    "relationType": "verifies",
+    "sourceId": "e566488d-5d0d-454b-83da-1d540f0a857b",
+    "targetId": "9da29772-0581-4bcb-979a-075d0ad8b9d1"
   },
   {
     "id": "6c8449d8-8ddc-4b61-8325-fdc8550b502a",
@@ -5585,6 +5623,13 @@
     "relationType": "derives",
     "sourceId": "3569f747-de49-4feb-a212-3644eee53446",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "7d833670-f3e2-428a-b0d3-88fee91362ba",
+    "quote": "The runner wants a widget of the day on the Dashboard, today's training and plan, set in the widget itself to show today alone or today and tomorrow.",
+    "relationType": "derives",
+    "sourceId": "e269c440-9dbd-4020-b629-5da8c42c7303",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "7da14df8-0138-4313-b7db-5e7afb190763",
@@ -6394,6 +6439,12 @@
     "relationType": "verifies",
     "sourceId": "e559f5ff-9278-46be-9e8e-123afbc32ce3",
     "targetId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882"
+  },
+  {
+    "id": "8f012240-ffff-4115-b008-2c878f30f8a6",
+    "relationType": "verifies",
+    "sourceId": "e2ae927e-34df-437f-a147-098577aae02d",
+    "targetId": "e269c440-9dbd-4020-b629-5da8c42c7303"
   },
   {
     "id": "8f6f6b37-169b-4963-b334-e2155f0480a4",
@@ -8646,6 +8697,12 @@
     "relationType": "satisfies",
     "sourceId": "340e82f0-6223-4f6f-85eb-5418fff8ddec",
     "targetId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882"
+  },
+  {
+    "id": "c2d292aa-09d6-4bcb-a7d2-204aa15c4436",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "4fd2dc8f-22f5-47f6-9cb5-f229309d3f18"
   },
   {
     "actions": "created by CandidateFound",

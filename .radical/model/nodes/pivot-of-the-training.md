@@ -3,7 +3,7 @@ id: "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
 type: "need"
 label: "Pivot of the training"
 kind: "stakeholder-note"
-source: "The runner's requests in the chat of 10 Dec 2026, summed up by the model."
+source: "The runner's requests in the chats of 10–12 Dec 2026, summed up by the model."
 ---
 
 Compare looks at segments and runs one by one. The runner also wants the training added up: the load (TRIMP) summed by week and by month, the mean heart rate by month, the mean body weight and how the weight changed. They need a pivot of their training they control, kept apart from Compare.
@@ -33,3 +33,4 @@ Compare looks at segments and runs one by one. The runner also wants the trainin
 - The runner wants several columns of a pivot shown on one chart.
 - The runner wants the way the chart is drawn chosen, not only lines and bars.
 - The runner asked for a pie chart among the ways of drawing it.
+- The runner wants the pivots of Statistics and the comparisons pinned to the Dashboard.

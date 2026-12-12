@@ -21,6 +21,8 @@ export const PLAN: Dictionary = {
   'Brings your COROS calendar ({back} days back to {ahead} days ahead), your workout library and your plans, each with its steps. What you changed here since is kept as it is here; what COROS no longer has goes.':
     'Pobiera Twój kalendarz COROS ({back} dni wstecz do {ahead} dni naprzód), bibliotekę treningów i plany, każdy trening z krokami. To, co od tego czasu zmieniłeś tutaj, zostaje takie jak tutaj; to, czego COROS już nie ma, znika.',
   'Workouts and plans with COROS': 'Treningi i plany z COROS',
+  'Workouts and plans': 'Treningi i plany',
+  'Planned here': 'Zaplanowane tutaj',
   'Last imported {when}': 'Ostatni import {when}',
   'Send to COROS': 'Wyślij do COROS',
   'Send the calendar to COROS': 'Wyślij kalendarz do COROS',
@@ -249,7 +251,6 @@ export const PLAN: Dictionary = {
   'Your measurements on their days: weight, resting heart rate, threshold and the rest.': 'Twoje pomiary w ich dniach: waga, tętno spoczynkowe, progi i reszta.',
   'The planned workouts on their days, each done one joined to its run, and the plan of each week beside its totals.': 'Zaplanowane treningi w ich dniach, każdy wykonany połączony ze swoim biegiem, i plan każdego tygodnia obok jego sum.',
   'What to import': 'Co importować',
-  Import: 'Importuj',
   'The library and the plans are read workout by workout: a large library takes a while.': 'Biblioteka i plany są czytane trening po treningu: duża biblioteka zajmuje chwilę.',
   'week {w}, {day}': 'tydzień {w}, {day}',
   'race on {day}': 'start {day}',

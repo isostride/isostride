@@ -1453,11 +1453,35 @@ a.crumbs:hover b { color: var(--text); }
 .folder-log p { margin: 0 0 8px; line-height: 1.5; }
 .folder-log ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
 .folder-notes b { color: var(--text-2); font-weight: 600; }
-/* COROS (prototype): the account connected and its fetch, a card under the folder's. */
-.integrations { margin-top: 24px; }
+/* An integration (COROS): one card a service, its account at the top (name, state, connect or disconnect),
+   under it what is done with it, a part each, side by side and marked by its way (from it or to it). */
+.integrations { margin-top: 28px; }
 .integrations .section-title { margin: 0 0 10px; font-size: 15px; }
+.integration { display: grid; gap: 14px; padding: 18px; }
+.integration-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.integration-head .folder-actions { margin-left: auto; }
 .coros-name { display: grid; flex: 1; min-width: 0; }
 .coros-name b { font-size: 18px; font-weight: 720; letter-spacing: -0.02em; }
+.integration-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.integration-state::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: 0.6; }
+.integration-state.on { color: var(--text-2); }
+.integration-state.on::before { background: var(--ok); opacity: 1; }
+.integration-wait { margin: 0; }
+/* The runs' part, then the planner's (import, send), each a third of the card's width. */
+.integration-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+.integration-part { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+.integration-part h3 { margin: 0; font-size: 14.5px; font-weight: 680; }
+.integration-part h4 { margin: 0; font-size: 13px; font-weight: 620; }
+.integration-part p { margin: 0; line-height: 1.5; }
+.integration-part .plan-action-row { margin-top: 2px; }
+.integration-way { align-self: flex-start; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 650; letter-spacing: 0.02em; text-transform: uppercase; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); color: color-mix(in srgb, var(--accent) 60%, var(--text)); }
+.integration-way::before { content: '↓ '; }
+.integration-way.to { background: color-mix(in srgb, var(--ok) 10%, var(--surface)); color: color-mix(in srgb, var(--ok) 55%, var(--text)); }
+.integration-way.to::before { content: '↑ '; }
+.integration-foot { margin: 0; line-height: 1.5; }
+.integration-foot b { color: var(--text-2); font-weight: 600; }
+.coros-card.off .integration-head > :not(.coros-name), .coros-card.off .integration-body, .coros-card.off .integration-foot { opacity: 0.5; }
+@media (max-width: 1100px) { .integration-body { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 820px) {
   .brand-row { flex: 1; min-width: 0; margin: 0; }
   .history-nav button { width: 40px; height: 40px; border-radius: 12px; }
@@ -1954,6 +1978,35 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .pin-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--line); }
 .pin-btn.pinned { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 .pin-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pin-btn.inline { position: static; display: inline-grid; vertical-align: middle; }
+.saved-table td.num { white-space: nowrap; }
+/* A pivot's card with its Pin: the chart's head and the table's tools keep clear of it. */
+.pivot-chart.pin-host > .curve-head, .pivot-table.pin-host > .pivot-table-tools { padding-right: 40px; }
+/* A pivot on the Dashboard: its chart or table in the tile, not a card in a card. */
+.pivot-widget { display: grid; gap: 8px; }
+.pivot-widget > .row-open { justify-self: start; }
+.pivot-widget > .card { border: 0; box-shadow: none; background: none; padding: 0; margin: 0; }
+/* Today on the Dashboard: the day's planned workouts and runs, tomorrow's beside them when the tile is set so. */
+.dash-today { display: flex; flex-direction: column; gap: 12px; }
+.dash-today > * { flex: none; }
+.dash-today-days { align-self: flex-start; }
+.dash-today-grid { display: grid; gap: 14px; }
+.dash-today-grid.days-2 { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.dash-today-day h3 { margin: 0 0 8px; font-size: 13.5px; font-weight: 650; }
+.dash-today-day h3 .muted { font-weight: 450; }
+.dash-today-day > p { margin: 0; }
+.dash-today-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dash-today-item { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border-left: 3px solid var(--line-strong); }
+.dash-today-item.c-done { border-left-color: var(--ok); }
+.dash-today-item.c-under, .dash-today-item.c-over { border-left-color: var(--warn); }
+.dash-today-item.c-missed { border-left-color: var(--err); }
+.dash-today-item.c-today, .dash-today-item.c-upcoming { border-left-color: var(--accent); }
+.dash-today-item p { margin: 0; line-height: 1.45; }
+.dash-today-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.dash-today-head .compliance { white-space: nowrap; }
+.dash-today-run { color: var(--text-2); text-decoration: none; }
+.dash-today-run:hover { color: var(--accent); }
+.dash-today > .row-open { align-self: flex-start; }
 .pin-host > .chart-title, .run-board.pin-host > .metrics-bar { padding-right: 40px; }
 .perf-widget > .pin-btn { top: 10px; right: 10px; }
 /* The view's first card keeps the corner for the pin. */
@@ -2459,7 +2512,6 @@ table.data.reps-table th.num .sort-head { align-items: flex-end; }
 .welcome-demo { display: grid; gap: 4px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .welcome-making { display: grid; gap: 4px; }
 /* An integration that cannot be used here (the demo): its card greyed, the reason said in full strength. */
-.coros-card.off > .folder-top, .coros-card.off > .folder-actions, .coros-card.off > .folder-notes { opacity: 0.5; }
 .integration-off { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); }
 .demo-text b { font-weight: 620; color: var(--text); }
 @media (max-width: 820px) {
@@ -3053,7 +3105,7 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .phase-chip.ph-peak, .phase-chip.ph-race { background: color-mix(in srgb, var(--err) 14%, var(--surface)); }
 .plan-actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 12px; }
 .plan-action { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; }
-.plan-action h3, .plan-coros-card h3 { margin: 0; font-size: 13px; }
+.plan-action h3 { margin: 0; font-size: 13px; }
 .plan-action p { margin: 0; }
 .plan-applied { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .plan-applied { gap: 10px; }
@@ -3071,12 +3123,18 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .load-jump-figure b { color: var(--warn); }
 .race-chip { align-self: flex-start; padding: 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: var(--surface); background: var(--warn); }
 .toast-undo { flex: none; align-self: center; }
-.plan-coros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; margin-top: 12px; align-items: start; }
-.plan-coros-card { padding: 14px 16px; display: grid; gap: 8px; }
-.plan-coros-card p { margin: 0; }
-.plan-coros-card.off { opacity: 0.6; }
+/* The planner's parts in the COROS card: import and send side by side, the conflicts across both above them. */
+.plan-coros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.plan-conflicts { grid-column: 1 / -1; background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }
+.plan-import-parts { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.plan-import-parts label { display: inline-flex; align-items: center; gap: 6px; }
+.plan-send-part { display: grid; gap: 8px; }
+.plan-send-part .plan-send-list { max-height: 260px; }
+.plan-send-list label b { white-space: nowrap; }
+.plan-send-part + .plan-send-part { padding-top: 12px; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .plan-coros { grid-template-columns: minmax(0, 1fr); } }
 .plan-send-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 320px; overflow: auto; }
-.plan-send-list label { display: flex; align-items: center; gap: 8px; }
+.plan-send-list label { display: flex; align-items: baseline; gap: 8px; }
 .load-ahead { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 16px; padding: 12px 16px; margin-top: 12px; }
 .load-ahead-figures { display: grid; gap: 8px; }
 .load-ahead-figures > div { display: flex; flex-direction: column; }
@@ -3106,7 +3164,6 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
   .plan-chip { max-width: calc(100% - 80px); }
 }
 /* The planner's COROS cards under the account's card in Settings › Data. */
-.integrations .coros-planner-title { margin: 20px 0 0; font-size: 14px; }
 /* The planner's empty library, list and editor: a quiet note, no frame of its own (the card around it is the frame). */
 .plan-empty { margin: 0; padding: 28px 12px; text-align: center; display: grid; gap: 10px; justify-items: center; }
 .plan-empty p { margin: 0; }

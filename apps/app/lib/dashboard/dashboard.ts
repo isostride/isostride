@@ -11,19 +11,19 @@ import type { IndexedRun, Series } from '@/lib/kernel';
 /**
  * The kinds of tile; a run, a segment, an analysis and a model tile name the one it shows (ref); a
  * view of Performance (perf) names its tab and view ("load/form"), a chart of Compare (compare) the
- * analysis' query. A widget pinned from its card (every card that can be a widget has a Pin) shows
- * there as it does on its screen.
+ * analysis' query, a pivot of Statistics (pivot) its link, a saved pivot (saved-pivot) its id. A widget
+ * pinned from its card (every card that can be a widget has a Pin) shows there as it does on its screen.
  */
-export type TileKind = 'week' | 'weekly' | 'last' | 'form' | 'run' | 'segment' | 'analysis' | 'model' | 'recent' | 'perf' | 'compare';
+export type TileKind = 'today' | 'week' | 'weekly' | 'last' | 'form' | 'run' | 'segment' | 'analysis' | 'model' | 'recent' | 'perf' | 'compare' | 'pivot' | 'saved-pivot';
 
 export interface Tile {
   id: string;
   kind: TileKind;
-  /** the run's id, the segment's id, the saved analysis' id, the model's key, the view or the query */
+  /** the run's id, the segment's id, the saved analysis' or pivot's id, the model's key, the view or the query */
   ref?: string;
   /** the name the widget had where it was pinned */
   name?: string;
-  /** how the widget was set where it was pinned (a run's metrics shown, "speed,heartRate") */
+  /** how the widget was set where it was pinned (a run's metrics shown, "speed,heartRate"), or in the tile (Today: "tomorrow" with tomorrow shown) */
   opts?: string;
   /** its width in thirds of the row, set in Customize; else its kind's */
   size?: TileSize;
@@ -34,7 +34,7 @@ export type TileSize = 1 | 2 | 3;
 /** A kind's width in thirds of the row: the charts pinned from their cards the whole row, the weekly distance two thirds, the rest one. */
 export function sizeOf(t: Tile): TileSize {
   if (t.size) return t.size;
-  if (t.kind === 'run' || t.kind === 'perf' || t.kind === 'compare' || t.kind === 'analysis') return 3;
+  if (t.kind === 'run' || t.kind === 'perf' || t.kind === 'compare' || t.kind === 'analysis' || t.kind === 'pivot' || t.kind === 'saved-pivot') return 3;
   return t.kind === 'weekly' ? 2 : 1;
 }
 
@@ -48,7 +48,8 @@ export interface DashboardFile {
 }
 
 /** The kinds a runner can add, in the order offered; those naming one thing say what. Their titles are keys, shown with t(). */
-export const TILE_KINDS: { kind: TileKind; title: string; of?: 'run' | 'segment' | 'analysis' | 'model' | 'perf' }[] = [
+export const TILE_KINDS: { kind: TileKind; title: string; of?: 'run' | 'segment' | 'analysis' | 'pivot' | 'model' | 'perf' }[] = [
+  { kind: 'today', title: msg('Today: training and plan') },
   { kind: 'week', title: msg('This week') },
   { kind: 'weekly', title: msg('Weekly distance') },
   { kind: 'last', title: msg('Last run') },
@@ -57,6 +58,7 @@ export const TILE_KINDS: { kind: TileKind; title: string; of?: 'run' | 'segment'
   { kind: 'run', title: msg('A run'), of: 'run' },
   { kind: 'segment', title: msg('A segment'), of: 'segment' },
   { kind: 'analysis', title: msg('A saved comparison'), of: 'analysis' },
+  { kind: 'saved-pivot', title: msg('A saved pivot of Statistics'), of: 'pivot' },
   { kind: 'model', title: msg('A model of Fitness'), of: 'model' },
   { kind: 'perf', title: msg('A chart of Fitness'), of: 'perf' },
 ];
@@ -68,7 +70,7 @@ export const DEFAULT_TILES: Tile[] = (['week', 'form', 'last', 'weekly', 'recent
 export async function readDashboard(folder: DataFolder): Promise<Tile[]> {
   const file = await readJson<DashboardFile>(folder, PATHS.dashboard);
   if (!file || !Array.isArray(file.tiles)) return DEFAULT_TILES;
-  return file.tiles.filter((t) => (t.kind === 'compare' || TILE_KINDS.some((k) => k.kind === t.kind)) && typeof t.id === 'string');
+  return file.tiles.filter((t) => (t.kind === 'compare' || t.kind === 'pivot' || TILE_KINDS.some((k) => k.kind === t.kind)) && typeof t.id === 'string');
 }
 
 export async function writeDashboard(folder: DataFolder, tiles: Tile[]): Promise<void> {

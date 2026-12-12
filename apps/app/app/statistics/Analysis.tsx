@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EditButton, EditDialog, ReadError, useDataVersion } from '@/components';
+import { EditButton, EditDialog, ReadError, eager, useDataVersion } from '@/components';
 import { ADDITIVE, columnOrder, periodStart, pivot, type Fact, type PeriodBy, type PivotNode } from '@/lib/analysis';
 import { runInWorker, useLocale, useOpenFolder } from '@/lib/client';
+import { SAVED_PARAM } from '@/lib/compare';
 import { PATHS, readJson } from '@/lib/fs';
 import { msg, number, signOf, t, tn } from '@/lib/i18n';
 import { dayOfTime, type IndexedRun, type RunsIndex } from '@/lib/kernel';
@@ -17,6 +19,9 @@ import { axisDefs, axisName, isFiltered, keeps, parseFilter, type ShownAxis } fr
 import { PivotFields, valueName, type PivotConfig } from './Fields';
 import { SavedPivotList, SavedPivots } from './Saved';
 import { AGGREGATE_NAMES, DEFAULT_VALUES, parseValues, valueId, valueText, type MarkersWeek, type ModelThreshold, type Sources, type Value } from './measures';
+
+// The Pin of the pivot's card, loaded with the screen's content (as Compare's).
+const PinButton = eager(() => import('../dashboard/PinButton').then((m) => m.PinButton));
 
 /** The periods the chart shows, the latest: a year of weeks, five years of months, every year. */
 const CHARTED: Record<string, number> = { week: 52, month: 60, year: Infinity };
@@ -48,9 +53,17 @@ interface Data {
  * its members; the total of all closes both. A value is charted over time when the top level of the
  * rows is periods, a series a member of the top level of the columns. All but what is folded lives in
  * the link (rows=, cols=, values=, col=, filter=).
+ *
+ * Given a query, it is the widget of a pivot pinned to the Dashboard (the runner wanted Statistics pinned
+ * there): the same pivot of the same link, its chart alone (its table when nothing charts), the link kept
+ * in the widget, not in the address, and a way to Statistics with it.
  */
-export function Analysis() {
-  const params = useSearchParams();
+export function Analysis({ query }: { /** the pivot's link, as a widget of the Dashboard */ query?: string } = {}) {
+  const embedded = query !== undefined;
+  const route = useSearchParams();
+  const [local, setLocal] = useState(query ?? '');
+  useEffect(() => { if (query !== undefined) setLocal(query); }, [query]);
+  const params = useMemo(() => (embedded ? new URLSearchParams(local) : route), [embedded, local, route]);
   const router = useRouter();
   const { folder, handle } = useOpenFolder();
   const version = useDataVersion();
@@ -184,7 +197,8 @@ export function Analysis() {
     for (const [k, v] of Object.entries(changes)) { if (v === null) q.delete(k); else q.set(k, v); }
     const s = q.toString();
     latest.current = s;
-    router.replace(`/statistics${s ? `?${s}` : ''}`);
+    if (embedded) setLocal(s);
+    else router.replace(`/statistics${s ? `?${s}` : ''}`);
   };
   /** The pivot as the link sets it, and its editor's draft while the pencil's dialog is open. */
   const config: PivotConfig = { rows: rowKeys, cols: colKeys, values, filter };
@@ -234,6 +248,10 @@ export function Analysis() {
   const levelNames = namesOf(rowKeys);
   const offered = values.length ? `${values.slice(0, 2).map(valueName).join(', ')}${values.length > 2 ? '…' : ''}${levelNames ? ` · ${t('by {axis}', { axis: levelNames })}` : ''}` : t('Pivot');
   const summary = `${offered}${colKeys.length ? ` × ${namesOf(colKeys)}` : ''}`;
+  // Pinned as it is set now, its chart and values charted with it; the saved one it came from not followed.
+  const pinQuery = (() => { const q = new URLSearchParams(params); q.delete(SAVED_PARAM); return q.toString(); })();
+  const pin = embedded ? null : <PinButton folder={folder} kind="pivot" target={pinQuery} name={summary} />;
+  const open = embedded && <Link className="row-open" href={`/statistics?${pinQuery}`}>{t('Statistics →')}</Link>;
 
   // The pivot as a chip at the left of the head (as Compare's items): its pencil opens the editor of its four fields, × closes it for the list of the saved ones.
   const chip = (
@@ -289,12 +307,14 @@ export function Analysis() {
     );
   }
 
+  if (embedded && (!table || !sources || !data)) return failed && !data ? <ReadError onRetry={() => { setFailed(false); setAgain((n) => n + 1); }} /> : <p className="muted small" role="status">{t('Reading the runs…')}</p>;
   if (failed && !data) return <div className="page wide-page">{head}<ReadError onRetry={() => { setFailed(false); setAgain((n) => n + 1); }} /></div>;
   if (!table || !sources || !data) return <div className="page wide-page">{head}<div className="card chart muted small" style={{ padding: 18 }} role="status">{t('Reading the runs…')}</div></div>;
 
   const { rowAxes, colAxes, result } = table;
 
   if (table.empty || !values.length) {
+    if (embedded) return <div className="pivot-widget"><p className="muted small">{!values.length ? t('Add a value to see it in the pivot.') : isFiltered(filter) ? t('Nothing passes the filter.') : t('Nothing to show yet: the pivot fills once there is a run or a measurement.')}</p>{open}</div>;
     return (
       <div className="page wide-page">{head}{fields}
         <div className="card empty">{!values.length ? t('Add a value to see it in the pivot.') : isFiltered(filter) ? t('Nothing passes the filter.') : t('Nothing to show yet: the pivot fills once there is a run or a measurement.')}</div>
@@ -404,7 +424,8 @@ export function Analysis() {
       const not = chartedList.filter((vi) => !pieable(vi));
       const by = rings.some((r) => r.unsplit) && hasTime ? rowAxes[timeLevel].name : splitBy;
       return (
-        <section className="card chart pivot-chart" aria-label={name}>
+        <section className="card chart pivot-chart pin-host" aria-label={name}>
+          {pin}
           {head(by ?? '', 0)}
           <div className="pie-row">
             {rings.map(({ vi, slices }) => (
@@ -452,7 +473,8 @@ export function Analysis() {
       return [key, { tick: tickOf(cv), invert: invertOf(cv), zero: bars }];
     }));
     return (
-      <section className="card chart pivot-chart" aria-label={name}>
+      <section className="card chart pivot-chart pin-host" aria-label={name}>
+        {pin}
         {head(splitBy ?? '', hidden)}
         <TimeChart label={name} times={times} zero={bars} invert={invertOf(first)} series={series}
           scales={scaleKeys.length > 1 ? scales : undefined}
@@ -535,12 +557,9 @@ export function Analysis() {
   collect(result.rows);
   const single = n > 0 && V === 1 ? valueName(values[0]) : null;
 
-  return (
-    <div className="page wide-page">
-      {head}
-      {fields}
-      {chart}
-      <section ref={tableBox} className="card pivot-table" aria-label={t('The pivot')} style={hold ? { minHeight: hold } : undefined} onMouseLeave={() => setHold(null)}>
+  const tableCard = (
+      <section ref={tableBox} className={`card pivot-table${chart ? '' : ' pin-host'}`} aria-label={t('The pivot')} style={hold ? { minHeight: hold } : undefined} onMouseLeave={() => setHold(null)}>
+        {!chart && pin}
         {(groups.length > 0 || single) && (
           // Above the table: its one value when the columns split it (the heads then name the members), and the folding of all its groups.
           <div className="pivot-table-tools">
@@ -577,6 +596,16 @@ export function Analysis() {
           </tfoot>
         </table>
       </section>
+  );
+  // On the Dashboard: the chart, or the table when nothing charts, and the way to Statistics.
+  if (embedded) return <div className="pivot-widget">{chart ?? tableCard}{open}</div>;
+
+  return (
+    <div className="page wide-page">
+      {head}
+      {fields}
+      {chart}
+      {tableCard}
       {byRuns && dayValues.length > 0 && <p className="muted small pivot-note">{t('{values}: values of a day, not of a run; they split by time only.', { values: dayValues.map(valueName).join(', ') })}</p>}
     </div>
   );

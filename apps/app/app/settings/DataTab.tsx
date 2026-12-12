@@ -191,14 +191,15 @@ export function DataTab() {
         </details>
       </section>
 
-      {/* The sources the runs can come from besides the folder itself: an Integrations section of Data, COROS in it. */}
+      {/* The services the runs and the plans are exchanged with, besides the folder itself: an Integrations section of Data, COROS in it,
+          its account, its runs and its planner in one card. */}
       <section className="integrations" aria-labelledby="integrations-title">
-        <h2 id="integrations-title" className="section-title">{t('Integrations')} <span className="muted">· {t('services your runs can be fetched from into this folder')}</span></h2>
+        <h2 id="integrations-title" className="section-title">{t('Integrations')} <span className="muted">· {t('services your runs and plans are exchanged with')}</span></h2>
         {/* No service in the demo: an account connected in this browser would put the visitor's own runs among the sample ones.
             The card stays, greyed (options the demo lacks are greyed out in its Settings): what the app can do is seen, and that it is off here. */}
-        <CorosCard initial={demo ? null : coros ?? null} busy={busy} onChange={setCoros} off={demo ? t('Integrations are off in the demo: runs fetched from your account would mix with the sample ones. Connect COROS once you use your own folder.') : undefined} />
-        <h3 className="coros-planner-title">{t('Workouts and plans with COROS')}</h3>
-        <CorosPlanner conn={demo ? null : coros ?? null} />
+        <CorosCard initial={demo ? null : coros ?? null} busy={busy} onChange={setCoros} off={demo ? t('Integrations are off in the demo: runs fetched from your account would mix with the sample ones. Connect COROS once you use your own folder.') : undefined}>
+          <CorosPlanner conn={demo ? null : coros ?? null} />
+        </CorosCard>
       </section>
       </>)}
     </section>

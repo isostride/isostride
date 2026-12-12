@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TILES, addTile, hasTile, moveTile, paceProfile, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance } from '@/lib/dashboard';
+import { DEFAULT_TILES, addTile, hasTile, moveTile, paceProfile, readDashboard, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance, writeDashboard, type Tile } from '@/lib/dashboard';
+import type { DataFolder } from '@/lib/fs';
+
+/** A folder in memory: its files by path. */
+const memoryFolder = (): DataFolder => { const files = new Map<string, string>(); return { name: 'mem', readText: async (p: string) => files.get(p) ?? null, writeText: async (p: string, t: string) => { files.set(p, t); } } as unknown as DataFolder; };
 
 const run = (startTime: string, km: number, min = 30) => ({ startTime, distance: km * 1000, duration: min * 60 });
 // Sunday 22 Nov 2026: the week runs from Monday 16 Nov.
@@ -62,5 +66,31 @@ describe('Dashboard', () => {
     expect(sizeOf(tiles.find((t) => t.id === 'weekly')!)).toBe(3);
     tiles = resizeTile(tiles, 'weekly');
     expect(sizeOf(tiles.find((t) => t.id === 'weekly')!)).toBe(1);
+  });
+
+  it('A pivot of Statistics, a saved pivot and the day pinned', () => {
+    // A pivot pinned from its chart by its link, a saved one from its row by its id: the whole row each, as a chart pinned.
+    let tiles = addTile(DEFAULT_TILES, 'pivot', 'rows=week&values=load.sum', { name: 'Load · sum · by Week' });
+    tiles = addTile(tiles, 'saved-pivot', 'p-1', { name: 'Weekly training' });
+    expect(tiles.slice(-2).map((t) => [t.id, sizeOf(t)])).toEqual([['pivot:rows=week&values=load.sum', 3], ['saved-pivot:p-1', 3]]);
+    expect(hasTile(tiles, 'saved-pivot', 'p-1')).toBe(true);
+    // Today a third of the row, tomorrow kept in its setting.
+    tiles = addTile(tiles, 'today');
+    expect(sizeOf(tiles.at(-1)!)).toBe(1);
+    expect(addTile(tiles, 'today')).toBe(tiles);
+  });
+
+  it('The tiles kept in the folder read back, those of no kind known left out', async () => {
+    const folder = memoryFolder();
+    expect(await readDashboard(folder)).toBe(DEFAULT_TILES);
+    const kept: Tile[] = [
+      { id: 'today', kind: 'today', opts: 'tomorrow' },
+      { id: 'pivot:rows=week', kind: 'pivot', ref: 'rows=week' },
+      { id: 'saved-pivot:p-1', kind: 'saved-pivot', ref: 'p-1' },
+      { id: 'compare:items=x', kind: 'compare', ref: 'items=x' },
+      { id: 'gone', kind: 'gone' as Tile['kind'] },
+    ];
+    await writeDashboard(folder, kept);
+    expect((await readDashboard(folder)).map((t) => t.id)).toEqual(['today', 'pivot:rows=week', 'saved-pivot:p-1', 'compare:items=x']);
   });
 });

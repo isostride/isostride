@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { EditButton, EditDialog, useConfirm, useFocusTrap } from '@/components';
+import { PinButton } from '../dashboard/PinButton';
 import { readDefinitions, type BlockDefinition, type BlockInstancesFile } from '@/lib/blocks';
 import { SAVED_PARAM, ANALYSIS_VIEWS, analysisChanged, viewsOf, withViews, type AnalysisView, parseItems, defaultAnalysisName, removeAnalysis, suggestAnalyses, suggestionId, upsertAnalysis, type AnalysisSuggestion, type SavedAnalysesFile, type SavedAnalysis } from '@/lib/compare';
 import { date } from '@/lib/format';
@@ -196,7 +197,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
               </td>
               <td className="num tnum">{number(parseItems(new URLSearchParams(a.query).get('items')).length)}</td>
               <td className="num tnum muted">{date(a.savedAt)}</td>
-              <td className="row-actions" onClick={(e) => e.stopPropagation()}><EditButton name={a.name} onClick={() => setEditing({ id: a.id, name: a.name, views: viewsOf(a.query), description: a.description ?? '' })} /></td>
+              <td className="row-actions" onClick={(e) => e.stopPropagation()}><PinButton inline folder={folder} kind="analysis" target={a.id} name={a.name} /><EditButton name={a.name} onClick={() => setEditing({ id: a.id, name: a.name, views: viewsOf(a.query), description: a.description ?? '' })} /></td>
             </tr>
           ))}
         </tbody>
