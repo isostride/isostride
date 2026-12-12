@@ -166,6 +166,11 @@ export const DASHBOARD: Dictionary = {
   // The Today tile: the day's training and plan, tomorrow's beside it when set so.
   'Today: training and plan': 'Dziś: trening i plan',
   'Days shown': 'Pokazywane dni',
+  '{done} {unit} run, {planned} {unit} planned': 'przebiegnięte {done} {unit}, zaplanowane {planned} {unit}',
+  '{model}, the last half year': '{model}, ostatnie pół roku',
+  low: 'niska',
+  moderate: 'średnia',
+  high: 'wysoka',
   'Today and tomorrow': 'Dziś i jutro',
   Tomorrow: 'Jutro',
   'Nothing planned and no run yet.': 'Nic nie zaplanowano i jeszcze bez biegu.',

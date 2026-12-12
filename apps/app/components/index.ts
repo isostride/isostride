@@ -24,6 +24,7 @@ export * from './notify';
 export * from './eager';
 export * from './tabsRow';
 export * from './Expandable';
+export { FillRoom, useBoxHeight } from './FillRoom';
 export * from './LibraryPicker';
 export * from './RunDistribution';
 export * from './RunLaps';

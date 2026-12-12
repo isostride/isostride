@@ -103,7 +103,8 @@ export async function putText(page: Page, file: string, text: string): Promise<v
 
 /**
  * Reads a text file of the fake data folder. A file being written (the app's write replaces it whole) is
- * not there for a moment: read again, up to a second, rather than failing on that moment.
+ * not there for a moment, or replaced between being opened and read (NotReadableError): read again, up to a
+ * second, rather than failing on that moment.
  */
 export async function readText(page: Page, file: string): Promise<string> {
   return page.evaluate(async (file) => {
@@ -114,7 +115,7 @@ export async function readText(page: Page, file: string): Promise<string> {
         for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p);
         return await (await (await dir.getFileHandle(parts[parts.length - 1])).getFile()).text();
       } catch (e) {
-        if (tries >= 20 || (e as DOMException).name !== 'NotFoundError') throw e;
+        if (tries >= 20 || !['NotFoundError', 'NotReadableError'].includes((e as DOMException).name)) throw e;
         await new Promise((r) => setTimeout(r, 50));
       }
     }

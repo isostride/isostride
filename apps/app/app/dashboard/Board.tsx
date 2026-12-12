@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { Expandable, ReadError, niceTicks, useDataVersion, useExpandedHeight, useWidth, eager } from '@/components';
+import { Expandable, FillRoom, ReadError, useBoxHeight, niceTicks, useDataVersion, useExpandedHeight, useWidth, eager } from '@/components';
 import { readDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile } from '@/lib/blocks';
 import { useLocale, useOpenFolder } from '@/lib/client';
 import type { SavedAnalysesFile, SavedAnalysis } from '@/lib/compare';
@@ -128,7 +128,7 @@ export function DashboardPage() {
     );
     if (chart) return (
       <Expandable key={id} as="section" className={`card dash-tile size-${size}`} label={title} title={title} style={{ order: i }}>
-        {(expand) => <>{head(expand)}<div className="dash-body">{body}</div></>}
+        {(expand) => <>{head(expand)}<FillRoom>{body}</FillRoom></>}
       </Expandable>
     );
     return (
@@ -195,7 +195,7 @@ export function DashboardPage() {
           }
           return null;
         })}
-        {modelKeys.length > 0 && <ModelTiles folder={folder} models={modelKeys} render={(id, title, body) => frame(id, title, body)} />}
+        {modelKeys.length > 0 && <ModelTiles folder={folder} models={modelKeys} render={(id, title, body, chart) => frame(id, title, body, chart)} />}
       </div>
     </div>
   );
@@ -508,31 +508,42 @@ function FormTile({ runs, fitnessDays, fatigueDays }: { runs: IndexedRun[]; fitn
   );
 }
 
+/** The fewest of the last runs listed, and the height of a row, px (.dash-recent-row). */
+const RECENT_LEAST = 6;
+const RECENT_ROW = 52;
+
 /**
  * The last runs as a short list, each row the way to its run: the day, what it was (its title, its
- * type), its distance as a bar against the longest of them, and its pace.
+ * type), its distance as a bar against the longest of them, and its pace. Six, and in a tile with room
+ * for more, as many as fill it.
  */
 function RecentTile({ runs }: { runs: IndexedRun[] }) {
-  const recent = [...runs].reverse().slice(0, 6);
+  const [box, height] = useBoxHeight<HTMLDivElement>();
+  const least = Math.min(RECENT_LEAST, runs.length);
+  const recent = [...runs].reverse().slice(0, Math.max(least, Math.floor(height / RECENT_ROW)));
   if (!recent.length) return <p className="muted small">{t('No run yet.')}</p>;
   const longest = Math.max(...recent.map((r) => r.distance), 1);
   return (
-    <ul className="dash-recent">
-      {recent.map((r) => (
-        <li key={r.id}>
-          <Link className="dash-recent-row" href={`/run?id=${r.id}`}>
-            <span className="dash-recent-day"><b>{dateText(r.startTime, { weekday: 'short' })}</b><small className="tnum">{dateText(r.startTime, { day: 'numeric', month: 'short' })}</small></span>
-            <span className="dash-recent-what">
-              <span className="dash-recent-name">{r.title ?? r.workoutType ?? t('Run')}</span>
-              {r.title && r.workoutType && <small>{r.workoutType}</small>}
-            </span>
-            <span className="dash-recent-km"><span className="tnum">{km(r.distance)} {distanceUnit()}</span><i aria-hidden="true"><i style={{ width: `${Math.max(4, (r.distance / longest) * 100)}%` }} /></i></span>
-            <span className="dash-recent-pace tnum">{pace(r.avgSpeed)} {paceUnit()}</span>
-          </Link>
-        </li>
-      ))}
-      <li className="dash-more"><Link className="row-open" href="/">{t('All runs →')}</Link></li>
-    </ul>
+    <div className="dash-recent">
+      <div ref={box} className="dash-recent-room" style={{ flexBasis: least * RECENT_ROW }}>
+        <ul>
+          {recent.map((r) => (
+            <li key={r.id}>
+              <Link className="dash-recent-row" href={`/run?id=${r.id}`}>
+                <span className="dash-recent-day"><b>{dateText(r.startTime, { weekday: 'short' })}</b><small className="tnum">{dateText(r.startTime, { day: 'numeric', month: 'short' })}</small></span>
+                <span className="dash-recent-what">
+                  <span className="dash-recent-name">{r.title ?? r.workoutType ?? t('Run')}</span>
+                  {r.title && r.workoutType && <small>{r.workoutType}</small>}
+                </span>
+                <span className="dash-recent-km"><span className="tnum">{km(r.distance)} {distanceUnit()}</span><i aria-hidden="true"><i style={{ width: `${Math.max(4, (r.distance / longest) * 100)}%` }} /></i></span>
+                <span className="dash-recent-pace tnum">{pace(r.avgSpeed)} {paceUnit()}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Link className="row-open" href="/">{t('All runs →')}</Link>
+    </div>
   );
 }
 

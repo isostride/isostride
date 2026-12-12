@@ -1331,6 +1331,12 @@
     ] },
     { "element": "e2ae927e-34df-437f-a147-098577aae02d", "name": "Today and tomorrow on the Dashboard", "tests": [
       "e2e/demo.spec.ts › Demo › Demo offered on the Welcome screen"
+    ] },
+    { "element": "9615efa2-4ec2-45f1-b58f-15fe017d4c6d", "name": "Today filling its tile", "tests": [
+      "e2e/demo.spec.ts › Demo › Demo offered on the Welcome screen"
+    ] },
+    { "element": "5cd179d8-78b9-4b40-9368-a417a2a8c9a2", "name": "VDOT tile with its history", "tests": [
+      "e2e/block-definition.spec.ts › Every block on one screen › Block built from a rule with a live count"
     ] }
   ]
 }
