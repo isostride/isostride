@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TILES, addTile, hasTile, moveTile, paceProfile, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance } from '@/lib/dashboard';
+import { DEFAULT_TILES, addTile, hasTile, moveTile, paceProfile, readDashboard, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance, writeDashboard, type Tile } from '@/lib/dashboard';
+import type { DataFolder } from '@/lib/fs';
+
+/** A folder in memory: its files by path. */
+const memoryFolder = (): DataFolder => { const files = new Map<string, string>(); return { name: 'mem', readText: async (p: string) => files.get(p) ?? null, writeText: async (p: string, t: string) => { files.set(p, t); } } as unknown as DataFolder; };
 
 const run = (startTime: string, km: number, min = 30) => ({ startTime, distance: km * 1000, duration: min * 60 });
 // Sunday 22 Nov 2026: the week runs from Monday 16 Nov.
@@ -74,5 +78,19 @@ describe('Dashboard', () => {
     tiles = addTile(tiles, 'today');
     expect(sizeOf(tiles.at(-1)!)).toBe(1);
     expect(addTile(tiles, 'today')).toBe(tiles);
+  });
+
+  it('The tiles kept in the folder read back, those of no kind known left out', async () => {
+    const folder = memoryFolder();
+    expect(await readDashboard(folder)).toBe(DEFAULT_TILES);
+    const kept: Tile[] = [
+      { id: 'today', kind: 'today', opts: 'tomorrow' },
+      { id: 'pivot:rows=week', kind: 'pivot', ref: 'rows=week' },
+      { id: 'saved-pivot:p-1', kind: 'saved-pivot', ref: 'p-1' },
+      { id: 'compare:items=x', kind: 'compare', ref: 'items=x' },
+      { id: 'gone', kind: 'gone' as Tile['kind'] },
+    ];
+    await writeDashboard(folder, kept);
+    expect((await readDashboard(folder)).map((t) => t.id)).toEqual(['today', 'pivot:rows=week', 'saved-pivot:p-1', 'compare:items=x']);
   });
 });
