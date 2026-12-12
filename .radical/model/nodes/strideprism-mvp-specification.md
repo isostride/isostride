@@ -434,6 +434,7 @@ Decisions made with the runner after the specification, summed up by the model:
 - On a phone the runner wants the run chart shown full screen and turned on its side, opened by an Expand button at the right, in the chart's corner rather than over the map, the same as the map's.
 - On the Run screen the groups of action buttons must stand apart from the other chips, on a phone and on a wide screen alike.
 - The runner asked for a review of the whole mobile version of the app, the placement of its buttons in particular.
+- The runner found the names in the bottom menu of the phone not fitting, and wants them to fit.
 - The runner chose to raise the budget of JavaScript a route loads when the demo pushed a screen over it.
 - The runner wants every chart in the app to offer what the run chart does, being shown on the whole screen and turned on its side on a phone, every expanded chart filling the whole screen, on a desktop too.
 - The run's map gets the same enlarge control as the charts, at its right rather than its left.

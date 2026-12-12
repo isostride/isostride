@@ -227,7 +227,6 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
       </div>
       <div className="run-chart-wrap">
         <div ref={main} className="run-chart-main">
-          {computing && <div className="chart-loading muted small" style={{ height: room }}>{t('Reading the runs…')}</div>}
           {/* Over time's metrics chosen at its y axis as in the other views, several at once, a chart each (done as in the
               other views: the y axis may take several metrics, and then there are several charts). */}
           {kind === 'time' && (
@@ -236,6 +235,8 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
               {evened && <EvenedMark />}
             </div>
           )}
+          {/* In the charts' place, under the y axis's row: over it, the row jumped up as the runs were read (layout shift 0). */}
+          {computing && <div className="chart-loading muted small" style={{ height: room }}>{t('Reading the runs…')}</div>}
           {!computing && kind === 'time' && metrics.map((mt, k) => {
             const v = view(mt);
             const groups: OverTimeGroup[] = shown.map((s) => ({

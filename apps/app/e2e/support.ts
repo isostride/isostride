@@ -190,7 +190,7 @@ export async function importAll(page: Page): Promise<void> {
  * 'blocks off' for the switch), then returns to the run as it was left.
  */
 export async function setChart(page: Page, ...choices: string[]): Promise<void> {
-  await page.locator('.sidebar').getByRole('link', { name: /Settings$/ }).click();
+  await nav(page, 'Settings');
   await page.getByRole('tab', { name: 'Screens', exact: true }).click();
   const card = page.getByRole('region', { name: 'Chart', exact: true });
   for (const c of choices) {
@@ -201,9 +201,13 @@ export async function setChart(page: Page, ...choices: string[]): Promise<void> 
   await page.getByRole('img', { name: /^Run metrics · / }).waitFor();
 }
 
-/** Clicks a screen in the sidebar (its link's name starts with an icon). */
+/** Clicks a screen in the sidebar (its link's name starts with an icon); on a phone, under More when the bar has no tab of it. */
 export async function nav(page: Page, name: string): Promise<void> {
-  await page.locator('.sidebar').getByRole('link', { name: new RegExp(`${name.replace('/', '\\/')}$`) }).click();
+  const link = page.locator('.sidebar').getByRole('link', { name: new RegExp(`${name.replace('/', '\\/')}$`) });
+  const more = page.locator('.nav-more > button');
+  await page.locator('.sidebar').waitFor();
+  if (await more.isVisible() && !(await link.isVisible())) await more.click();
+  await link.click();
 }
 
 /** The Segments tab of Comparisons (the segments moved into the comparisons). */

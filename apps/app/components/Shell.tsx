@@ -75,21 +75,62 @@ const ICONS = {
   search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M21 21l-4.3-4.3',
   back: 'M15 5l-7 7 7 7',
   forward: 'M9 5l7 7-7 7',
+  more: 'M4 12a1 1 0 1 0 2 0 1 1 0 0 0-2 0z|M11 12a1 1 0 1 0 2 0 1 1 0 0 0-2 0z|M18 12a1 1 0 1 0 2 0 1 1 0 0 0-2 0z',
 };
 
+/**
+ * The screens of the menu, in its order. On a phone the bar has room for the names of six tabs at a size
+ * one can read: those marked `more` open from its last tab, More.
+ */
 const NAV = [
   { href: '/dashboard', label: msg('Dashboard'), ico: ICONS.dashboard },
   { href: '/', label: msg('Log'), ico: ICONS.runs },
   { href: '/plan', label: msg('Plan'), ico: ICONS.plan },
   // Plan, then its workouts: the workouts moved to the side menu, in that order.
-  { href: '/workouts', label: msg('Workouts'), ico: ICONS.workouts },
+  { href: '/workouts', label: msg('Workouts'), ico: ICONS.workouts, more: true },
   // The segments are a tab of Comparisons, as what the comparisons compare (the runner's choice).
-  { href: '/compare', label: msg('Comparisons'), ico: ICONS.analysis, also: ['/segments'] },
+  { href: '/compare', label: msg('Comparisons'), ico: ICONS.analysis, also: ['/segments'], more: true },
   { href: '/statistics', label: msg('Statistics'), ico: ICONS.periods },
   { href: '/performance', label: msg('Fitness'), ico: ICONS.performance },
   // Settings moved to the very bottom of the side menu.
-  { href: '/settings', label: msg('Settings'), ico: ICONS.settings, end: true },
+  { href: '/settings', label: msg('Settings'), ico: ICONS.settings, end: true, more: true },
 ];
+
+/**
+ * The last tab of a phone's bar (hidden on a wider screen, where the menu shows every screen): the screens
+ * the bar has no room for, in a small sheet over it. Closed by a choice, a touch beside it, or Esc.
+ */
+function MoreTab({ active }: { active: (href: string) => boolean }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', key); };
+  }, [open]);
+  const rest = NAV.filter((n) => 'more' in n);
+  return (
+    <div ref={box} className="nav-more">
+      <button ref={button} type="button" className={`nav-item ${rest.some((n) => active(n.href)) ? 'active' : ''}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon d={ICONS.more} />
+        <span className="label nav-text"><span>{t('More')}</span></span>
+      </button>
+      {open && (
+        <div className="nav-sheet">
+          {rest.map((n) => (
+            <Link key={n.href} href={n.href} className={active(n.href) ? 'on' : ''} aria-current={active(n.href) ? 'page' : undefined} onClick={() => setOpen(false)}>
+              <Icon d={n.ico} /><span>{t(n.label)}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** Records each address shown in the tab's trail of screens, for the Run screen's back link. */
 function ScreenTrail() {
@@ -108,7 +149,7 @@ function ScreenTrail() {
 /**
  * App Shell: the sidebar (folder, search, screens) and the page; the Welcome screen until the data
  * folder is open. On a phone the same elements are laid out by the stylesheet as a slim top bar
- * (logo, search) and a bottom tab bar of the screens (a responsive layout for mobile devices). The
+ * (logo, search) and a bottom tab bar of the screens, the last of them under More (a responsive layout for mobile devices). The
  * theme and the map background are set in Settings (light or dark, online or offline, moved there);
  * the shell applies the theme. The logo opens a splash: the logo, a short word about the app and its
  * version; the folder, its import and its integrations are the first tab of Settings (the Data menu
@@ -162,7 +203,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {/* Where the data are, right over Settings, which stays at the very bottom. */}
             {'end' in n && <DataPlace name={state.folder.name} demo={!!state.demo} library={!!state.library} />}
             {/* Named by the screen alone (its facts hidden from the name); the facts describe it. */}
-            <Link href={n.href} className={`nav-item ${active(n.href) ? 'active' : ''} ${'end' in n ? 'nav-end' : ''}`} title={t(n.label)} aria-describedby={facts[n.href] ? `nav-sub-${n.label}` : undefined} aria-current={active(n.href) ? 'page' : undefined}>
+            <Link href={n.href} className={`nav-item ${active(n.href) ? 'active' : ''} ${'end' in n ? 'nav-end' : ''} ${'more' in n ? 'nav-rest' : ''}`} title={t(n.label)} aria-describedby={facts[n.href] ? `nav-sub-${n.label}` : undefined} aria-current={active(n.href) ? 'page' : undefined}>
               <Icon d={n.ico} />
               <span className="label nav-text">
                 <span>{t(n.label)}</span>
@@ -172,6 +213,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
             </Fragment>
           ))}
+          <MoreTab active={active} />
         </nav>
         <SidebarFacts folder={state.folder} path={path} onFacts={setFacts} />
       </aside>

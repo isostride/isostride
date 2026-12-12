@@ -33,4 +33,5 @@ Compare looks at segments and runs one by one. The runner also wants the trainin
 - The runner wants several columns of a pivot shown on one chart.
 - The runner wants the way the chart is drawn chosen, not only lines and bars.
 - The runner asked for a pie chart among the ways of drawing it.
+- The runner wants the choice of the chart kept in the settings of the table, not on the chart.
 - The runner wants the pivots of Statistics and the comparisons pinned to the Dashboard.
