@@ -10,7 +10,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - A filter of dates and of the runs by their dimensions. A group of rows folds, its subtotal on its own row; a group of columns has its subtotal after its members; Overall closes both. Empty periods show, a cell with nothing is a dash, every other row is shaded.
 - With a level of time in the rows, the values picked from the table's head are charted over it; the other levels of the rows, or the top level of the columns, are their series (the largest, six in all, stacked for sums).
 - Several values on one chart: a head clicked adds its value or takes it off. Values of one unit share a scale (a pace beside the critical pace); any other has its own, the first's ticks on the left, the second's on the right.
-- The chart drawn as lines, areas, bars, stacked bars or points, or as a pie: the parts of a sum or a count over the periods shown, the largest five and Other, the whole in its middle. Rows without a period are charted as a pie too (the distance by shoes). The choice is kept in the link.
+- The chart drawn as lines, areas, bars, stacked bars or points, or as a pie: the parts of a sum or a count over the periods shown, the largest five and Other, the whole in its middle. Rows without a period are charted as a pie too (the distance by shoes). The way it is drawn is set with the pivot's other fields, under its pencil (Auto: sums and counts as bars, the rest as lines), and kept in the link.
 - The pivot is set in a dialog opened by the pencil on its chip (a new one opens in it at once, by week with no value yet), lives in the link (/statistics; a link of /analysis opens there), and is saved as a pivot under a name and a description; the screen opens with the saved ones and a few suggested to keep with a click. Export as CSV.
 - The fitness markers of Fitness › Capacity are values too, week by week from the best efforts of the 90 days up to each: the critical pace and D′, the critical power and W′, VDOT and the predicted 5 km, 10 km, half marathon and marathon; a suggested pivot, Capacity by month, shows them.
 - The threshold pace and power the Log leaves to the runs are the model's at each run (the critical speed or power of the 90 days up to it), as the load model takes them; they were empty. The Log's threshold power is named Threshold power here, apart from the critical power.
@@ -21,9 +21,13 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - A pivot of Statistics, a saved pivot or a saved comparison can be pinned to the Dashboard.
 - A model's tile draws the last half year of its value, for every model that has a history.
 
+### On a phone
+- The bar at the bottom names its screens whole: Dashboard, Log, Plan, Statistics, Fitness and More, which opens Workouts, Comparisons and Settings. Eight names did not fit and were cut off.
+
 ### Comparisons and their segments, screens named by nouns
 - The Compare screen is Comparisons (Porównania), as the side menu names its other screens by nouns (Log, Workouts, Statistics); a button that does something keeps its verb (Compare this run).
 - The segments are a tab of it, beside its comparisons, as a comparison is of segments: Segments has left the side menu, and the line of Comparisons there counts the saved comparisons and the segments. The command palette still finds Segments.
+- Over time: the Y axis's choice no longer jumps up as the runs are read.
 - What it saves is a comparison (Save comparison, Saved comparisons, the Dashboard's tile A saved comparison); what Statistics saves is a pivot (Polish tabela). Both save dialogs have the editor's fields, the full width of the dialog.
 
 ### Plan and runs told apart in the Log

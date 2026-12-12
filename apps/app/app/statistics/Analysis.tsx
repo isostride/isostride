@@ -8,7 +8,7 @@ import { ADDITIVE, columnOrder, periodStart, pivot, type Fact, type PeriodBy, ty
 import { runInWorker, useLocale, useOpenFolder } from '@/lib/client';
 import { SAVED_PARAM } from '@/lib/compare';
 import { PATHS, readJson } from '@/lib/fs';
-import { msg, number, signOf, t, tn } from '@/lib/i18n';
+import { number, signOf, t, tn } from '@/lib/i18n';
 import { dayOfTime, type IndexedRun, type RunsIndex } from '@/lib/kernel';
 import { criticalByRun, formSeries, markersOverTime, summariesCurrent, vdotOverTime, type LoadSummary } from '@/lib/load';
 import { LOAD_MODELS, readSettings, valuesAtOf, type SettingsFile } from '@/lib/settings';
@@ -16,7 +16,7 @@ import { TimeChart, type TimeScale, type TimeSeries } from '../performance/TimeC
 import { PieChart, type PieSlice } from './PieChart';
 import type { BuilderOptions } from '../segments/RuleBuilder';
 import { axisDefs, axisName, isFiltered, keeps, parseFilter, type ShownAxis } from './axes';
-import { PivotFields, valueName, type PivotConfig } from './Fields';
+import { PERIOD_KEYS, PivotFields, chartKindOf, valueName, type ChartKind, type PivotConfig } from './Fields';
 import { SavedPivotList, SavedPivots } from './Saved';
 import { AGGREGATE_NAMES, DEFAULT_VALUES, parseValues, valueId, valueText, type MarkersWeek, type ModelThreshold, type Sources, type Value } from './measures';
 
@@ -25,14 +25,10 @@ const PinButton = eager(() => import('../dashboard/PinButton').then((m) => m.Pin
 
 /** The periods the chart shows, the latest: a year of weeks, five years of months, every year. */
 const CHARTED: Record<string, number> = { week: 52, month: 60, year: Infinity };
-const PERIOD_KEYS: string[] = ['week', 'month', 'year'];
 /** The most series the chart draws: a colour each. */
 const MAX_SERIES = 6;
 // i18n-ignore: colours, not texts
 const COLORS = Array.from({ length: MAX_SERIES }, (_, i) => `var(--series-${i + 1})`);
-/** The ways of drawing the chart: chosen by its head, by the values at first (sums as stacked bars, the rest as lines); a ring of the parts of a sum. */
-const CHART_KINDS = [['line', msg('Lines')], ['area', msg('Areas')], ['bar', msg('Bars')], ['stack', msg('Stacked bars')], ['dots', msg('Points')], ['pie', msg('Pie')]] as const;
-type ChartKind = (typeof CHART_KINDS)[number][0];
 
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const noon = (day: string) => new Date(`${day}T12:00:00`);
@@ -46,9 +42,10 @@ interface Data {
 
 /**
  * Analysis (requirement "Analysis as a pivot"): a pivot of the runner's training. The runner sets its
- * four fields: the rows and the columns, each a hierarchy of levels (a level of time, or a dimension of
+ * fields: the rows and the columns, each a hierarchy of levels (a level of time, or a dimension of
  * the runs: the shoes, the workout type, a kind of tag…), the values (a measure of the runs, of the Log
- * or of the load model by an aggregate) and the filter (the dates, and the runs by their dimensions).
+ * or of the load model by an aggregate), the filter (the dates, and the runs by their dimensions) and
+ * the way the chart is drawn (chart=).
  * Each group of rows folds, its subtotal on its own row; each group of columns has its subtotal after
  * its members; the total of all closes both. A value is charted over time when the top level of the
  * rows is periods, a series a member of the top level of the columns. All but what is folded lives in
@@ -201,7 +198,7 @@ export function Analysis({ query }: { /** the pivot's link, as a widget of the D
     else router.replace(`/statistics${s ? `?${s}` : ''}`);
   };
   /** The pivot as the link sets it, and its editor's draft while the pencil's dialog is open. */
-  const config: PivotConfig = { rows: rowKeys, cols: colKeys, values, filter };
+  const config: PivotConfig = { rows: rowKeys, cols: colKeys, values, filter, chart: chartKindOf(params.get('chart')) };
   const sameValues = (vs: { measure: { key: string }; aggregate: string }[]) => vs.map((v) => `${v.measure.key}.${v.aggregate}`).join(',') === DEFAULT_VALUES.map(valueId).join(',');
   /** Writes a pivot into the link: its rows always (a link with none is the list of the saved ones), the rest when not as a new one opens. */
   const apply = (c: PivotConfig) => set({
@@ -209,6 +206,7 @@ export function Analysis({ query }: { /** the pivot's link, as a widget of the D
     cols: c.cols.length ? c.cols.join(',') : null,
     values: sameValues(c.values) ? null : c.values.map(valueId).join(','),
     filter: isFiltered(c.filter) ? JSON.stringify(c.filter) : null,
+    chart: c.chart,
   });
 
   /** A node's member in words, by the axis of its level. */
@@ -253,7 +251,7 @@ export function Analysis({ query }: { /** the pivot's link, as a widget of the D
   const pin = embedded ? null : <PinButton folder={folder} kind="pivot" target={pinQuery} name={summary} />;
   const open = embedded && <Link className="row-open" href={`/statistics?${pinQuery}`}>{t('Statistics →')}</Link>;
 
-  // The pivot as a chip at the left of the head (as Compare's items): its pencil opens the editor of its four fields, × closes it for the list of the saved ones.
+  // The pivot as a chip at the left of the head (as Compare's items): its pencil opens the editor of its fields, × closes it for the list of the saved ones.
   const chip = (
     <span className="item-chip pivot-chip">
       <span title={summary}>{summary}</span>
@@ -379,7 +377,7 @@ export function Analysis({ query }: { /** the pivot's link, as a widget of the D
         return { key, i, label: l.label, values: vs, size: vs.reduce((a: number, v) => a + Math.abs(v ?? 0), 0) };
       });
     };
-    const chosen = params.get('chart');
+    const chosen = config.chart;
     const anyPie = chartedList.some(pieable);
     const additive = chartedList.every((vi) => ADDITIVE.includes(values[vi].aggregate) || values[vi].aggregate === 'change');
     const name = chartedList.map((vi) => valueName(values[vi])).join(', ');
@@ -388,19 +386,11 @@ export function Analysis({ query }: { /** the pivot's link, as a widget of the D
     const span = timeKey === null ? '' : timeKey === 'year' ? t('Every year') : timeKey === 'week' ? tn(times.length, 'The last {n} week', 'The last {n} weeks') : tn(times.length, 'The last {n} month', 'The last {n} months');
     const picked0 = chartedList.map((vi) => membersOf(vi));
     const kind: ChartKind = !hasTime ? 'pie'
-      : CHART_KINDS.some(([k]) => k === chosen) && (chosen !== 'pie' || anyPie) ? chosen as ChartKind
+      : chosen && (chosen !== 'pie' || anyPie) ? chosen
       : additive ? (picked0[0].length > 1 && !several ? 'stack' : 'bar') : 'line';
     const head = (extra: string, hidden: number) => (
       <div className="curve-head">
         <h3 className="chart-title">{name}{extra ? ` · ${t('by {axis}', { axis: extra })}` : ''} <span className="muted small">{span ? `· ${span}` : ''}{hidden > 0 ? ` · ${t('{n} more not drawn', { n: hidden })}` : ''}</span></h3>
-        {hasTime && (
-          <div className="segmented" role="radiogroup" aria-label={t('Chart as')}>
-            {CHART_KINDS.map(([k, label]) => {
-              const off = k === 'pie' && !anyPie;
-              return <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} disabled={off} title={off ? t('A pie shows the parts of a sum or a count') : undefined} onClick={() => set({ chart: k })}>{t(label)}</button>;
-            })}
-          </div>
-        )}
       </div>
     );
 

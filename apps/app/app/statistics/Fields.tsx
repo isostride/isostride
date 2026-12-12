@@ -1,8 +1,8 @@
 'use client';
 
-import type { Aggregate } from '@/lib/analysis';
+import { ADDITIVE, type Aggregate } from '@/lib/analysis';
 import type { RunFilter } from '@/lib/blocks';
-import { t } from '@/lib/i18n';
+import { msg, t } from '@/lib/i18n';
 import type { IndexedRun } from '@/lib/kernel';
 import type { BuilderOptions } from '../segments/RuleBuilder';
 import { axisName, type AxisDef } from './axes';
@@ -12,21 +12,31 @@ import { AGGREGATE_NAMES, DEFAULT_VALUES, GROUP_NAMES, MEASURES, valueId, type M
 
 const GROUPS: MeasureGroup[] = ['runs', 'log', 'model', 'capacity'];
 
-/** What a pivot is set to: its levels of rows and of columns, its values and its filter. */
+/** The levels of time: with one of them among the rows the pivot is charted over it. */
+export const PERIOD_KEYS: string[] = ['week', 'month', 'year'];
+/** The ways of drawing the chart; a pie is a ring of the parts of a sum. */
+export const CHART_KINDS = [['line', msg('Lines')], ['area', msg('Areas')], ['bar', msg('Bars')], ['stack', msg('Stacked bars')], ['dots', msg('Points')], ['pie', msg('Pie')]] as const;
+export type ChartKind = (typeof CHART_KINDS)[number][0];
+/** The way of drawing a link holds (chart=); null: by the values (sums as bars, the rest as lines). */
+export const chartKindOf = (text: string | null): ChartKind | null => CHART_KINDS.find(([k]) => k === text)?.[0] ?? null;
+
+/** What a pivot is set to: its levels of rows and of columns, its values, its filter and the way its chart is drawn. */
 export interface PivotConfig {
   rows: string[];
   cols: string[];
   values: Value[];
   filter: RunFilter;
+  chart: ChartKind | null;
 }
 
 /** A value in words: "Distance · sum". */
 export const valueName = (v: Value) => `${t(v.measure.name)} · ${t(AGGREGATE_NAMES[v.aggregate])}`;
 
 /**
- * The four fields of a pivot, as the editor of Analysis shows them (as Compare's items are set, in the
+ * The fields of a pivot, as the editor of Analysis shows them (as Compare's items are set, in the
  * dialog their pencil opens): the levels of the rows and of the columns, the values (a measure by an
- * aggregate, changed in place), and the filter. Each change is made to the pivot as it stands then.
+ * aggregate, changed in place), the filter, and the way its chart is drawn (the runner wanted it chosen
+ * here, not on the chart). Each change is made to the pivot as it stands then.
  */
 export function PivotFields({ config, defs, options, runs, onChange }: {
   config: PivotConfig;
@@ -39,6 +49,9 @@ export function PivotFields({ config, defs, options, runs, onChange }: {
   const used = [...config.rows, ...config.cols];
   const setValues = (change: (vs: Value[]) => Value[]) => onChange((c) => ({ ...c, values: change(c.values) }));
   const isDefault = config.values.map(valueId).join(',') === DEFAULT_VALUES.map(valueId).join(',');
+  // No pie of values that are not parts of a whole; without a level of time nothing but a pie charts, so nothing to choose.
+  const anyPie = config.values.some((v) => ADDITIVE.includes(v.aggregate));
+  const chart = config.chart === 'pie' && !anyPie ? null : config.chart;
   return (
     <div className="pivot-fields">
       <div className="pivot-row"><span className="pivot-label">{t('Rows')}</span>
@@ -87,6 +100,21 @@ export function PivotFields({ config, defs, options, runs, onChange }: {
         <span className="pivot-label">{t('Filter')}</span>
         <FilterBar filter={config.filter} runs={runs} options={options} onChange={(filter) => onChange((c) => ({ ...c, filter }))} />
       </div>
+      {config.rows.some((k) => PERIOD_KEYS.includes(k)) && (
+        <div className="pivot-row">
+          <span className="pivot-label">{t('Chart')}</span>
+          <div className="segmented" role="radiogroup" aria-label={t('Chart as')}>
+            {([[null, msg('Auto')], ...CHART_KINDS] as const).map(([k, label]) => {
+              const off = k === 'pie' && !anyPie;
+              return (
+                <button key={label} type="button" role="radio" aria-checked={chart === k} className={chart === k ? 'on' : ''} disabled={off}
+                  title={off ? t('A pie shows the parts of a sum or a count') : k === null ? t('Sums and counts as bars, the rest as lines') : undefined}
+                  onClick={() => onChange((c) => ({ ...c, chart: k }))}>{t(label)}</button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

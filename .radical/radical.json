@@ -1337,6 +1337,10 @@
     ] },
     { "element": "5cd179d8-78b9-4b40-9368-a417a2a8c9a2", "name": "VDOT tile with its history", "tests": [
       "e2e/block-definition.spec.ts › Every block on one screen › Block built from a rule with a live count"
+    ] },
+    { "element": "d79d862a-dc97-4d10-82b7-6108300fb211", "name": "Tab names whole on a phone", "tests": [
+      "apps/app/e2e/mobile.spec.ts › The tab bar names its screens whole › en-GB › Names whole in en-GB",
+      "apps/app/e2e/mobile.spec.ts › The tab bar names its screens whole › pl-PL › Names whole in pl-PL"
     ] }
   ]
 }

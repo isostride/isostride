@@ -48,6 +48,7 @@ export const ANALYSIS: Dictionary = {
   'Stacked bars': 'Słupki skumulowane',
   Points: 'Punkty',
   Pie: 'Kołowy',
+  'Sums and counts as bars, the rest as lines': 'Sumy i liczby jako słupki, reszta jako linie',
   'A pie shows the parts of a sum or a count': 'Wykres kołowy pokazuje części sumy lub liczby',
   '{values}: not parts of a whole, so not in a pie.': '{values}: to nie części całości, więc nie ma ich na wykresie kołowym.',
   'in all': 'razem',

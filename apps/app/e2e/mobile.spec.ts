@@ -81,7 +81,19 @@ test.describe('Layout that fits a phone', () => {
 
     // The screens are a tab bar floating at the bottom of the screen, each tab large enough for a finger; a slim bar at the top.
     const tabs = page.getByRole('navigation', { name: 'Screens' });
-    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Comparisons', 'Statistics', 'Fitness', 'Settings']);
+    expect(await tabs.getByRole('link').evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Statistics', 'Fitness']);
+    // The rest under the last tab, More: a sheet over the bar, closed by Esc, a touch beside it, or a choice.
+    const more = tabs.getByRole('button', { name: 'More' });
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    for (const name of ['Workouts', 'Comparisons', 'Settings']) expect((await tabs.getByRole('link', { name, exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await check('More', true);
+    await page.keyboard.press('Escape');
+    await expect(more).toBeFocused();
+    await expect(tabs.getByRole('link', { name: 'Settings' })).toHaveCount(0);
+    await more.click();
+    await page.touchscreen.tap(width / 2, 200);
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
     // On a phone the menu is a bar of its screens: no facts under them, no week.
     await expect(page.locator('.nav-sub').first()).toBeHidden();
     const bar = (await tabs.boundingBox())!;
@@ -115,16 +127,16 @@ test.describe('Layout that fits a phone', () => {
 
     // The theme is set in Settings, not in the bars: the top bar holds the logo and the search only.
     await expect(page.locator('.sidebar').getByRole('radiogroup', { name: 'Theme' })).toHaveCount(0);
-    await page.locator('.sidebar').getByRole('link', { name: /Settings$/ }).click();
+    await nav(page, 'Settings');
     await page.getByRole('tab', { name: 'Look & feel', exact: true }).click();
     await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Dark' }).click();
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(29, 31, 35)');
-    await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
+    await nav(page, 'Log');
     await check('Runs · dark', true);
-    await page.locator('.sidebar').getByRole('link', { name: /Settings$/ }).click();
+    await nav(page, 'Settings');
     await page.getByRole('tab', { name: 'Look & feel', exact: true }).click();
     await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Light' }).click();
-    await page.locator('.sidebar').getByRole('link', { name: /Log$/ }).click();
+    await nav(page, 'Log');
 
     // A run: the chart, the map, the laps and the statistics one under another; the chart menu takes the screen, over the bars.
     await page.locator('.run-tile:not(.dim)').first().click();
@@ -201,4 +213,27 @@ test.describe('Layout that fits a phone', () => {
     expect(wide).toEqual([]);
     expect(violations).toEqual([]);
   });
+});
+
+test.describe('The tab bar names its screens whole', () => {
+  // In both languages on phones 360 to 430 px wide, the screen in view (its name the boldest) among them.
+  for (const [locale, names] of [['en-GB', ['Dashboard', 'Log', 'Plan', 'Statistics', 'Fitness', 'More']], ['pl-PL', ['Pulpit', 'Dziennik', 'Plan', 'Statystyki', 'Kondycja', 'Więcej']]] as const) {
+    test.describe(locale, () => {
+      test.use({ locale });
+      test(`Names whole in ${locale}`, async ({ page }) => {
+        await page.goto('/dashboard?demo');
+        const labels = page.locator('.nav .nav-item:not(.nav-rest) .nav-text > span');
+        await labels.first().waitFor({ timeout: 60_000 });
+        await expect(labels).toHaveText([...names]);
+        for (const width of [360, 375, 390, 412, 430]) {
+          await page.setViewportSize({ width, height: 800 });
+          const cut = await page.locator('.nav .nav-item:not(.nav-rest) .label').evaluateAll((ls) => ls.flatMap((l) => {
+            (l as HTMLElement).style.fontWeight = '680';
+            return l.scrollWidth > l.clientWidth ? [`${l.textContent} ${l.scrollWidth} of ${l.clientWidth}`] : [];
+          }));
+          expect(cut, `${width} px`).toEqual([]);
+        }
+      });
+    });
+  }
 });

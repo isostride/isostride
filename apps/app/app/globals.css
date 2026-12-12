@@ -264,6 +264,7 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav-item { position: relative; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 12px; color: var(--text-2); font-weight: 500; white-space: nowrap; overflow: hidden; transition: background 0.12s, color 0.12s, box-shadow 0.12s; }
 .nav-item svg { flex: none; color: var(--muted); transition: color 0.12s; }
+.nav-more { display: none; }
 .nav-item:hover { background: var(--surface-2); color: var(--text); }
 .nav-item.active { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), var(--shadow); font-weight: 600; }
 .nav-item.active svg, .nav-item:hover svg { color: var(--accent); }
@@ -1563,12 +1564,21 @@ a.crumbs:hover b { color: var(--text); }
   /* the tab bar: a floating island over the page, a pill behind the icon of the screen in view */
   .nav { position: fixed; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 12; flex-direction: row; gap: 0; height: 64px; padding: 6px 4px; background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow-float); }
   .nav-item, .collapsed .nav-item { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; height: auto; min-width: 0; padding: 0 2px; font-size: 10.5px; font-weight: 550; border-radius: 20px; }
-  .nav-item svg { padding: 4px 18px; border-radius: 999px; background: none; }
+  .nav-item svg { padding: 4px 16px; border-radius: 999px; background: none; }
   .nav-item.active, .nav-item:hover { background: none; box-shadow: none; }
   .nav-item.active { font-weight: 680; }
-  /* Every screen's name whole, "Performance" too, down to a phone 360 px wide: the type follows the width. */
-  .nav-item .label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(9px, 2.45vw, 10.5px); letter-spacing: -0.02em; }
+  /* Six tabs, each name whole in either language down to a phone 360 px wide (eight did not fit); the other screens in More's sheet. */
+  .nav-item .label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(10px, 2.75vw, 11.5px); letter-spacing: -0.02em; }
   .nav-item, .collapsed .nav-item { padding: 0; }
+  .nav .nav-item.nav-rest { display: none; }
+  .nav-more { display: flex; flex: 1 1 0; min-width: 0; }
+  .nav-more > .nav-item { border: 0; background: none; font-family: inherit; cursor: pointer; }
+  .nav-more > .nav-item[aria-expanded='true']:not(.active) svg { background: var(--surface-2); color: var(--text); }
+  .nav-sheet { position: absolute; right: 0; bottom: calc(100% + 8px); display: grid; gap: 2px; min-width: 208px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-float); }
+  .nav-sheet a { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 14px; border-radius: 15px; color: var(--text); font-size: 15px; font-weight: 550; text-decoration: none; }
+  .nav-sheet a svg { flex: none; color: var(--muted); }
+  .nav-sheet a.on, .nav-sheet a:active { background: var(--surface-2); }
+  .nav-sheet a.on svg { color: var(--accent); }
 
   /* Pages: the phone's width, clear of the tab bar. */
   .page, .page.run-page, .page.wide-page { max-width: none; padding: 14px 14px calc(var(--tabbar) + 20px); }
@@ -3224,12 +3234,12 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .pod-run-chart { min-width: 0; }
 .pod-run-head { margin: 0 0 4px; }
 
-/* Analysis: a pivot; its four fields (rows, columns, values, filter) a row each, the label at the left. */
+/* Analysis: a pivot; its fields (rows, columns, values, filter, chart) a row each, the label at the left. */
 .pivot-fields { display: grid; gap: 14px; }
 .pivot-chip { max-width: min(560px, 50vw); }
 .pivot-chip > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pivot-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: 12px; }
-.pivot-row > select { justify-self: start; }
+.pivot-row > select, .pivot-row > .segmented { justify-self: start; }
 .pivot-label { padding-top: 7px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .pivot-level { display: inline-flex; align-items: center; gap: 6px; }
 .pivot-level-sep { color: var(--muted); font-size: 15px; }
