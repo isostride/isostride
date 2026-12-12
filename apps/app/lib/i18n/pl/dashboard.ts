@@ -147,7 +147,6 @@ export const DASHBOARD: Dictionary = {
   'A saved pivot of Statistics': 'Zapisana tabela ze Statystyk',
   'No saved pivot yet: save one in Statistics.': 'Nie ma jeszcze zapisanej tabeli: zapisz ją w Statystykach.',
   'This pivot is not there any more.': 'Tej tabeli już nie ma.',
-  'Pin and edit': 'Przypnij i edytuj',
   'A model of Fitness': 'Model z Kondycji',
   'A chart of Fitness': 'Wykres z Kondycji',
   Run: 'Bieg',

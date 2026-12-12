@@ -155,6 +155,8 @@ export function CorosCard({ initial, busy, off, onChange, children }: { initial:
           )}
         </div>
       </div>
+      {/* Under the head, not under the parts: the planner's are read after the card is drawn, and nothing below them moves (layout shift 0). */}
+      <p className="integration-foot muted small"><b>{t('Connect COROS')}</b> {t('signs you in on COROS’s own page. The sign-in is kept in this browser only, not in the folder, and goes to no one but COROS.')}</p>
       {work?.kind === 'connect' && <p className="muted small integration-wait" role="status">{t('Waiting for COROS: sign in and allow IsoStride in its window…')}</p>}
       {off && <p className="integration-off small">{off}</p>}
       <div className="integration-body">
@@ -174,7 +176,6 @@ export function CorosCard({ initial, busy, off, onChange, children }: { initial:
         </section>
         {children}
       </div>
-      <p className="integration-foot muted small"><b>{t('Connect COROS')}</b> {t('signs you in on COROS’s own page. The sign-in is kept in this browser only, not in the folder, and goes to no one but COROS.')}</p>
     </section>
   );
 }

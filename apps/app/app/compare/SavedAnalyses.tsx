@@ -186,7 +186,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
     <section className="card saved-list" aria-label={t('Your saved comparisons')}>
       <h2 className="chart-title">{t('Saved comparisons')} <span className="muted">· {list.length}</span></h2>
       <table className="data saved-table" aria-label={t('Saved comparisons')}>
-        <thead><tr><th>{t('Comparison')}</th><th className="num">{t('Segments and runs')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Pin and edit')}</span></th></tr></thead>
+        <thead><tr><th>{t('Comparison')}</th><th className="num">{t('Segments and runs')}</th><th className="num">{t('Saved')}</th><th><span className="sr-only">{t('Edit')}</span></th></tr></thead>
         <tbody>
           {list.map((a) => (
             // The whole row opens it, as on the Segments screen; Edit only edits.
