@@ -17,10 +17,10 @@ import {
   revokeTokens,
   type CorosConnection,
   type SignInAnswer,
-} from '@/lib/coros';
-import { dateText, t, tn } from '@/lib/i18n';
+} from '@isostride/core/coros';
+import { dateText, t, tn } from '@isostride/core/i18n';
 import { notify } from '@/components';
-import { APP_VERSION } from '@/lib/kernel';
+import { APP_VERSION } from '@isostride/core/kernel';
 
 /** IsoStride's registration with COROS, kept after Disconnect so a new connect does not register again. */
 const CLIENT_KEY = 'corosClient';

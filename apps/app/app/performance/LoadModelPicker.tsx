@@ -1,10 +1,10 @@
 'use client';
 
-import { paceUnit, t, tn, toPace } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import type { LoadSummary } from '@/lib/load';
-import { CURVE_MODELS, LOAD_MODELS, type CurveModel, type LoadModel, type PerformanceSettings } from '@/lib/settings';
-import { minSec } from '@/lib/kernel';
+import { paceUnit, t, tn, toPace } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import type { LoadSummary } from '@isostride/core/load';
+import { CURVE_MODELS, LOAD_MODELS, type CurveModel, type LoadModel, type PerformanceSettings } from '@isostride/core/settings';
+import { minSec } from '@isostride/core/kernel';
 
 /** A pace in s/km as m:ss in the unit shown. */
 const mmss = (s: number) => minSec(toPace(s));

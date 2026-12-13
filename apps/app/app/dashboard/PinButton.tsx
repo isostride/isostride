@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { addTile, hasTile, readDashboard, removeTile, writeDashboard, type TileKind } from '@/lib/dashboard';
-import type { DataFolder } from '@/lib/fs';
-import { t } from '@/lib/i18n';
+import { addTile, hasTile, readDashboard, removeTile, writeDashboard, type TileKind } from '@isostride/core/dashboard';
+import type { DataFolder } from '@isostride/core/fs';
+import { t } from '@isostride/core/i18n';
 
 /**
  * Pin to the Dashboard, in the corner of a card (a pin on every card that is a widget, and

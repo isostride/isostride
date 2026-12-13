@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { straightStretches } from '@/lib/footpod';
-import { PATHS, readJson } from '@/lib/fs';
-import type { RunFile, RunsIndex } from '@/lib/kernel';
-import { NO_FOOT_POD, dayOf, saveRunTag, writeGear, type Gear } from '@/lib/gear';
-import type { FootpodFile } from '@/lib/footpod';
-import { importFolder, podStretchesOf, recomputeEverything, refreshContext } from '@/lib/pipeline';
-import { readSettings, writeSettings } from '@/lib/settings';
+import { straightStretches } from '@isostride/core/footpod';
+import { PATHS, readJson } from '@isostride/core/fs';
+import type { RunFile, RunsIndex } from '@isostride/core/kernel';
+import { NO_FOOT_POD, dayOf, saveRunTag, writeGear, type Gear } from '@isostride/core/gear';
+import type { FootpodFile } from '@isostride/core/footpod';
+import { importFolder, podStretchesOf, recomputeEverything, refreshContext } from '@isostride/core/pipeline';
+import { readSettings, writeSettings } from '@isostride/core/settings';
 import { FILES, makeDataFolder, recordMeasure } from '../support/fixtures';
 
 /** A PACE 3 run without a Stryd: its speed and distance the watch's own. */

@@ -1,12 +1,12 @@
 {
   "$comment": "Parts this part may import, each through its index (ADR \"Declared dependencies only\"); runs: main thread, worker or both.",
   "uses": [
-    "lib/blocks",
+    "core/blocks",
     "lib/copy",
-    "lib/curve",
-    "lib/fs",
-    "lib/i18n",
-    "lib/legacy",
+    "core/curve",
+    "core/fs",
+    "core/i18n",
+    "core/legacy",
     "workers"
   ],
   "runs": "main"

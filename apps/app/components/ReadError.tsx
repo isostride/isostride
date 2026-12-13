@@ -1,6 +1,6 @@
 'use client';
 
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 /**
  * Said where a screen could not read its data (a file of the folder damaged or cut short, the folder gone,

@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useOpenFolder } from '@/lib/client';
-import { podSummary, shoeSummary, strydDays, type FootpodFile, type PodBasis, type PodJudgement, type PodRun } from '@/lib/footpod';
-import { PATHS, readJson } from '@/lib/fs';
-import { readGear, type Gear } from '@/lib/gear';
-import { dateText, number, t, tn } from '@/lib/i18n';
-import { readSettings } from '@/lib/settings';
+import { podSummary, shoeSummary, strydDays, type FootpodFile, type PodBasis, type PodJudgement, type PodRun } from '@isostride/core/footpod';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { readGear, type Gear } from '@isostride/core/gear';
+import { dateText, number, t, tn } from '@isostride/core/i18n';
+import { readSettings } from '@isostride/core/settings';
 import { PodRunChart } from './PodRunChart';
 
 /** What the card shows: every run as its foot pod was judged, the pods of the gear, whether the correction is on. */
@@ -43,7 +43,7 @@ const waiting = (r: PodRun, on: boolean) => {
  * A foot pod's accuracy, in its window opened from the gear (need "Foot pod accuracy": the pod overstates, yet speed,
  * distance and other metrics come from it, so its accuracy is judged run by run and Settings may recompute every metric;
  * the window opens when the pod is clicked): the pod with each
- * watch judged against the GPS of its runs' straight stretches (lib/footpod), or by the runner's calibration factor; each
+ * watch judged against the GPS of its runs' straight stretches (core/footpod), or by the runner's calibration factor; each
  * run with its error and basis, and whether it is corrected (the switch is among the pod's fields: requirement "Foot pod
  * correction in Settings").
  */

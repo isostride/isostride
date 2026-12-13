@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, isoWeek, localDay, mondayOf, monthsOf, weeksOf } from '@/lib/log';
-import type { IndexedRun } from '@/lib/kernel';
+import { addDays, isoWeek, localDay, mondayOf, monthsOf, weeksOf } from '@isostride/core/log';
+import type { IndexedRun } from '@isostride/core/kernel';
 
 /** A run at 7:00 local time on a day. */
 const run = (day: string, km: number, minutes: number, hr: number | null = null): IndexedRun => ({

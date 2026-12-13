@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { curveWhatIf, effortsParam, loadWhatIf, parseClock, parseEfforts, parseWeeks, weeksParam } from '@/lib/load';
+import { curveWhatIf, effortsParam, loadWhatIf, parseClock, parseEfforts, parseWeeks, weeksParam } from '@isostride/core/load';
 
 /** Bests of 30 s to 20 minutes on a power law: speed 4.5 m/s at 2 minutes, falling by 6 % a doubling. */
 const BESTS = [30, 60, 120, 180, 300, 600, 900, 1200].map((duration) => ({ duration, speed: 4.5 * Math.pow(duration / 120, -0.09) }));

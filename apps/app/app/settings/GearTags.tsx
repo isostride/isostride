@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useOpenFolder, runInWorker } from '@/lib/client';
-import { BUILT_IN_KINDS, addKind, newKindId, suggestionsIn, newGearId, readGear, removeKind, renameKind, renameKindValue, tagKindsOf, withKindValues, writeGear, type Gear, type GearType, readRunTags, writeRunTags, type RunTagsFile, type TagKindInfo } from '@/lib/gear';
-import { TAG, isSet, readDefinitions, renameInDefinitions, writeDefinitions } from '@/lib/blocks';
-import { PATHS, readJson } from '@/lib/fs';
+import { addKind, newKindId, suggestionsIn, newGearId, readGear, removeKind, renameKind, renameKindValue, tagKindsOf, withKindValues, type Gear, type GearType, readRunTags, type RunTagsFile, type TagKindInfo } from '@isostride/core/gear';
+import { readDefinitions } from '@isostride/core/blocks';
+import { changeGear, changePodCorrection, changeTags, deleteTagKind, renameTagValue, usesTagKind } from '@isostride/core/edit';
+import { PATHS, readJson } from '@isostride/core/fs';
 import { EditButton, EditDialog, notify, useConfirm } from '@/components';
-import { distanceText, locale, msg, number, t, tn } from '@/lib/i18n';
-import { median } from '@/lib/stats';
-import type { IndexedRun, RunsIndex } from '@/lib/kernel';
-import { shoeSummary, type FootpodFile } from '@/lib/footpod';
-import { writeSettings } from '@/lib/settings';
+import { distanceText, locale, msg, number, t, tn } from '@isostride/core/i18n';
+import { median } from '@isostride/core/stats';
+import type { IndexedRun, RunsIndex } from '@isostride/core/kernel';
+import { shoeSummary, type FootpodFile } from '@isostride/core/footpod';
 import { StrydSuggestion, percent, readFootpod, type FootpodState } from './FootpodCard';
 import { GearDetails } from './GearDetails';
 
@@ -77,7 +77,8 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     setGear(next);
     return inTurn(async () => {
       const before = new Map(((await readJson<RunsIndex>(folder, PATHS.runsIndex))?.runs ?? []).map((r) => [r.id, carried(r)]));
-      await writeGear(folder, next);
+      // The segments' rules naming a piece renamed follow it.
+      await changeGear(folder, () => next);
       await runInWorker('context', handle);
       const after = await readJson<RunsIndex>(folder, PATHS.runsIndex);
       const changed = (after?.runs ?? []).filter((r) => before.get(r.id) !== carried(r)).length;
@@ -91,7 +92,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   const saveTags = (change: (file: RunTagsFile) => RunTagsFile) => {
     if (tags) setTags(change(tags));
     return inTurn(async () => {
-      await writeRunTags(folder, change(await readRunTags(folder)));
+      await changeTags(folder, change);
       await runInWorker('context', handle);
     });
   };
@@ -126,7 +127,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     return c;
   }, [index]);
 
-  /** A pod's error now in the shoes of its last run (lib/footpod shoeSummary), for its chip in the list; null: none judged. */
+  /** A pod's error now in the shoes of its last run (core/footpod shoeSummary), for its chip in the list; null: none judged. */
   const nowOf = (id: string): { shoes: string; error: string } | null => {
     const s = shoeSummary(pods?.runs ?? [], id).find((x) => x.error !== null);
     return s ? { shoes: gear.find((g) => g.id === s.shoesId)?.name ?? t('no shoes'), error: percent(s.error) } : null;
@@ -144,12 +145,6 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     saveGear([...gear, { ...draft, id: newGearId() }], t('Added {name}', { name: draft.name }));
     setDraft({ name: '', type: draft.type, from: '', to: null });
   };
-  /** The rules of the segments that name what is renamed follow it. */
-  const renameInRules = async (field: 'workoutTypes' | 'techniqueCues' | 'shoes' | 'heartRateSources' | `tags.${string}`, from: string, to: string) => {
-    const defs = await readDefinitions(folder);
-    const next = renameInDefinitions(defs, field, from, to);
-    if (next.some((d, i) => d !== defs[i])) await writeDefinitions(folder, next);
-  };
   /** The piece of gear edited saved: its name (the rules naming it follow) and its dates. */
   const saveEdit = async () => {
     if (!editing) return;
@@ -161,21 +156,19 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     // Kept at once in the state the window opens from: read again only once the recompute is done, a window
     // opened again before that showed the switch as it was.
     if (g.type === 'footPod' && podOn !== (pod?.on ?? false)) {
-      await writeSettings(folder, { schemaVersion: 1, podCorrection: podOn });
+      await changePodCorrection(folder, podOn);
       setPod((p) => (p ? { ...p, on: podOn } : p));
     }
-    // A foot pod is no dimension a rule names: only shoes and heart rate sensors are renamed in the rules.
-    if (name !== g.name && g.type !== 'footPod') await renameInRules(g.type === 'shoes' ? 'shoes' : 'heartRateSources', g.name, name);
     await saveGear(gear.map((x) => (x.id === g.id ? { ...editing, name } : x)), name !== g.name ? t('Renamed {from} to {to}', { from: g.name, to: name }) : t('Updated {name}', { name: g.name }));
   };
-  /** A kind's field in the rules: a built-in one's list, one of the runner's under tags. */
-  // i18n-ignore: a key of a kind of tag, not a text
-  const ruleField = (kind: string) => BUILT_IN_KINDS.find((k) => k.id === kind)?.list ?? (`tags.${kind}` as const);
   const renameTagTo = async (kind: string, from: string, to: string) => {
     if (!tags) return;
     if (renameKindValue(tags, kind, from, to) === tags) return;
-    await renameInRules(ruleField(kind), from, to.trim());
-    await saveTags((f) => renameKindValue(f, kind, from, to));
+    setTags(renameKindValue(tags, kind, from, to));
+    await inTurn(async () => {
+      await renameTagValue(folder, kind, from, to);
+      await runInWorker('context', handle);
+    });
     setSaved(t('Renamed {from} to {to}', { from, to: to.trim() }));
   };
   const remove = async (g: Gear) => {
@@ -231,7 +224,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     if (!tags || k.builtIn) return;
     const runs = (index?.runs ?? []).filter((r) => r.tags?.[k.id]).length;
     const defs = await readDefinitions(folder);
-    const using = defs.filter((d) => d.params.type === 'rule' && isSet(d.params.runs.by[TAG + k.id]));
+    const using = defs.filter((d) => usesTagKind(d, k.id));
     const message = [
       t('“{name}” and its values go from your tags.', { name: kindName(k) }),
       runs ? tn(runs, 'The {n} run tagged with it loses it.', 'The {n} runs tagged with it lose it.') : t('No run is tagged with it.'),
@@ -239,13 +232,11 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     ].filter(Boolean).join(' ');
     setKindEdit(null);
     if (!(await confirm({ title: t('Delete this tag type?'), message, confirm: t('Delete'), danger: true }))) return;
-    if (using.length) await writeDefinitions(folder, defs.map((d) => {
-      if (d.params.type !== 'rule' || !d.params.runs.by[TAG + k.id]) return d;
-      const rest = { ...d.params.runs.by };
-      delete rest[TAG + k.id];
-      return { ...d, params: { ...d.params, runs: { ...d.params.runs, by: rest } } };
-    }));
-    await saveTags((f) => removeKind(f, k.id));
+    setTags(removeKind(tags, k.id));
+    await inTurn(async () => {
+      await deleteTagKind(folder, k.id);
+      await runInWorker('context', handle);
+    });
     setSaved(t('Deleted {name}', { name: kindName(k) }));
   };
 

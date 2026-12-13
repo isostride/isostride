@@ -13,7 +13,7 @@ scope: "atomic"
 trigger: "pull-request"
 ---
 
-The dependency check (scripts/boundaries.mjs) keeps the kernel (lib/kernel: the run contracts and versions, module.json "kernel": true) free of the parts and of every package outside its allowlist (empty), and compares its non-blank lines with those of all parts.
+The dependency check (scripts/boundaries.mjs) keeps the kernel (packages/core/kernel: the run contracts and versions, module.json "kernel": true) free of the parts and of every package outside its allowlist (empty), and compares its non-blank lines with those of all parts.
 
 Threshold: the shared kernel imports no part and no third-party package outside its allowlist, and holds at most 5% of the source lines
 

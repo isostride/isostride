@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { EditButton, EditDialog, useConfirm, useFocusTrap } from '@/components';
 import { PinButton } from '../dashboard/PinButton';
-import { readDefinitions, type BlockDefinition, type BlockInstancesFile } from '@/lib/blocks';
-import { SAVED_PARAM, ANALYSIS_VIEWS, analysisChanged, viewsOf, withViews, type AnalysisView, parseItems, defaultAnalysisName, removeAnalysis, suggestAnalyses, suggestionId, upsertAnalysis, type AnalysisSuggestion, type SavedAnalysesFile, type SavedAnalysis } from '@/lib/compare';
-import { date } from '@/lib/format';
-import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
-import { msg, number, t } from '@/lib/i18n';
-import { segmentName } from './names';
+import { readDefinitions, type BlockDefinition, type BlockInstancesFile } from '@isostride/core/blocks';
+import { SAVED_PARAM, ANALYSIS_VIEWS, analysisChanged, viewsOf, withViews, type AnalysisView, parseItems, defaultAnalysisName, removeAnalysis, suggestAnalyses, suggestionId, upsertAnalysis, type AnalysisSuggestion, type SavedAnalysis } from '@isostride/core/compare';
+import { date } from '@isostride/core/format';
+import { changeSaved, readSaved } from '@isostride/core/edit';
+import { PATHS, readJson, type DataFolder } from '@isostride/core/fs';
+import { msg, number, t } from '@isostride/core/i18n';
+import { segmentName } from '@isostride/core/compare';
 
 /** The link of a saved analysis, with its id, so the screen knows which one is open. */
 const linkOf = (a: SavedAnalysis) => `${a.query}${a.query ? '&' : ''}${SAVED_PARAM}=${encodeURIComponent(a.id)}`;
@@ -20,17 +21,6 @@ const linkOf = (a: SavedAnalysis) => `${a.query}${a.query ? '&' : ''}${SAVED_PAR
  * screen shows (its segments and runs, metrics, tab) in the data folder; an open analysis is saved
  * again in place or as a new one, or deleted.
  */
-/**
- * Changes the saved analyses as the file holds them now, and writes them: the bar above the tabs and the
- * list on the empty screen each kept the list they read when they opened, and each wrote its own back
- * whole, so an analysis deleted or renamed in the list came back with the next save (a review found it).
- */
-async function changeAnalyses(folder: DataFolder, change: (now: SavedAnalysis[]) => SavedAnalysis[]): Promise<SavedAnalysis[]> {
-  const next = change((await readJson<SavedAnalysesFile>(folder, PATHS.analyses))?.analyses ?? []);
-  await writeJson(folder, PATHS.analyses, { analyses: next } satisfies SavedAnalysesFile);
-  return next;
-}
-
 export function SavedAnalyses({ folder, query, labels, hasItems, onOpen }: {
   folder: DataFolder;
   /** the screen's link now */
@@ -44,7 +34,7 @@ export function SavedAnalyses({ folder, query, labels, hasItems, onOpen }: {
   const [list, setList] = useState<SavedAnalysis[]>([]);
   const [dialog, setDialog] = useState(false);
   const [confirmDialog, confirm] = useConfirm();
-  const load = useCallback(async () => setList((await readJson<SavedAnalysesFile>(folder, PATHS.analyses))?.analyses ?? []), [folder]);
+  const load = useCallback(async () => setList(await readSaved(folder, 'analyses')), [folder]);
   const openId = new URLSearchParams(query).get(SAVED_PARAM);
   // Read again whenever another analysis is opened: one added from the list below (a suggestion) is known here as saved.
   useEffect(() => { load().catch(() => setList([])); }, [load, openId]);
@@ -54,13 +44,13 @@ export function SavedAnalyses({ folder, query, labels, hasItems, onOpen }: {
 
   const save = async (name: string, asNew: boolean, views: AnalysisView[], description: string) => {
     let saved: SavedAnalysis | null = null;
-    setList(await changeAnalyses(folder, (now) => { const r = upsertAnalysis(now, { id: asNew ? undefined : current?.id, name, query: withViews(query, views), description }); saved = r.saved; return r.list; }));
+    setList(await changeSaved(folder, 'analyses', (now) => { const r = upsertAnalysis(now, { id: asNew ? undefined : current?.id, name, query: withViews(query, views), description }); saved = r.saved; return r.list; }));
     setDialog(false);
     if (saved) onOpen(linkOf(saved));
   };
   const remove = async () => {
     if (!current || !(await confirm({ title: t('Delete this comparison?'), message: t('“{name}” goes from your saved comparisons. The segments and runs in it stay.', { name: current.name }), confirm: t('Delete'), danger: true }))) return;
-    setList(await changeAnalyses(folder, (now) => removeAnalysis(now, current.id)));
+    setList(await changeSaved(folder, 'analyses', (now) => removeAnalysis(now, current.id)));
     setDialog(false);
     const q = new URLSearchParams(query);
     q.delete(SAVED_PARAM);
@@ -134,7 +124,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
   const [editing, setEditing] = useState<{ id: string; name: string; views: AnalysisView[]; description: string } | null>(null);
   const [confirmDialog, confirm] = useConfirm();
   useEffect(() => {
-    readJson<SavedAnalysesFile>(folder, PATHS.analyses).then((f) => setList(f?.analyses ?? [])).catch(() => setList([]));
+    readSaved(folder, 'analyses').then(setList).catch(() => setList([]));
   }, [folder]);
   // The runner's segments and their efforts, for the analyses suggested (a few defaults to add, as with
   // the tags, e.g. compare shoes).
@@ -149,7 +139,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
   /** A suggestion made a saved analysis, named with its segment; gone from the suggestions while it is saved. */
   const addSuggested = async (s: AnalysisSuggestion) => {
     const name = [t(s.name), nameOf(s)].filter(Boolean).join(' · ');
-    setList(await changeAnalyses(folder, (now) => upsertAnalysis(now, { id: suggestionId(s.key), name, query: s.query, description: t(s.about) }).list));
+    setList(await changeSaved(folder, 'analyses', (now) => upsertAnalysis(now, { id: suggestionId(s.key), name, query: s.query, description: t(s.about) }).list));
   };
   const offered = suggestions.length > 0 && (
     // As the suggested tags: a dashed chip each, added with a click, its segment and what it shows in its title.
@@ -166,7 +156,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
     if (!list || !editing || !name) return;
     setEditing(null);
     const description = editing.description.trim();
-    setList(await changeAnalyses(folder, (now) => now.map((x) => {
+    setList(await changeSaved(folder, 'analyses', (now) => now.map((x) => {
       if (x.id !== editing.id) return x;
       const next: SavedAnalysis = { ...x, name, query: withViews(x.query, editing.views) };
       if (description) next.description = description; else delete next.description;
@@ -177,7 +167,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
   const remove = async (a: SavedAnalysis) => {
     if (!list || !(await confirm({ title: t('Delete this comparison?'), message: t('“{name}” goes from your saved comparisons. The segments and runs in it stay.', { name: a.name }), confirm: t('Delete'), danger: true }))) return;
     setEditing(null);
-    setList(await changeAnalyses(folder, (now) => removeAnalysis(now, a.id)));
+    setList(await changeSaved(folder, 'analyses', (now) => removeAnalysis(now, a.id)));
   };
   // None saved: what may be added, in a card of its own (not the list of the saved ones).
   if (!list?.length) return <>{list && empty}{offered && <div className="card saved-list saved-offer">{offered}</div>}{confirmDialog}</>;

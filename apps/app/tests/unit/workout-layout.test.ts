@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { followsPattern, ruleOf, shapeName, SAVED_WORDS } from '@/lib/blocks';
+import { followsPattern, ruleOf, shapeName, SAVED_WORDS } from '@isostride/core/blocks';
 import {
   WORKOUT_TOLERANCE, anchorsOf, comparable, estimate, followsWorkout, heldOf, intensityRange, isRepeat, matchRuns, stepsInOrder, workoutLayout, workoutOfLaps,
   type Planned, type Workout,
-} from '@/lib/plan';
+} from '@isostride/core/plan';
 
 // A workout and runs as the runner's (COROS, December 2026): 6 × 3 min with 2 min between, the warm-up ended at the lap button.
 const SIX_BY_THREE: Workout = {

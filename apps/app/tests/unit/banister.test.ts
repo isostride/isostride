@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { danielsVdot, fitBanister, hrVo2max, uthVo2max, vdotOverTime, type LoadSummary } from '@/lib/load';
+import { danielsVdot, fitBanister, hrVo2max, uthVo2max, vdotOverTime, type LoadSummary } from '@isostride/core/load';
 
 const day = (i: number) => { const d = new Date('2026-01-01T12:00:00'); d.setDate(d.getDate() + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const summary = (extra: Partial<LoadSummary>): LoadSummary => ({ duration: 3600, hrFrom: 0, hr: [], hrPeak: null, normSpeed: null, normPower: null, bests: [], moving: 3600, avgHr: 150, ef: 1.2, decoupling: null, ...extra });

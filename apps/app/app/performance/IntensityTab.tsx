@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { msg, number, t } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { LOW_REFERENCE, SEILER_SHARES, intensityShares, seilerByWeek, weeksUpTo, zonesByWeek, type LoadSummary } from '@/lib/load';
-import { zoneColor, zoneRanges, type ValuesAt } from '@/lib/settings';
+import { msg, number, t } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { LOW_REFERENCE, SEILER_SHARES, intensityShares, seilerByWeek, weeksUpTo, zonesByWeek, type LoadSummary } from '@isostride/core/load';
+import { zoneColor, zoneRanges, type ValuesAt } from '@isostride/core/settings';
 import { TimeChart } from './TimeChart';
 
 const PERIODS: [string, number | null][] = [[msg('12 weeks'), 12], [msg('1 year'), 52], [msg('All'), null]];
@@ -20,7 +20,7 @@ const width = (v: number) => `${(v * 100).toFixed(2)}%`;
  */
 export function IntensityTab({ runs, summaries, hrZones, maxHr, today, at }: { runs: RunsIndex['runs']; summaries: Record<string, LoadSummary>; hrZones: number[]; maxHr: number | null; today: string; at?: ValuesAt }) {
   const [period, setPeriod] = useState(PERIODS[0]);
-  // Each run in the zones and against the maximum that applied on its day (lib/settings/measurements).
+  // Each run in the zones and against the maximum that applied on its day (core/settings/measurements).
   const all = useMemo(() => zonesByWeek(runs, summaries, hrZones, at && ((s) => at(s).zones.heartRate ?? hrZones)), [runs, summaries, hrZones, at]);
   const seiler = useMemo(() => seilerByWeek(runs, summaries, maxHr, at && ((s) => at(s).maxHr)), [runs, summaries, maxHr, at]);
   if (!hrZones.length) return <div className="card empty">{t('Set the heart rate zones in Settings to see the time in each.')}</div>;

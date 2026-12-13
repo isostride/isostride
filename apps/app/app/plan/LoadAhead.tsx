@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from 'react';
 import { useWidth } from '@/components';
-import { distanceUnit, number, t, toDistance } from '@/lib/i18n';
-import { LOAD_JUMP_WEEKS, dayAfter, daysBetween, loadJump, mondayOfDay, nextRace, todayDay, totalsOf, type Anchors, type PlanFile } from '@/lib/plan';
-import type { RunsIndex } from '@/lib/kernel';
-import { planForecast } from './forecast';
-import { DAY_SHORT, dayText, estimateText, loadUnit } from './words';
+import { distanceUnit, number, t, toDistance } from '@isostride/core/i18n';
+import { LOAD_JUMP_WEEKS, dayAfter, daysBetween, loadJump, mondayOfDay, nextRace, todayDay, totalsOf, type Anchors, type PlanFile } from '@isostride/core/plan';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { planForecast } from '@isostride/core/planner';
+import { DAY_SHORT, dayText, estimateText, loadUnit } from '@isostride/core/planner';
 
 /** The weeks shown each side of this one (the model's choice: 8 back, 8 ahead). */
 const WEEKS_EACH_SIDE = 8;

@@ -1,14 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type Recommendation } from '@/lib/blocks';
-import { runBlocks } from '@/lib/detection';
-import { writeGear } from '@/lib/gear';
-import { joinContext } from '@/lib/context';
-import { PATHS, readJson, readManifest } from '@/lib/fs';
-import { LEGACY_ROOT, moveLegacyData } from '@/lib/legacy';
-import { importFolder } from '@/lib/pipeline';
-import { type RunFile, type RunsIndex, SCHEMA_VERSION, ALGORITHM_VERSION } from '@/lib/kernel';
+import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type Recommendation } from '@isostride/core/blocks';
+import { runBlocks } from '@isostride/core/detection';
+import { writeGear } from '@isostride/core/gear';
+import { joinContext } from '@isostride/core/context';
+import { PATHS, readJson, readManifest } from '@isostride/core/fs';
+import { LEGACY_ROOT, moveLegacyData } from '@isostride/core/legacy';
+import { importFolder } from '@isostride/core/pipeline';
+import { type RunFile, type RunsIndex, SCHEMA_VERSION, ALGORITHM_VERSION } from '@isostride/core/kernel';
 import { fitFixtures, makeDataFolder, recordMeasure, TEST_DATA } from '../support/fixtures';
 
 const SINCE_AUG = (await fitFixtures()).filter((f) => f >= '2026-08-03').sort();

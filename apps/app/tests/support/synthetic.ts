@@ -1,6 +1,6 @@
-import { KNOWN_METRICS, type IndexedRun, type RunFile, type Samples, type Series } from '@/lib/kernel';
-import { buildWindows } from '@/lib/prepare';
-import { DEFAULT_TOLERANCES, asRule, type BlockDefinition, type Tolerances } from '@/lib/blocks';
+import { KNOWN_METRICS, type IndexedRun, type RunFile, type Samples, type Series } from '@isostride/core/kernel';
+import { buildWindows } from '@isostride/core/prepare';
+import { DEFAULT_TOLERANCES, asRule, type BlockDefinition, type Tolerances } from '@isostride/core/blocks';
 
 /** One sample: lat, lon and any metric by its key (distance integrates speed). */
 type Sample = Partial<Record<string, number | null>>;
@@ -50,6 +50,6 @@ export function steadyDef(tol: Partial<Tolerances> = {}): BlockDefinition {
 }
 
 /** The stretch a block or a suggestion takes, in the one model (a stored older kind read as its rule). */
-export function shapeOf(d: { params: import('@/lib/blocks').BlockParams; tolerances: Tolerances }) {
+export function shapeOf(d: { params: import('@isostride/core/blocks').BlockParams; tolerances: Tolerances }) {
   return asRule(d.params, d.tolerances).shape;
 }

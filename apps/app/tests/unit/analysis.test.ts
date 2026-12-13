@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addItem, changesByMetric, formatItems, parseItems, runMean } from '@/lib/compare';
+import { addItem, changesByMetric, formatItems, parseItems, runMean } from '@isostride/core/compare';
 import { days, inst } from '../support/instances';
 import { syntheticRun } from '../support/synthetic';
 

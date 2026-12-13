@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildInstance, findPasses } from '@/lib/detection';
-import type { RefPoint } from '@/lib/blocks';
-import type { TrackPoint } from '@/lib/geo';
+import { buildInstance, findPasses } from '@isostride/core/detection';
+import type { RefPoint } from '@isostride/core/blocks';
+import type { TrackPoint } from '@isostride/core/geo';
 import { rowFor, steadyDef, syntheticRun } from '../support/synthetic';
 
 const PACE_5_00 = 1000 / 300; // m/s

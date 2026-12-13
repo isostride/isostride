@@ -2,8 +2,8 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import type { DataFolder } from '@/lib/fs';
-import { readSetup, setupWanted } from '@/lib/settings';
+import type { DataFolder } from '@isostride/core/fs';
+import { readSetup, setupWanted } from '@isostride/core/settings';
 import { SETUP_CONTINUE } from './SetupSteps';
 
 /**

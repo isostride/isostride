@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pairEfforts, type BestEffort } from '@/lib/load';
+import { pairEfforts, type BestEffort } from '@isostride/core/load';
 
 const effort = (duration: number, runId: string, at: [number, number] | null, value: number): BestEffort =>
   ({ duration, value, runId, startTime: '2026-11-01T08:00:00Z', at, hr: 170, hrKind: 'mean', effort: 'allout' });

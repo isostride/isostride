@@ -2,8 +2,8 @@
 
 import { useMemo } from 'react';
 import { ensureSpan, niceTicks, robustExtent, useWidth } from './chartKit';
-import { t } from '@/lib/i18n';
-import { zoneColor, zoneOf } from '@/lib/settings';
+import { t } from '@isostride/core/i18n';
+import { zoneColor, zoneOf } from '@isostride/core/settings';
 import { clock } from './chartKit';
 import { namesWidth, type RunLine } from './RunChart';
 

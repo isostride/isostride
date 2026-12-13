@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { EditDialog } from '@/components';
-import { t } from '@/lib/i18n';
-import { copyWorkout, todayDay, type Anchors, type Workout } from '@/lib/plan';
-import { SPORT_WORDS } from './words';
+import { t } from '@isostride/core/i18n';
+import { copyWorkout, todayDay, type Anchors, type Workout } from '@isostride/core/plan';
+import { SPORT_WORDS } from '@isostride/core/planner';
 import { WorkoutEditor } from './WorkoutEditor';
 
 /**

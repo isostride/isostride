@@ -9,6 +9,8 @@ It is an analysis tool first, with a training log beside it: the **Log** holds y
 
 The app runs entirely in the browser. There is no server and no account, and nothing is sent anywhere. Your FIT files and everything derived from them stay in a folder on your computer.
 
+If you want an AI agent on your computer, such as Claude Code or Claude Desktop, to read and change that folder as the app does, connect the local MCP server: [apps/mcp/README.md](apps/mcp/README.md). It is off until you connect it, and what the agent reads goes to its model.
+
 ## Demo
 
 To look around before any file is at hand, open [app.isostride.com/?demo](https://app.isostride.com/?demo) (the site's *Try the demo*, or the button on the app's first screen). The app opens on two years of training of a sample runner with a critical pace of about 3:15 /km: easy runs, sessions, tempo, long runs, hills, races from 800 m to the half marathon, tests of the critical speed, a cold, an injury and a week of holidays, with gear, tags, segments and saved analyses. Nothing is downloaded: the runs are generated in your browser as FIT files, imported as any folder is, and kept in the browser's own storage (about 300 MB), so the demo opens at once the next time and gets the days since. The last months come first, in a few seconds; the earlier history is added behind the open app. A bar on every screen says the data are a sample runner's; *Use your own data* leaves the demo and removes its data from the browser. Integrations are off in it.
@@ -23,6 +25,8 @@ A monorepo (npm workspaces):
 | --- | --- |
 | `apps/app` | the app (Next.js, static export), its tests and checks; served at app.isostride.com |
 | `apps/site` | the site (Next.js, static export); served at isostride.com |
+| `apps/mcp` | the MCP server: an AI agent on your computer works on the data folder ([apps/mcp/README.md](apps/mcp/README.md)) |
+| `packages/core` | the logic the app and the MCP server share: reading and writing the folder, import, models, statistics, planner |
 | `sensor` | the IMU sensor module: firmware, shared C core, hardware ([sensor/README.md](sensor/README.md)) |
 | `infra` | Terraform: Route 53, CloudFront, S3, the certificate and the deploy role ([infra/README.md](infra/README.md)) |
 | `.radical` | the model of the system: requirements, decisions, scenarios |
@@ -91,6 +95,7 @@ The logo (and the folder's name under it) opens the Data folder screen: what the
 npm install                      # at the root: every workspace
 npm run dev                      # the app's dev server on http://localhost:3000
 npm run build                    # both static exports, into apps/*/.next-build/
+npm run build:mcp                # the MCP server, into apps/mcp/dist/
 npm run typecheck
 npm run check                    # the app: tests + e2e + metrics, then radical check against the architecture model
 npm test -w @isostride/app     # the app's unit and integration tests (Vitest)
@@ -111,15 +116,15 @@ Code layout:
 |---|---|
 | `app/`, `components/` | pages and UI (main thread) |
 | `workers/pipeline.worker.ts` | the Processing Worker: import, recompute, context, blocks, rules computed on demand, pace curves |
-| `lib/fs` | folder access and the manifest |
-| `lib/ingest` | FIT parsing and import |
-| `lib/prepare` | 10 s windows, route segments |
-| `lib/context` | gear, tags, day state |
-| `lib/blocks` | block definitions and rules (types and pure helpers) |
-| `lib/detection` | segments of a block in a run, recommendations |
-| `lib/compare`, `lib/stats` | trend, A/B, regression and bootstrap |
-| `lib/curve` | pace curve and its estimate |
-| `lib/demo` | the demo runner: the plan of two years, each run second by second, its FIT file |
+| `packages/core/fs` | folder access and the manifest |
+| `packages/core/ingest` | FIT parsing and import |
+| `packages/core/prepare` | 10 s windows, route segments |
+| `packages/core/context` | gear, tags, day state |
+| `packages/core/blocks` | block definitions and rules (types and pure helpers) |
+| `packages/core/detection` | segments of a block in a run, recommendations |
+| `packages/core/compare`, `packages/core/stats` | trend, A/B, regression and bootstrap |
+| `packages/core/curve` | pace curve and its estimate |
+| `packages/core/demo` | the demo runner: the plan of two years, each run second by second, its FIT file |
 
 All heavy processing runs in the worker. An architecture test fails if main-thread code imports the processing modules.
 

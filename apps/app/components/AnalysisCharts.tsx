@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, type MouseEvent } from 'react';
-import type { BlockInstance } from '@/lib/blocks';
-import { dateText, t } from '@/lib/i18n';
+import type { BlockInstance } from '@isostride/core/blocks';
+import { dateText, t } from '@isostride/core/i18n';
 import { ensureSpan, monthLabel, monthTicks, niceTicks, tickDecimals, useWidth } from './chartKit';
 import { useExpandedHeight } from './Expandable';
 import type { Marker } from './TrendChart';

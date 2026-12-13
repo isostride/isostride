@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Key, clock, niceTicks, timeTicks, useWidth } from '@/components';
 import { useDialogKeys } from './dialogKeys';
-import { pace as fmtPace } from '@/lib/format';
-import { number, paceUnit, t } from '@/lib/i18n';
-import { PATHS, readJson, type DataFolder } from '@/lib/fs';
-import { metricSeries, type RunFile, type RunsIndex } from '@/lib/kernel';
-import { criticalSeries, reserveBalance, type CriticalAt, type LoadSummary } from '@/lib/load';
+import { pace as fmtPace } from '@isostride/core/format';
+import { number, paceUnit, t } from '@isostride/core/i18n';
+import { PATHS, readJson, type DataFolder } from '@isostride/core/fs';
+import { metricSeries, type RunFile, type RunsIndex } from '@isostride/core/kernel';
+import { criticalSeries, reserveBalance, type CriticalAt, type LoadSummary } from '@isostride/core/load';
 
 const M = { l: 44, r: 14, t: 12, b: 24 };
 const HEIGHT = 180;

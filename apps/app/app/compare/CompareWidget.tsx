@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { OverTimeChart, useMetrics, SLOT_COLORS, SLOT_SHAPES, type OverTimeGroup } from '@/components';
-import { RULE_TOLERANCES, decodeRule, readDefinitions, ruleName, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric } from '@/lib/blocks';
+import { RULE_TOLERANCES, decodeRule, readDefinitions, ruleName, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric } from '@isostride/core/blocks';
 import { instancesInWorker, useOpenFolder } from '@/lib/client';
-import { computeTrend, parseItems, runMean, type AnalysisItem } from '@/lib/compare';
-import { PATHS, readJson, readRunFile } from '@/lib/fs';
-import { t, tn } from '@/lib/i18n';
-import type { RunFile, RunsIndex } from '@/lib/kernel';
+import { computeTrend, parseItems, runMean, type AnalysisItem } from '@isostride/core/compare';
+import { PATHS, readJson, readRunFile } from '@isostride/core/fs';
+import { t, tn } from '@isostride/core/i18n';
+import type { RunFile, RunsIndex } from '@isostride/core/kernel';
 import { runHref } from './links';
-import { runName, segmentName } from './names';
+import { runName, segmentName } from '@isostride/core/compare';
 
 const DAY = 86_400_000;
 

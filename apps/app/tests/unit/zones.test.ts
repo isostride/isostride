@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { PATHS, readJson, writeJson } from '@/lib/fs';
-import { DEFAULT_ZONES, formatBoundaries, parseBoundaries, readSettings, writeSettings, zoneOf, zoneRanges, zonesFromMaxHr, zonesFromPace, zonesFromPower, zoneColor, zoneTint, DEFAULT_PERFORMANCE } from '@/lib/settings';
+import { PATHS, readJson, writeJson } from '@isostride/core/fs';
+import { DEFAULT_ZONES, formatBoundaries, parseBoundaries, readSettings, writeSettings, zoneOf, zoneRanges, zonesFromMaxHr, zonesFromPace, zonesFromPower, zoneColor, zoneTint, DEFAULT_PERFORMANCE } from '@isostride/core/settings';
 import { NodeFolder } from '../support/nodeFolder';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zones-'));

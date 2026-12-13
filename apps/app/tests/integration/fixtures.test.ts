@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, inject, it } from 'vitest';
-import { PATHS, readJson } from '@/lib/fs';
-import type { RunFile, RunsIndex } from '@/lib/kernel';
-import { importFolder } from '@/lib/pipeline';
+import { PATHS, readJson } from '@isostride/core/fs';
+import type { RunFile, RunsIndex } from '@isostride/core/kernel';
+import { importFolder } from '@isostride/core/pipeline';
 import { NodeFolder } from '../support/nodeFolder';
 
 const pace = (mps: number) => { const s = Math.round(1000 / mps); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };

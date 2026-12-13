@@ -1,4 +1,4 @@
-import { blockMetricsOf, type BlockInstance, type BlockMetric } from '@/lib/blocks';
+import { blockMetricsOf, type BlockInstance, type BlockMetric } from '@isostride/core/blocks';
 
 /** The metrics of a COROS run's blocks. */
 const BLOCK_METRICS = blockMetricsOf(['speed', 'heartRate', 'cadence', 'groundContactTime', 'verticalOscillation', 'stepLength', 'power', 'effortPace', 'legSpringStiffness']);

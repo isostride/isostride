@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ensureSpan, niceTicks, robustExtent, TipRow, useWidth } from './chartKit';
 import { useExpandedHeight } from './Expandable';
-import { number, t } from '@/lib/i18n';
+import { number, t } from '@isostride/core/i18n';
 
 const LEFT = 58;
 const RIGHT = 16;

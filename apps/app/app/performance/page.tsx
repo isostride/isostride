@@ -4,7 +4,7 @@ import { eager, useTabInView } from '@/components';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { useLocale } from '@/lib/client';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 import { TABS, performanceHref, type Tab } from './structure';
 
 // The content loads after the frame of the page (ADR "Built with React": 200 KB of script per route).

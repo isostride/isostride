@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { THRESHOLDS, bestEfforts, effortEvidence, effortOf, formSeries, performanceReport, summarizeLoad, thresholdValue, thresholdsOf, type BestOfLength, type LoadSummary, type ModelKey, type ModelReport, type ReportInput } from '@/lib/load';
-import { DEFAULT_PERFORMANCE, parsePerformance, type PerformanceSettings } from '@/lib/settings';
+import { THRESHOLDS, bestEfforts, effortEvidence, effortOf, formSeries, performanceReport, summarizeLoad, thresholdValue, thresholdsOf, type BestOfLength, type LoadSummary, type ModelKey, type ModelReport, type ReportInput } from '@isostride/core/load';
+import { DEFAULT_PERFORMANCE, parsePerformance, type PerformanceSettings } from '@isostride/core/settings';
 import { syntheticRun } from '../support/synthetic';
 
 const TODAY = '2026-11-21';

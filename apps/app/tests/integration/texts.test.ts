@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { KNOWN_METRICS } from '@/lib/kernel';
-import { LOCALES, dictionary, dictionaryParts, loadLocale } from '@/lib/i18n';
+import { KNOWN_METRICS } from '@isostride/core/kernel';
+import { LOCALES, dictionary, dictionaryParts, loadLocale } from '@isostride/core/i18n';
 import { recordMeasure } from '../support/fixtures';
 
 /**
@@ -15,10 +15,13 @@ import { recordMeasure } from '../support/fixtures';
  * on its line, or the line before, with the comment i18n-ignore.
  */
 const ROOT = path.resolve(__dirname, '../..');
-const DIRS = ['app', 'components', 'lib'];
-// lib/demo: no text of a screen, but what the sample runner of the demo typed (titles, notes, the names of tags
-// and gear), written into the demo's folder in English or in Polish from its own list (lib/demo/words.ts).
-const SKIP = [/^lib\/i18n\//, /^lib\/kernel\//, /^lib\/demo\//, /\.d\.ts$/];
+const CORE = path.resolve(ROOT, '../../packages/core');
+const DIRS = [...['app', 'components', 'lib'].map((d) => path.join(ROOT, d)), CORE];
+/** A file's name as the parts are named: from the app's folder, the shared code's under core/. */
+const nameOf = (file: string): string => (file.startsWith(CORE + path.sep) ? path.join('core', path.relative(CORE, file)) : path.relative(ROOT, file)).split(path.sep).join('/');
+// core/demo: no text of a screen, but what the sample runner of the demo typed (titles, notes, the names of tags
+// and gear), written into the demo's folder in English or in Polish from its own list (core/demo/words.ts).
+const SKIP = [/^core\/i18n\//, /^core\/kernel\//, /^core\/demo\//, /\.d\.ts$/];
 
 /** Attributes of JSX elements that are read or shown. */
 const TEXT_ATTRS = new Set(['aria-label', 'aria-description', 'aria-roledescription', 'aria-valuetext', 'title', 'placeholder', 'alt', 'label', 'hint', 'name', 'detail', 'empty', 'caption', 'summary', 'heading', 'text', 'description', 'emptyText']);
@@ -55,7 +58,7 @@ const keyArgs = (call: ts.CallExpression): ts.Expression[] => {
 };
 
 function scan(file: string, found: Found): void {
-  const rel = path.relative(ROOT, file).split(path.sep).join('/');
+  const rel = nameOf(file);
   const src = fs.readFileSync(file, 'utf8');
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const lines = src.split('\n');
@@ -134,8 +137,8 @@ const shownChild = (fn: ts.ArrowFunction, n: ts.Node): ts.Node | null => {
 
 function scanAll(): Found {
   const found: Found = { untranslated: [], keys: new Map() };
-  for (const d of DIRS) for (const f of walkFiles(path.join(ROOT, d))) {
-    const rel = path.relative(ROOT, f).split(path.sep).join('/');
+  for (const d of DIRS) for (const f of walkFiles(d)) {
+    const rel = nameOf(f);
     if (!SKIP.some((r) => r.test(rel))) scan(f, found);
   }
   return found;
@@ -144,7 +147,7 @@ function scanAll(): Found {
 describe('No text left untranslated', () => {
   beforeAll(() => Promise.all(LOCALES.map((l) => loadLocale(l.key))));
   const found = scanAll();
-  // The names of the metrics the app knows are shown through t() from the catalog (lib/kernel).
+  // The names of the metrics the app knows are shown through t() from the catalog (core/kernel).
   const catalog = Object.values(KNOWN_METRICS).flatMap((m) => [m.name, m.short]);
   const keys = new Set([...found.keys.keys(), ...catalog]);
 
@@ -157,7 +160,7 @@ describe('No text left untranslated', () => {
 
   it('Every text has its translation', async () => {
     const missing = LOCALES.filter((l) => l.key !== 'en').flatMap((l) =>
-      [...keys].filter((k) => isText(k) && !(k in dictionary(l.key))).map((k) => `${l.key} ${found.keys.get(k) ?? 'lib/kernel'} ${JSON.stringify(k)}`));
+      [...keys].filter((k) => isText(k) && !(k in dictionary(l.key))).map((k) => `${l.key} ${found.keys.get(k) ?? 'core/kernel'} ${JSON.stringify(k)}`));
     // Nor a translation left over from a text no longer in the app.
     const unused = LOCALES.filter((l) => l.key !== 'en').flatMap((l) => Object.keys(dictionary(l.key)).filter((k) => !keys.has(k)).map((k) => `${l.key} unused ${JSON.stringify(k)}`));
     // A text in two parts of a dictionary has the same translation in both.

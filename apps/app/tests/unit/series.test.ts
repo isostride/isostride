@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_SERIES, OTHER, aggregate, binWidthOf, bucketOf, seriesByValue, trendOf, type SeriesEffort } from '@/lib/compare';
+import { MAX_SERIES, OTHER, aggregate, binWidthOf, bucketOf, seriesByValue, trendOf, type SeriesEffort } from '@isostride/core/compare';
 
 /**
  * Compare's series and what a point is (the runner's choices: no verdict, every view aggregated,
@@ -63,7 +63,7 @@ describe('Series and aggregation', () => {
 
 describe('widths of a bin in Settings', () => {
   it('keeps positive numbers, and the default with nothing set', async () => {
-    const { parseBins, DEFAULT_BINS } = await import('@/lib/settings');
+    const { parseBins, DEFAULT_BINS } = await import('@isostride/core/settings');
     expect(parseBins(undefined)).toEqual(DEFAULT_BINS);
     expect(DEFAULT_BINS).toEqual({ heartRate: 1, power: 1 });
     // Set, even emptied: Auto for every metric left out.
@@ -74,7 +74,7 @@ describe('widths of a bin in Settings', () => {
 
 describe('what the Log shows, in Settings › Screens', () => {
   it('shows the measurements and the plan unless kept off', async () => {
-    const { parseLog, DEFAULT_LOG } = await import('@/lib/settings');
+    const { parseLog, DEFAULT_LOG } = await import('@isostride/core/settings');
     expect(DEFAULT_LOG).toEqual({ measurements: true, plan: true });
     expect(parseLog(undefined)).toEqual(DEFAULT_LOG);
     expect(parseLog('off')).toEqual(DEFAULT_LOG);
@@ -84,7 +84,7 @@ describe('what the Log shows, in Settings › Screens', () => {
   });
 
   it('keeps the choice in the data folder beside the rest of the screens', async () => {
-    const { DEFAULT_LOG, readScreens, writeScreens } = await import('@/lib/settings');
+    const { DEFAULT_LOG, readScreens, writeScreens } = await import('@isostride/core/settings');
     const { makeDataFolder } = await import('../support/fixtures');
     const folder = await makeDataFolder([]);
     // Nothing kept yet: both shown.

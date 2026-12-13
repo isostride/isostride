@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { failureOf, fitOnly } from '@/lib/client';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 /**
  * The two ways to hand FIT files to the library in the browser (lib/client/library), where the browser cannot

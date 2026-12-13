@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formSeries, loadWhatIf, markerRanges, relativeSe, reserveBalance, responseWhatIf, type LoadSummary } from '@/lib/load';
-import { jackknife, t975 } from '@/lib/stats';
+import { formSeries, loadWhatIf, markerRanges, relativeSe, reserveBalance, responseWhatIf, type LoadSummary } from '@isostride/core/load';
+import { jackknife, t975 } from '@isostride/core/stats';
 
 const summary = (bests: LoadSummary['bests']): LoadSummary => ({ duration: 3600, hrFrom: 0, hr: [], hrPeak: null, normSpeed: null, normPower: null, bests, moving: 3600, avgHr: null, ef: null, decoupling: null });
 const day = (i: number) => { const d = new Date('2026-01-01T12:00:00'); d.setDate(d.getDate() + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

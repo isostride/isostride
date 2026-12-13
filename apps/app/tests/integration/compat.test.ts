@@ -24,7 +24,7 @@ describe('Supported browsers work', () => {
   it('Features match browser list', async () => {
     // The repository's code against package.json's browserslist (last 2 Chrome, Edge, Opera).
     const eslint = new ESLint({ cwd: ROOT });
-    const results = await eslint.lintFiles(['lib', 'app', 'components', 'workers']);
+    const results = await eslint.lintFiles(['lib', 'app', 'components', 'workers', '../../packages/core']);
     const compat = results.flatMap((r) => r.messages.filter((m) => m.ruleId === 'compat/compat').map((m) => `${path.relative(ROOT, r.filePath)}:${m.line} ${m.message}`));
     await recordMeasure('compatViolations', compat.length);
     expect(compat).toEqual([]);

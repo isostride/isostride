@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FullScreenIcon, RouteMap } from '@/components';
 import { useDialogKeys } from './dialogKeys';
-import { msg, number, t } from '@/lib/i18n';
-import { zoneOf, zoneRanges, zoneStep } from '@/lib/settings';
+import { msg, number, t } from '@isostride/core/i18n';
+import { zoneOf, zoneRanges, zoneStep } from '@isostride/core/settings';
 
 /** A metric the route can be coloured by: its values per window of the run. */
 export interface RouteMetric {

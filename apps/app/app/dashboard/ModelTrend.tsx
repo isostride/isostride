@@ -1,14 +1,14 @@
 'use client';
 
 import { useMemo, type ComponentProps } from 'react';
-import { duration, pace } from '@/lib/format';
-import { number, paceUnit, t } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
+import { duration, pace } from '@isostride/core/format';
+import { number, paceUnit, t } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
 import {
   EF_TREND_DAYS, HR_VO2_MEDIAN_DAYS, efficiencyRuns, hrVo2Runs, markersOverTime, seilerByWeek, trailingMean, vdotOverTime, weeklyLoad, weeksUpTo,
   type FormDay, type LoadSummary, type ModelKey, type PerformanceNow,
-} from '@/lib/load';
-import { valuesAtOf, zoneColor, type SettingsFile } from '@/lib/settings';
+} from '@isostride/core/load';
+import { valuesAtOf, zoneColor, type SettingsFile } from '@isostride/core/settings';
 import { TimeChart } from '../performance/TimeChart';
 
 /** The models with a history to draw; the bests' evidence and Uth's ratio are one figure, not a value a week. */

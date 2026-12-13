@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { blockKeysOf, ofMoment } from '@/components/metrics';
-import { KNOWN_METRICS } from '@/lib/kernel';
-import { DEFAULT_RUN_FIGURES, RUN_FIGURES, parseRunFigures } from '@/lib/settings';
+import { KNOWN_METRICS } from '@isostride/core/kernel';
+import { DEFAULT_RUN_FIGURES, RUN_FIGURES, parseRunFigures } from '@isostride/core/settings';
 
 /**
  * The figures of a run's head set in Settings, Screens, and HR drift compared on the Compare screen (a Screens

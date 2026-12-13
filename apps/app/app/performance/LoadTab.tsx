@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import { number, t } from '@/lib/i18n';
-import { weeklyLoad, type FormDay } from '@/lib/load';
+import { number, t } from '@isostride/core/i18n';
+import { weeklyLoad, type FormDay } from '@isostride/core/load';
 import { TimeChart } from './TimeChart';
 
 /** Monotony above this is a guide to too little variation between hard and easy days (Foster 1998). */

@@ -6,7 +6,7 @@ import { FullScreenIcon } from './Expandable';
 import { MIN_SPAN, wheelFactor } from './chartZoom';
 import { fitCamera, panCamera, project, visibleRange, zoomCamera, type Camera, type RoutePoint } from './mapCamera';
 import { useMapTiles } from '@/lib/client';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 type Band = { from: number; to: number };
 

@@ -1,10 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FIRST_FETCH_DAYS, fetchCorosRuns, readCorosRecord, type CallTool, type ToolAnswer } from '@/lib/coros';
-import { PATHS, listFitFiles, readJson } from '@/lib/fs';
-import type { RunsIndex } from '@/lib/kernel';
-import { importFolder } from '@/lib/pipeline';
+import { FIRST_FETCH_DAYS, fetchCorosRuns, readCorosRecord, type CallTool, type ToolAnswer } from '@isostride/core/coros';
+import { PATHS, listFitFiles, readJson } from '@isostride/core/fs';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { importFolder } from '@isostride/core/pipeline';
 import { FILES, TEST_DATA, makeDataFolder } from '../support/fixtures';
 import { RECORDS, RECORDS_QUOTED, linkText } from '../support/coros';
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { aggregateFacts, columnOrder, firstDay, nextStart, periodStart, periodsCsv, periodsOf, pivot, type Fact, type PivotNode } from '@/lib/analysis';
-import { axisDefs, keeps, NO_FILTER } from '@/app/statistics/axes';
-import { DEFAULT_VALUES, measureOf, parseValues, valueId, type Sources } from '@/app/statistics/measures';
-import type { IndexedRun } from '@/lib/kernel';
+import { aggregateFacts, columnOrder, firstDay, nextStart, periodStart, periodsCsv, periodsOf, pivot, type Fact, type PivotNode } from '@isostride/core/analysis';
+import { axisDefs, keeps, NO_FILTER } from '@isostride/core/statistics';
+import { DEFAULT_VALUES, measureOf, parseValues, valueId, type Sources } from '@isostride/core/statistics';
+import type { IndexedRun } from '@isostride/core/kernel';
 
 /** A run at 7:00 local time on a day. */
 const run = (day: string, km: number, minutes: number, hr: number | null = null, load: number | null = null): IndexedRun => ({

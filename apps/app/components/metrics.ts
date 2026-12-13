@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useOpenFolder } from '@/lib/client';
-import { PATHS, readJson } from '@/lib/fs';
-import { CONTEXT_METRICS, KNOWN_METRICS, STRETCH_METRICS, directionOf, metricInfo, type Direction, type MetricInfo, type MetricsFile } from '@/lib/kernel';
-import { distanceUnit, elevationUnit, fromElevation, fromPace, number, paceUnit, t, toElevation, toPace, units } from '@/lib/i18n';
-import { readSettings } from '@/lib/settings';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { CONTEXT_METRICS, KNOWN_METRICS, STRETCH_METRICS, directionOf, metricInfo, type Direction, type MetricInfo, type MetricsFile } from '@isostride/core/kernel';
+import { distanceUnit, elevationUnit, fromElevation, fromPace, number, paceUnit, t, toElevation, toPace, units } from '@isostride/core/i18n';
+import { readSettings } from '@isostride/core/settings';
 import { useDataVersion } from './dataVersion';
 
 const mmss = (v: number) => {

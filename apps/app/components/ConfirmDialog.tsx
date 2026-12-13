@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 /** What a confirmation asks: a title, what will happen, the word on the button that does it. */
 export interface ConfirmOptions {

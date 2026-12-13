@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useOpenFolder } from '@/lib/client';
-import { number, t } from '@/lib/i18n';
-import { THRESHOLDS, THRESHOLD_FIELDS, thresholdValue } from '@/lib/load';
-import { readSettings, writeSettings } from '@/lib/settings';
+import { number, t } from '@isostride/core/i18n';
+import { THRESHOLDS, THRESHOLD_FIELDS, thresholdValue } from '@isostride/core/load';
+import { changeCheckThresholds } from '@isostride/core/edit';
+import { readSettings } from '@isostride/core/settings';
 
 /** The texts as one key, the empty ones left out: equal keys, nothing changed. */
 const key = (t: Record<string, string>) => JSON.stringify(Object.entries(t).filter(([, v]) => v.trim()).sort());
@@ -51,10 +52,8 @@ export function ModelsCard() {
 
   const save = async () => {
     if (bad.length) return;
-    const s = await readSettings(folder);
     const thresholds = Object.fromEntries(parsed.filter((p) => p.value !== null).map((p) => [p.f.key, p.value!]));
-    // The zones stay as they are: the defaults are not saved as the runner's own.
-    await writeSettings(folder, { schemaVersion: 1, ...(s.defaults ? {} : { zones: s.zones }), performance: { ...s.performance, thresholds } });
+    await changeCheckThresholds(folder, thresholds);
     setSaved(key(texts));
     setBase(texts);
     setStatus(t('Saved · Fitness judges by these now'));

@@ -1,12 +1,12 @@
 'use client';
 
-import type { BlockDefinition, BlockInstance } from '@/lib/blocks';
-import type { CurvePoint, CurveSource } from '@/lib/curve';
-import { t } from '@/lib/i18n';
+import type { BlockDefinition, BlockInstance } from '@isostride/core/blocks';
+import type { CurvePoint, CurveSource } from '@isostride/core/curve';
+import { t } from '@isostride/core/i18n';
 import type { CancelRequest, WorkerEvent, WorkerJob, WorkerRequest } from '@/workers';
 
 export type DoneEvent = Extract<WorkerEvent, { type: 'done' }>;
-/** The stretch a search for similar ones starts from, and what it finds (lib/detection, through the worker's messages). */
+/** The stretch a search for similar ones starts from, and what it finds (core/detection, through the worker's messages). */
 export type SimilarQuery = Extract<WorkerRequest, { type: 'similar' }>['query'];
 export type SimilarResult = Extract<WorkerEvent, { type: 'similar' }>['result'];
 export type SimilarStretch = SimilarResult['route'][number];
@@ -240,7 +240,7 @@ export async function runInWorker(job: Exclude<WorkerJob, 'instances' | 'curve' 
 }
 
 /**
- * A part of the demo folder made (lib/pipeline: seedDemo) in a Processing Worker, in its turn among the
+ * A part of the demo folder made (core/pipeline: seedDemo) in a Processing Worker, in its turn among the
  * jobs that write. `shown`: the job it is shown under, when its caller shows several parts as one
  * (shownJob). The demo's own steps are in lib/client/demo, loaded only when the demo is opened.
  */

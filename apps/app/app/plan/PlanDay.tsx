@@ -2,15 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { EditButton, useConfirm, useFocusTrap } from '@/components';
-import { sendPlanned } from '@/lib/coros';
-import { distanceUnit, number, t, tn, toDistance } from '@/lib/i18n';
-import { duration } from '@/lib/format';
+import { COROS_STATE_WORDS, corosState, exportText, sendPlanned } from '@isostride/core/coros';
+import { distanceUnit, number, t, tn, toDistance } from '@isostride/core/i18n';
+import { duration } from '@isostride/core/format';
 import {
   addPlanned, blankWorkout, complianceOf, copyWorkout, estimate, matchRuns, plannedOn, removePlanned, saveWorkout, todayDay, updatePlanned,
   type Anchors, type DoneRun, type PlanFile, type Planned,
-} from '@/lib/plan';
-import { COROS_STATE_WORDS, corosState, exportText, withCoros } from './corosLink';
-import { COMPLIANCE_WORDS, DAY_LONG, SPORT_WORDS, dayText, estimateText, loadUnit, stepsLine } from './words';
+} from '@isostride/core/plan';
+import { withCoros } from './corosLink';
+import { COMPLIANCE_WORDS, DAY_LONG, SPORT_WORDS, dayText, estimateText, loadUnit, stepsLine } from '@isostride/core/planner';
 import { WorkoutDialog } from './WorkoutDialog';
 
 /**

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { ensureSpan, niceTicks, robustExtent, tickDecimals, TipRow, useWidth } from './chartKit';
 import { useExpandedHeight } from './Expandable';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 /** The most bins a histogram of the metric's own width draws: wider bins past them. */
 const MAX_BINS = 400;

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { browserName } from '@/lib/client';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 /**
  * Where the data are, said on every screen, every time: the folder of the disk by its name, the library in this browser, or the

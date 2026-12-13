@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { runInWorker, useOpenFolder, watchJob } from '@/lib/client';
-import { PATHS, filesToImport, readJson } from '@/lib/fs';
-import { t, tn } from '@/lib/i18n';
-import { summariesCurrent } from '@/lib/load';
-import { logLacking } from '@/lib/settings';
-import type { DataFolder } from '@/lib/fs';
+import { PATHS, filesToImport, readJson } from '@isostride/core/fs';
+import { t, tn } from '@isostride/core/i18n';
+import { summariesCurrent } from '@isostride/core/load';
+import { logLacking } from '@isostride/core/settings';
+import type { DataFolder } from '@isostride/core/fs';
 import { AddedRuns } from './AddedRuns';
 import { onNotice, type Notice } from './notify';
 

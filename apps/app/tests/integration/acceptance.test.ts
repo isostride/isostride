@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { blockMetricsOf, RECOMMENDATIONS_PATH, fromRecommendation, readDefinitions, writeDefinitions, type BlockInstancesFile, type Recommendation } from '@/lib/blocks';
-import { runBlocks } from '@/lib/detection';
-import { MIN_TREND_INSTANCES, computeTrend, selectInstances } from '@/lib/compare';
-import { PATHS, readJson } from '@/lib/fs';
-import { importFolder } from '@/lib/pipeline';
+import { blockMetricsOf, RECOMMENDATIONS_PATH, fromRecommendation, readDefinitions, writeDefinitions, type BlockInstancesFile, type Recommendation } from '@isostride/core/blocks';
+import { runBlocks } from '@isostride/core/detection';
+import { MIN_TREND_INSTANCES, computeTrend, selectInstances } from '@isostride/core/compare';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { importFolder } from '@isostride/core/pipeline';
 import { shapeOf } from '../support/synthetic';
 import { fitFixtures, makeDataFolder, recordMeasure, TEST_DATA } from '../support/fixtures';
 

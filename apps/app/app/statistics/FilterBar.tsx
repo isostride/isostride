@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { dimensionsWith, isSet, predicateOf, withPredicate, type Dimension, type Predicate, type RunFilter } from '@/lib/blocks';
-import { fromPace, number, t, toPace } from '@/lib/i18n';
-import { minSec, type IndexedRun } from '@/lib/kernel';
-import type { BuilderOptions } from '../segments/RuleBuilder';
+import { dimensionsWith, isSet, predicateOf, withPredicate, type Dimension, type Predicate, type RunFilter } from '@isostride/core/blocks';
+import { fromPace, number, t, toPace } from '@isostride/core/i18n';
+import { minSec, type IndexedRun } from '@isostride/core/kernel';
+import type { BuilderOptions } from '@isostride/core/statistics';
 
 /** A dimension's name: the runner's own name of a kind of tag, any other through t(). */
 export function dimensionName(d: Dimension, options: BuilderOptions | null): string {
@@ -34,7 +34,7 @@ function summary(d: Dimension, p: Predicate): string {
 
 /**
  * The pivot's filter (requirement "Analysis as a pivot"): the dates, which every fact is kept by, and
- * the dimensions of the runs (lib/blocks/dimensions, as a segment chooses its runs), which keep the runs'
+ * the dimensions of the runs (core/blocks/dimensions, as a segment chooses its runs), which keep the runs'
  * facts; each condition a chip, opened to change it, added from the dimensions the runs have.
  */
 export function FilterBar({ filter, runs, options, onChange }: { filter: RunFilter; runs: IndexedRun[]; options: BuilderOptions | null; onChange: (f: RunFilter) => void }) {

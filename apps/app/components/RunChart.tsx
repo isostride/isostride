@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { clock, ensureSpan, niceTicks, robustExtent, tickDecimals, useWidth } from './chartKit';
-import { t } from '@/lib/i18n';
-import { zoneColor, zoneOf, zoneRanges } from '@/lib/settings';
-import { addRange, coversRange, removeRange, type ValueRange as Range } from '@/lib/blocks';
+import { t } from '@isostride/core/i18n';
+import { zoneColor, zoneOf, zoneRanges } from '@isostride/core/settings';
+import { addRange, coversRange, removeRange, type ValueRange as Range } from '@isostride/core/blocks';
 import { LANE, smoothPaths, thinPoints } from './charts';
 import { MIN_SPAN, clampDomain, kmLabel, kmTicks, panDomain, spanTicks, stepTicks, wheelFactor, zoomDomain, type DistanceMap, type Domain } from './chartZoom';
 

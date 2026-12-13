@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { autoMaxHr, banisterTrimp, criticalByRun, criticalSeries, dayLoads, edwardsTrimp, formSeries, normalised, runLoads, stressScore, summarizeLoad, type LoadSummary } from '@/lib/load';
-import { DEFAULT_PERFORMANCE, type PerformanceSettings } from '@/lib/settings';
+import { autoMaxHr, banisterTrimp, criticalByRun, criticalSeries, dayLoads, edwardsTrimp, formSeries, normalised, runLoads, stressScore, summarizeLoad, type LoadSummary } from '@isostride/core/load';
+import { DEFAULT_PERFORMANCE, type PerformanceSettings } from '@isostride/core/settings';
 import { syntheticRun } from '../support/synthetic';
 
 const HR_ZONES = [114, 133, 152, 171];

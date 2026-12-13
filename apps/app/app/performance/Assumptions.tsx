@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useFocusTrap } from '@/components';
-import { msg, t, tn } from '@/lib/i18n';
-import type { CheckStatus, ModelKey, ModelReport, Trust } from '@/lib/load';
+import { msg, t, tn } from '@isostride/core/i18n';
+import type { CheckStatus, ModelKey, ModelReport, Trust } from '@isostride/core/load';
 import { READING } from './reading';
 import { performanceHref } from './structure';
 

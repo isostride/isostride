@@ -1,6 +1,6 @@
 'use client';
 
-import { msg, t } from '@/lib/i18n';
+import { msg, t } from '@isostride/core/i18n';
 
 /**
  * How a chart shows its data: over the run (or the dates), each metric's distribution, one metric against another; on the Run

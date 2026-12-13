@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type MouseEvent } from 'react';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 import { Key, TipRow, WashGradient, columnPath, coverTicks, dayLabel, monthLabel, monthTicks, tickDecimals, useExpandedHeight, useSvgId, useWidth } from '@/components';
 
 /** One series of a time chart: bars (stacked by `stack`), a line, or dots, its values by point. */

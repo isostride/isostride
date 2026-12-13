@@ -1,12 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { computeDayStates, contextFor, joinContext, measuredOn } from '@/lib/context';
-import { readGear, writeGear, type Gear, readRunTags, writeRunTags } from '@/lib/gear';
-import { PATHS, readJson } from '@/lib/fs';
-import { importFolder } from '@/lib/pipeline';
-import { type RunIndexRow, type RunsIndex } from '@/lib/kernel';
-import { DEFAULT_PERFORMANCE, logLacking, writeSettings, type Measurement, type SettingsFile } from '@/lib/settings';
+import { computeDayStates, contextFor, joinContext, measuredOn } from '@isostride/core/context';
+import { readGear, writeGear, type Gear, readRunTags, writeRunTags } from '@isostride/core/gear';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { importFolder } from '@isostride/core/pipeline';
+import { type RunIndexRow, type RunsIndex } from '@isostride/core/kernel';
+import { DEFAULT_PERFORMANCE, logLacking, writeSettings, type Measurement, type SettingsFile } from '@isostride/core/settings';
 import { FILES, makeDataFolder } from '../support/fixtures';
 
 const row = (startTime: string, id = startTime.slice(0, 10)): RunIndexRow => ({

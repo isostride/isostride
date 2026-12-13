@@ -1,7 +1,7 @@
-import { efficiencyOf } from '@/lib/blocks';
-import { isPace, metricSeries, secondsPerKm, type MetricInfo, type RunFile } from '@/lib/kernel';
+import { efficiencyOf } from '@isostride/core/blocks';
+import { isPace, metricSeries, secondsPerKm, type MetricInfo, type RunFile } from '@isostride/core/kernel';
 import { metricView, rollingMean } from '@/components';
-import { distanceUnit, msg, t } from '@/lib/i18n';
+import { distanceUnit, msg, t } from '@isostride/core/i18n';
 
 /**
  * The metrics of a run's chart and its lines for drawing, shared by the Run screen and its widget on
@@ -92,9 +92,9 @@ export function seriesOf(run: RunFile): Record<WindowKey, (number | null)[]> {
   }));
 }
 
-/** Below this speed, m/s, a second counts as standing (as a window does in lib/prepare: 0.5 m/s ≈ 33 min/km). */
+/** Below this speed, m/s, a second counts as standing (as a window does in core/prepare: 0.5 m/s ≈ 33 min/km). */
 const STANDING_SPEED = 0.5;
-/** A pause longer than this, s, without samples breaks the line (lib/prepare's MAX_SAMPLE_COVER). */
+/** A pause longer than this, s, without samples breaks the line (core/prepare's MAX_SAMPLE_COVER). */
 const PAUSE = 10;
 /** The seconds left out before and after standing or a pause: slowing down and speeding up. */
 const STOP_MARGIN = 5;

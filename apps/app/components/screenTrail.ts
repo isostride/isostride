@@ -1,4 +1,4 @@
-import { msg } from '@/lib/i18n';
+import { msg } from '@isostride/core/i18n';
 
 /**
  * The trail of screens in a browser tab (requirement "Back to the previous screen"): the Run

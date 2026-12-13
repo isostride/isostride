@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { asRuleDefinition, definitionFromRoute, definitionFromRule, readDefinitions, ruleName, ruleOf, writeDefinitions, type BlockInstancesFile } from '@/lib/blocks';
-import { detectInstances, runBlocks, trackOfStretch } from '@/lib/detection';
-import { PATHS, readJson } from '@/lib/fs';
-import { resample } from '@/lib/geo';
-import { importFolder } from '@/lib/pipeline';
-import { type RunFile, type RunsIndex } from '@/lib/kernel';
+import { asRuleDefinition, definitionFromRoute, definitionFromRule, readDefinitions, ruleName, ruleOf, writeDefinitions, type BlockInstancesFile } from '@isostride/core/blocks';
+import { detectInstances, runBlocks, trackOfStretch } from '@isostride/core/detection';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { resample } from '@isostride/core/geo';
+import { importFolder } from '@isostride/core/pipeline';
+import { type RunFile, type RunsIndex } from '@isostride/core/kernel';
 import { FILES, makeDataFolder, recordMeasure } from '../support/fixtures';
 
 async function nov9() {

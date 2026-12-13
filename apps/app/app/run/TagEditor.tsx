@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { EditDialog } from '@/components';
-import { NO_FOOT_POD, tagKindsOf, tagValue, withTagValue, type Gear, type RunTag, type RunTagsFile } from '@/lib/gear';
-import { t } from '@/lib/i18n';
+import { NO_FOOT_POD, tagKindsOf, tagValue, withTagValue, type Gear, type RunTag, type RunTagsFile } from '@isostride/core/gear';
+import { t } from '@isostride/core/i18n';
 
 /**
  * What the runner says about one run: its title, the shoes worn when not those of the date, its pace's source, the

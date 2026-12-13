@@ -2,12 +2,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { conditionsFromStored, filterFromStored, DIMENSIONS, EMPTY_CONDITIONS, EMPTY_FILTER, RULE_TOLERANCES, decodeRule, defaultTolerances, definitionFromRule, dimensionOf, encodeRule, predicates, readDefinitions, ruleName, ruleOf, withPredicate, type Rule } from '@/lib/blocks';
+import { conditionsFromStored, filterFromStored, DIMENSIONS, EMPTY_CONDITIONS, EMPTY_FILTER, RULE_TOLERANCES, decodeRule, defaultTolerances, definitionFromRule, dimensionOf, encodeRule, predicates, readDefinitions, ruleName, ruleOf, withPredicate, type Rule } from '@isostride/core/blocks';
 import { presetDates } from '@/app/segments/periods';
-import { valueOf } from '@/lib/compare';
-import { detectInstances, instancesOf, matchesRunFilter, needsDetection, runKeyParts, windowStat } from '@/lib/detection';
-import { PATHS, writeJson } from '@/lib/fs';
-import type { RunFile } from '@/lib/kernel';
+import { valueOf } from '@isostride/core/compare';
+import { detectInstances, instancesOf, matchesRunFilter, needsDetection, runKeyParts, windowStat } from '@isostride/core/detection';
+import { PATHS, writeJson } from '@isostride/core/fs';
+import type { RunFile } from '@isostride/core/kernel';
 import { NodeFolder } from '../support/nodeFolder';
 import { rowFor, syntheticRun } from '../support/synthetic';
 
@@ -102,7 +102,7 @@ describe('Blocks defined in Analysis', () => {
   });
 
   it('Runs chosen by a value of the Log on their day', () => {
-    // Comparing A and B by body weight: the weight joined to each run by lib/context; a run of a day without it is not taken.
+    // Comparing A and B by body weight: the weight joined to each run by core/context; a run of a day without it is not taken.
     const { runs } = three;
     const light: Rule['runs'] = filterFromStored({ by: { 'measured:weight': { min: null, max: 71 } } });
     expect(matchesRunFilter(light, rowFor(runs[0], { measured: { weight: 70.5 } }))).toBe(true);

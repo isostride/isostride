@@ -4,6 +4,18 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### Your AI agent on your data: a local MCP server
+- A server for the Model Context Protocol (`apps/mcp`) that an agent on your computer, such as Claude Code or Claude Desktop, starts on your data folder. Its tools do what the app does: search and read runs, import, write in the Log, plan, make segments, compare, build pivots, arrange the Dashboard, change settings. How to connect it: `apps/mcp/README.md`.
+- A change is made at once and can be undone: the files it touched are kept as they were, the last 100 changes.
+- The app shows what was changed outside it without a reload, with a notice. Not while you type or have a window open: then once you are done.
+- COROS through the server too, with a sign-in of its own kept outside the data folder.
+- The logic the app and the server share is one package, `packages/core`.
+
+### Fixed
+- Switching the foot pod correction in Settings put your zones and load model back to the defaults.
+- A planned workout sent to COROS and then moved here is listed among those to send, as the screen says.
+- When the network fails in the middle of sending workouts to COROS, those already sent are remembered, not sent a second time.
+
 ### This week and today in the Log
 - The calendar's current week is a tinted row in a frame, named This week; today's column is filled, its date a pill that says Today.
 

@@ -1,12 +1,12 @@
 import fs from 'node:fs/promises';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type BlockInstance, type BlockInstancesFile, type Recommendation } from '@/lib/blocks';
-import { runBlocks } from '@/lib/detection';
-import { BELOW, FROM, abCsv, byField, computeAb, contextFieldsOf, cutOf, fieldValue, interleaved, hash, isRange, parseRange, splitName, splitOf } from '@/lib/compare';
-import type { IndexedRun } from '@/lib/kernel';
-import { rng } from '@/lib/stats';
-import { PATHS, readJson } from '@/lib/fs';
-import { importFolder } from '@/lib/pipeline';
+import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type BlockInstance, type BlockInstancesFile, type Recommendation } from '@isostride/core/blocks';
+import { runBlocks } from '@isostride/core/detection';
+import { BELOW, FROM, abCsv, byField, computeAb, contextFieldsOf, cutOf, fieldValue, interleaved, hash, isRange, parseRange, splitName, splitOf } from '@isostride/core/compare';
+import type { IndexedRun } from '@isostride/core/kernel';
+import { rng } from '@isostride/core/stats';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { importFolder } from '@isostride/core/pipeline';
 import { TEST_DATA, makeDataFolder, recordMeasure } from '../support/fixtures';
 import { days, inst } from '../support/instances';
 

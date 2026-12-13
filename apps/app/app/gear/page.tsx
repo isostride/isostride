@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 /**
  * The former Gear and tags screen (the author asked for settings and gear and

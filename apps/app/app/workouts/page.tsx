@@ -3,7 +3,7 @@
 import { Suspense } from 'react';
 import { eager } from '@/components';
 import { useLocale } from '@/lib/client';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 // The library, loaded beside the screen: it stays within its budget of scripts.
 const WorkoutLibrary = eager(() => import('../plan/WorkoutLibrary').then((m) => m.WorkoutLibrary));

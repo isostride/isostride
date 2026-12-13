@@ -1,8 +1,8 @@
 'use client';
 
-import { msg, number, paceUnit, t } from '@/lib/i18n';
-import type { ModelKey, ModelReport, PerformanceNow } from '@/lib/load';
-import { duration as fmtDuration, pace as fmtPace } from '@/lib/format';
+import { msg, number, paceUnit, t } from '@isostride/core/i18n';
+import type { ModelKey, ModelReport, PerformanceNow } from '@isostride/core/load';
+import { duration as fmtDuration, pace as fmtPace } from '@isostride/core/format';
 import type { Models } from './Assumptions';
 import { ModelMap } from './ModelMap';
 

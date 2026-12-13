@@ -10,7 +10,7 @@ scope: "atomic"
 trigger: "pull-request"
 ---
 
-Each part (a folder of lib/, and app, components and workers) declares in its module.json the parts it may use ("uses"); the dependency check (scripts/boundaries.mjs) reads the files and fails on an import of a part the importing part does not list, naming both parts and the file. A new dependency means a one-line change to module.json, visible in review.
+Each part (a folder of packages/core, of the app's lib/, and app, components, workers and the MCP server) declares in its module.json the parts it may use ("uses"); the dependency check (scripts/boundaries.mjs) reads the files and fails on an import of a part the importing part does not list, naming both parts and the file. A new dependency means a one-line change to module.json, visible in review.
 
 Threshold: 0 dependencies from a part on a part its module.json does not list
 

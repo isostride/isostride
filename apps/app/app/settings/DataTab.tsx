@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { LibraryPicker, eager, notify, useConfirm } from '@/components';
 import { browserName, getValue, libraryStanding, runInWorker, useFolder, useOpenFolder, watchJob, type JobState } from '@/lib/client';
-import { PATHS, isOutdated, readJson, readManifest, readReason, unseenFitFiles, type Manifest } from '@/lib/fs';
-import { dateText, number, t, tn } from '@/lib/i18n';
-import { ALGORITHM_VERSION, type RunsIndex } from '@/lib/kernel';
-import { COROS_KEY, type CorosConnection } from '@/lib/coros';
+import { PATHS, isOutdated, readJson, readManifest, readReason, unseenFitFiles, type Manifest } from '@isostride/core/fs';
+import { dateText, number, t, tn } from '@isostride/core/i18n';
+import { ALGORITHM_VERSION, type RunsIndex } from '@isostride/core/kernel';
+import { COROS_KEY, type CorosConnection } from '@isostride/core/coros';
 import { CorosCard } from './CorosCard';
 
 // The planner's import from and export to COROS, loaded when the tab is: the planner stays out of the screen's first scripts.

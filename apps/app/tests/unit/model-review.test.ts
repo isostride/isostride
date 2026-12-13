@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CURVE_DURATIONS, PT_ANAEROBIC, PT_RIEGEL_DECLINE, PT_TMAP, bestsWithin, fitWholeCurve, ptRate, wholePredictions, type WholeCurve } from '@/lib/curve';
-import { edwardsTrimp, formSeries, hrVo2max, loadWhatIf, markersOverTime, summarizeLoad, weeklyLoad, type LoadSummary } from '@/lib/load';
+import { CURVE_DURATIONS, PT_ANAEROBIC, PT_RIEGEL_DECLINE, PT_TMAP, bestsWithin, fitWholeCurve, ptRate, wholePredictions, type WholeCurve } from '@isostride/core/curve';
+import { edwardsTrimp, formSeries, hrVo2max, loadWhatIf, markersOverTime, summarizeLoad, weeklyLoad, type LoadSummary } from '@isostride/core/load';
 import { syntheticRun } from '../support/synthetic';
 
 /**

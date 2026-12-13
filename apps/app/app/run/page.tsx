@@ -5,16 +5,16 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunLaps, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunMark, type RunView, backTarget, previousPage, runStartOf, eager } from '@/components';
 import { readChartSettings, runInWorker, useChartSettings, useLocale, useOpenFolder } from '@/lib/client';
-import { distanceUnit, elevationText, elevationUnit, msg, number, paceUnit, signOf, t, tn, toElevation } from '@/lib/i18n';
-import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@/lib/gear';
-import { PATHS, readJson, readRunFile, markRunsSeen } from '@/lib/fs';
-import type { RunFile, RunsIndex } from '@/lib/kernel';
-import type { FootpodFile, PodBasis, PodRun } from '@/lib/footpod';
-import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, levelledRun, workLaps, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@/lib/blocks';
-import { date, duration, km, pace, time } from '@/lib/format';
-import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@/lib/settings';
+import { distanceUnit, elevationText, elevationUnit, msg, number, paceUnit, signOf, t, tn, toElevation } from '@isostride/core/i18n';
+import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@isostride/core/gear';
+import { PATHS, readJson, readRunFile, markRunsSeen } from '@isostride/core/fs';
+import type { RunFile, RunsIndex } from '@isostride/core/kernel';
+import type { FootpodFile, PodBasis, PodRun } from '@isostride/core/footpod';
+import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, levelledRun, workLaps, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@isostride/core/blocks';
+import { date, duration, km, pace, time } from '@isostride/core/format';
+import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@isostride/core/settings';
 import { runMetric, runMetricsOf, secondsInRanges, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
-import type { PlannedRun } from './planned';
+import type { PlannedRun } from '@isostride/core/planner';
 
 /** Pin to the Dashboard, in the board's corner: loaded after the screen, as the budget wants. */
 const PinButton = eager(() => import('../dashboard/PinButton').then((m) => m.PinButton));
@@ -383,7 +383,7 @@ function RunPage() {
     (async () => {
       const f = await readRunFile(folder, id);
       const r = f && levelledRun(f);
-      const p = r ? await Promise.all([import('./planned'), readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), WorkoutLink.preload(), SaveAsWorkout.preload()])
+      const p = r ? await Promise.all([import('@isostride/core/planner'), readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), WorkoutLink.preload(), SaveAsWorkout.preload()])
         .then(([m, s, idx]) => m.plannedRun(folder, r, idx, s)).catch(() => null) : null;
       if (live) { setPlanned(p); setRun(r); }
     })().catch(() => { if (live) setRun(null); });
@@ -393,7 +393,7 @@ function RunPage() {
       const judged = mine?.judged;
       setPodRun(mine);
       setSource(row ? { pod: row.footPod ?? null, basis: judged?.basis ?? (row.footPod ? 'none' : 'watch'), error: judged?.error ?? null } : null);
-      // The zones that applied on the run's day (lib/settings/measurements), not those of today.
+      // The zones that applied on the run's day (core/settings/measurements), not those of today.
       setZones(row ? valuesAtOf(s)(row.startTime).zones : s.zones);
       setTitle(row?.title ?? null);
       setTagged({ workoutType: row?.workoutType ?? null, techniqueCue: row?.techniqueCue ?? null, tags: Object.values(row?.tags ?? {}), note: row?.note ?? null });
@@ -597,7 +597,7 @@ function RunPage() {
       case 'distance': return { label, value: distance !== null ? `${km(distance)} ${distanceUnit()}` : '–' };
       case 'moving': return { label, value: duration(moving) };
       case 'time': return { label, value: duration(stats.seconds) };
-      // A selection's mean pace the chart's, as in the table (lib/blocks rangeStats); the whole run as its watch gives it.
+      // A selection's mean pace the chart's, as in the table (core/blocks rangeStats); the whole run as its watch gives it.
       case 'pace': return { label, value: part ? of('speed') ?? '–' : distance && moving ? `${pace(distance / moving)} ${paceUnit()}` : '–' };
       case 'heartRate': return { label, value: of('heartRate') ?? '–' };
       case 'maxHeartRate': return { label, value: of('heartRate', 'max') ?? '–' };

@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PATHS, readJson, writeJson } from '@/lib/fs';
-import { APP_VERSION, REPO_URL, releaseNotesUrl, versionLabel } from '@/lib/kernel';
+import { PATHS, readJson, writeJson } from '@isostride/core/fs';
+import { APP_VERSION, REPO_URL, releaseNotesUrl, versionLabel } from '@isostride/core/kernel';
 import { NodeFolder } from '../support/nodeFolder';
 
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
@@ -25,9 +25,9 @@ describe('App version shown', () => {
     // One version, the root package.json's, in the app, the site and the lock file.
     const version = JSON.parse(read('package.json')).version;
     expect(APP_VERSION).toBe(version);
-    for (const f of ['apps/app/package.json', 'apps/site/package.json']) expect(JSON.parse(read(f)).version).toBe(version);
+    for (const f of ['apps/app/package.json', 'apps/site/package.json', 'apps/mcp/package.json', 'packages/core/package.json']) expect(JSON.parse(read(f)).version).toBe(version);
     const lock = JSON.parse(read('package-lock.json'));
-    for (const k of ['', 'apps/app', 'apps/site']) expect(lock.packages[k].version).toBe(version);
+    for (const k of ['', 'apps/app', 'apps/site', 'packages/core']) expect(lock.packages[k].version).toBe(version);
     // The changelog has the notes of the version.
     expect(notesOf(read('CHANGELOG.md'), version)).toBeTruthy();
     // Shown without a patch of 0.

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ensureSpan, niceTicks, robustExtent, useWidth } from './chartKit';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 /** The most cells an axis of a heatmap draws: wider cells past them. */
 const MAX_CELLS = 40;

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { keepTabInside } from './focusTrap';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 /** What is edited: the glyph in the dialog's head. */
 export type EditKind = 'gear' | 'tag' | 'analysis' | 'run' | 'segment' | 'workout' | 'plan';

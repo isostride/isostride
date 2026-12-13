@@ -1,11 +1,12 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { BrowserFolder, usesCopy, type DataFolder } from '@/lib/fs';
+import { BrowserFolder, usesCopy, type DataFolder } from '@isostride/core/fs';
 import { chooseDemo, demoChosen, demoLeft, demoSupported, forgetDemo } from './demoChoice';
 import { addToLibrary, libraryChosen, libraryFolder, librarySupported } from './library';
 import { onCopyBroken, setCopyId } from './worker';
 import { getValue, setValue } from './handleStore';
+import { watchOutside } from './outside';
 
 /** The Data Folder lifecycle as the screens see it (model: Data Folder lifecycle). */
 export type FolderState =
@@ -34,6 +35,8 @@ interface FolderApi {
   addFiles(files: File[]): Promise<{ added: number; skipped: number }>;
   /** the demo's earlier history being made behind the open app: so many of its runs so far; 'short' when the browser has no room for it (the demo is its last months); null when none is being made */
   demoHistory: { done: number; total: number } | 'short' | null;
+  /** raised each time another program (the MCP server) changed the folder: the screens are drawn again from it */
+  outside: number;
 }
 
 const Ctx = createContext<FolderApi | null>(null);
@@ -81,7 +84,7 @@ async function opened(handle: FileSystemDirectoryHandle, fresh = false): Promise
   const folder = copies ? await copies.openDataFolder(handle, copy, startNewCopy) : new BrowserFolder(handle);
   // A worker whose copy failed wrote the folder alone: this page reads the folder alone too from then on.
   onCopyBroken(() => { if (copies && folder instanceof copies.MirroredFolder) folder.leaveCopy(); });
-  const { moveLegacyData } = await import('@/lib/legacy');
+  const { moveLegacyData } = await import('@isostride/core/legacy');
   await moveLegacyData(folder);
   if (copies) void copies.pruneCopies(copy).catch(() => undefined);
   if (copy && copies) {
@@ -113,6 +116,11 @@ export function FolderProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<FolderState>({ status: 'checking' });
   const [remembered, setRemembered] = useState<FileSystemDirectoryHandle | null>(null);
   const [demoHistory, setDemoHistory] = useState<{ done: number; total: number } | 'short' | null>(null);
+
+  const [outside, setOutside] = useState(0);
+  // Only a folder of this computer may be changed by another program; one read through a copy is a phone's.
+  const shared = state.status === 'open' && !state.demo && !state.library && state.folder instanceof BrowserFolder ? state.folder : null;
+  useEffect(() => (shared ? watchOutside(shared, () => setOutside((n) => n + 1)) : undefined), [shared]);
 
   /**
    * The app opened on the demo: its last months made first (seconds, shown as they are made), the app
@@ -190,7 +198,7 @@ export function FolderProvider({ children }: { children: ReactNode }) {
     return done;
   }, [state.status]);
 
-  return <Ctx.Provider value={{ state, pick, confirmAccess, openDemo, leaveDemo, addFiles, demoHistory }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ state, pick, confirmAccess, openDemo, leaveDemo, addFiles, demoHistory, outside }}>{children}</Ctx.Provider>;
 }
 
 export function useFolder(): FolderApi {

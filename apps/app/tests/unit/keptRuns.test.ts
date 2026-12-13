@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { PATHS, forgetRunFiles, keepRunFiles, readRunFile, type DataFolder } from '@/lib/fs';
+import { PATHS, forgetRunFiles, keepRunFiles, readRunFile, type DataFolder } from '@isostride/core/fs';
 import { recordMeasure } from '../support/fixtures';
 
 /**

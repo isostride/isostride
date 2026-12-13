@@ -1,11 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { number, paceUnit, signOf, t, toPace } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { pace as fmtPace } from '@/lib/format';
-import { HR_SPEED_DAYS, HR_SPEED_RUNS, hrSpeedSeries, lthrOf } from '@/lib/plan';
-import type { ValuesAt } from '@/lib/settings';
+import { number, paceUnit, signOf, t, toPace } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { pace as fmtPace } from '@isostride/core/format';
+import { HR_SPEED_DAYS, HR_SPEED_RUNS, hrSpeedSeries, lthrOf } from '@isostride/core/plan';
+import type { ValuesAt } from '@isostride/core/settings';
 import { TimeChart } from './TimeChart';
 
 /** The heart rate the pace is read at unless the runner gives one: the aerobic threshold's when measured, else 85 % of the threshold heart rate to 5 bpm (the model's choice). */

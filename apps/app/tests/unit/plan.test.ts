@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { DataFolder } from '@/lib/fs';
+import type { DataFolder } from '@isostride/core/fs';
 import {
   EMPTY_PLAN, anchorsOf, appliedWithin, applyPlan, complianceOf, copyPlanned, courseProblems, estimate, expand, fromCourse, matchRuns, movePlanned,
   parsePlanFile, readPlan, removePlanned, removePlan, removeWorkout, savePlan, saveWorkout, shareOfHr, startForEnd, sumOf, toCourse, totalsOf, unapplyPlan, updatePlanned, writePlan,
   hrOfShare, hrSpeedOf, planNow, movePlanWorkout, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
   appliedProgress, hrSpeedSeries, loadJump, nextRace,
   type Anchors, type PlanFile, type TrainingPlan, type Workout,
-} from '@/lib/plan';
-import { planForecast } from '@/app/plan/forecast';
+} from '@isostride/core/plan';
+import { planForecast } from '@isostride/core/planner';
 import { EASY_COURSE, THRESHOLD_COURSE } from '../support/corosPlan';
 
 /**

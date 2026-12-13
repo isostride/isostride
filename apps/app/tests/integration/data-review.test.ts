@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { PATHS, emptyManifest, filesToImport, isOutdated, readJson, readManifest, writeManifest } from '@/lib/fs';
-import { importRuns, runFromMessages } from '@/lib/ingest';
-import { ALGORITHM_VERSION, type RunsIndex } from '@/lib/kernel';
-import { LOAD_SUMMARY_VERSION, summariesCurrent } from '@/lib/load';
-import { importFolder } from '@/lib/pipeline';
+import { PATHS, emptyManifest, filesToImport, isOutdated, readJson, readManifest, writeManifest } from '@isostride/core/fs';
+import { importRuns, runFromMessages } from '@isostride/core/ingest';
+import { ALGORITHM_VERSION, type RunsIndex } from '@isostride/core/kernel';
+import { LOAD_SUMMARY_VERSION, summariesCurrent } from '@isostride/core/load';
+import { importFolder } from '@isostride/core/pipeline';
 import { FILES, addFile, makeDataFolder } from '../support/fixtures';
 
 /**

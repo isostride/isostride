@@ -169,8 +169,8 @@ export const CONTENT: Record<Lang, Content> = {
       h2: 'An open platform',
       lead: 'IsoStride is meant to be built on. The code is open, and the models and analyses are ordinary TypeScript modules with tests, not a closed engine. If a model you use is missing, or you want to analyse your data in a way the app does not, you can add it.',
       rows: [
-        ['Your own model', <>The performance models are in <code>apps/app/lib/load</code> and <code>lib/curve</code>. A new one is added the same way: it states its inputs and assumptions, and gets its view on the Performance screen.</>],
-        ['Your own analysis', <>The series, trends and their statistics are in <code>lib/compare</code> and <code>lib/stats</code>; the rules that find segments are in <code>lib/blocks</code> and <code>lib/detection</code>.</>],
+        ['Your own model', <>The performance models are in <code>packages/core/load</code> and <code>packages/core/curve</code>. A new one is added the same way: it states its inputs and assumptions, and gets its view on the Performance screen.</>],
+        ['Your own analysis', <>The series, trends and their statistics are in <code>packages/core/compare</code> and <code>packages/core/stats</code>; the rules that find segments are in <code>packages/core/blocks</code> and <code>packages/core/detection</code>.</>],
         ['Your own metrics', 'Nothing to write: every numeric field in a FIT file, also from apps on your watch, becomes a metric by itself.'],
       ],
       invite: {
@@ -305,8 +305,8 @@ export const CONTENT: Record<Lang, Content> = {
       h2: 'Otwarty kod, otwarta platforma',
       lead: 'IsoStride jest pomyślane jako baza do rozbudowy. Kod jest otwarty, a modele i analizy to zwykłe moduły w TypeScripcie z testami, nie zamknięta czarna skrzynka. Brakuje modelu, z którego korzystasz, albo chcesz spojrzeć na dane po swojemu? Możesz to dopisać.',
       rows: [
-        ['Własny model', <>Modele wydolności są w <code>apps/app/lib/load</code> i <code>lib/curve</code>. Nowy dodaje się tak samo: opisuje swoje dane wejściowe i założenia, a na ekranie Kondycja dostaje własny widok.</>],
-        ['Własna analiza', <>Serie, trendy i statystyka są w <code>lib/compare</code> i <code>lib/stats</code>, a reguły wyszukujące segmenty w <code>lib/blocks</code> i <code>lib/detection</code>.</>],
+        ['Własny model', <>Modele wydolności są w <code>packages/core/load</code> i <code>packages/core/curve</code>. Nowy dodaje się tak samo: opisuje swoje dane wejściowe i założenia, a na ekranie Kondycja dostaje własny widok.</>],
+        ['Własna analiza', <>Serie, trendy i statystyka są w <code>packages/core/compare</code> i <code>packages/core/stats</code>, a reguły wyszukujące segmenty w <code>packages/core/blocks</code> i <code>packages/core/detection</code>.</>],
         ['Własne metryki', 'Tu nie trzeba nic pisać: każde pole liczbowe z pliku FIT, także z aplikacji na zegarku, samo staje się metryką.'],
       ],
       invite: {

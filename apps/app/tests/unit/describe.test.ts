@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeAb, describeDelta, describeTrend, formatAmount, percentChange, wordsOf, type TrendSeries } from '@/lib/compare';
+import { describeAb, describeDelta, describeTrend, formatAmount, percentChange, wordsOf, type TrendSeries } from '@isostride/core/compare';
 import { days, inst } from '../support/instances';
 
 const bpm = (v: number) => `${Math.round(v)} bpm`;

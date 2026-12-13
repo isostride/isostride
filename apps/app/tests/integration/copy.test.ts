@@ -2,10 +2,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PATHS, listFitFiles, readJson } from '@/lib/fs';
+import { PATHS, listFitFiles, readJson } from '@isostride/core/fs';
 import { MirroredFolder, copyIsCurrent } from '@/lib/copy';
-import type { RunsIndex } from '@/lib/kernel';
-import { importFolder, recomputeEverything } from '@/lib/pipeline';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { importFolder, recomputeEverything } from '@isostride/core/pipeline';
 import { FILES, makeDataFolder } from '../support/fixtures';
 import { NodeFolder } from '../support/nodeFolder';
 

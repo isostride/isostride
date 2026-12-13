@@ -6,20 +6,20 @@ import { CellBar, EditButton, Expandable, ReadError, columnPath, notify, useMetr
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useOpenFolder, runInWorker, watchJob } from '@/lib/client';
-import { distanceUnit, locale, localeTag, msg, number, paceUnit, t, tn, toDistance } from '@/lib/i18n';
-import { PATHS, readJson, isOutdated, markRunsSeen, readManifest, readNewRuns, type Manifest } from '@/lib/fs';
-import { type RunsIndex, ALGORITHM_VERSION } from '@/lib/kernel';
-import { date, duration, km, pace, time } from '@/lib/format';
-import { readGear, type Gear, readRunTags, saveRunTag, tagKindsOf, type RunTag, type RunTagsFile } from '@/lib/gear';
+import { distanceUnit, locale, localeTag, msg, number, paceUnit, t, tn, toDistance } from '@isostride/core/i18n';
+import { PATHS, readJson, isOutdated, markRunsSeen, readManifest, readNewRuns, type Manifest } from '@isostride/core/fs';
+import { type RunsIndex, ALGORITHM_VERSION } from '@isostride/core/kernel';
+import { date, duration, km, pace, time } from '@isostride/core/format';
+import { readGear, type Gear, readRunTags, saveRunTag, tagKindsOf, type RunTag, type RunTagsFile } from '@isostride/core/gear';
 import { TagEditor } from './run/TagEditor';
-import { NO_SEARCH, isSearching, isoWeek, localDay, matchesSearch, mondayOf, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@/lib/log';
-import type { IndexedRun } from '@/lib/kernel';
-import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, today as todayOf, type DayNotes, type LogShown, type Measurement } from '@/lib/settings';
-import type { MetricInfo } from '@/lib/kernel';
+import { NO_SEARCH, isSearching, isoWeek, localDay, matchesSearch, mondayOf, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@isostride/core/log';
+import type { IndexedRun } from '@isostride/core/kernel';
+import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, today as todayOf, type DayNotes, type LogShown, type Measurement } from '@isostride/core/settings';
+import type { MetricInfo } from '@isostride/core/kernel';
 import { MeasureChip, NOTE, NoteChip, useDayNotes, useMeasurements, useSaveMeasurements } from './measures/Measures';
-import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, todayDay, type Anchors, type Compliance, type DoneRun, type Planned } from '@/lib/plan';
+import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, todayDay, type Anchors, type Compliance, type DoneRun, type Planned } from '@isostride/core/plan';
 import { usePlanner } from './plan/usePlanner';
-import { COMPLIANCE_WORDS, estimateText } from './plan/words';
+import { COMPLIANCE_WORDS, estimateText } from '@isostride/core/planner';
 
 // The day's dialog, loaded when a day is opened: the Log's screen stays within its budget of scripts.
 const MeasureDay = dynamic(() => import('./measures/MeasureDay').then((m) => m.MeasureDay), { ssr: false });
@@ -96,14 +96,14 @@ function RunsPage() {
   const [loaded, setLoaded] = useState(false);
   /** the folder could not be read: said, with a way to try again */
   const [failed, setFailed] = useState(false);
-  /** the runner's measurements and changes, by day (lib/settings/measurements), and the day open */
+  /** the runner's measurements and changes, by day (core/settings/measurements), and the day open */
   const [measures, setMeasures] = useMeasurements();
   const [measureDay, setMeasureDay] = useState<string | null>(null);
   /** what the day's dialog opens with picked to add (?add=, from Settings) */
   const [measureAdd, setMeasureAdd] = useState<string | undefined>(undefined);
   const [measureStatus, setMeasureStatus] = useState<string | null>(null);
   const saveMeasures = useSaveMeasurements(setMeasureStatus);
-  /** the runner's notes of days (lib/settings/dayNotes) */
+  /** the runner's notes of days (core/settings/dayNotes) */
   const [notes, saveNote] = useDayNotes(setMeasureStatus);
   // What the calendar shows beside the runs, set in Settings › Screens › Log (the switches moved there from the Log's head);
   // null until read, the calendar not centred before.

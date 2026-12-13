@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { reasonText, type BlockInstance } from '@/lib/blocks';
-import type { Rejected } from '@/lib/compare';
-import { dateText, distanceUnit, msg, number, paceUnit, t, toDistance, toPace } from '@/lib/i18n';
-import { minSec } from '@/lib/kernel';
+import { reasonText, type BlockInstance } from '@isostride/core/blocks';
+import type { Rejected } from '@isostride/core/compare';
+import { dateText, distanceUnit, msg, number, paceUnit, t, toDistance, toPace } from '@isostride/core/i18n';
+import { minSec } from '@isostride/core/kernel';
 
 /** A pace in s/km as m:ss with its unit, in the units chosen. */
 const fmtPace = (s: number) => `${minSec(toPace(s))} ${paceUnit()}`;

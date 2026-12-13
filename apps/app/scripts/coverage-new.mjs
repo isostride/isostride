@@ -33,12 +33,14 @@ export function newCodeCoverage(changed, coverage, root = process.cwd()) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // The worker's message handler runs only in the browser; the end-to-end tests cover it.
-  const SCOPE = ['lib'];
-  const sh = (c) => execSync(c, { encoding: 'utf8' });
+  // The processing code is shared (packages/core), what is the app's alone in its lib/: both read from the repository's top.
+  const SCOPE = ['packages/core', 'apps/app/lib', 'apps/mcp/src'];
+  const TOP = path.resolve('../..');
+  const sh = (c) => execSync(c, { encoding: 'utf8', cwd: TOP, maxBuffer: 256 * 1024 * 1024 });
   let base = 'HEAD';
-  let diff = sh(`git diff --relative -U0 HEAD -- ${SCOPE.join(' ')}`);
+  let diff = sh(`git diff -M -U0 HEAD -- ${SCOPE.join(' ')}`);
   const untracked = sh(`git ls-files --others --exclude-standard -- ${SCOPE.join(' ')}`).split('\n').filter(Boolean);
-  if (!diff.trim() && !untracked.length) { base = 'HEAD~1'; diff = sh(`git diff --relative -U0 HEAD~1 HEAD -- ${SCOPE.join(' ')}`); }
+  if (!diff.trim() && !untracked.length) { base = 'HEAD~1'; diff = sh(`git diff -M -U0 HEAD~1 HEAD -- ${SCOPE.join(' ')}`); }
 
   /** file → set of changed line numbers */
   const changed = new Map();
@@ -52,11 +54,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       changed.set(file, set);
     }
   }
-  for (const f of untracked) changed.set(f, new Set(fs.readFileSync(f, 'utf8').split('\n').map((_, i) => i + 1)));
-  for (const f of [...changed.keys()]) if (!/\.(ts|tsx)$/.test(f) || f.startsWith('lib/client/') || f.endsWith('.d.ts')) changed.delete(f);
+  for (const f of untracked) changed.set(f, new Set(fs.readFileSync(path.join(TOP, f), 'utf8').split('\n').map((_, i) => i + 1)));
+  for (const f of [...changed.keys()]) if (!/\.(ts|tsx)$/.test(f) || f.startsWith('apps/app/lib/client/') || f === 'apps/mcp/src/main.ts' || f.endsWith('.d.ts')) changed.delete(f);
 
   const cov = JSON.parse(fs.readFileSync('reports/coverage/coverage-final.json', 'utf8'));
-  const { covered, total, percent, missed } = newCodeCoverage(changed, cov);
+  const { covered, total, percent, missed } = newCodeCoverage(changed, cov, TOP);
   fs.writeFileSync('reports/measures-coverage.json', JSON.stringify({ newCodeCoveragePercent: percent, newCodeItems: total }, null, 2));
   console.log(`new code since ${base}: ${covered}/${total} statements and branches covered (${percent}%)`);
   if (missed.length) console.log(`uncovered:\n  ${[...new Set(missed)].slice(0, 40).join('\n  ')}`);

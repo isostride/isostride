@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useFocusTrap } from '@/components';
-import { asRule, basisOf, shapeName, shownSuggestionName, type BlockDefinition, type BlockParams, type Recommendation, type Tolerances } from '@/lib/blocks';
-import type { AnalysisItem } from '@/lib/compare';
-import { msg, t } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { runName, segmentName } from './names';
+import { asRule, basisOf, shapeName, shownSuggestionName, type BlockDefinition, type BlockParams, type Recommendation, type Tolerances } from '@isostride/core/blocks';
+import type { AnalysisItem } from '@isostride/core/compare';
+import { msg, t } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { runName, segmentName } from '@isostride/core/compare';
 
 /** The stretch a block takes, in words: its kind in the one model. */
 const kindOf = (d: { params: BlockParams; tolerances: Tolerances }) => shapeName(asRule(d.params, d.tolerances).shape);

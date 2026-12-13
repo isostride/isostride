@@ -1,0 +1,27 @@
+{
+  "$comment": "Parts this part may import, each through its index (ADR \"Declared dependencies only\"); runs: main thread, worker or both.",
+  "uses": [
+    "core/analysis",
+    "core/blocks",
+    "core/compare",
+    "core/context",
+    "core/coros",
+    "core/curve",
+    "core/dashboard",
+    "core/detection",
+    "core/edit",
+    "core/footpod",
+    "core/fs",
+    "core/gear",
+    "core/i18n",
+    "core/kernel",
+    "core/load",
+    "core/log",
+    "core/pipeline",
+    "core/plan",
+    "core/planner",
+    "core/settings",
+    "core/statistics"
+  ],
+  "runs": "worker"
+}

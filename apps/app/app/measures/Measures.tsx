@@ -4,15 +4,16 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { notify, useConfirm, useFocusTrap } from '@/components';
 import { runInWorker, useOpenFolder } from '@/lib/client';
-import { dateText, fromPace, msg, number, paceUnit, t, tn, toPace } from '@/lib/i18n';
-import { metricInfo, minSec, type MetricInfo } from '@/lib/kernel';
+import { dateText, fromPace, msg, number, paceUnit, t, tn, toPace } from '@isostride/core/i18n';
+import { changeMeasurements } from '@isostride/core/edit';
+import { metricInfo, minSec, type MetricInfo } from '@isostride/core/kernel';
 import {
   FROM_RUNS, MEASURE_RANGES, MEASURE_WORDS, MODEL_KINDS, VALUES_CHANGED, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, parseBoundaries, readDayNotes, readSettings, resolveRule, sameEntry, today, valuesOn,
-  withLatest, withMeasurement, withoutMeasurement, writeDayNote, writeSettings, zoneMetricsOf, zoneRanges, zoneTint, type DayNotes, type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,
-} from '@/lib/settings';
+  withMeasurement, withoutMeasurement, writeDayNote, zoneMetricsOf, zoneRanges, zoneTint, type DayNotes, type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,
+} from '@isostride/core/settings';
 
 /**
- * The runner's measurements and changes in the Log (lib/settings/measurements): their kinds, words and
+ * The runner's measurements and changes in the Log (core/settings/measurements): their kinds, words and
  * colours, the chips of a day, the dialog of a day, and the values over time.
  */
 
@@ -88,7 +89,7 @@ export function NoteChip({ text, onOpen }: { text: string; onOpen: () => void })
 }
 
 /**
- * The notes of days (lib/settings/dayNotes), null until read, and what writes a day's: whether it was
+ * The notes of days (core/settings/dayNotes), null until read, and what writes a day's: whether it was
  * written, a failure said in a notice, as the dialog may be closed by then. `onStatus` hears the state of the saving.
  */
 export function useDayNotes(onStatus: (s: string | null) => void): [DayNotes | null, (day: string, text: string) => Promise<boolean>] {
@@ -130,12 +131,9 @@ export function useMeasurements(): [SettingsFile | null, (s: SettingsFile) => vo
  */
 export function useSaveMeasurements(onStatus: (s: string | null) => void): (settings: SettingsFile, next: Measurement[]) => Promise<SettingsFile> {
   const { folder, handle } = useOpenFolder();
-  return async (settings, next) => {
+  return async (_settings, next) => {
     onStatus(t('Saving…'));
-    // The file's current values in step with the latest entries, as they are read (not one save behind).
-    const synced = withLatest({ ...settings, measurements: next });
-    await writeSettings(folder, { schemaVersion: 1, ...(settings.defaults ? {} : { zones: synced.zones }), performance: synced.performance, measurements: next });
-    const read = await readSettings(folder);
+    const read = await changeMeasurements(folder, () => next);
     window.dispatchEvent(new Event(VALUES_CHANGED));
     onStatus(t('Recomputing the loads…'));
     await runInWorker('context', handle);

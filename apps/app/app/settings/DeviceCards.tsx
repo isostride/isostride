@@ -2,8 +2,8 @@
 
 import { Diagnostics } from './Diagnostics';
 import { useChartSettings, useLanguage, useMapTiles, useNarrowMenu, useTheme, useUnits, type ChartSettings, type Theme } from '@/lib/client';
-import { LOCALES, t, type Units } from '@/lib/i18n';
-import { APP_BUILT, APP_COMMIT, APP_VERSION, RADICAL_URL, REPO_URL, releaseNotesUrl, versionLabel } from '@/lib/kernel';
+import { LOCALES, t, type Units } from '@isostride/core/i18n';
+import { APP_BUILT, APP_COMMIT, APP_VERSION, RADICAL_URL, REPO_URL, releaseNotesUrl, versionLabel } from '@isostride/core/kernel';
 
 /** A setting of a choice among a few: its name and what it does on the left, the choice on the right. */
 function Choice<T extends string | boolean>({ name, hint, label, value, options, onChange }: { name: string; hint: string; label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {

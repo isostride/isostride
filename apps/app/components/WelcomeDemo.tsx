@@ -1,7 +1,7 @@
 'use client';
 
 import { useFolder } from '@/lib/client';
-import { number, t } from '@/lib/i18n';
+import { number, t } from '@isostride/core/i18n';
 
 /**
  * The demo on the Welcome screen (a demo offered on the page): its offer under the choice of a folder, where the browser can make it (a folder in the

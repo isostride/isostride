@@ -1,9 +1,9 @@
 'use client';
 
-import { CS_RANGE, ENVELOPE_REACH, PT_TMAP, curveOfEstimate, curveOfWhole, estimateCurve, fitWholeCurve, type CurveEstimate, type CurveMetric, type WholeCurve } from '@/lib/curve';
-import { number, paceUnit, t } from '@/lib/i18n';
-import { pace as fmtPace } from '@/lib/format';
-import type { CurveModel } from '@/lib/settings';
+import { CS_RANGE, ENVELOPE_REACH, PT_TMAP, curveOfEstimate, curveOfWhole, estimateCurve, fitWholeCurve, type CurveEstimate, type CurveMetric, type WholeCurve } from '@isostride/core/curve';
+import { number, paceUnit, t } from '@isostride/core/i18n';
+import { pace as fmtPace } from '@isostride/core/format';
+import type { CurveModel } from '@isostride/core/settings';
 
 /** A length of time as the curve's axis names it: 30 s, 20 min, 2 h. */
 const lengthLabel = (d: number) => (d < 60 ? `${number(d)} s` : d < 3600 ? `${number(Math.round(d / 60))} min` : `${number(+(d / 3600).toFixed(1))} h`);

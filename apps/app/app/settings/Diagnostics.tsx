@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { instancesInWorker, useOpenFolder } from '@/lib/client';
-import { BrowserFolder, PATHS, diagnose, diagnosticText } from '@/lib/fs';
+import { BrowserFolder, PATHS, diagnose, diagnosticText } from '@isostride/core/fs';
 import { MirroredFolder } from '@/lib/copy';
-import { t } from '@/lib/i18n';
-import { APP_COMMIT, APP_VERSION } from '@/lib/kernel';
+import { t } from '@isostride/core/i18n';
+import { APP_COMMIT, APP_VERSION } from '@isostride/core/kernel';
 
 /** The long tasks of this page since it loaded (the browser keeps them), as one line. */
 function longTasks(): Promise<string> {

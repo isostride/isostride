@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { msg, t } from '@/lib/i18n';
+import { msg, t } from '@isostride/core/i18n';
 
 /** The tabs of Comparisons: the comparisons, and the segments they compare (each its own link: /compare, /segments). */
 // i18n-ignore: the links of the tabs, not texts

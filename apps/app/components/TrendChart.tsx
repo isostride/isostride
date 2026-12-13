@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo, useState, type MouseEvent } from 'react';
-import type { BlockInstance } from '@/lib/blocks';
-import { contextValue } from '@/lib/blocks';
-import type { TrendResult } from '@/lib/compare';
-import { dateText, paceUnit, t, toPace } from '@/lib/i18n';
+import type { BlockInstance } from '@isostride/core/blocks';
+import { contextValue } from '@isostride/core/blocks';
+import type { TrendResult } from '@isostride/core/compare';
+import { dateText, paceUnit, t, toPace } from '@isostride/core/i18n';
 import { Key, ensureSpan, monthLabel, monthTicks, niceTicks, tickDecimals, useWidth } from './chartKit';
 import { useExpandedHeight } from './Expandable';
 

@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GroupDistribution, GroupHeatmap, OverTimeChart, RunRelation, SLOT_COLORS, useMetrics, type ChartKind, type DistBand, type Marker, type OverTimeGroup, type RelationGroup } from '@/components';
-import type { BlockInstance, BlockMetric } from '@/lib/blocks';
-import { AGGREGATES, BELOW, OTHER, aggregate, binWidthOf, contextFieldsOf, cutOf, fieldKey, fieldLabel, fieldValue, isRange, parseRange, rangeText, seriesByValue, splitName, splitOf, trendOf, type Aggregate, type ContextField, type RunRows, type SeriesEffort, type SeriesPoint } from '@/lib/compare';
+import type { BlockInstance, BlockMetric } from '@isostride/core/blocks';
+import { AGGREGATES, BELOW, OTHER, aggregate, binWidthOf, contextFieldsOf, cutOf, fieldKey, fieldLabel, fieldValue, isRange, parseRange, rangeText, seriesByValue, splitName, splitOf, trendOf, type Aggregate, type ContextField, type RunRows, type SeriesEffort, type SeriesPoint } from '@isostride/core/compare';
 import { useOpenFolder } from '@/lib/client';
-import { readRunTags, tagKindsOf } from '@/lib/gear';
-import { DEFAULT_HEAT, SCREENS_CHANGED, readScreens, readSettings, type HeatScale } from '@/lib/settings';
-import { msg, t, tn } from '@/lib/i18n';
+import { readRunTags, tagKindsOf } from '@isostride/core/gear';
+import { DEFAULT_HEAT, SCREENS_CHANGED, readScreens, readSettings, type HeatScale } from '@isostride/core/settings';
+import { msg, t, tn } from '@isostride/core/i18n';
 import { runHref } from './links';
 
 /** Six colours of series: the four of the items, then two more. */

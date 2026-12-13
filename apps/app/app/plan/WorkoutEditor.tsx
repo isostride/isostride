@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { duration } from '@/lib/format';
-import { distanceUnit, fromDistance, msg, number, t, tn, toDistance } from '@/lib/i18n';
+import { duration } from '@isostride/core/format';
+import { distanceUnit, fromDistance, msg, number, t, tn, toDistance } from '@isostride/core/i18n';
 import {
   SPORTS, courseProblems, estimate, estimateStep, expand, isRepeat, isStructured,
   type Anchors, type Intensity, type IntensityMetric, type Repeat, type Section, type Sport, type Step, type StepKind, type TargetType, type Workout,
-} from '@/lib/plan';
-import { zoneColor } from '@/lib/settings';
-import { METRIC_WORDS, PROBLEM_WORDS, SPORT_WORDS, STEP_WORDS, TARGET_WORDS, loadUnit, paceField, readPace, readTime, timeField } from './words';
+} from '@isostride/core/plan';
+import { zoneColor } from '@isostride/core/settings';
+import { METRIC_WORDS, PROBLEM_WORDS, SPORT_WORDS, STEP_WORDS, TARGET_WORDS, loadUnit, paceField, readPace, readTime, timeField } from '@isostride/core/planner';
 
 /**
  * The builder of a workout (COROS's Training Hub builds one step by step: the runner wanted all the Hub

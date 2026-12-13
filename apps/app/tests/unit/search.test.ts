@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { NO_SEARCH, isSearching, matchesSearch, searchFromParams, searchToParams, type RunSearch } from '@/lib/log';
-import type { IndexedRun } from '@/lib/kernel';
+import { NO_SEARCH, isSearching, matchesSearch, searchFromParams, searchToParams, type RunSearch } from '@isostride/core/log';
+import type { IndexedRun } from '@isostride/core/kernel';
 
 const run = (day: string, km: number, extra: Partial<IndexedRun> = {}): IndexedRun => ({
   id: day, startTime: new Date(`${day}T07:00:00`).toISOString(), file: `${day}.fit`, device: 'COROS PACE 4',

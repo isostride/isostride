@@ -2,16 +2,16 @@
 
 import { useState } from 'react';
 import { notify, useConfirm } from '@/components';
-import { PLAN_START_WITHIN, PLAN_WEEKS, planProblems, sendPlan } from '@/lib/coros';
-import { distanceUnit, msg, number, t, tn, toDistance } from '@/lib/i18n';
-import { duration } from '@/lib/format';
+import { PLAN_PROBLEM_WORDS, PLAN_START_WITHIN, PLAN_WEEKS, corosPlanText, exportText, planProblems, sendPlan } from '@isostride/core/coros';
+import { distanceUnit, msg, number, t, tn, toDistance } from '@isostride/core/i18n';
+import { duration } from '@isostride/core/format';
 import {
   LOAD_JUMP_WEEKS, PHASES, appliedProgress, appliedWithin, applyPlan, blankWorkout, loadJump, movePlanWorkout, withPlanDay, copyWorkout, dayAfter, estimate, mondayOfDay, newId, removePlan, savePlan, startForEnd, todayDay, unapplyPlan,
   type Anchors, type DoneRun, type Phase, type PlanFile, type TrainingPlan, type WeekProgress, type Workout,
-} from '@/lib/plan';
-import { PLAN_PROBLEM_WORDS, corosPlanText, exportText, withCoros } from './corosLink';
+} from '@isostride/core/plan';
+import { withCoros } from './corosLink';
 import { useAutosave, useDraft } from './usePlanner';
-import { PHASE_WORDS, dayText, estimateText, loadUnit } from './words';
+import { PHASE_WORDS, dayText, estimateText, loadUnit } from '@isostride/core/planner';
 import { WorkoutDialog } from './WorkoutDialog';
 
 /** The type of a plan's workout dragged over its grid: moved, or copied with Alt (⌥) held, as in the Log's calendar. */

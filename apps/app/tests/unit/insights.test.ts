@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { efficiencyRuns, formSeries, hrVo2Now, intensityShares, markersOverTime, seilerByWeek, summarizeLoad, trailingMean, weekOf, weeklyLoad, weeksUpTo, zonesByWeek, type LoadSummary } from '@/lib/load';
-import { jackknifeMany } from '@/lib/stats';
+import { efficiencyRuns, formSeries, hrVo2Now, intensityShares, markersOverTime, seilerByWeek, summarizeLoad, trailingMean, weekOf, weeklyLoad, weeksUpTo, zonesByWeek, type LoadSummary } from '@isostride/core/load';
+import { jackknifeMany } from '@isostride/core/stats';
 import { syntheticRun } from '../support/synthetic';
 
 const HR_ZONES = [114, 133, 152, 171];

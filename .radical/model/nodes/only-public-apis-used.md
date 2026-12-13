@@ -10,7 +10,7 @@ scope: "atomic"
 trigger: "pull-request"
 ---
 
-The dependency check (scripts/boundaries.mjs) allows a part to import another only through its index (index.ts, the published API, imported as '@/lib/<part>'); an import of another part's file fails the check.
+The dependency check (scripts/boundaries.mjs) allows a part to import another only through its index (index.ts, the published API, imported as '@isostride/core/<part>' or '@/lib/<part>'); an import of another part's file fails the check.
 
 Threshold: 0 imports from one part into another part's files other than its index.ts
 

@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Expandable, ReadError, useDataVersion } from '@/components';
 import { runInWorker, useLocale, useOpenFolder } from '@/lib/client';
-import { PATHS, readJson } from '@/lib/fs';
-import { t } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { formSeries, onLoad, performanceReport, summariesCurrent, type LoadSummary, type ModelKey, type ModelReport } from '@/lib/load';
-import { CURVE_MODELS, LOAD_MODELS, readSettings, valuesAtOf, type SettingsFile } from '@/lib/settings';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { t } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { formSeries, onLoad, performanceReport, summariesCurrent, type LoadSummary, type ModelKey, type ModelReport } from '@isostride/core/load';
+import { CURVE_MODELS, LOAD_MODELS, readSettings, valuesAtOf, type SettingsFile } from '@isostride/core/settings';
 import { PinButton } from '../dashboard/PinButton';
 import { WhyBar } from './Assumptions';
 import { EfficiencyTab } from './EfficiencyTab';
@@ -72,7 +72,7 @@ export function Body({ tab: asked, view, embedded = false }: { tab: Tab; view: s
 
   const today = localDay(new Date());
   const days = useMemo(() => (data ? formSeries(data.runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), data.settings.performance, today) : []), [data, today]);
-  // The values that applied on each run's day (lib/settings/measurements): the runner's heart rates and zones as they changed.
+  // The values that applied on each run's day (core/settings/measurements): the runner's heart rates and zones as they changed.
   const at = useMemo(() => (data ? valuesAtOf(data.settings) : null), [data]);
   const report = useMemo(() => (data && at ? performanceReport({
     rows: data.runs, summaries: data.summaries, performance: data.settings.performance,

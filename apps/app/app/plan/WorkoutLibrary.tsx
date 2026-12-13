@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { notify, useConfirm } from '@/components';
-import { encodeRule, ruleOf } from '@/lib/blocks';
-import { sendWorkout } from '@/lib/coros';
-import { t } from '@/lib/i18n';
-import { WORKOUT_TOLERANCE, addPlanned, blankWorkout, comparable, copyWorkout, dayAfter, estimate, removeWorkout, saveWorkout, todayDay, workoutLayout, type Anchors, type PlanFile, type Workout } from '@/lib/plan';
-import { starterWorkouts } from './starters';
-import { COROS_STATE_WORDS, corosState, exportText, withCoros } from './corosLink';
+import { encodeRule, ruleOf } from '@isostride/core/blocks';
+import { COROS_STATE_WORDS, corosState, exportText, sendWorkout } from '@isostride/core/coros';
+import { t } from '@isostride/core/i18n';
+import { WORKOUT_TOLERANCE, addPlanned, blankWorkout, comparable, copyWorkout, dayAfter, estimate, removeWorkout, saveWorkout, todayDay, workoutLayout, type Anchors, type PlanFile, type Workout } from '@isostride/core/plan';
+import { starterWorkouts } from '@isostride/core/planner';
+import { withCoros } from './corosLink';
 import { useDraft, usePlanner } from './usePlanner';
-import { SPORT_WORDS, dayText, estimateText, loadUnit, stepsLine } from './words';
+import { SPORT_WORDS, dayText, estimateText, loadUnit, stepsLine } from '@isostride/core/planner';
 import { WorkoutEditor } from './WorkoutEditor';
 
 /**

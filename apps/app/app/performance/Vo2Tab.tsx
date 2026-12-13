@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import { number, t } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { HR_VO2_MEDIAN_DAYS, autoMaxHr, hrVo2Now, hrVo2Runs, uthVo2max, type LoadSummary } from '@/lib/load';
-import type { Measurement, PerformanceSettings, ValuesAt } from '@/lib/settings';
+import { number, t } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { HR_VO2_MEDIAN_DAYS, autoMaxHr, hrVo2Now, hrVo2Runs, uthVo2max, type LoadSummary } from '@isostride/core/load';
+import type { Measurement, PerformanceSettings, ValuesAt } from '@isostride/core/settings';
 import { TimeChart } from './TimeChart';
 
 const DAY = 86_400_000;
@@ -19,7 +19,7 @@ const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); retu
 export function Vo2Tab({ runs, summaries, performance, today, at, measured = [] }: { runs: RunsIndex['runs']; summaries: Record<string, LoadSummary>; performance: PerformanceSettings; today: string; at?: ValuesAt; measured?: Measurement[] }) {
   const maxHr = performance.maxHr ?? autoMaxHr(Object.values(summaries));
   const restHr = performance.restHr;
-  // Each run by the heart rates that applied on its day (lib/settings/measurements).
+  // Each run by the heart rates that applied on its day (core/settings/measurements).
   const perRun = useMemo(() => (maxHr ? hrVo2Runs(runs, summaries, restHr, maxHr, at && ((s) => { const v = at(s); return { restHr: v.restHr, maxHr: v.maxHr }; })) : []), [runs, summaries, restHr, maxHr, at]);
   if (!maxHr || !perRun.length) return <div className="card empty">{t('No run long and hard enough yet (20 minutes or more at half the heart rate reserve or more).')}</div>;
   const now = hrVo2Now(perRun, today);

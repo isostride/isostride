@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { definitionFromRule, lapKey, ruleOf } from '@/lib/blocks';
-import { MIN_AB_INSTANCES, MIN_TREND_INSTANCES, byField, cell, computeAb, computeTrend, interleaved } from '@/lib/compare';
-import { detectInstances } from '@/lib/detection';
-import { pauseGap, type RunFile } from '@/lib/kernel';
-import { fitWithCovariate, median, rng, t975, welch } from '@/lib/stats';
+import { definitionFromRule, lapKey, ruleOf } from '@isostride/core/blocks';
+import { MIN_AB_INSTANCES, MIN_TREND_INSTANCES, byField, cell, computeAb, computeTrend, interleaved } from '@isostride/core/compare';
+import { detectInstances } from '@isostride/core/detection';
+import { pauseGap, type RunFile } from '@isostride/core/kernel';
+import { fitWithCovariate, median, rng, t975, welch } from '@isostride/core/stats';
 import { days, inst } from '../support/instances';
 import { rowFor, syntheticRun } from '../support/synthetic';
 

@@ -5,6 +5,8 @@ const nextConfig = {
   output: 'export',
   images: { unoptimized: true },
   reactStrictMode: true,
+  // The logic shared with the MCP server, TypeScript as the app's own.
+  transpilePackages: ['@isostride/core'],
   // The version, commit and date of the build, for the app and the files it writes.
   env: buildInfo(),
   // Production builds use their own folder so they never disturb a running dev server.

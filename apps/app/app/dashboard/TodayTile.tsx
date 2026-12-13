@@ -3,15 +3,15 @@
 import Link from 'next/link';
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
-import { dateText, distanceUnit, number, paceUnit, t, toDistance } from '@/lib/i18n';
-import { weekFigures } from '@/lib/dashboard';
-import { duration, km, pace } from '@/lib/format';
+import { dateText, distanceUnit, number, paceUnit, t, toDistance } from '@isostride/core/i18n';
+import { weekFigures } from '@isostride/core/dashboard';
+import { duration, km, pace } from '@isostride/core/format';
 import { useBoxHeight } from '@/components';
-import type { IndexedRun } from '@/lib/kernel';
-import { complianceOf, dayAfter, estimate, estimateStep, expand, isRepeat, matchRuns, mondayOfDay, plannedOn, todayDay, totalsOf, type Anchors, type DoneRun, type PlanFile, type Step, type Workout } from '@/lib/plan';
-import { zoneColor } from '@/lib/settings';
+import type { IndexedRun } from '@isostride/core/kernel';
+import { complianceOf, dayAfter, estimate, estimateStep, expand, isRepeat, matchRuns, mondayOfDay, plannedOn, todayDay, totalsOf, type Anchors, type DoneRun, type PlanFile, type Step, type Workout } from '@isostride/core/plan';
+import { zoneColor } from '@isostride/core/settings';
 import { usePlanner } from '../plan/usePlanner';
-import { COMPLIANCE_WORDS, SPORT_WORDS, STEP_WORDS, dayText, estimateText, intensityText, stepsLine, targetText } from '../plan/words';
+import { COMPLIANCE_WORDS, SPORT_WORDS, STEP_WORDS, dayText, estimateText, intensityText, stepsLine, targetText } from '@isostride/core/planner';
 
 /** The days a Today tile shows, as its setting keeps them: today alone, or today and tomorrow. */
 export type TodayDays = 'today' | 'tomorrow';

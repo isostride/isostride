@@ -3,27 +3,29 @@
   "implements": [
     { "element": "39491f93-4fcc-4f9c-960b-e12750deef8f", "name": "Web App", "paths": ["apps/app/app"] },
     { "element": "244fc1c2-dda7-40cd-ab1e-27a047cccdc1", "name": "App Shell", "paths": ["apps/app/components"] },
-    { "element": "d0291cd1-bdf1-4c49-8333-4b658a02f95d", "name": "Folder Access", "paths": ["apps/app/lib/client", "apps/app/lib/fs/browserFolder.ts", "apps/app/lib/copy"] },
-    { "element": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8", "name": "COROS Sync", "paths": ["apps/app/lib/coros", "apps/app/app/settings/CorosCard.tsx", "apps/app/app/coros"] },
+    { "element": "d0291cd1-bdf1-4c49-8333-4b658a02f95d", "name": "Folder Access", "paths": ["apps/app/lib/client", "packages/core/fs/browserFolder.ts", "packages/core/fs/shared.ts", "apps/app/lib/copy"] },
+    { "element": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8", "name": "COROS Sync", "paths": ["packages/core/coros", "apps/app/app/settings/CorosCard.tsx", "apps/app/app/coros"] },
     { "element": "d87e0d82-063d-4c7c-b571-c0a59b6a4ef7", "name": "Processing Worker", "paths": ["apps/app/workers"] },
-    { "element": "ce42067b-80ea-40e1-a577-39607ab89630", "name": "Ingest", "paths": ["apps/app/lib/ingest"] },
-    { "element": "31df2b33-7d61-4128-bd2a-a8fd73481b33", "name": "Prepare", "paths": ["apps/app/lib/prepare"] },
-    { "element": "84b558e0-d87c-4134-8479-f01b164bcd47", "name": "Context", "paths": ["apps/app/lib/context", "apps/app/lib/gear"] },
-    { "element": "0765fef0-4b2e-4087-a745-30d31c103732", "name": "Pages", "paths": ["apps/app/app", "apps/app/lib/format"] },
+    { "element": "ce42067b-80ea-40e1-a577-39607ab89630", "name": "Ingest", "paths": ["packages/core/ingest"] },
+    { "element": "31df2b33-7d61-4128-bd2a-a8fd73481b33", "name": "Prepare", "paths": ["packages/core/prepare"] },
+    { "element": "84b558e0-d87c-4134-8479-f01b164bcd47", "name": "Context", "paths": ["packages/core/context", "packages/core/gear"] },
+    { "element": "0765fef0-4b2e-4087-a745-30d31c103732", "name": "Pages", "paths": ["apps/app/app", "packages/core/format"] },
     { "element": "cbb5fc4a-220e-4316-97b6-63afe40c8cc8", "name": "Charts and Map", "paths": ["apps/app/components/charts.tsx", "apps/app/components/RunChart.tsx", "apps/app/components/chartZoom.ts", "apps/app/components/mapCamera.ts", "apps/app/components/TrendChart.tsx"] },
-    { "element": "af580e00-9fde-4182-89d8-479d71707a14", "name": "Blocks", "paths": ["apps/app/lib/blocks", "apps/app/lib/detection", "apps/app/lib/geo"] },
-    { "element": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9", "name": "Compare", "paths": ["apps/app/lib/compare"] },
-    { "element": "ca29b4d4-2e21-4bd0-8a7d-dedef3dab8b4", "name": "Stats", "paths": ["apps/app/lib/stats"] },
-    { "element": "c8218f3c-c48b-4800-a633-b190e85d5833", "name": "CSV Export", "paths": ["apps/app/lib/compare/csv.ts"] },
-    { "element": "df4990c9-dd90-49cc-9eca-6507c3d5dd66", "name": "Pipeline", "paths": ["apps/app/lib/pipeline"] },
-    { "element": "dcc9c750-4930-43ec-b29a-96d8cc3419e7", "name": "File Store", "paths": ["apps/app/lib/fs/folder.ts", "apps/app/lib/fs/manifest.ts", "apps/app/lib/legacy"] },
-    { "element": "ea596479-434c-47bf-955f-e01d8bb2dddc", "name": "Shared Kernel", "paths": ["apps/app/lib/kernel"] },
-    { "element": "49354ed3-2ed2-4462-b304-0688c5ddb16c", "name": "Settings", "paths": ["apps/app/lib/settings"] },
-    { "element": "2632e603-65fd-4661-b830-d128d7f98975", "name": "Training log", "paths": ["apps/app/lib/log"] },
-    { "element": "340e82f0-6223-4f6f-85eb-5418fff8ddec", "name": "Performance model", "paths": ["apps/app/lib/load"] },
+    { "element": "af580e00-9fde-4182-89d8-479d71707a14", "name": "Blocks", "paths": ["packages/core/blocks", "packages/core/detection", "packages/core/geo"] },
+    { "element": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9", "name": "Compare", "paths": ["packages/core/compare"] },
+    { "element": "ca29b4d4-2e21-4bd0-8a7d-dedef3dab8b4", "name": "Stats", "paths": ["packages/core/stats"] },
+    { "element": "c8218f3c-c48b-4800-a633-b190e85d5833", "name": "CSV Export", "paths": ["packages/core/compare/csv.ts"] },
+    { "element": "df4990c9-dd90-49cc-9eca-6507c3d5dd66", "name": "Pipeline", "paths": ["packages/core/pipeline"] },
+    { "element": "dcc9c750-4930-43ec-b29a-96d8cc3419e7", "name": "File Store", "paths": ["packages/core/fs/folder.ts", "packages/core/fs/manifest.ts", "packages/core/legacy"] },
+    { "element": "ea596479-434c-47bf-955f-e01d8bb2dddc", "name": "Shared Kernel", "paths": ["packages/core/kernel"] },
+    { "element": "49354ed3-2ed2-4462-b304-0688c5ddb16c", "name": "Settings", "paths": ["packages/core/settings", "packages/core/edit"] },
+    { "element": "2632e603-65fd-4661-b830-d128d7f98975", "name": "Training log", "paths": ["packages/core/log"] },
+    { "element": "340e82f0-6223-4f6f-85eb-5418fff8ddec", "name": "Performance model", "paths": ["packages/core/load"] },
     { "element": "c72b5772-c80f-4e76-95de-c7ed8a022f88", "name": "Site", "paths": ["apps/site"] },
-    { "element": "1ed2f843-cc40-4a84-ba19-256544fbc4a6", "name": "Demo", "paths": ["apps/app/lib/demo"] },
-    { "element": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0", "name": "Training planner", "paths": ["apps/app/lib/plan"] }
+    { "element": "1ed2f843-cc40-4a84-ba19-256544fbc4a6", "name": "Demo", "paths": ["packages/core/demo"] },
+    { "element": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0", "name": "Training planner", "paths": ["packages/core/plan", "packages/core/planner"] },
+    { "element": "f9e138ff-25a7-4b62-811a-26b2e9def8e4", "name": "Pivot", "paths": ["packages/core/analysis", "packages/core/statistics"] },
+    { "element": "73112477-9e31-41e7-b4dd-91c14755c98a", "name": "MCP Server", "paths": ["apps/mcp"] }
   ],
   "verifies": [
     { "element": "2a0542b2-ead0-42d2-ad1c-24694dc2d613", "name": "Import new FIT files", "tests": [
@@ -1347,6 +1349,27 @@
     ] },
     { "element": "408de9f5-2065-4093-b3c9-f30b3d272a8f", "name": "Notes of days kept", "tests": [
       "apps/app/tests/unit/day-notes.test.ts"
+    ] },
+    { "element": "b1876cc6-7dea-400e-895e-4dc85cac0fce", "name": "Agent plans and reads training", "tests": [
+      "apps/app/tests/integration/mcp.test.ts"
+    ] },
+    { "element": "a9c85f73-c63d-44ee-b3a9-51f03767dbf2", "name": "Server uses the app's parts", "tests": [
+      "apps/app/tests/unit/architecture.test.ts › Module boundaries › The parts keep their boundaries",
+      "apps/app/tests/unit/shared-edits.test.ts"
+    ] },
+    { "element": "2c788b8c-4524-4fe8-99aa-125624eb0345", "name": "Agent's change taken back", "tests": [
+      "apps/app/tests/integration/mcp.test.ts › Changes › A change is made at once, kept, and taken back whole; an undo is itself undone",
+      "apps/app/tests/integration/mcp.test.ts › Changes › A change that fails half-way leaves the files as they were"
+    ] },
+    { "element": "4a1607a0-b771-48c7-b03d-ff993ef2d079", "name": "A change from outside shown in the open app", "tests": [
+      "apps/app/e2e/outside.spec.ts › Changed outside the app › A change from outside shown in the open app",
+      "apps/app/e2e/outside.spec.ts › Changed outside the app › A change from outside waits for a window to close"
+    ] },
+    { "element": "f985e185-c344-4824-959b-ad8cc2c33a32", "name": "App and server write in turn", "tests": [
+      "apps/app/tests/unit/shared-folder.test.ts"
+    ] },
+    { "element": "3192caf0-f542-468d-b812-e1aa6dd82b73", "name": "COROS connected to the server", "tests": [
+      "apps/app/tests/integration/mcp-coros.test.ts"
     ] }
   ]
 }

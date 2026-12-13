@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type RefObject, useLayoutEffect } from 'react';
-import { dateText } from '@/lib/i18n';
+import { dateText } from '@isostride/core/i18n';
 
 /**
  * The shared pieces of every chart: real-pixel sizing (so text is never stretched), round axis

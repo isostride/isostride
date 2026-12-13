@@ -23,14 +23,26 @@ function walk(dir) {
   });
 }
 
-/** Parts of a source tree: every folder (under the roots) with a module.json. */
-export function readParts(root, roots = ['lib', 'app', 'components', 'workers']) {
+/**
+ * The shared packages whose parts are checked with the app's (ADR "Logic shared by the app and the MCP server"): the name
+ * their parts begin with, where they are from the app's folder, and what an import of them begins with.
+ */
+const SHARED = [{ prefix: 'core', dir: '../../packages/core', imports: '@isostride/core/' }, { prefix: 'mcp', dir: '../mcp/src', imports: '@isostride/mcp/' }];
+/** The place of a part, or of a file named as the parts are ("core/fs/folder.ts"). */
+const placeOf = (root, name) => {
+  const s = SHARED.find((x) => name === x.prefix || name.startsWith(`${x.prefix}/`));
+  return s ? path.join(root, s.dir, name.slice(s.prefix.length + 1)) : path.join(root, name);
+};
+
+/** Parts of a source tree: every folder (under the roots, or of a shared package) with a module.json. */
+export function readParts(root, roots = ['lib', 'app', 'components', 'workers', ...SHARED.map((s) => s.prefix)]) {
   const parts = {};
   for (const r of roots) {
-    if (!fs.existsSync(path.join(root, r))) continue;
-    for (const f of walk(path.join(root, r))) {
+    const dir = placeOf(root, r);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of walk(dir)) {
       if (path.basename(f) !== 'module.json') continue;
-      const name = path.relative(root, path.dirname(f)).split(path.sep).join('/');
+      const name = path.posix.join(r, path.relative(dir, path.dirname(f)).split(path.sep).join('/'));
       parts[name] = { uses: [], runs: 'both', ...JSON.parse(fs.readFileSync(f, 'utf8')) };
     }
   }
@@ -49,8 +61,8 @@ export function checkBoundaries(root, { parts = readParts(root) } = {}) {
   let allLines = 0;
 
   for (const p of Object.keys(parts)) {
-    for (const file of walk(path.join(root, p)).filter((f) => SOURCE.test(f) && !f.endsWith('.d.ts'))) {
-      const rel = path.relative(root, file).split(path.sep).join('/');
+    for (const file of walk(placeOf(root, p)).filter((f) => SOURCE.test(f) && !f.endsWith('.d.ts'))) {
+      const rel = path.posix.join(p, path.relative(placeOf(root, p), file).split(path.sep).join('/'));
       if (partOf(rel) !== p) continue; // a nested part's file
       const src = fs.readFileSync(file, 'utf8');
       const lines = src.split('\n').filter((l) => l.trim()).length;
@@ -60,7 +72,9 @@ export function checkBoundaries(root, { parts = readParts(root) } = {}) {
       for (const m of src.matchAll(BARE)) specs.push({ spec: m[1], typeOnly: false });
       for (const { spec, typeOnly } of specs) {
         let target;
-        if (spec.startsWith('@/')) target = spec.slice(2);
+        const shared = SHARED.find((s) => spec.startsWith(s.imports));
+        if (shared) target = `${shared.prefix}/${spec.slice(shared.imports.length)}`;
+        else if (spec.startsWith('@/')) target = spec.slice(2);
         else if (spec.startsWith('.')) target = path.posix.normalize(path.posix.join(path.posix.dirname(rel), spec));
         else {
           // a package: only the kernel is held to an allowlist

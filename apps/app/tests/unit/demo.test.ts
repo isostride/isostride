@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { asRule, type BlockDefinition } from '@/lib/blocks';
-import { parseItems } from '@/lib/compare';
-import { DEMO_VERSION, PEAK_PACE, RACES, STORY_WEEKS, allOutSpeed, allOutTime, criticalSpeedOn, dPrime, dayNumber, demoDictionary, demoGear, demoPlan, demoTags, demoUserFiles, firstDay, generateRun, isoDay, mondayOf, planDay, storyWeek } from '@/lib/demo';
-import { gearOn, type Gear } from '@/lib/gear';
-import { expand, parsePlanFile } from '@/lib/plan';
-import { parseFit, runFromMessages } from '@/lib/ingest';
+import { asRule, type BlockDefinition } from '@isostride/core/blocks';
+import { parseItems } from '@isostride/core/compare';
+import { DEMO_VERSION, PEAK_PACE, RACES, STORY_WEEKS, allOutSpeed, allOutTime, criticalSpeedOn, dPrime, dayNumber, demoDictionary, demoGear, demoPlan, demoTags, demoUserFiles, firstDay, generateRun, isoDay, mondayOf, planDay, storyWeek } from '@isostride/core/demo';
+import { gearOn, type Gear } from '@isostride/core/gear';
+import { expand, parsePlanFile } from '@isostride/core/plan';
+import { parseFit, runFromMessages } from '@isostride/core/ingest';
 
 /** The demo opened on a Thursday evening. */
 const NOW = new Date(2026, 10, 26, 19, 0, 0);

@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { CS_RANGE, CURVE_DURATIONS, bestsWithin, curveOfEstimate, curvesOf, estimateCurve, estimatedValue, fittedValue, mergeBests, strongestFragment, type CurvePoint } from '@/lib/curve';
-import { PATHS, writeJson } from '@/lib/fs';
-import type { RunFile } from '@/lib/kernel';
+import { CS_RANGE, CURVE_DURATIONS, bestsWithin, curveOfEstimate, curvesOf, estimateCurve, estimatedValue, fittedValue, mergeBests, strongestFragment, type CurvePoint } from '@isostride/core/curve';
+import { PATHS, writeJson } from '@isostride/core/fs';
+import type { RunFile } from '@isostride/core/kernel';
 import { NodeFolder } from '../support/nodeFolder';
 import { rowFor, syntheticRun } from '../support/synthetic';
 

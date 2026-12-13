@@ -3,7 +3,7 @@
  * time drawn kept inside the run, zoomed around a time that keeps its place, moved, and the
  * round ticks of a time axis and of a pace scale.
  */
-import { distanceUnit, fromDistance, number, toDistance } from '@/lib/i18n';
+import { distanceUnit, fromDistance, number, toDistance } from '@isostride/core/i18n';
 
 /** The range of time drawn, s since the start of the run. */
 export type Domain = [number, number];

@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo, useState, type MouseEvent } from 'react';
-import { END_SECONDS, RECOVERY_SECONDS, lapTrend } from '@/lib/blocks';
-import { number, t } from '@/lib/i18n';
+import { END_SECONDS, RECOVERY_SECONDS, lapTrend } from '@isostride/core/blocks';
+import { number, t } from '@isostride/core/i18n';
 import { TipRow, useWidth } from './chartKit';
 import { namesWidth, type RunLine } from './RunChart';
 
@@ -40,9 +40,9 @@ export function RunLaps({ lines, laps, labels, part, values, work, recovery, end
   part: boolean[];
   /** each line's average in each lap, in the line's units (pace in s/km); null where it has none */
   values: (number | null)[][];
-  /** the laps of the work (lib/blocks workLaps) */
+  /** the laps of the work (core/blocks workLaps) */
   work: boolean[];
-  /** of a rest after a work lap, how far the heart rate fell over its first minute, bpm (lib/blocks hrRecovery); else null */
+  /** of a rest after a work lap, how far the heart rate fell over its first minute, bpm (core/blocks hrRecovery); else null */
   recovery: (number | null)[];
   /** each bar a lap's end (its last 30 s), not its mean (in intervals what matters is the heart rate of the last 30 seconds,
    * not the mean) */

@@ -4,17 +4,17 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChartKindSwitch, EditButton, Expandable, ItemKey, ReadError, useDataVersion, useMetrics, SLOT_COLORS, SLOT_SHAPES, type ChartKind, type Marker, type OverTimeGroup, eager } from '@/components';
-import { RECOMMENDATIONS_PATH, RULE_TOLERANCES, asRule, definitionFromProfile, definitionFromRoute, decodeRule, definitionFromRule, encodeRule, fromRecommendation, readDefinitions, ruleName, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric, type Recommendation, type Rule, ruleOf } from '@/lib/blocks';
+import { RECOMMENDATIONS_PATH, RULE_TOLERANCES, asRule, definitionFromProfile, definitionFromRoute, decodeRule, definitionFromRule, encodeRule, fromRecommendation, readDefinitions, ruleName, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric, type Recommendation, type Rule, ruleOf } from '@isostride/core/blocks';
 import { instancesInWorker, runInWorker, similarInWorker, useChartSettings, useOpenFolder } from '@/lib/client';
-import { ANALYSIS_VIEWS, MAX_ITEMS, SAVED_PARAM, addItem, viewsOf, type SavedAnalysesFile, computeTrend, firstUsableMetric, formatItems, instancesCsv, parseItems, runMean, type Aggregate, type AnalysisItem, type SeriesEffort } from '@/lib/compare';
+import { ANALYSIS_VIEWS, MAX_ITEMS, SAVED_PARAM, addItem, viewsOf, type SavedAnalysesFile, computeTrend, firstUsableMetric, formatItems, instancesCsv, parseItems, runMean, type Aggregate, type AnalysisItem, type SeriesEffort } from '@isostride/core/compare';
 import type { SeriesBy, ViewAxes } from './CompareViews';
-import { PATHS, isOutdated, readJson, readManifest, readRunFile } from '@/lib/fs';
-import { msg, t } from '@/lib/i18n';
-import { readGear, type Gear } from '@/lib/gear';
-import type { RunFile, RunsIndex } from '@/lib/kernel';
-import { runName, segmentName, similarName } from './names';
+import { PATHS, isOutdated, readJson, readManifest, readRunFile } from '@isostride/core/fs';
+import { msg, t } from '@isostride/core/i18n';
+import { readGear, type Gear } from '@isostride/core/gear';
+import type { RunFile, RunsIndex } from '@isostride/core/kernel';
+import { runName, segmentName, similarName } from '@isostride/core/compare';
 import { runHref } from './links';
-import type { BuilderOptions } from '../segments/RuleBuilder';
+import type { BuilderOptions } from '@isostride/core/statistics';
 import { isUnsaved, keepUnsaved, readUnsaved } from './unsaved';
 import { ComparisonsTabs } from './ComparisonsTabs';
 
@@ -109,7 +109,7 @@ function AnalysisPage() {
   useEffect(() => {
     if (optionsRead || !editing) return;
     setOptionsRead(true);
-    import('../segments/options').then((m) => m.builderOptions(folder, runs)).then(setOptions).catch(() => undefined);
+    import('@isostride/core/statistics').then((m) => m.builderOptions(folder, runs)).then(setOptions).catch(() => undefined);
   }, [optionsRead, editing, folder, runs]);
   /** the efforts drawn on the overlay of the Efforts tab, per segment, by key (run:start) */
 
