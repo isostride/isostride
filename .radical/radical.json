@@ -1370,6 +1370,12 @@
     ] },
     { "element": "3192caf0-f542-468d-b812-e1aa6dd82b73", "name": "COROS connected to the server", "tests": [
       "apps/app/tests/integration/mcp-coros.test.ts"
+    ] },
+    { "element": "589cba09-23b6-4548-b3bb-9cd8b4edfbb0", "name": "App and server leave the same files", "tests": [
+      "apps/app/tests/integration/one-logic.test.ts › One logic for the app and the server › The same files come of the browser’s folder and of the disk"
+    ] },
+    { "element": "1ba2a2b4-3460-4e09-be4a-716ce7fae39b", "name": "Undo leaves the files as they were", "tests": [
+      "apps/app/tests/integration/mcp.test.ts"
     ] }
   ]
 }

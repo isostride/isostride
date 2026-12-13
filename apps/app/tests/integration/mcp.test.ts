@@ -12,6 +12,7 @@ import { dayAfter, mondayOfDay, readPlan, todayDay } from '@isostride/core/plan'
 import { readSettings } from '@isostride/core/settings';
 import { DiskFolder } from '../../../mcp/src/diskFolder';
 import { TOOLS, createServer } from '../../../mcp/src/server';
+import { recordMeasure } from '../support/fixtures';
 
 /**
  * The MCP server as an agent meets it: a client of the protocol over the demo runner's last months, on disk. Each test leaves the folder
@@ -33,13 +34,17 @@ const call = async (name: string, args: Record<string, unknown> = {}): Promise<a
 const refused = async (name: string, args: Record<string, unknown> = {}) => { const r = await text(name, args); expect(r.error, `${name} was not refused: ${r.said.slice(0, 200)}`).toBe(true); return r.said; };
 const entered = () => Object.fromEntries(fs.readdirSync(path.join(folder.root, PATHS.user)).sort().map((f) => [f, fs.readFileSync(path.join(folder.root, PATHS.user, f), 'utf8')]));
 const index = async () => (await readJson<RunsIndex>(folder, PATHS.runsIndex))!.runs;
+/** Over every change the tests make: how many were undone, and the runner's files left other than they were. */
+const undone = { changes: 0, differing: 0 };
 /** Does the work, checks it by `check`, takes every change back and finds the runner's files as they were. */
 async function andBack(work: () => Promise<void>) {
   const before = entered();
   const latest = (await call('list_changes', { limit: 1 }))[0]?.id ?? '';
   try { await work(); } finally {
-    for (const c of await call('list_changes', { limit: 100 })) if (c.id > latest && !c.undone_by && !c.undoes) await call('undo', { change: c.id, force: true });
+    for (const c of await call('list_changes', { limit: 100 })) if (c.id > latest && !c.undone_by && !c.undoes) { await call('undo', { change: c.id, force: true }); undone.changes++; }
   }
+  const after = entered();
+  undone.differing += [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((f) => before[f] !== after[f]).length;
   expect(entered()).toEqual(before);
 }
 
@@ -51,7 +56,12 @@ beforeAll(async () => {
   client = new Client({ name: 'test', version: '1' });
   await Promise.all([createServer(folder).connect(b), client.connect(a)]);
 }, 120_000);
-afterAll(async () => { await client?.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+afterAll(async () => {
+  await recordMeasure('undoneChanges', undone.changes);
+  await recordMeasure('undoFilesDiffering', undone.differing);
+  await client?.close();
+  fs.rmSync(dir, { recursive: true, force: true });
+});
 
 describe('The server and its tools', () => {
   it('Every tool is listed with what it does to the data', async () => {
