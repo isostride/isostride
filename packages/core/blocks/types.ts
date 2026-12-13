@@ -1,7 +1,7 @@
 /** Block definitions and instances (spec sections 2, 3 and 5). */
 
 import { msg } from '@isostride/core/i18n';
-import { CONTEXT_METRICS } from '@isostride/core/kernel';
+import { CONTEXT_METRICS, metricInfo, type MetricInfo } from '@isostride/core/kernel';
 import type { Predicate } from './dimensions';
 import type { ProfileKey } from './profile';
 
@@ -241,6 +241,18 @@ export function blockMetricsOf(runMetrics: readonly string[]): BlockMetric[] {
   const own = runMetrics.filter((m) => !CONTEXT_METRICS.includes(m) && m !== 'efficiency');
   // i18n-ignore: a metric's key
   return own.includes('speed') && own.includes('heartRate') ? [...own, 'efficiency'] : own;
+}
+
+/** The known metrics compared on blocks, in the order of the pickers; a folder's others follow by name. */
+export const BLOCK_ORDER = ['speed', 'heartRate', 'cadence', 'groundContactTime', 'verticalOscillation', 'stepLength', 'power', 'efficiency', 'hrDrift', 'legSpringStiffness', 'effortPace'];
+
+/** The metrics of blocks the catalog holds (all but the ground's and the day's), the known ones first. */
+export function blockKeysOf(catalog: readonly MetricInfo[]): string[] {
+  const keys = catalog.map((m) => m.key).filter((k) => !CONTEXT_METRICS.includes(k));
+  // HR drift wherever efficiency is (pace and heart rate): a value of the stretch, not a field of the file.
+  if (keys.includes('efficiency') && !keys.includes('hrDrift')) keys.push('hrDrift');
+  const known = BLOCK_ORDER.filter((k) => keys.includes(k));
+  return [...known, ...keys.filter((k) => !known.includes(k)).sort((a, b) => metricInfo(a, catalog).name.localeCompare(metricInfo(b, catalog).name))];
 }
 
 /** Metres per heartbeat: speed in m/s × 60 / heart rate in bpm. */

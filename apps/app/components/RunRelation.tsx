@@ -1,9 +1,10 @@
 'use client';
 
 import { useMemo, useState, type ReactNode } from 'react';
-import { ensureSpan, niceTicks, robustExtent, TipRow, useWidth } from './chartKit';
+import { TipRow, useWidth } from './chartKit';
 import { useExpandedHeight } from './Expandable';
 import { number, t } from '@isostride/core/i18n';
+import { relationOf, stepTicks, type RelationBin } from '@isostride/core/stats';
 
 const LEFT = 58;
 const RIGHT = 16;
@@ -23,14 +24,6 @@ export interface RelationMetric {
   steps?: number[];
 }
 
-function ticksOf(lo: number, hi: number, steps: number[] | undefined, count: number): number[] {
-  if (!steps?.length) return niceTicks(lo, hi, count);
-  const step = steps.find((s) => (hi - lo) / s <= count) ?? steps[steps.length - 1];
-  const out: number[] = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(v);
-  return out;
-}
-
 /** A group of points of the relation: the run's windows, a segment's efforts, or group A or B of a split. */
 export interface RelationGroup {
   key: string;
@@ -38,8 +31,6 @@ export interface RelationGroup {
   color: string;
   points: { x: number; y: number }[];
 }
-
-interface Bin { a: number; b: number; mean: number; sd: number; n: number }
 
 /**
  * One metric against another (a metric on the x axis, such as power, another on the y, such as speed; the points as a mean
@@ -76,31 +67,12 @@ export function RunRelation({ metrics, xKey, yKey, onSwap, groups, height: asked
   const plotH = Math.max(40, height - TOP - BOTTOM);
   const all = useMemo(() => groups.flatMap((g) => g.points), [groups]);
   const drawn = useMemo(() => {
-    if (!mx || !my || all.length < 2) return null;
-    const [x0, x1] = ensureSpan(...robustExtent(all.map((p) => p.x), 0.01, 0.04), mx.minSpan);
-    const [y0, y1] = ensureSpan(...robustExtent(all.map((p) => p.y), 0.01, 0.06), my.minSpan);
+    if (!mx || !my) return null;
+    const relation = relationOf(groups.map((g) => g.points), mx, my, minPerBin);
+    if (!relation) return null;
+    const { x: [x0, x1], y: [y0, y1], start, step, bins, r } = relation;
     const px = (v: number) => { const f = (Math.min(Math.max(v, x0), x1) - x0) / (x1 - x0); return LEFT + (mx.invert ? 1 - f : f) * plotW; };
     const py = (v: number) => { const f = (Math.min(Math.max(v, y0), y1) - y0) / (y1 - y0); return TOP + (my.invert ? f : 1 - f) * plotH; };
-    // Round bins of x, the same for every group: about 16, fewer with few points.
-    const xt = ticksOf(x0, x1, mx.steps, Math.max(4, Math.min(16, Math.round(all.length / (2 * minPerBin)))));
-    const step = xt.length > 1 ? xt[1] - xt[0] : (x1 - x0) / 8;
-    const start = Math.floor(x0 / step) * step;
-    const binsOf = (pts: { x: number; y: number }[]): Bin[] => {
-      const by = new Map<number, number[]>();
-      for (const p of pts) { const k = Math.floor((p.x - start) / step); by.set(k, [...(by.get(k) ?? []), p.y]); }
-      return [...by.entries()].filter(([, ys]) => ys.length >= minPerBin).sort((a, b) => a[0] - b[0]).map(([k, ys]) => {
-        const mean = ys.reduce((a, b) => a + b, 0) / ys.length;
-        const sd = Math.sqrt(ys.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, ys.length - 1));
-        const a = start + k * step;
-        return { a, b: a + step, mean, sd, n: ys.length };
-      });
-    };
-    // Pearson's correlation of all the points.
-    const n = all.length;
-    const [mX, mY] = [all.reduce((a, p) => a + p.x, 0) / n, all.reduce((a, p) => a + p.y, 0) / n];
-    let sxy = 0; let sxx = 0; let syy = 0;
-    for (const p of all) { sxy += (p.x - mX) * (p.y - mY); sxx += (p.x - mX) ** 2; syy += (p.y - mY) ** 2; }
-    const r = sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
     /** The bin of x under the pointer: its start. */
     const binAt = (at: number): number | null => {
       let f = (at - LEFT) / plotW;
@@ -109,8 +81,8 @@ export function RunRelation({ metrics, xKey, yKey, onSwap, groups, height: asked
       const v = x0 + f * (x1 - x0);
       return start + Math.floor((v - start) / step) * step;
     };
-    return { px, py, binAt, step, bins: groups.map((g) => binsOf(g.points)), r, xt: ticksOf(x0, x1, mx.steps, Math.max(3, Math.round(plotW / 90))), yt: ticksOf(y0, y1, my.steps, Math.max(3, Math.round(plotH / 45))) };
-  }, [mx, my, all, groups, plotW, plotH, minPerBin]);
+    return { px, py, binAt, step, bins, r, xt: stepTicks(x0, x1, mx.steps, Math.max(3, Math.round(plotW / 90))), yt: stepTicks(y0, y1, my.steps, Math.max(3, Math.round(plotH / 45))) };
+  }, [mx, my, groups, plotW, plotH, minPerBin]);
 
   return (
     <div ref={box} className="run-relation">
@@ -170,7 +142,7 @@ export function RunRelation({ metrics, xKey, yKey, onSwap, groups, height: asked
             {/* Each group's bins: its mean ± SD, the band of the spread, the means joined. */}
             {groups.map((g, k) => {
               const bins = drawn.bins[k];
-              const cx = (s: Bin) => drawn.px((s.a + s.b) / 2);
+              const cx = (s: RelationBin) => drawn.px((s.a + s.b) / 2);
               return (
                 <g key={g.key} className="rel-group" data-group={g.key}>
                   {bins.length > 1 && <path d={[...bins.map((s, i) => `${i ? 'L' : 'M'}${cx(s).toFixed(1)},${drawn.py(s.mean + s.sd).toFixed(1)}`), ...[...bins].reverse().map((s) => `L${cx(s).toFixed(1)},${drawn.py(s.mean - s.sd).toFixed(1)}`), 'Z'].join('')} fill={g.color} fillOpacity={0.1} />}

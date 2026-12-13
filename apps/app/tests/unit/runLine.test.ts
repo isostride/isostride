@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forDrawing, secondsOf, withSecondExtremes } from '@/app/run/metrics';
+import { forDrawing, secondsOf, withSecondExtremes } from '@isostride/core/blocks';
 import { thinPoints } from '@/components/charts';
 import { syntheticRun } from '../support/synthetic';
 

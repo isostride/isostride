@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { blockKeysOf, ofMoment } from '@/components/metrics';
+import { ofMoment } from '@/components/metrics';
+import { blockKeysOf } from '@isostride/core/blocks';
 import { KNOWN_METRICS } from '@isostride/core/kernel';
 import { DEFAULT_RUN_FIGURES, RUN_FIGURES, parseRunFigures } from '@isostride/core/settings';
 

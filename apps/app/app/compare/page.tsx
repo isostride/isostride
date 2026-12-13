@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChartKindSwitch, EditButton, Expandable, ItemKey, ReadError, useDataVersion, useMetrics, SLOT_COLORS, SLOT_SHAPES, type ChartKind, type Marker, type OverTimeGroup, eager } from '@/components';
-import { RECOMMENDATIONS_PATH, RULE_TOLERANCES, asRule, definitionFromProfile, definitionFromRoute, decodeRule, definitionFromRule, encodeRule, fromRecommendation, readDefinitions, ruleName, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric, type Recommendation, type Rule, ruleOf } from '@isostride/core/blocks';
+import { RECOMMENDATIONS_PATH, asRule, definitionFromProfile, definitionFromRoute, definitionFromRule, encodeRule, fromRecommendation, readDefinitions, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric, type Recommendation, type Rule, ruleOf } from '@isostride/core/blocks';
 import { instancesInWorker, runInWorker, similarInWorker, useChartSettings, useOpenFolder } from '@/lib/client';
-import { ANALYSIS_VIEWS, MAX_ITEMS, SAVED_PARAM, addItem, viewsOf, type SavedAnalysesFile, computeTrend, firstUsableMetric, formatItems, instancesCsv, parseItems, runMean, type Aggregate, type AnalysisItem, type SeriesEffort } from '@isostride/core/compare';
-import type { SeriesBy, ViewAxes } from './CompareViews';
+import { ANALYSIS_VIEWS, MAX_ITEMS, SAVED_PARAM, addItem, type SavedAnalysesFile, computeTrend, effortsOfTrends, firstUsableMetric, formatItems, instancesCsv, linkRule, linkRuleId, metricsUsed, parseItems, readComparison, runAsEffort, runMean, type AnalysisItem, type SeriesEffort, type ViewAxes } from '@isostride/core/compare';
+import type { SeriesBy } from './CompareViews';
 import { PATHS, isOutdated, readJson, readManifest, readRunFile } from '@isostride/core/fs';
-import { msg, t } from '@isostride/core/i18n';
+import { t } from '@isostride/core/i18n';
 import { readGear, type Gear } from '@isostride/core/gear';
 import type { RunFile, RunsIndex } from '@isostride/core/kernel';
 import { runName, segmentName, similarName } from '@isostride/core/compare';
@@ -50,14 +50,10 @@ function partOf(text: string | null): { runId: string; from: number; to: number 
   const [from, to] = [Number(a), Number(b)];
   return runId && Number.isFinite(from) && Number.isFinite(to) && to > from ? { runId, from, to } : null;
 }
-/** The id the instances of a rule that lives in the link carry. */
-const ruleId = (code: string) => `q:${code}`;
 /** The definition a link item carries: an unsaved segment of this tab (t~…), or a rule in the link. */
 function linkDef(code: string): BlockDefinition | null {
   const unsaved = readUnsaved(code);
-  if (unsaved) return { ...unsaved, id: ruleId(code) };
-  const rule = decodeRule(code);
-  return rule ? { id: ruleId(code), name: ruleName(rule), origin: 'manual', status: 'active', createdAt: '', params: { type: 'rule', ...rule }, tolerances: { ...RULE_TOLERANCES } } : null;
+  return unsaved ? { ...unsaved, id: linkRuleId(code) } : linkRule(code);
 }
 
 export default function AnalysisPageWrapper() {
@@ -151,7 +147,7 @@ function AnalysisPage() {
     if (i.kind === 'block') return defs.find((d) => d.id === i.id) ?? null;
     return i.kind === 'rule' ? linkDef(i.id) : null;
   };
-  const defId = (i: AnalysisItem) => (i.kind === 'rule' ? ruleId(i.id) : i.id);
+  const defId = (i: AnalysisItem) => (i.kind === 'rule' ? linkRuleId(i.id) : i.id);
   const blocks = useMemo(() => items.filter((i) => i.kind !== 'run'), [items]);
 
   // Run files only for the single runs added: kept blocks read the index files, rules are computed in the worker.
@@ -174,7 +170,7 @@ function AnalysisPage() {
     let live = true;
     const wanted = codes.flatMap((code) => { const d = linkDef(code); return d ? [d] : []; });
     instancesInWorker(wanted, handle, (p) => live && setProgress({ done: p.done, total: p.total }), controller.signal)
-      .then((got) => live && setAdhoc((prev) => { const next = new Map(prev); for (const code of codes) next.set(code, got[ruleId(code)] ?? []); return next; }))
+      .then((got) => live && setAdhoc((prev) => { const next = new Map(prev); for (const code of codes) next.set(code, got[linkRuleId(code)] ?? []); return next; }))
       .catch(() => undefined)
       .finally(() => live && setProgress(null));
     return () => { live = false; controller.abort(); };
@@ -187,12 +183,12 @@ function AnalysisPage() {
 
   // The metrics chosen live in the URL too (m=speed,heartRate); none given: the first with a result.
   const firstBlock = blocks[0] ? defId(blocks[0]) : null;
-  const metrics: BlockMetric[] = useMemo(() => {
-    const given = (params.get('m') ?? '').split(',').filter((k): k is BlockMetric => METRICS.some((x) => x.key === k));
-    if (given.length) return METRICS.map((x) => x.key).filter((k) => given.includes(k));
-    // i18n-ignore: a metric's key
-    return [firstBlock ? firstUsableMetric(all, firstBlock, METRICS.map((x) => x.key)) : 'speed'];
-  }, [params, all, firstBlock, METRICS]);
+  const keys = known.blockKeys;
+  // i18n-ignore: a metric's key
+  const first = useMemo(() => (firstBlock ? firstUsableMetric(all, firstBlock, keys) : 'speed'), [all, firstBlock, keys]);
+  // What the link says of the views (core/compare readComparison): the kind of view, the metrics and the axes, the series and the points.
+  const link = useMemo(() => readComparison(params, keys, first), [params, keys, first]);
+  const { kind, views, metrics, axes, cut, by, bins, evened } = link;
   const toggleMetric = (k: BlockMetric) => {
     const next = metrics.includes(k) ? metrics.filter((x) => x !== k) : METRICS.map((x) => x.key).filter((x) => x === k || metrics.includes(x));
     if (!next.length) return;
@@ -237,11 +233,6 @@ function AnalysisPage() {
     return () => controller.abort();
     // The search follows the part asked for only.
   }, [similar]);
-  // The kind of view: the link's, or a tab's of before (A/B: the distribution, split).
-  const vParam = params.get('v');
-  const asked: ChartKind = vParam === 'dist' || vParam === 'rel' ? vParam : tabParam === 'ab' ? 'dist' : 'time';
-  // The views of the analysis (views=): the others greyed out; one of them shown whatever the link asks.
-  const views = viewsOf(params.toString());
   // The description of the saved analysis open (a=), read again as the link changes (saved again, another opened).
   const openedId = params.get(SAVED_PARAM);
   const [openedAbout, setOpenedAbout] = useState<string | null>(null);
@@ -249,7 +240,6 @@ function AnalysisPage() {
     if (!openedId) { setOpenedAbout(null); return; }
     readJson<SavedAnalysesFile>(folder, PATHS.analyses).then((f) => setOpenedAbout(f?.analyses.find((a) => a.id === openedId)?.description ?? null)).catch(() => setOpenedAbout(null));
   }, [folder, openedId, params]);
-  const kind: ChartKind = views.includes(asked) ? asked : views[0];
   const setKind = (k: ChartKind) => {
     // Lap by lap is the Run screen's alone.
     if (k === 'laps' || !views.includes(k)) return;
@@ -261,17 +251,8 @@ function AnalysisPage() {
   // What the series are and what a point is (series and aggregation): series=<field> (the items when left out),
   // si=<segment> whose efforts a field splits, agg=run|week|month (each effort when left out). The items by default, whatever a
   // link of before asked (by default no split by shoes: split=, tab=ab of the A/B of before).
-  const seriesBy = (params.get('series') ?? 'item') as SeriesBy;
-  const seriesItem = params.get('si');
-  const aggParam = params.get('agg');
-  // The distribution's resolution: bins=10|20|40 (by the number of efforts when left out).
-  const binsParam = Number(params.get('bins'));
-  const bins = [10, 20, 40].includes(binsParam) ? binsParam : null;
-  // Where a dimension of numbers splits the efforts: cut=<value> (at the runs' median when left out).
-  const cutParam = params.get('cut');
-  const cut = cutParam !== null && Number.isFinite(Number(cutParam)) ? Number(cutParam) : null;
+  const seriesBy: SeriesBy = link.field ?? 'item';
   const runRows = useMemo(() => new Map(runs.map((r) => [r.id, r])), [runs]);
-  const by: Aggregate = aggParam === 'run' || aggParam === 'week' || aggParam === 'month' ? aggParam : 'effort';
   const setParam = (k: string, v: string | null, drop?: string) => {
     const q = new URLSearchParams(params.toString());
     for (const old of ['tab', 'split', 'sa', 'sb', 'ab', drop]) if (old) q.delete(old);
@@ -279,24 +260,8 @@ function AnalysisPage() {
     if (v === null) q.delete(k); else q.set(k, v);
     router.replace(`/compare?${q.toString()}`);
   };
-  // The metrics of the axes of a distribution and of a relation, chosen at the axes (a button at the x and y axis
-  // with the choices): dx, dy (a second metric: a heatmap), rx, ry; left out, Over time's first metrics (y the first, x the second; a
-  // link of before with sw=1 the other way).
-  const metricKey = (v: string | null): BlockMetric | null => (v && METRICS.some((x) => x.key === v) ? v : null);
-  const axes: ViewAxes = useMemo(() => {
-    const keys = METRICS.map((x) => x.key);
-    const dx = metricKey(params.get('dx')) ?? metrics[0];
-    const dy = metricKey(params.get('dy'));
-    const other = (k: string | null) => metrics.find((x) => x !== k) ?? keys.find((x) => x !== k) ?? null;
-    const swapped = params.get('sw') === '1' && !params.has('rx') && !params.has('ry');
-    let ry = metricKey(params.get('ry')) ?? metrics[0];
-    let rx = metricKey(params.get('rx')) ?? other(ry);
-    if (rx === ry) rx = other(ry);
-    if (swapped && rx) [rx, ry] = [ry, rx];
-    return { dx, dy: dy !== dx ? dy : null, rx, ry };
-  }, [params, metrics, METRICS]);
   /** Every metric a view takes: Over time's and the axes'. */
-  const used = useMemo(() => [...new Set([...metrics, axes.dx, axes.dy, axes.rx, axes.ry].filter((k): k is BlockMetric => !!k))], [metrics, axes]);
+  const used = useMemo(() => metricsUsed({ metrics, axes }), [metrics, axes]);
   const setAxes = (next: Partial<ViewAxes>) => {
     const q = new URLSearchParams(params.toString());
     q.delete('sw');
@@ -321,10 +286,7 @@ function AnalysisPage() {
   };
 
   /** Each metric's trends of the blocks added. */
-  // The values evened out to the same pace (the runner's choice, on unless pace=raw), but never in a relation: its axis may be the
-  // pace itself, whose bond with the metric the evening out takes away (so it makes no sense there).
-  const evened = corrected && kind !== 'rel';
-  const trendsBy = useMemo(() => new Map(used.map((mt) => [mt, new Map(blocks.map((i) => [i.id, computeTrend(all, i.kind === 'rule' ? ruleId(i.id) : i.id, mt, {}, evened)]))])), [all, blocks, used, evened]);
+  const trendsBy = useMemo(() => new Map(used.map((mt) => [mt, new Map(blocks.map((i) => [i.id, computeTrend(all, i.kind === 'rule' ? linkRuleId(i.id) : i.id, mt, {}, evened)]))])), [all, blocks, used, evened]);
 
   /** An item's group of the Over time chart of a metric: a segment's efforts with its trend lines, a run's average. */
   const overTimeOf = (i: AnalysisItem, metric: BlockMetric): OverTimeGroup | null => {
@@ -356,19 +318,9 @@ function AnalysisPage() {
     if (!i) return [];
     if (i.kind === 'run') {
       const f = files.get(i.id);
-      return f ? [{ id: `run:${f.id}`, runId: f.id, t: Date.parse(f.startTime), values: Object.fromEntries(used.map((mt) => [mt, runMean(f, mt)])) }] : [];
+      return f ? [runAsEffort(f, used)] : [];
     }
-    const byId = new Map<string, SeriesEffort>();
-    for (const mt of used) {
-      for (const s of trendsBy.get(mt)?.get(i.id)?.series ?? []) {
-        for (const p of s.points) {
-          const e = byId.get(p.instance.id) ?? { id: p.instance.id, runId: p.instance.runId, t: Date.parse(p.date), values: {} };
-          e.values[mt] = evened ? p.corrected : p.raw;
-          byId.set(p.instance.id, e);
-        }
-      }
-    }
-    return [...byId.values()].sort((a, b) => a.t - b.t);
+    return effortsOfTrends(used.map((mt) => [mt, trendsBy.get(mt)?.get(i.id)]), evened);
   }, [items, files, used, trendsBy, evened]);
   const instances = useMemo(() => new Map(all.map((i) => [i.id, i])), [all]);
   const instanceOf = useCallback((id: string) => instances.get(id), [instances]);
@@ -509,7 +461,7 @@ function AnalysisPage() {
           <Expandable className="card chart pin-host compare-card" title={t('Comparisons')}>
             <PinButton folder={folder} kind="compare" target={pinQuery} name={t('Over time · {items}', { items: items.map(label).join(', ') })} />
             <CompareViews items={viewItems} metrics={metrics} onToggleMetric={toggleMetric} axes={axes} onAxes={setAxes} kind={kind} onSwap={swap} evened={corrected} onEvened={setCorrected}
-              seriesBy={seriesBy} onSeriesBy={(s) => setParam('series', s === 'item' ? null : s, 'cut')} seriesItem={seriesItem} onSeriesItem={(id) => setParam('si', id, 'cut')}
+              seriesBy={seriesBy} onSeriesBy={(s) => setParam('series', s === 'item' ? null : s, 'cut')} seriesItem={link.of} onSeriesItem={(id) => setParam('si', id, 'cut')}
               cut={cut} onCut={(v) => setParam('cut', v === null ? null : String(v))} runs={runRows}
               by={by} onBy={(a) => setParam('agg', a === 'effort' ? null : a)} bins={bins} onBins={(b) => setParam('bins', b === null ? null : String(b))}
               effortsOf={effortsOf} instanceOf={instanceOf} markers={markers} domain={domain} join={joinPoints} fit={trendLine} computing={computing} />

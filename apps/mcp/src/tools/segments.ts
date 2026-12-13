@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  RECOMMENDATIONS_PATH, RULE_TOLERANCES, SAVED_WORDS, TOTALS, asRule, asRuleDefinition, blockMetricsOf, definitionFromProfile, definitionFromRoute, definitionFromRule, fromRecommendation, predicates, readDefinitions, ruleName, ruleOf, shapeName,
+  RECOMMENDATIONS_PATH, RULE_TOLERANCES, SAVED_WORDS, TOTALS, asRule, asRuleDefinition, blockKeysOf, blockMetricsOf, definitionFromProfile, definitionFromRoute, definitionFromRule, fromRecommendation, predicates, readDefinitions, ruleName, ruleOf, shapeName,
   type BlockDefinition, type BlockInstance, type Conditions, type Recommendation, type Rule, type RuleShape,
 } from '@isostride/core/blocks';
 import { MIN_AB_INSTANCES, MIN_TREND_INSTANCES, changesByMetric, computeAb, computeTrend, describeAb, describeTrend, firstUsableMetric, reasonSummary, segmentName, similarName, valueOf, wordsOf } from '@isostride/core/compare';
@@ -14,7 +14,7 @@ import { clock, csv, kept, localTime, metricText, paceOf, round } from '../words
 import { ToolError, type Workspace } from '../workspace';
 
 const recommendationsOf = async (ws: Workspace): Promise<Recommendation[]> => (await readJson<{ recommendations: Recommendation[] }>(ws.folder, RECOMMENDATIONS_PATH))?.recommendations ?? [];
-const nameOf = (d: BlockDefinition) => segmentName(d);
+export const nameOf = (d: BlockDefinition) => segmentName(d);
 
 const bounds = z.object({ min: z.number().nullable(), max: z.number().nullable() }).strict();
 const kindOfLength = z.enum(['time', 'distance']).describe('time in seconds, distance in metres');
@@ -68,7 +68,7 @@ const effortRow = (metrics: string[], catalog: readonly MetricInfo[]) => (i: Blo
 const stretchRow = (s: SimilarStretch) => kept({ run: s.runId, start: localTime(s.runStart), title: s.title, from_s: round(s.from), to_s: round(s.to), distance_m: round(s.distance), pace: paceOf(s.pace), likeness_percent: s.score === undefined ? null : round(s.score * 100) });
 
 /** The segments asked for with their efforts: those kept, and suggestions not answered yet. */
-async function segmentsOf(ws: Workspace, ids: string[]): Promise<{ def: BlockDefinition; efforts: BlockInstance[] }[]> {
+export async function segmentsOf(ws: Workspace, ids: string[]): Promise<{ def: BlockDefinition; efforts: BlockInstance[] }[]> {
   const [defs, recs, all] = await Promise.all([readDefinitions(ws.folder), recommendationsOf(ws), ws.keptInstances()]);
   const out: { def: BlockDefinition; efforts: BlockInstance[] }[] = [];
   for (const id of ids) {
@@ -81,7 +81,7 @@ async function segmentsOf(ws: Workspace, ids: string[]): Promise<{ def: BlockDef
   return out;
 }
 /** The efforts of the runs a filter takes. */
-const within = (efforts: BlockInstance[], runs: Set<string>) => efforts.filter((i) => runs.has(i.runId));
+export const within = (efforts: BlockInstance[], runs: Set<string>) => efforts.filter((i) => runs.has(i.runId));
 
 export const segmentTools = [
   tool({
@@ -107,7 +107,7 @@ export const segmentTools = [
       const runs = new Set(runsOf(await ws.runs(), filterOf(a.filter)).map((r) => r.id));
       const mine = within(efforts, runs).sort((x, y) => x.runStart.localeCompare(y.runStart) || x.start - y.start);
       const rule = asRule(def.params, def.tolerances);
-      const held = blockMetricsOf(catalog.map((m) => m.key));
+      const held = blockKeysOf(catalog);
       const metrics = a.metrics ?? ['speed', 'effortPace', 'heartRate'].filter((m) => held.includes(m));
       const out = mine.filter((i) => i.status === 'rejected');
       // The points of a route are the runner's own streets: its length says enough here.
@@ -205,15 +205,16 @@ export const segmentTools = [
   }),
   tool({
     name: 'compare_segments', title: 'Segments over time', kind: 'read',
-    description: `How the efforts of up to 4 segments changed over time, metric by metric: the change of the fitted line, its interval and whether it stands out of the noise (from ${MIN_TREND_INSTANCES} runs on; below it there is no verdict, say so). A device's series is its own. evened takes the pace's share out of the metric, so that a faster effort does not read as a change of form.`,
+    description: `How the efforts of up to 4 segments changed over time, metric by metric: the change of the fitted line, its interval and whether it stands out of the noise (from ${MIN_TREND_INSTANCES} runs on; below it there is no verdict, say so). A device's series is its own. The pace's share is taken out of the metric, so that a faster effort does not read as a change of form; evened: false leaves it in.`,
     input: {
       segments: z.array(z.string()).min(1).max(4), metrics: z.array(z.string()).max(12).optional().describe('left out: every metric recorded, in short'),
-      filter: runFilter.optional(), evened: z.boolean().optional(),
+      filter: runFilter.optional(), evened: z.boolean().optional().describe('true by default, as in the app'),
     },
     run: async (ws, a) => {
       const catalog = await ws.metrics();
+      const evened = a.evened ?? true;
       const runs = new Set(runsOf(await ws.runs(), filterOf(a.filter)).map((r) => r.id));
-      const held = blockMetricsOf(catalog.map((m) => m.key));
+      const held = blockKeysOf(catalog);
       const unknown = (a.metrics ?? []).filter((m) => !held.includes(m));
       if (unknown.length) throw new ToolError(`No metric ${unknown.join(', ')}: ${held.join(', ')}.`);
       const directions = (await ws.settings()).directions;
@@ -221,13 +222,13 @@ export const segmentTools = [
         const mine = within(efforts, runs);
         const of = { id: def.id, name: nameOf(def), efforts: mine.filter((i) => i.status === 'accepted').length };
         if (!a.metrics) {
-          return { ...of, by_metric: csv(changesByMetric(mine, def.id, held, a.evened).filter((c) => c.n > 0).map((c) => ({ metric: c.metric, efforts: c.n, at_first: metricText(c.metric, c.start, catalog) ?? '', change: round(c.change, 2) ?? '', noise: round(c.noise, 2) ?? '', verdict: c.verdict ?? 'too few runs' }))) };
+          return { ...of, by_metric: csv(changesByMetric(mine, def.id, held, evened).filter((c) => c.n > 0).map((c) => ({ metric: c.metric, efforts: c.n, at_first: metricText(c.metric, c.start, catalog) ?? '', change: round(c.change, 2) ?? '', noise: round(c.noise, 2) ?? '', verdict: c.verdict ?? 'too few runs' }))) };
         }
         return {
           ...of, metrics: a.metrics.map((m) => {
             const w = wordsOf(m, catalog, directions);
-            const r = computeTrend(mine, def.id, m, {}, a.evened);
-            return { metric: m, name: w.name, unit: w.unit, series: r.series.map((s) => { const d = describeTrend(s, m, (v) => metricText(m, v, catalog) ?? '', w); return kept({ measured_by: s.source, runs: s.runs, says: d.headline, in_full: d.sentence, change: round(s.fit?.change, 2), interval_95: s.fit?.ci.map((v) => round(v, 2)), points: csv(s.points.map((p) => ({ start: localTime(p.date), run: p.instance.runId, value: round(a.evened ? p.corrected : p.raw, 2) }))) }); }) };
+            const r = computeTrend(mine, def.id, m, {}, evened);
+            return { metric: m, name: w.name, unit: w.unit, series: r.series.map((s) => { const d = describeTrend(s, m, (v) => metricText(m, v, catalog) ?? '', w); return kept({ measured_by: s.source, runs: s.runs, says: d.headline, in_full: d.sentence, change: round(s.fit?.change, 2), interval_95: s.fit?.ci.map((v) => round(v, 2)), points: csv(s.points.map((p) => ({ start: localTime(p.date), run: p.instance.runId, value: round(evened ? p.corrected : p.raw, 2) }))) }); }) };
           }),
         };
       });
@@ -238,7 +239,7 @@ export const segmentTools = [
     description: `Two groups of a segment's efforts set against each other: one pair of shoes against another, warm days against cool ones, before against after. Each group is a filter of the runs. The difference has an interval and a verdict from ${MIN_AB_INSTANCES} runs on each side; the warnings say what else differs between the groups.`,
     input: {
       segment: z.string(), a: runFilter, b: runFilter, names: two(z.string()).optional().describe('what to call them'),
-      metrics: z.array(z.string()).max(12).optional().describe('the first with enough efforts by default'), evened: z.boolean().optional().describe('the pace\'s share taken out, as in compare_segments'),
+      metrics: z.array(z.string()).max(12).optional().describe('the first with enough efforts by default'), evened: z.boolean().optional().describe('the pace\'s share taken out: true by default, as in compare_segments'),
     },
     run: async (ws, a) => {
       const catalog = await ws.metrics();
@@ -246,7 +247,7 @@ export const segmentTools = [
       const runs = await ws.runs();
       const [inA, inB] = [a.a, a.b].map((f) => new Set(runsOf(runs, filterOf(f)).map((r) => r.id)));
       const both = [...inA].filter((id) => inB.has(id));
-      const held = blockMetricsOf(catalog.map((m) => m.key));
+      const held = blockKeysOf(catalog);
       const unknown = (a.metrics ?? []).filter((m) => !held.includes(m));
       if (unknown.length) throw new ToolError(`No metric ${unknown.join(', ')}: ${held.join(', ')}.`);
       const metrics = a.metrics ?? [firstUsableMetric(efforts, def.id, ['effortPace', 'speed', 'heartRate', ...held].filter((m) => held.includes(m)))];

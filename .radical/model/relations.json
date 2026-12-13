@@ -1399,6 +1399,12 @@
     "targetId": "b493eda5-2af5-4894-8ad8-5ddd03cd76ff"
   },
   {
+    "id": "1bb33ae1-f04c-4d20-810e-494372243476",
+    "relationType": "verifies",
+    "sourceId": "595da034-65e9-41f3-845b-410d0e0a6f68",
+    "targetId": "b9ce5cd7-85af-4c61-b3cf-2fe3e7f75231"
+  },
+  {
     "id": "1be7a9ad-1fe1-46a5-a2b0-236791086bd4",
     "relationType": "satisfies",
     "sourceId": "20773fe3-dac4-43a8-b0a4-5098326b5d59",
@@ -1702,6 +1708,12 @@
     "relationType": "satisfies",
     "sourceId": "7e47fd98-2218-4d27-b2e9-81cc404c4533",
     "targetId": "e6a5afbb-9945-4524-9a7e-6aa34d59ea8e"
+  },
+  {
+    "id": "2207b390-72f4-4295-8a69-4ce5ce85397e",
+    "relationType": "satisfies",
+    "sourceId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "targetId": "b9ce5cd7-85af-4c61-b3cf-2fe3e7f75231"
   },
   {
     "event": "69367c1d-bff7-410b-a7c6-431d0f38ceec",
@@ -3244,6 +3256,13 @@
     "relationType": "performed-by",
     "sourceId": "1ad982a1-40bd-440d-976f-54c359ab7cc3",
     "targetId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9"
+  },
+  {
+    "id": "42add732-6a0b-44c8-8320-bbd5efd08972",
+    "quote": "The runner wants a guide for the agent, so that it understands what segments, comparisons and statistics are.\nThe agent must be able to analyse the data the same way the runner does in the app.",
+    "relationType": "derives",
+    "sourceId": "b9ce5cd7-85af-4c61-b3cf-2fe3e7f75231",
+    "targetId": "efe0ff39-e718-461a-8c2d-de14225f4a71"
   },
   {
     "id": "42ebb095-c118-4fc2-add8-5fc92268683c",

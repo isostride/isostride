@@ -117,7 +117,8 @@ test.describe('Performance model', () => {
     await tagsCard.getByRole('button', { name: 'Add type' }).click();
     await tagsCard.getByRole('textbox', { name: 'New value of Surface' }).fill('trail');
     await tagsCard.getByRole('group', { name: 'Surface' }).getByRole('button', { name: 'Add', exact: true }).click();
-    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/run-tags.json')).dictionary.kinds.map((k: { name: string; values: string[] }) => [k.name, k.values])).toEqual([['Surface', ['trail']]]);
+    // The list shows the type at once, the file holds it when its turn comes: none in it yet is no failure.
+    await expect.poll(async () => (JSON.parse(await readText(page, '.isostride/user/run-tags.json')).dictionary.kinds ?? []).map((k: { name: string; values: string[] }) => [k.name, k.values])).toEqual([['Surface', ['trail']]]);
     // The old address of Gear and tags opens the Gears tab; the old tabs' links the tabs that hold them now.
     await page.goto('/gear');
     await expect(page).toHaveURL(/\/settings\?tab=gears/);

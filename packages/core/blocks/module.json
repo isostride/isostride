@@ -5,7 +5,8 @@
     "core/geo",
     "core/i18n",
     "core/kernel",
-    "core/settings"
+    "core/settings",
+    "core/stats"
   ],
   "runs": "both"
 }

@@ -42,12 +42,14 @@ The folder is the one you picked in the app: it holds your FIT files and `.isost
 
 | | |
 |---|---|
+| The guide | how to analyse: the concepts, which tool answers which question, the pitfalls, what the models suppose |
 | The data | overview, import of FIT files, recompute, changes made and undo |
-| Runs | search, a run with its laps and segments, second by second, tags |
+| Runs | search, a run with its laps and kilometres, second by second, tags; laps compared, distributions, one metric against another, the moments at given values |
 | The Log | notes of days, measurements |
 | Fitness | load, form, the models, the pace curve, what if |
 | Statistics | any pivot, its fields |
 | Segments | make, change, delete, suggestions, similar stretches, over time, A against B |
+| Comparisons | what the Comparisons screen draws, in numbers: over time, as a distribution, one metric against another, split by shoes, temperature, weight or a tag; a saved one opened by its id |
 | The plan | workouts, the calendar, training plans |
 | Saved | comparisons, pivots, the Dashboard |
 | Settings | zones, models, thresholds, gear, kinds of tag |

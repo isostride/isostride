@@ -10,7 +10,8 @@
     "core/kernel",
     "core/load",
     "core/plan",
-    "core/settings"
+    "core/settings",
+    "core/stats"
   ],
   "runs": "main"
 }

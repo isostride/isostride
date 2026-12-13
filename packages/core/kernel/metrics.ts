@@ -50,6 +50,9 @@ export const KNOWN_METRICS: Record<string, MetricInfo> = Object.fromEntries([
   known('legSpringStiffness', 'Leg spring stiffness', 'Leg stiffness', 'kN/m', 'higher', 1, 1, { origin: 'developer' }),
 ].map((m) => [m.key, m]));
 
+/** Round steps of a pace axis, s/km: 0:05 up to 5:00. */
+export const PACE_STEPS = [5, 10, 15, 30, 60, 120, 300];
+
 /** Metrics that describe the ground or the day rather than the running: no block or zone of their own. */
 export const CONTEXT_METRICS: readonly string[] = ['altitude', 'temperature'];
 

@@ -5,6 +5,8 @@
  */
 import { distanceUnit, fromDistance, number, toDistance } from '@isostride/core/i18n';
 
+export { rollingMean, stepTicks } from '@isostride/core/stats';
+
 /** The range of time drawn, s since the start of the run. */
 export type Domain = [number, number];
 
@@ -37,14 +39,6 @@ export function spanTicks(a: number, b: number, count = 6): number[] {
   const step = [10, 15, 30, 60, 120, 300, 600, 900, 1200, 1800, 3600].find((s) => (b - a) / s <= count) ?? 3600 * Math.max(1, Math.ceil((b - a) / 3600 / MAX_TICKS));
   const out: number[] = [];
   for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(v);
-  return out;
-}
-
-/** Ticks inside [lo, hi] at the first of `steps` giving at most `count` intervals. */
-export function stepTicks(lo: number, hi: number, steps: number[], count = 4): number[] {
-  const step = steps.find((s) => (hi - lo) / s <= count) ?? steps[steps.length - 1];
-  const out: number[] = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(v);
   return out;
 }
 
@@ -124,24 +118,3 @@ export function smoothSpan(rangeSeconds: number): number {
   return Math.min(120, Math.max(10, rangeSeconds / 30));
 }
 
-/**
- * The rolling mean of a series over `seconds` centred on each value (the noise taken out: a spline
- * only joins points, a mean removes the noise); a missing value (a stop) stays
- * missing, so the line still breaks there, and the values on either side are left out of means.
- */
-export function rollingMean(x: number[], y: (number | null)[], seconds: number): (number | null)[] {
-  if (seconds <= 1 || !x.length) return y;
-  const half = seconds / 2;
-  const out: (number | null)[] = new Array(y.length).fill(null);
-  let a = 0;
-  let b = 0;
-  let sum = 0;
-  let n = 0;
-  for (let i = 0; i < x.length; i++) {
-    // The window [x - half, x + half]: values enter at b and leave at a.
-    while (b < x.length && x[b] <= x[i] + half) { if (y[b] !== null) { sum += y[b]!; n++; } b++; }
-    while (x[a] < x[i] - half) { if (y[a] !== null) { sum -= y[a]!; n--; } a++; }
-    out[i] = y[i] === null || !n ? null : sum / n;
-  }
-  return out;
-}

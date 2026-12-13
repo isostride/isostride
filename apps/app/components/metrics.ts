@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useOpenFolder } from '@/lib/client';
+import { BLOCK_ORDER, blockKeysOf } from '@isostride/core/blocks';
 import { PATHS, readJson } from '@isostride/core/fs';
-import { CONTEXT_METRICS, KNOWN_METRICS, STRETCH_METRICS, directionOf, metricInfo, type Direction, type MetricInfo, type MetricsFile } from '@isostride/core/kernel';
+import { KNOWN_METRICS, PACE_STEPS, STRETCH_METRICS, directionOf, metricInfo, type Direction, type MetricInfo, type MetricsFile } from '@isostride/core/kernel';
 import { distanceUnit, elevationUnit, fromElevation, fromPace, number, paceUnit, t, toElevation, toPace, units } from '@isostride/core/i18n';
 import { readSettings } from '@isostride/core/settings';
 import { useDataVersion } from './dataVersion';
@@ -14,8 +15,6 @@ const mmss = (v: number) => {
 };
 /** A tick: whole numbers unless the step of the axis needs decimals. */
 const num = (min: number) => (v: number, d = 0) => number(v, Math.max(min, d));
-/** Round steps of a pace axis, s/km: 0:05 up to 5:00. */
-export const PACE_STEPS = [5, 10, 15, 30, 60, 120, 300];
 /** Round steps of an elevation axis in feet. */
 const ELEVATION_STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
 
@@ -55,18 +54,6 @@ export function metricView(key: string, catalog?: readonly MetricInfo[] | null, 
   if (key === 'altitude' && units() === 'imperial') return { key, short: m.short, title: m.name, name: `${m.name} (${elevationUnit()})`, unit: elevationUnit(), fmt: (v) => `${number(Math.round(toElevation(v)))} ${elevationUnit()}`, tick: (v) => number(Math.round(toElevation(v))), minSpan: fromElevation(m.minSpan || 0), steps: ELEVATION_STEPS.map(fromElevation), direction };
   const unit = m.unit ? ` ${m.unit}` : '';
   return { key, short: m.short, title: m.name, name: m.unit ? `${m.name} (${m.unit})` : m.name, unit: m.unit, fmt: (v) => `${number(v, m.decimals)}${unit}`, tick: num(m.decimals), minSpan: m.minSpan || 0, direction };
-}
-
-/** The known metrics compared on blocks, in the order of the pickers; a folder's others follow by name. */
-const BLOCK_ORDER = ['speed', 'heartRate', 'cadence', 'groundContactTime', 'verticalOscillation', 'stepLength', 'power', 'efficiency', 'hrDrift', 'legSpringStiffness', 'effortPace'];
-
-/** The metrics of blocks the catalog holds (all but the ground's and the day's), the known ones first. */
-export function blockKeysOf(catalog: readonly MetricInfo[]): string[] {
-  const keys = catalog.map((m) => m.key).filter((k) => !CONTEXT_METRICS.includes(k));
-  // HR drift wherever efficiency is (pace and heart rate): a value of the stretch, not a field of the file.
-  if (keys.includes('efficiency') && !keys.includes('hrDrift')) keys.push('hrDrift');
-  const known = BLOCK_ORDER.filter((k) => keys.includes(k));
-  return [...known, ...keys.filter((k) => !known.includes(k)).sort((a, b) => metricInfo(a, catalog).name.localeCompare(metricInfo(b, catalog).name))];
 }
 
 /** The known metrics' views, for a folder that holds no catalog yet (its data from before schema 2); made when asked, in the units in use. */

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { blockMetricsOf, readDefinitions, type BlockDefinition } from '@isostride/core/blocks';
-import { AGGREGATES, ANALYSIS_VIEWS, MAX_ITEMS, contextFieldsOf, formatItems, parseItems, segmentName, suggestAnalyses, suggestionId, upsertAnalysis, withViews, type AnalysisItem, type SavedAnalysis } from '@isostride/core/compare';
+import { readDefinitions, type BlockDefinition } from '@isostride/core/blocks';
+import { MAX_ITEMS, parseItems, segmentName, suggestAnalyses, suggestionId, upsertAnalysis, type SavedAnalysis } from '@isostride/core/compare';
 import { DEFAULT_TILES, TILE_KINDS, addTile, readDashboard, sizeOf, writeDashboard, type Tile, type TileKind } from '@isostride/core/dashboard';
 import { changeSaved, readSaved } from '@isostride/core/edit';
 import { FITNESS_TABS } from '@isostride/core/load';
@@ -9,6 +9,7 @@ import { tool } from '../tool';
 import { kept } from '../words';
 import { ToolError, type Workspace } from '../workspace';
 import { pivotInput, pivotQuery } from './statistics';
+import { comparisonInput, comparisonQuery } from './views';
 
 const activeSegments = async (ws: Workspace): Promise<BlockDefinition[]> => (await readDefinitions(ws.folder)).filter((d) => d.status === 'active');
 /** The comparisons offered for the segments kept, those saved already left out. */
@@ -21,7 +22,7 @@ const MODELS = [...new Set(VIEWS.flatMap((v) => v.models as string[]))];
 export const savedTools = [
   tool({
     name: 'list_saved', title: 'Saved comparisons and pivots', kind: 'read',
-    description: 'The comparisons and the pivots saved by name in the app, and those it suggests. get_statistics runs a saved pivot by its id; compare_segments takes the segments of a comparison.',
+    description: 'The comparisons and the pivots saved by name in the app, and those it suggests. get_statistics runs a saved pivot by its id; view_comparison opens a saved comparison by its id.',
     input: {},
     run: async (ws) => {
       const [comparisons, pivots, defs] = [await readSaved(ws.folder, 'analyses'), await readSaved(ws.folder, 'pivots'), await activeSegments(ws)];
@@ -39,10 +40,7 @@ export const savedTools = [
     description: `Keeps a comparison of up to ${MAX_ITEMS} segments and runs under a name, for the app's Comparisons and its Dashboard; or keeps one of the suggested. With an id, the one kept is written over.`,
     input: {
       id: z.string().optional(), suggestion: z.string().optional().describe('from list_saved, instead of the rest'), name: z.string().trim().min(1).max(120).optional(), description: z.string().max(2000).optional(),
-      segments: z.array(z.string()).max(MAX_ITEMS).optional(), runs: z.array(z.string()).max(MAX_ITEMS).optional(), metrics: z.array(z.string()).max(8).optional().describe('speed by default; one chart each over time'),
-      view: z.enum(ANALYSIS_VIEWS).optional().describe('time: over the dates; dist: a distribution of the first metric (a heatmap with the second); rel: the second metric against the first'),
-      series_by: z.string().optional().describe('a dimension whose values make the series of the first segment: shoes, device, workoutType…'),
-      resolution: z.enum(AGGREGATES).optional().describe('what a point is: each effort, run, week or month'), evened: z.boolean().optional().describe('the pace\'s share taken out: true by default, as in the app'),
+      ...comparisonInput,
     },
     run: (ws, a) => ws.change('save_comparison', async (folder) => {
       const now = await readSaved(folder, 'analyses');
@@ -54,38 +52,11 @@ export const savedTools = [
       } else {
         const before = a.id ? now.find((x) => x.id === a.id) : undefined;
         if (a.id && !before) throw new ToolError(`No saved comparison ${a.id}: list_saved gives them.`);
-        const q = new URLSearchParams(before?.query ?? '');
-        if (a.segments || a.runs) {
-          const defs = await activeSegments(ws);
-          for (const id of a.segments ?? []) if (!defs.some((d) => d.id === id)) throw new ToolError(`No segment ${id}: list_segments gives them.`);
-          for (const id of a.runs ?? []) await ws.run(id);
-          const items: AnalysisItem[] = [...(a.segments ?? []).map((id) => ({ kind: 'block' as const, id })), ...(a.runs ?? []).map((id) => ({ kind: 'run' as const, id }))].map((i, slot) => ({ ...i, slot }));
-          if (items.length > MAX_ITEMS) throw new ToolError(`A comparison holds at most ${MAX_ITEMS} segments and runs.`);
-          q.set('items', formatItems(items));
-        }
-        if (!q.get('items')) throw new ToolError('A comparison takes segments or runs.');
-        const held = blockMetricsOf((await ws.metrics()).map((m) => m.key));
-        const unknown = (a.metrics ?? []).filter((m) => !held.includes(m));
-        if (unknown.length) throw new ToolError(`No metric ${unknown.join(', ')}: ${held.join(', ')}.`);
-        if (a.metrics?.length) { for (const k of ['dx', 'dy', 'rx', 'ry']) q.delete(k); q.set('m', a.metrics.join(',')); }
-        if (a.view) {
-          const [x, y] = a.metrics ?? (q.get('m') ?? 'speed').split(',');
-          if (a.view === 'time') q.delete('v'); else q.set('v', a.view);
-          if (a.view === 'dist') { q.set('dx', x); if (y) q.set('dy', y); else q.delete('dy'); }
-          if (a.view === 'rel') { if (!y) throw new ToolError('The relation takes two metrics.'); q.set('rx', x); q.set('ry', y); }
-        }
-        if (a.series_by) {
-          const of = parseItems(q.get('items')).find((i) => i.kind === 'block');
-          const fields = contextFieldsOf((await ws.keptInstances()).filter((i) => i.definitionId === of?.id), new Map((await ws.runs()).map((r) => [r.id, r])));
-          if (!of || !fields.includes(a.series_by)) throw new ToolError(`No dimension ${a.series_by} on the efforts of the first segment: ${fields.join(', ') || 'none'}.`);
-          q.set('series', a.series_by);
-          q.set('si', of.id);
-        }
-        if (a.resolution) q.set('agg', a.resolution);
-        if (a.evened === false) q.set('pace', 'raw'); else if (a.evened) q.delete('pace');
+        const defs = await activeSegments(ws);
+        const query = await comparisonQuery(ws, a, before?.query, (id) => defs.some((d) => d.id === id));
         const name = a.name ?? before?.name;
         if (!name) throw new ToolError('A saved comparison takes a name.');
-        made = { id: before?.id, name, query: a.view ? withViews(q.toString(), [...ANALYSIS_VIEWS]) : q.toString(), description: a.description };
+        made = { id: before?.id, name, query, description: a.description };
       }
       let saved: SavedAnalysis | undefined;
       await changeSaved(folder, 'analyses', (all) => { const r = upsertAnalysis(all, made); saved = r.saved; return r.list; });

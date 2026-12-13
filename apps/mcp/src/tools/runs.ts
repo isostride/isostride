@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { rangeStats, zoneShares, rangeMetricsOf } from '@isostride/core/blocks';
+import { levelledRun, rangeStats, secondsOf, selectionOf, zoneShares, rangeMetricsOf } from '@isostride/core/blocks';
 import { readNewRuns, markRunsSeen, readRunFile } from '@isostride/core/fs';
 import { NO_FOOT_POD, isBuiltInKind, readGear, readRunTags, tagKindsOf, withTagValue, writeRunTags, type RunTag } from '@isostride/core/gear';
 import { isPace, metricInfo, metricSeries, secondsPerKm, type RunFile } from '@isostride/core/kernel';
@@ -11,13 +11,14 @@ import { filterOf, runFilter, runId, runsOf, tool } from '../tool';
 import { clock, csv, kept, metricText, paceOf, rangeRow, round, runRow } from '../words';
 import { ToolError, dayOfRun, type Workspace } from '../workspace';
 
-async function fileOf(ws: Workspace, id: string): Promise<RunFile> {
+/** A run's file, its paces levelled to its distance as the Run screen takes them. */
+export async function fileOf(ws: Workspace, id: string): Promise<RunFile> {
   await ws.run(id);
   const f = await readRunFile(ws.folder, id);
   if (!f) throw new ToolError(`The run ${id} has no file in .isostride: recompute builds it again from the FIT files.`);
-  return f;
+  return levelledRun(f);
 }
-const lengthOf = (run: RunFile) => run.samples.t[run.samples.t.length - 1] ?? run.duration;
+export const lengthOf = (run: RunFile) => run.samples.t[run.samples.t.length - 1] ?? run.duration;
 
 /** The stretches of a kilometre each, from the samples' distance. */
 function kilometres(run: RunFile): { from: number; to: number }[] {
@@ -65,7 +66,7 @@ export const runTools = [
   }),
   tool({
     name: 'get_run', title: 'A run', kind: 'read',
-    description: 'One run in full: its figures and context, its laps and kilometres, the share of time in each zone, how it held the workout planned, and its D′ or W′ balance. Give from_s and to_s for the statistics of a part of it.',
+    description: 'One run in full: its figures and context, its laps and kilometres, the share of time in each zone, how it held the workout planned, and its D′ or W′ balance. Give from_s and to_s for the statistics of a part of it. view_run looks further in: the laps in any metric, distributions, one metric against another, the moments at given values.',
     input: {
       id: runId,
       from_s: z.number().min(0).optional().describe('the start of a part, seconds from the run\'s start'), to_s: z.number().min(0).optional().describe('its end'),
@@ -85,7 +86,7 @@ export const runTools = [
         const ranges = zoneRanges(metric, bounds);
         return [[metric, s.map((v, i) => `Z${i + 1} (${[ranges[i].lo, ranges[i].hi].map((x) => (x === null ? '' : metricText(metric, x, run.metrics))).join('–')}): ${Math.round(v * 100)} %`)]];
       }));
-      const stats = rangeRow(rangeStats(run, from, to), run.metrics);
+      const stats = rangeRow(selectionOf(run, secondsOf(run), from, to), run.metrics);
       if (!whole) return { run: runRow(row), part: { ...stats, time_in_zones: shares } };
       const [planned, summaries, index] = [await plannedRun(ws.folder, run, { runs: await ws.runs() } as never, settings), await ws.summaries(), await ws.runs()];
       const effort = metricSeries(run.samples, 'effortPace');

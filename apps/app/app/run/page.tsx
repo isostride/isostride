@@ -3,17 +3,17 @@
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunLaps, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunMark, type RunView, backTarget, previousPage, runStartOf, eager } from '@/components';
+import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunLaps, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunView, backTarget, previousPage, runStartOf, eager } from '@/components';
 import { readChartSettings, runInWorker, useChartSettings, useLocale, useOpenFolder } from '@/lib/client';
-import { distanceUnit, elevationText, elevationUnit, msg, number, paceUnit, signOf, t, tn, toElevation } from '@isostride/core/i18n';
+import { distanceUnit, elevationText, msg, number, paceUnit, signOf, t, tn, toElevation } from '@isostride/core/i18n';
 import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@isostride/core/gear';
 import { PATHS, readJson, readRunFile, markRunsSeen } from '@isostride/core/fs';
 import type { RunFile, RunsIndex } from '@isostride/core/kernel';
 import type { FootpodFile, PodBasis, PodRun } from '@isostride/core/footpod';
-import { END_SECONDS, UNEVEN_PACE, asRule, hrRecovery, efficiencyOf, levelledRun, workLaps, keptStretches, rangeStats, windowsInRanges, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@isostride/core/blocks';
+import { END_SECONDS, UNEVEN_PACE, asRule, levelledRun, keptStretches, rangeStats, secondsOf, selectedLaps, selectedPairs, selectedSeconds, selectionOf, windowSeriesOf, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@isostride/core/blocks';
 import { date, duration, km, pace, time } from '@isostride/core/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@isostride/core/settings';
-import { runMetric, runMetricsOf, secondsInRanges, secondsOf, seriesOf, withSecondExtremes, type WindowKey } from './metrics';
+import { runMetric, runMetricsOf, type WindowKey } from './metrics';
 import type { PlannedRun } from '@isostride/core/planner';
 
 /** Pin to the Dashboard, in the board's corner: loaded after the screen, as the budget wants. */
@@ -426,18 +426,19 @@ function RunPage() {
     const WINDOW_SECONDS = w.start.length > 1 ? w.start[1] - w.start[0] : 10;
     // The chart second by second; the large map's colours by the 10 s windows.
     const wx = w.start.map((s) => s + WINDOW_SECONDS / 2);
-    const { x, series } = secondsOf(run);
+    const seconds = secondsOf(run);
+    const { x, series } = seconds;
     const flagged: { from: number; to: number }[] = [];
     w.start.forEach((s, i) => {
       if (w.flags.stopped[i] || w.flags.grade[i] || w.flags.missingSignal[i]) flagged.push({ from: s, to: s + WINDOW_SECONDS });
     });
     const laps = run.laps.map((l, i) => ({ from: l.start, to: l.end, label: t('Lap {n} · {km} {unit} · {time}', { n: i + 1, km: km(l.distance), unit: distanceUnit(), time: duration(l.duration) }), short: t('Lap {n} · {km} {unit}', { n: i + 1, km: km(l.distance), unit: distanceUnit() }) }));
-    const wseries = seriesOf(run);
+    const wseries = windowSeriesOf(run);
     // The run's length: to its last record.
     const last = run.samples.t.length ? run.samples.t[run.samples.t.length - 1] : 0;
     const total = last > 0 ? last : w.start.length ? w.start[w.start.length - 1] + WINDOW_SECONDS : 1;
     const dmap = distanceMap(run.samples.t, run.samples.distance);
-    return { w, x, wx, total, dmap, flagged, laps, series, wseries };
+    return { w, seconds, x, wx, total, dmap, flagged, laps, series, wseries };
     // The laps' names follow the language.
   }, [run, lang]);
 
@@ -445,17 +446,13 @@ function RunPage() {
   const stats = useMemo(() => {
     if (!run || !view) return null;
     const [from, to] = zoom ?? [0, view.total];
-    // By values: the 10 s windows and the seconds every range keeps.
-    const keep = windowsInRanges(run, values);
-    const secs = secondsInRanges(view.series, view.x.length, values);
-    // The lowest and highest values second by second, as the chart draws them.
-    const r = rangeStats(run, from, to, keep);
-    return { ...r, keep, secs, metrics: withSecondExtremes(r.metrics, view.x, view.series, from, to, secs), what: zoom || keep ? msg('Selection') : msg('Whole run') };
+    const s = selectionOf(run, view.seconds, from, to, values);
+    return { ...s, what: zoom || s.keep ? msg('Selection') : msg('Whole run') };
   }, [run, view, zoom, values]);
   /** Each metric's values second by second over the selection only, for its distribution. */
   const distValues = useMemo(() => {
     if (!view || !stats || chartKind.kind !== 'dist') return {};
-    return Object.fromEntries(Object.entries(view.series).map(([k, ys]) => [k, ys.flatMap((v, i) => (v !== null && view.x[i] >= stats.from && view.x[i] < stats.to && (!stats.secs || stats.secs[i]) ? [v] : []))]));
+    return selectedSeconds(view.seconds, stats);
   }, [view, stats, chartKind.kind]);
   /** The two metrics of the relation, their 10 s windows over the selection only, both with a value. */
   // The two metrics shown first on the chart, taken by the x-y chart by themselves: the first on y, the second on x, or the
@@ -467,15 +464,9 @@ function RunPage() {
     return chartKind.x === a && chartKind.y === b ? { x: a, y: b } : { x: b, y: a };
   }, [view, chartKind, slots]);
   const relPoints = useMemo(() => {
-    if (!view || !stats || chartKind.kind !== 'rel') return [];
-    if (!relAxes.x || !relAxes.y) return [];
-    const xs = view.wseries[relAxes.x] ?? [];
-    const ys = view.wseries[relAxes.y] ?? [];
-    return view.wx.flatMap((c, i) => {
-      const [a, b] = [xs[i], ys[i]];
-      return a !== null && a !== undefined && b !== null && b !== undefined && c >= stats.from && c < stats.to && (!stats.keep || stats.keep[i]) ? [{ x: a, y: b }] : [];
-    });
-  }, [view, stats, chartKind.kind, relAxes]);
+    if (!run || !view || !stats || chartKind.kind !== 'rel') return [];
+    return relAxes.x && relAxes.y ? selectedPairs(run, view.wseries, stats, relAxes.x, relAxes.y) : [];
+  }, [run, view, stats, chartKind.kind, relAxes]);
   /** the stretches the ranges of values keep, lit on the chart */
   const kept = useMemo(() => (run && stats?.keep ? keptStretches(run, stats.keep) : []), [run, stats]);
 
@@ -500,23 +491,13 @@ function RunPage() {
    */
   const lapsChart = useMemo(() => {
     if (!run || !stats || chartKind.kind !== 'laps') return null;
-    const work = workLaps(run.laps);
-    const shown = run.laps.flatMap((l, i) => {
-      const [a, b] = [Math.max(l.start, stats.from), Math.min(l.end, stats.to)];
-      // Cut by the selection by more than a second (the run's last record ends a moment before its last lap): its part; else whole,
-      // its own ends, so that its values are the watch's.
-      const part = !!zoom && (a > l.start + 1 || b < l.end - 1);
-      return b - a > 1 ? [{ i, a: part ? a : l.start, b: part ? b : l.end, part }] : [];
-    });
-    const per = shown.map((s) => rangeStats(run, s.a, s.b, stats.keep).metrics);
-    const at = chartKind.end ? 'end' : 'avg';
+    const shown = selectedLaps(run, stats, lines.map((l) => l.key), { end: chartKind.end, cut: !!zoom });
     return {
-      laps: shown.map((s) => s.i),
-      part: shown.map((s) => s.part),
-      values: lines.map((line) => per.map((m) => m[line.key as WindowKey]?.[at] ?? null)),
-      work: shown.map((s) => work[s.i]),
-      // A rest after a work lap: how far the heart rate fell over its first minute.
-      recovery: shown.map((s) => (!work[s.i] && s.i > 0 && work[s.i - 1] ? hrRecovery(run, run.laps[s.i - 1].end, run.laps[s.i].end) : null)),
+      laps: shown.map((l) => l.lap),
+      part: shown.map((l) => l.part),
+      values: lines.map((_, k) => shown.map((l) => l.values[k])),
+      work: shown.map((l) => l.work),
+      recovery: shown.map((l) => l.recovery),
     };
   }, [run, stats, zoom, chartKind.kind, chartKind.end, lines]);
   const mapMetrics = useMemo(() => (bigMap && view ? metricsOfRun.filter((m) => view.series[m.key]?.some((v) => v !== null)).map((m) => ({ key: m.key, title: m.title, format: m.format, invert: m.invert, values: rollingMean(view.wx, view.wseries[m.key], 30), zones: zones[m.key] })) : []), [bigMap, view, metricsOfRun, zones]);

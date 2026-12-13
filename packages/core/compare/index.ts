@@ -9,3 +9,4 @@ export * from './trend';
 export * from './saved';
 export * from './series';
 export * from './suggested';
+export * from './views';

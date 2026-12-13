@@ -6,6 +6,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ### Your AI agent on your data: a local MCP server
 - A server for the Model Context Protocol (`apps/mcp`) that an agent on your computer, such as Claude Code or Claude Desktop, starts on your data folder. Its tools do what the app does: search and read runs, import, write in the Log, plan, make segments, compare, build pivots, arrange the Dashboard, change settings. How to connect it: `apps/mcp/README.md`.
+- The agent analyses as you do in the app: it reads a guide to segments, comparisons and statistics, sees what the Comparisons and Run screens draw, in numbers, and opens the comparisons and pivots you saved. The bins, series and laps come from the same code as the screens'.
 - A change is made at once and can be undone: the files it touched are kept as they were, the last 100 changes.
 - The app shows what was changed outside it without a reload, with a notice. Not while you type or have a window open: then once you are done.
 - COROS through the server too, with a sign-in of its own kept outside the data folder.

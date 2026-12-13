@@ -9,6 +9,7 @@ import type { Tool } from './tool';
 import { corosTools } from './tools/coros';
 import { dataTools } from './tools/data';
 import { fitnessTools } from './tools/fitness';
+import { guideTools } from './tools/guide';
 import { logTools } from './tools/log';
 import { planTools } from './tools/plan';
 import { runTools } from './tools/runs';
@@ -16,14 +17,17 @@ import { savedTools } from './tools/saved';
 import { segmentTools } from './tools/segments';
 import { settingsTools } from './tools/settings';
 import { statisticsTools } from './tools/statistics';
+import { viewTools } from './tools/views';
 import { ToolError, Workspace } from './workspace';
 
 /** Every tool, in the order an agent meets them. */
-export const TOOLS: Tool[] = [...dataTools, ...runTools, ...logTools, ...fitnessTools, ...statisticsTools, ...segmentTools, ...planTools, ...savedTools, ...settingsTools, ...corosTools];
+export const TOOLS: Tool[] = [...guideTools, ...dataTools, ...runTools, ...logTools, ...fitnessTools, ...statisticsTools, ...segmentTools, ...viewTools, ...planTools, ...savedTools, ...settingsTools, ...corosTools];
 
 /** What an agent is told of the server before it calls a tool. */
 export const INSTRUCTIONS = `IsoStride: the running data of one person, in a folder on this computer, read and changed by the same code as the IsoStride app.
-Start with get_overview. Days are yyyy-mm-dd; distances km or m, paces min/km, as each field says; runs, segments and planned workouts are named by the ids the tools give.
+Start with get_overview. Before you analyse anything, read get_guide: the concepts, which tool answers which question, and the pitfalls.
+Two roads that do not meet: a segment is the same stretch found in many runs, its efforts are compared over time or between groups (view_comparison shows them, compare_segments and compare_groups judge them); statistics (get_statistics) sum and average whole runs. A question of progress is answered by segments, one of volume by statistics.
+Days are yyyy-mm-dd; distances km or m, paces min/km, as each field says; runs, segments and planned workouts are named by the ids the tools give.
 Changes are made at once and take effect in the app. Each is kept: list_changes shows them and undo takes one back. Before a change that deletes or replaces much, say what it will do.
 COROS is the runner's account and watch: what is sent there is not taken back by undo, so have their word first.
 Models come with their trust and the comparisons with their noise: pass these on with the numbers, and do not call a change real where the verdict says there is none. This is training data, not medical advice.

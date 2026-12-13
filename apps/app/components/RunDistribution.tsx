@@ -1,8 +1,9 @@
 'use client';
 
 import { useMemo } from 'react';
-import { ensureSpan, niceTicks, robustExtent, useWidth } from './chartKit';
+import { ensureSpan, robustExtent, useWidth } from './chartKit';
 import { t } from '@isostride/core/i18n';
+import { stepTicks } from '@isostride/core/stats';
 import { zoneColor, zoneOf } from '@isostride/core/settings';
 import { clock } from './chartKit';
 import { namesWidth, type RunLine } from './RunChart';
@@ -16,15 +17,6 @@ const leftOf = (lines: RunLine[]) => Math.max(LEFT_LEAST, 10 + 8 + 6 + namesWidt
 const RIGHT = 14;
 const AXIS = 18;
 const GAP = 12;
-
-/** Round steps of a value's axis: those of its scale (a pace's whole seconds) or 1, 2, 2.5, 5 × 10ⁿ. */
-function ticksOf(lo: number, hi: number, steps: number[] | undefined, count: number): number[] {
-  if (!steps?.length) return niceTicks(lo, hi, count);
-  const step = steps.find((s) => (hi - lo) / s <= count) ?? steps[steps.length - 1];
-  const out: number[] = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(v);
-  return out;
-}
 
 /**
  * The distribution of each metric's values shown on the Run screen (each metric in its own band, over the selection only): a
@@ -65,7 +57,7 @@ export function RunDistribution({ lines, values, avg, height }: {
     });
     const sorted = [...vals].sort((p, q) => p - q);
     const med = sorted[Math.floor(sorted.length / 2)];
-    return { line: l, b0, bars, ticks: ticksOf(lo, hi, l.steps, Math.max(3, Math.round(plotW / 90))), x, med, mean: avg[l.key] ?? vals.reduce((p, q) => p + q, 0) / vals.length };
+    return { line: l, b0, bars, ticks: stepTicks(lo, hi, l.steps, Math.max(3, Math.round(plotW / 90))), x, med, mean: avg[l.key] ?? vals.reduce((p, q) => p + q, 0) / vals.length };
   }), [lines, values, avg, bandH, plotW, LEFT]);
 
   return (

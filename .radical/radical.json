@@ -1376,6 +1376,13 @@
     ] },
     { "element": "1ba2a2b4-3460-4e09-be4a-716ce7fae39b", "name": "Undo leaves the files as they were", "tests": [
       "apps/app/tests/integration/mcp.test.ts"
+    ] },
+    { "element": "595da034-65e9-41f3-845b-410d0e0a6f68", "name": "Agent analyses like the runner", "tests": [
+      "apps/app/tests/integration/mcp.test.ts › Analysing as in the app › The guide names the tools there are, the fields there are, and nothing else",
+      "apps/app/tests/integration/mcp.test.ts › Analysing as in the app › A segment over time: its efforts as get_segment gives them, gathered by month on demand",
+      "apps/app/tests/integration/mcp.test.ts › Analysing as in the app › Split by shoes and by a value cut in two, as a distribution and one metric against another",
+      "apps/app/tests/integration/mcp.test.ts › Analysing as in the app › A saved comparison opens by its id, looked at another way without changing it",
+      "apps/app/tests/integration/mcp.test.ts › Analysing as in the app › A run looked into: its laps, the time at each value, the moments at given values"
     ] }
   ]
 }

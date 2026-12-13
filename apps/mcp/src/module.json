@@ -21,7 +21,8 @@
     "core/plan",
     "core/planner",
     "core/settings",
-    "core/statistics"
+    "core/statistics",
+    "core/stats"
   ],
   "runs": "worker"
 }

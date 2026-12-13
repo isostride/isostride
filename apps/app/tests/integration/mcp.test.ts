@@ -11,7 +11,7 @@ import { seedDemo } from '@isostride/core/pipeline';
 import { dayAfter, mondayOfDay, readPlan, todayDay } from '@isostride/core/plan';
 import { readSettings } from '@isostride/core/settings';
 import { DiskFolder } from '../../../mcp/src/diskFolder';
-import { TOOLS, createServer } from '../../../mcp/src/server';
+import { INSTRUCTIONS, TOOLS, createServer } from '../../../mcp/src/server';
 import { recordMeasure } from '../support/fixtures';
 
 /**
@@ -99,6 +99,7 @@ describe('The server and its tools', () => {
     const segment = (await call('list_segments')).segments[0].id;
     const args: Record<string, Record<string, unknown>> = {
       get_run: { id: last }, get_run_series: { id: last }, get_segment: { segment }, compare_segments: { segments: [segment] }, compare_groups: { segment, a: { to: '2020-01-01' }, b: {} }, find_similar: { run: last, from_s: 300, to_s: 900 }, what_if: { weeks: [100] },
+      view_comparison: { segments: [segment] }, view_run: { id: last },
       get_fitness: { sections: ['models', 'form', 'weeks', 'intensity', 'markers', 'efforts', 'efficiency', 'pace_at_hr', 'vo2max'] },
     };
     for (const t of TOOLS.filter((x) => x.kind === 'read')) expect(await call(t.name, args[t.name]), t.name).toBeTruthy();
@@ -160,6 +161,115 @@ describe('Reading', () => {
     expect(trend[0].metrics[0].series.length).toBeGreaterThan(0);
     expect(await refused('compare_segments', { segments: [s], metrics: ['colour'] })).toContain('heartRate');
     expect(await refused('compare_segments', { segments: ['nope'] })).toContain('list_segments');
+  });
+});
+
+describe('Analysing as in the app', () => {
+  const rows = (text: string) => { const [head, ...lines] = text.split('\n').map((l) => l.split(',')); return lines.map((l) => Object.fromEntries(head.map((h, i) => [h, l[i]]))); };
+  const segmentOf = async (least = 12) => (await call('list_segments')).segments.find((x: any) => x.runs > least).id as string;
+
+  it('The guide names the tools there are, the fields there are, and nothing else', async () => {
+    const guide: string = await call('get_guide');
+    expect(INSTRUCTIONS).toContain('get_guide');
+    const tools = new Set(TOOLS.map((t) => t.name));
+    const named = new Set(`${guide}\n${INSTRUCTIONS}`.match(/\b(?:get|list|save|view|compare|find|search|what|set|delete)_[a-z_]+\b/g));
+    expect([...named].filter((n) => !tools.has(n))).toEqual([]);
+    // Every tool made for analysing is in it.
+    for (const t of ['view_comparison', 'compare_segments', 'compare_groups', 'view_run', 'get_run', 'find_similar', 'get_statistics', 'get_fitness', 'what_if', 'get_pace_curve', 'get_log']) expect(named, t).toContain(t);
+    const fields = (await call('list_fields')).filter_dimensions.map((l: string) => l.split(' ')[0]);
+    for (const f of ['shoes', 'temperature', 'device', 'heartRateSource', 'form', 'load7']) { expect(guide).toContain(f); expect(fields).toContain(f); }
+    const part: string = await call('get_guide', { topic: 'pitfalls' });
+    expect(part.length).toBeLessThan(guide.length);
+    expect(guide).toContain(part);
+  });
+
+  it('A segment over time: its efforts as get_segment gives them, gathered by month on demand', async () => {
+    const segment = await segmentOf();
+    const efforts = rows((await call('get_segment', { segment, metrics: ['heartRate'] })).efforts);
+    const v = await call('view_comparison', { segments: [segment], metrics: ['heartRate'], evened: false });
+    const points = rows(v.points);
+    expect(v.comparison).toMatchObject({ view: 'time', metrics: ['heartRate'], evened_to_one_pace: false });
+    const withHr = efforts.filter((e) => e.heartRate);
+    expect(points.length).toBe(withHr.length);
+    expect(Number(points[0]['heartRate (bpm)'])).toBeCloseTo(parseFloat(withHr[0].heartRate), 0);
+    const months = await call('view_comparison', { segments: [segment], metrics: ['heartRate'], evened: false, resolution: 'month' });
+    const by = rows(months.points);
+    expect(by.reduce((n, p) => n + Number(p.efforts), 0)).toBe(points.length);
+    const first = points.filter((p) => p.when.startsWith(by[0].when)).map((p) => Number(p['heartRate (bpm)']));
+    expect(Number(by[0]['heartRate (bpm)'])).toBeCloseTo(first.reduce((a, b) => a + b, 0) / first.length, 0);
+    // The weeks by their Mondays.
+    const weeks = rows((await call('view_comparison', { segments: [segment], metrics: ['heartRate'], resolution: 'week' })).points);
+    for (const w of weeks) { const day = w.when.replace('week of ', ''); expect(mondayOfDay(day)).toBe(day); }
+  });
+
+  it('Split by shoes and by a value cut in two, as a distribution and one metric against another', async () => {
+    const segment = await segmentOf();
+    const shoes = await call('view_comparison', { segments: [segment], metrics: ['heartRate'], view: 'dist', series_by: 'shoes' });
+    expect(shoes.series.length).toBeGreaterThan(1);
+    expect(shoes.points).toBeUndefined();
+    const one = shoes.series[0];
+    const bins = rows(shoes.distribution);
+    expect(bins.reduce((n, b) => n + Number(b[`${one.name}: efforts`]), 0)).toBe(one.efforts);
+    const warm = await call('view_comparison', { segments: [segment], metrics: ['speed', 'heartRate'], view: 'rel', series_by: 'temperature', split_at: 5 });
+    expect(warm.series.map((s: any) => s.name)).toEqual(['Temperature under 5 °C', 'Temperature 5 °C or more']);
+    expect(Math.abs(warm.relation.correlation)).toBeLessThanOrEqual(1);
+    expect(warm.comparison.evened_to_one_pace).toBe(false);
+    const heat = await call('view_comparison', { segments: [segment], metrics: ['speed', 'heartRate'], view: 'dist', bins: 10 });
+    expect(rows(heat.heatmap).reduce((n, c) => n + Number(c.points), 0)).toBe(heat.series[0].points);
+    expect(await refused('view_comparison', { segments: [segment], series_by: 'colour' })).toContain('shoes');
+    expect(await refused('view_comparison', { segments: [segment], series_by: 'shoes', split_at: 3 })).toContain('field of numbers');
+    expect(await refused('view_comparison', { segments: [segment], view: 'rel', metrics: ['speed'] })).toContain('two metrics');
+    expect(await refused('view_comparison', { runs: [(await index())[0].id], series_by: 'shoes' })).toContain('segment');
+    expect(await refused('view_comparison', {})).toContain('segments or runs');
+    expect(await refused('view_comparison', { saved: 'nope' })).toContain('list_saved');
+  });
+
+  it('Runs whole beside a segment, and every metric the app compares', async () => {
+    const run = (await index()).at(-1)!;
+    const v = await call('view_comparison', { segments: [await segmentOf()], runs: [run.id], metrics: ['speed', 'hrDrift'] });
+    expect(v.series).toHaveLength(2);
+    expect(v.series[1]).toMatchObject({ id: run.id, points: 1, runs: 1, metrics: { speed: { points: 1 }, hrDrift: { points: 1 } } });
+    const [, m, sec] = /^(\d+):(\d\d) \/km$/.exec(v.series[1].metrics.speed.mean)!;
+    expect(Math.abs(Number(m) * 60 + Number(sec) - 1000 / run.avgSpeed)).toBeLessThan(6);
+    expect(v.points).toContain(run.id);
+    expect(v.comparison.metrics).toEqual(['speed', 'hrDrift']);
+  });
+
+  it('A saved comparison opens by its id, looked at another way without changing it', () => andBack(async () => {
+    const segment = await segmentOf();
+    const c = (await call('save_comparison', { name: 'Shoes', segments: [segment], metrics: ['heartRate'], view: 'dist', series_by: 'shoes' })).result;
+    const v = await call('view_comparison', { saved: c.id });
+    expect(v.comparison).toMatchObject({ name: 'Shoes', view: 'dist', metrics: ['heartRate'] });
+    expect(v.series.length).toBeGreaterThan(1);
+    const items = await call('view_comparison', { saved: c.id, view: 'time', series_by: 'items' });
+    expect(items.comparison.view).toBe('time');
+    expect(items.series).toHaveLength(1);
+    expect((await call('view_comparison', { saved: c.id })).comparison.view).toBe('dist');
+    // Its segment deleted: what is gone is said, with nothing left the comparison is refused.
+    await call('delete_segment', { segment });
+    if (!(await call('list_segments')).suggested.some((s: any) => s.id === segment)) expect(await refused('view_comparison', { saved: c.id })).toContain('no longer there');
+  }));
+
+  it('A run looked into: its laps, the time at each value, the moments at given values', async () => {
+    const intervals = (await index()).filter((r) => r.workoutType === 'intervals' && r.laps > 5).at(-1)!;
+    const laps = await call('view_run', { id: intervals.id, view: 'laps', metrics: ['speed', 'heartRate'], lap_end: true });
+    const each = rows(laps.laps);
+    expect(each).toHaveLength(intervals.laps);
+    const mean = (part: string) => { const v = each.filter((l) => l.part === part).map((l) => Number(l['speed (s/km)'])); return v.reduce((a, b) => a + b, 0) / v.length; };
+    expect(mean('work')).toBeLessThan(mean('rest'));
+    expect(each.some((l) => Number(l.heart_rate_fell_in_the_first_minute_bpm) > 0)).toBe(true);
+    const dist = await call('view_run', { id: intervals.id, view: 'dist', metrics: ['heartRate'] });
+    const seconds = rows(dist.distribution.heartRate.time);
+    expect(seconds.reduce((n, b) => n + Number(b.share_percent), 0)).toBeCloseTo(100, -1);
+    const high = Number(seconds[Math.floor(seconds.length / 2)].heartRate_from);
+    const kept = await call('view_run', { id: intervals.id, where: { heartRate: { min: high, max: null } } });
+    expect(parseFloat(kept.selection.metrics.heartRate.min)).toBeGreaterThanOrEqual(high);
+    const rel = await call('view_run', { id: intervals.id, view: 'rel', metrics: ['speed', 'heartRate'], from_s: 300 });
+    expect(Math.abs(rel.relation.correlation)).toBeLessThanOrEqual(1);
+    expect(await refused('view_run', { id: intervals.id, view: 'rel', metrics: ['speed'] })).toContain('two metrics');
+    expect(await refused('view_run', { id: intervals.id, metrics: ['colour'] })).toContain('heartRate');
+    expect(await refused('view_run', { id: intervals.id, where: { heartRate: { min: 400, max: null } } })).toContain('No moment');
+    expect(await refused('view_run', { id: intervals.id, from_s: 900, to_s: 300 })).toContain('ends before');
   });
 });
 

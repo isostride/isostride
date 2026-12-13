@@ -7,7 +7,8 @@ import { PATHS, readJson, type DataFolder, readRunFile } from '@isostride/core/f
 import { duration, km, pace } from '@isostride/core/format';
 import { distanceUnit, paceUnit, t } from '@isostride/core/i18n';
 import type { RunFile } from '@isostride/core/kernel';
-import { runMetric, secondsOf, type WindowKey } from './metrics';
+import { secondsOf } from '@isostride/core/blocks';
+import { runMetric, type WindowKey } from './metrics';
 
 const DEFAULT: WindowKey[] = ['speed', 'heartRate', 'cadence', 'groundContactTime'];
 
