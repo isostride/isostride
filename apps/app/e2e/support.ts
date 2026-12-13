@@ -104,14 +104,14 @@ export async function putText(page: Page, file: string, text: string): Promise<v
 /**
  * Reads a text file of the fake data folder. A file being written (the app's write replaces it whole) is
  * not there for a moment, or replaced between being opened and read (NotReadableError): read again, up to a
- * second, rather than failing on that moment.
+ * second, rather than failing on that moment. `root`: another folder of the browser's storage (the demo's).
  */
-export async function readText(page: Page, file: string): Promise<string> {
-  return page.evaluate(async (file) => {
+export async function readText(page: Page, file: string, root = 'data'): Promise<string> {
+  return page.evaluate(async ({ file, root }) => {
     const parts = file.split('/');
     for (let tries = 0; ; tries++) {
       try {
-        let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('data');
+        let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(root);
         for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p);
         return await (await (await dir.getFileHandle(parts[parts.length - 1])).getFile()).text();
       } catch (e) {
@@ -119,7 +119,7 @@ export async function readText(page: Page, file: string): Promise<string> {
         await new Promise((r) => setTimeout(r, 50));
       }
     }
-  }, file);
+  }, { file, root });
 }
 
 /** Logs the name of every file the page (not the worker) opens, in window.__opened. */

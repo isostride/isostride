@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GEAR_AUTUMN, addFromPicker, chooseMetrics, compareView, fitFiles, importAll, nav, openRun, openWithFolder, readText, setUpWithBlock, showList } from './support';
+import { GEAR_AUTUMN, addFromPicker, chooseMetrics, compareView, fitFiles, importAll, nav, openRun, openWithFolder, putText, readText, setUpWithBlock, showList } from './support';
 
 test.describe('Previous workout of a layout', () => {
   test('Previous workout opened in Compare', async ({ page }) => {
@@ -50,9 +50,12 @@ test.describe('Workouts and segments as one structure', () => {
 
     // Put on 2 March, the day of the other run of its layout: that run's laps named by its steps, each rep checked against its pace.
     await page.goBack();
-    await editor.getByLabel('The day to put it on').fill('2026-03-02');
+    // Nothing new is planned on a day gone by: planned for today, then written into the file as planned for that day while it was to come.
     await editor.getByRole('button', { name: 'Put on the day' }).click();
-    await expect.poll(async () => (await readText(page, '.isostride/user/plan.json')).includes('"day":"2026-03-02"')).toBe(true);
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.length).toBe(1);
+    const plan = JSON.parse(await readText(page, '.isostride/user/plan.json'));
+    plan.schedule[0].day = '2026-03-02';
+    await putText(page, '.isostride/user/plan.json', JSON.stringify(plan));
     await page.goto('/');
     await page.getByRole('heading', { name: 'Log' }).waitFor();
     // The run of 7.85 km, lapped as the workout; the other of that day, of one lap, is not the workout's.
