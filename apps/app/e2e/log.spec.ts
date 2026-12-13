@@ -6,9 +6,44 @@ import { fitFiles, importAll, nav, openWithFolder, readText } from './support';
  * measurements in the Log", "Zones that change with fitness", "Settings show the measured values"): a day
  * opened from the calendar, what to measure picked from tiles, a value added, stepped and refused outside
  * its range, shown as a chip on its day; from Settings, the Log opened with the heart rate zones to measure
- * as shares of the maximum; an entry removed.
+ * as shares of the maximum; an entry removed. A day's note: written, shown on its day, kept on closing, emptied away.
  */
 test.describe('Measurements in the Log', () => {
+  test('Note of a day written in the Log', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openWithFolder(page, await fitFiles(6, '2026-11-02'));
+    await importAll(page);
+    await page.getByRole('radio', { name: 'Calendar' }).click();
+    const day = page.getByRole('region', { name: 'Calendar of runs' }).locator('.cal-day:not(.other)').filter({ has: page.locator('.run-tile') }).first();
+    await day.hover();
+    await day.getByRole('button', { name: /^Measurements and note of / }).click();
+    const dialog = page.getByRole('dialog');
+    const note = dialog.getByRole('textbox', { name: 'Note', exact: true });
+    await expect(dialog.getByRole('button', { name: 'Save note' })).toHaveCount(0);
+    await note.fill('Ill, a cold');
+    await dialog.getByRole('button', { name: 'Save note' }).click();
+    await expect(dialog.getByRole('status')).toHaveText('Saved');
+    await page.keyboard.press('Escape');
+    // On its day in the calendar; opened from there with the note focused, no measurement made of it.
+    await expect(day.locator('.note-chip')).toHaveText('Ill, a cold');
+    await day.getByRole('button', { name: 'Note: Ill, a cold' }).click();
+    await expect(note).toBeFocused();
+    await expect(dialog.locator('.measure-entries li')).toHaveCount(0);
+    // Typed and the dialog closed without Save: kept all the same.
+    await note.fill('Ill, a cold and a fever');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(day.locator('.note-chip')).toHaveText('Ill, a cold and a fever');
+    await expect.poll(async () => Object.values(JSON.parse(await readText(page, '.isostride/user/day-notes.json')).notes)).toEqual(['Ill, a cold and a fever']);
+    // Emptied and saved, it is gone.
+    await day.locator('.note-chip').click();
+    await note.fill('');
+    await dialog.getByRole('button', { name: 'Save note' }).click();
+    await expect(dialog.getByRole('status')).toHaveText('Saved');
+    await page.keyboard.press('Escape');
+    await expect(day.locator('.note-chip')).toHaveCount(0);
+  });
+
   test('Measurement added in the Log', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openWithFolder(page, await fitFiles(6, '2026-11-02'));
@@ -17,7 +52,7 @@ test.describe('Measurements in the Log', () => {
     const calendar = page.getByRole('region', { name: 'Calendar of runs' });
     const day = calendar.locator('.cal-day:not(.other)').filter({ has: page.locator('.run-tile') }).first();
     await day.hover();
-    await day.getByRole('button', { name: /^Measurements of / }).click();
+    await day.getByRole('button', { name: /^Measurements and note of / }).click();
     const dialog = page.getByRole('dialog');
     const tiles = dialog.getByRole('radiogroup', { name: 'What did you measure?' });
     const form = () => dialog.getByRole('form', { name: /^New entry/ });

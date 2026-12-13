@@ -4,6 +4,12 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### This week and today in the Log
+- The calendar's current week is a tinted row in a frame, named This week; today's column is filled, its date a pill that says Today.
+
+### A note of a day
+- A day of the Log can have a note, e.g. that you were ill: the day's + opens it, the note at the top, and it stands on its day in the calendar (a mark on a phone), on days without a run too. It is kept in the data folder and changes no figure; emptied and saved, it is gone. The switch Measurements in Settings › Screens › Log is Measurements and notes.
+
 ### Statistics: a pivot of your training
 - A new screen, Statistics (Statystyki), after Comparisons: a pivot table whose rows and columns are each a hierarchy of levels, of time (week, month, year, the month of the year, the weekday) or of the runs (workout type, shoes, watch, heart-rate source, your kinds of tag).
 - Its values are a measure by an aggregate: the runs counted, their distance, time, load, heart rate, pace and temperature; a value of the Log, such as the weight or the resting heart rate; the fitness, fatigue, form and ACWR of the load model. Each as a sum, mean, median, min, max, first, last, or the change from the period before (December before January too).
@@ -31,6 +37,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - What it saves is a comparison (Save comparison, Saved comparisons, the Dashboard's tile A saved comparison); what Statistics saves is a pivot (Polish tabela). Both save dialogs have the editor's fields, the full width of the dialog.
 
 ### Plan and runs told apart in the Log
+- A day gone by takes no new plan: its Plan a workout button is gone, and no workout is dragged or put on it. What was planned for it stays, opens from its tile and can be moved to today or later.
 - A planned workout done is one tile with its run: the plan a strip over the run, ✓ in green when done as planned, ▼ or ▲ in amber with the share run when short of it or beyond it. Each day gone by used to show two tiles alike.
 - A workout to come is an outline, dashed and unfilled, where a run is a filled tile; one missed is a struck line marked ✕.
 - A week's plan stands under the distance run, as a bar of the share run and "of … km planned"; a week with nothing run yet shows its plan alone, as an outline.

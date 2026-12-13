@@ -60,7 +60,7 @@ export interface ScreensFile {
   log: LogShown;
 }
 
-/** What the Log's calendar shows beside the runs: the runner's measurements, the planned workouts. */
+/** What the Log's calendar shows beside the runs: the runner's measurements and notes of days, the planned workouts. */
 export interface LogShown {
   measurements: boolean;
   plan: boolean;

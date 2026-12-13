@@ -119,6 +119,13 @@
     "targetId": "8e01d6f8-adf0-46be-8b36-9c17029cd39c"
   },
   {
+    "id": "03e4fc21-f464-4a11-bb48-aad46cafd239",
+    "quote": "The runner found that a workout could still be planned on a day gone by, and wants that stopped.",
+    "relationType": "derives",
+    "sourceId": "a62f3fbb-b422-4207-ad91-2126d0cc888f",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "03fa370c-ab5d-48e3-8897-37f9402fb311",
     "quote": "the user's FIT files, never modified by the app\nRaw data is immutable",
     "relationType": "derives",
@@ -3470,6 +3477,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "490d0cb8-d6c9-4ec2-9cf2-1030a2bb1b4d",
+    "quote": "The runner wants to add a note to a day of the Log, for example that they are ill that day.\nThe runner wants the look of that note in the calendar worked on, after seeing it as a grey tile among the runs.",
+    "relationType": "derives",
+    "sourceId": "824ffd1e-f329-4aa6-9f25-7ba1b0795ee6",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
+  },
+  {
     "id": "494e4d51-6cc3-440e-ad8b-47a73a82c911",
     "relationType": "derives",
     "sourceId": "e8bb9ffb-0654-41f5-9db4-030694a5cfc1",
@@ -3550,6 +3564,12 @@
     "relationType": "verifies",
     "sourceId": "ce8f2aa2-16a5-4870-852e-e42d0650c315",
     "targetId": "09bf8331-d3de-41d6-bf2f-709f1b770e1f"
+  },
+  {
+    "id": "4a8c1938-f222-4eae-a2cb-ec62669a844e",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "824ffd1e-f329-4aa6-9f25-7ba1b0795ee6"
   },
   {
     "id": "4aa2ffd7-1355-45ba-89c9-c8eeb1681ce9",
@@ -4618,6 +4638,13 @@
     "relationType": "references",
     "sourceId": "7e47fd98-2218-4d27-b2e9-81cc404c4533",
     "targetId": "3614e7f4-9407-407b-a23b-56e0b424d992"
+  },
+  {
+    "id": "64c3f717-177f-4cda-a988-957306fe1b64",
+    "quote": "The runner wants the current week and the current day to stand out from the rest of the Log's calendar more than they did.",
+    "relationType": "derives",
+    "sourceId": "edf14cec-c720-4d6e-b09b-f2ad6d867283",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "655453c2-1562-4840-bf74-ca1247f711ec",
@@ -9601,6 +9628,13 @@
     "targetId": "5c74f072-bc1e-432a-b153-61e4dd5f1f64"
   },
   {
+    "id": "d67523f1-41e8-4503-b507-f3c30f09fa0c",
+    "quote": "The runner found that a workout could still be planned on a day gone by, and wants that stopped.",
+    "relationType": "derives",
+    "sourceId": "34074068-71b4-44ee-aeff-a1933e678a93",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "cardinality": "one",
     "description": "the definition it meets",
     "id": "d67b0742-39fb-4603-a43f-20837d7f1c4e",
@@ -9987,6 +10021,12 @@
     "relationType": "realises",
     "sourceId": "ce42067b-80ea-40e1-a577-39607ab89630",
     "targetId": "c8fb6f34-4a5f-4f86-99e2-77f6e6d27d54"
+  },
+  {
+    "id": "e06562b2-fb18-4c8b-bbf2-2a5fb77ae372",
+    "relationType": "verifies",
+    "sourceId": "408de9f5-2065-4093-b3c9-f30b3d272a8f",
+    "targetId": "824ffd1e-f329-4aa6-9f25-7ba1b0795ee6"
   },
   {
     "id": "e1026a9c-3a17-44c5-a9a9-d03bb57f44ac",
@@ -10553,6 +10593,12 @@
     "relationType": "navigates-to",
     "sourceId": "be79318f-f4cc-475f-8b33-08c6727c3691",
     "targetId": "c6d5b5bc-63e5-4e1d-b3e0-9f4b74617881"
+  },
+  {
+    "id": "ecad50ee-690f-4f77-b2d3-2e0822308398",
+    "relationType": "verifies",
+    "sourceId": "06c5a766-9105-4fb8-9c04-c3bd765b8ef0",
+    "targetId": "824ffd1e-f329-4aa6-9f25-7ba1b0795ee6"
   },
   {
     "id": "ecce7d0e-e856-4e3b-ae43-88eba11aff4b",
@@ -11198,6 +11244,12 @@
     "relationType": "performed-by",
     "sourceId": "b7eba346-df90-4848-ba52-23678aeb15bf",
     "targetId": "af580e00-9fde-4182-89d8-479d71707a14"
+  },
+  {
+    "id": "fa6ae4da-d1d1-4a38-97f3-c14dbd187c76",
+    "relationType": "satisfies",
+    "sourceId": "49354ed3-2ed2-4462-b304-0688c5ddb16c",
+    "targetId": "824ffd1e-f329-4aa6-9f25-7ba1b0795ee6"
   },
   {
     "id": "faa71d8e-85fe-4fd2-acb2-25fd2df49882",

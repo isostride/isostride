@@ -1068,7 +1068,6 @@ table.stats-grid td { white-space: nowrap; }
 .trust-no { background: color-mix(in srgb, var(--err) 12%, var(--surface)); }
 /* The calendar: tinted run tiles, today on the gradient. */
 .run-tile { border-radius: 12px; background: color-mix(in srgb, var(--accent) 5%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 14%, transparent); }
-.cal-day.today .cal-date { background: var(--grad); color: var(--on-accent); }
 .cal-total { background: none; }
 .cal-total b { font-size: 17px; letter-spacing: -0.02em; }
 .welcome { background: radial-gradient(900px 520px at 20% -10%, var(--wash-1), transparent 60%), radial-gradient(800px 480px at 90% 0%, var(--wash-2), transparent 55%), var(--bg); }
@@ -1636,6 +1635,11 @@ a.crumbs:hover b { color: var(--text); }
   .run-tile { align-items: center; padding: 5px 1px; border-radius: 9px; text-align: center; }
   .run-tile b { font-size: 11px; white-space: nowrap; }
   .run-tile span { display: none; }
+  /* A day is a finger wide: the note is its mark, opened with a tap. */
+  .cal-day > .measure-chip.note-chip { align-self: center; margin: 0; padding: 5px; }
+  .cal-day > .note-chip::before { display: none; }
+  .cal-day > .note-chip svg { display: block; width: 14px; height: 14px; }
+  .cal-day > .note-chip span { display: none; }
   .cal-total { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 4px 12px 8px; border-left: 0; background: transparent; }
   .cal-total b { font-size: 13px; }
 
@@ -2793,6 +2797,23 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .measure-chip:hover { border-color: var(--accent); }
 .measure-chip:focus-visible, .measure-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .measure-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+/* A measurement is as wide as what it says, no wider than its day. */
+.cal-day > .measure-chip { align-self: flex-start; max-width: 100%; }
+/* A day's note: words in the margin of the day, not one more tile beside the runs: no box, a rule at their side. */
+.cal-day > .note-chip { align-self: stretch; position: relative; margin: 2px 0; padding: 1px 6px 1px 11px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font-size: 11.5px; line-height: 1.4; }
+.note-chip::before { content: ''; position: absolute; left: 2px; top: 2px; bottom: 2px; width: 2.5px; border-radius: 2px; background: color-mix(in srgb, var(--accent-2) 45%, transparent); transition: background 0.12s; }
+.note-chip:hover { color: var(--text); }
+.note-chip:hover::before { background: var(--accent-2); }
+.note-chip svg { display: none; flex: none; color: var(--accent-2); }
+.note-chip span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: pre-line; overflow-wrap: anywhere; }
+.day-note { display: grid; gap: 6px; }
+.day-note-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; min-height: 28px; }
+.day-note-head .none { visibility: hidden; }
+/* As tall as what is written, up to a third of the dialog. */
+.day-note textarea { width: 100%; field-sizing: content; min-height: 60px; max-height: 240px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 13.5px; line-height: 1.5; resize: none; transition: border-color 0.12s, background 0.12s, box-shadow 0.12s; }
+.day-note textarea::placeholder { color: var(--muted); }
+.day-note textarea:hover { border-color: var(--line-strong); }
+.day-note textarea:focus, .day-note textarea:focus-visible { border-color: var(--accent); background: var(--surface); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 .cal-day-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 20px; }
 .measure-add { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; opacity: 0; transition: opacity 0.12s, background 0.12s, color 0.12s; }
 .cal-day:hover .measure-add, .measure-add:focus-visible { opacity: 1; }
@@ -3299,3 +3320,24 @@ button.col-pick:hover { color: var(--text); text-decoration: underline; text-und
 .pivot-fold:hover { background: var(--surface-2); color: var(--text); }
 .pivot-fold-space { display: inline-block; width: 20px; }
 @media (max-width: 720px) { .pivot-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } .pivot-label { padding-top: 0; } }
+
+/* This week and today stand out of the calendar (the runner lost them among the tiles): the week a tinted row in a
+   frame, named; today its column filled, its date a pill that says so. The runs there stand on the plain surface. */
+.cal-week.current { position: relative; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.cal-week.current::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--accent); border-left-width: 5px; pointer-events: none; }
+.cal-week.current .cal-week-name { padding-left: 14px; }
+.cal-week.current .cal-week-name b { color: var(--text); font-size: 13px; }
+.cal-this-week { align-self: flex-start; margin-top: 5px; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 10.5px; font-weight: 650; white-space: nowrap; }
+.cal-week.current .cal-day.today { background: color-mix(in srgb, var(--accent) 17%, var(--surface)); }
+.cal-day.today .cal-date { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--grad); color: var(--on-accent); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.cal-week.current .run-tile:not(.dim), .cal-week.current .cal-entry { background: var(--surface); }
+.cal-week.current .cal-day.today .note-chip, .cal-week.current .cal-day.today .plan-tile:not(.strip) span { color: var(--text); }
+/* A narrow day keeps the number alone in its pill, clear of the day's buttons. */
+@media (max-width: 1240px) { .cal-week.current::after { border-left-width: 2px; } .cal-today-word { display: none; } .cal-day.today .cal-date { padding: 0; } }
+@media (max-width: 820px) {
+  /* The days reach the card's edges: the frame is its lines above and below, off Monday's date. */
+  .cal-week.current::after { border-inline: 0; }
+  .cal-week.current .cal-week-name { padding-left: 12px; }
+  .cal-this-week { margin-top: 0; }
+  .cal-week.current .cal-day.today { border-radius: 10px; }
+}

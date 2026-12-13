@@ -14,9 +14,9 @@ import { readGear, type Gear, readRunTags, saveRunTag, tagKindsOf, type RunTag, 
 import { TagEditor } from './run/TagEditor';
 import { NO_SEARCH, isSearching, isoWeek, localDay, matchesSearch, mondayOf, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@/lib/log';
 import type { IndexedRun } from '@/lib/kernel';
-import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, today as todayOf, type LogShown, type Measurement } from '@/lib/settings';
+import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, today as todayOf, type DayNotes, type LogShown, type Measurement } from '@/lib/settings';
 import type { MetricInfo } from '@/lib/kernel';
-import { MeasureChip, useMeasurements, useSaveMeasurements } from './measures/Measures';
+import { MeasureChip, NOTE, NoteChip, useDayNotes, useMeasurements, useSaveMeasurements } from './measures/Measures';
 import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, todayDay, type Anchors, type Compliance, type DoneRun, type Planned } from '@/lib/plan';
 import { usePlanner } from './plan/usePlanner';
 import { COMPLIANCE_WORDS, estimateText } from './plan/words';
@@ -103,6 +103,8 @@ function RunsPage() {
   const [measureAdd, setMeasureAdd] = useState<string | undefined>(undefined);
   const [measureStatus, setMeasureStatus] = useState<string | null>(null);
   const saveMeasures = useSaveMeasurements(setMeasureStatus);
+  /** the runner's notes of days (lib/settings/dayNotes) */
+  const [notes, saveNote] = useDayNotes(setMeasureStatus);
   // What the calendar shows beside the runs, set in Settings › Screens › Log (the switches moved there from the Log's head);
   // null until read, the calendar not centred before.
   const [shown, setShown] = useState<LogShown | null>(null);
@@ -206,8 +208,8 @@ function RunsPage() {
   /** The longest run, the scale of the distance bars of the list. */
   const longest = Math.max(1, ...runs.map((r) => r.distance ?? 0));
   const totalKm = toDistance(runs.reduce((a, r) => a + r.distance, 0));
-  // Back to the first measurement too, when it is older than every run.
-  const firstMeasure = showMeasures ? measures?.measurements?.[0]?.day : undefined;
+  // Back to the first measurement or note too, when it is older than every run.
+  const firstMeasure = showMeasures ? [measures?.measurements?.[0]?.day, Object.keys(notes ?? {})[0]].filter((d) => d !== undefined).sort()[0] : undefined;
   const weeks = useMemo(() => weeksOf(index?.runs ?? [], undefined, firstMeasure, lastPlanned), [index, firstMeasure, lastPlanned]);
   // The weeks to come whose load jumps over the 4 weeks before (the model's suggestion of a warning
   // of a jump in load): a week gone by stands at its runs' load, this week and those after at the planned, or the run when more.
@@ -288,7 +290,7 @@ function RunsPage() {
         </div>
       )}
       {failed && !loaded && <ReadError onRetry={reload} />}
-      {!loaded ? null : hasCalendar && (view === 'calendar' || runs.length === 0) ? <Calendar weeks={weeks} match={match} searching={isSearching(search)} loadUnit={loadUnit} fresh={fresh} measures={showMeasures ? measuresByDay : null} catalog={catalog} onDay={(d) => { setMeasureStatus(null); setMeasureAdd(undefined); setMeasureDay(d); }}
+      {!loaded ? null : hasCalendar && (view === 'calendar' || runs.length === 0) ? <Calendar weeks={weeks} match={match} searching={isSearching(search)} loadUnit={loadUnit} fresh={fresh} measures={showMeasures ? measuresByDay : null} notes={showMeasures ? notes : null} catalog={catalog} onDay={(d, add) => { setMeasureStatus(null); setMeasureAdd(add); setMeasureDay(d); }}
         plan={showPlan && planner.anchors ? plannedByDay : null} onPlanDay={setPlanDay} jumps={jumps} races={showPlan ? races : null}
         onDropPlanned={(id, day, copy) => {
           const before = planner.file;
@@ -345,12 +347,13 @@ function RunsPage() {
         const r = runs.find((x) => x.id === editing);
         return r ? <TagEditor title={r.title ?? `${date(r.startTime)} ${time(r.startTime)}`} tag={tags.tags[r.id] ?? {}} gear={gear} dictionary={tags.dictionary} onSave={(tag) => saveTag(r.id, tag)} onCancel={() => setEditing(null)} /> : null;
       })()}
-      {/* A day's measurements: added, edited, moved and removed in a dialog over the Log. */}
+      {/* A day's measurements and its note: added, edited, moved and removed in a dialog over the Log. */}
       {planDay && planner.file && planner.anchors && (
         <PlanDay day={planDay} file={planner.file} anchors={planner.anchors} runs={doneRuns.filter((r) => r.day === planDay)} demo={planner.demo} onSave={planner.save} onClose={() => setPlanDay(null)} />
       )}
       {measureDay && measures && (
         <MeasureDay day={measureDay} add={measureAdd} settings={measures} runs={(index?.runs ?? []).filter((r) => localDay(r.startTime) === measureDay).length} catalog={catalog} status={measureStatus}
+          note={notes && (notes[measureDay] ?? '')} onNote={(text) => saveNote(measureDay, text)}
           onClose={() => setMeasureDay(null)}
           onCommit={async (next) => { setMeasures(await saveMeasures(measures, next)); await load(); }} />
       )}
@@ -425,18 +428,20 @@ function WeeksAtAGlance({ weeks: all, runs, totalKm, since }: { weeks: LogWeek[]
  * The calendar of runs: a row per week, newest first, Monday to Sunday, each
  * run a tile in its day opening the run, the month named where it begins, the week's totals at the end.
  */
-function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog, onDay, plan, onPlanDay, onDropPlanned, jumps, races }: {
+function Calendar({ weeks, match, searching, loadUnit, fresh, measures, notes, catalog, onDay, plan, onPlanDay, onDropPlanned, jumps, races }: {
   weeks: LogWeek[]; match: (r: IndexedRun) => boolean; searching: boolean; loadUnit: string; fresh: Set<string>;
   /** the runner's measurements by day; null when hidden */
   measures: Map<string, Measurement[]> | null;
+  /** the runner's notes by day; null when hidden, as the measurements are, or not read */
+  notes: DayNotes | null;
   catalog: readonly MetricInfo[];
-  /** a day opened, to see, add, edit or remove its measurements */
-  onDay: (day: string) => void;
+  /** a day opened, to see, add, edit or remove its measurements and its note; `add`: what it opens with picked */
+  onDay: (day: string, add?: string) => void;
   /** the planned workouts by day; null when hidden */
   plan: Map<string, PlannedTile[]> | null;
   /** a day's plan opened */
   onPlanDay: (day: string) => void;
-  /** a planned workout dropped on a day: moved, or copied with Alt (⌥) held */
+  /** a planned workout dropped on a day, today or later: moved, or copied with Alt (⌥) held */
   onDropPlanned: (id: string, day: string, copy: boolean) => void;
   /** the weeks to come whose load jumps over the weeks before: the rise, by their Monday */
   jumps: Map<string, number>;
@@ -472,21 +477,22 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog,
           </div>
           {m.weeks.map((w) => (
             <div key={w.start} className={`cal-row cal-week ${w.current ? 'current' : ''}`} data-week={w.start}>
-              <span className="cal-week-name"><b>{t('W{week}', { week: isoWeek(w.start) })}</b><span className="muted">{weekDates(w.start, w.days[6].date)}</span></span>
+              <span className="cal-week-name"><b>{t('W{week}', { week: isoWeek(w.start) })}</b><span className="muted">{weekDates(w.start, w.days[6].date)}</span>{w.current && <span className="cal-this-week">{t('This week')}</span>}</span>
               {w.days.map((d) => (
                 <div key={d.date} className={`cal-day ${d.date === now ? 'today' : ''} ${d.date.slice(0, 7) !== m.month ? 'other' : ''} ${over === d.date ? 'drop' : ''}`}
-                  onDragOver={plan ? (e) => { if (e.dataTransfer.types.includes(PLANNED_TYPE)) { e.preventDefault(); e.dataTransfer.dropEffect = e.altKey ? 'copy' : 'move'; setOver(d.date); } } : undefined}
-                  onDragLeave={plan ? () => setOver((o) => (o === d.date ? null : o)) : undefined}
-                  onDrop={plan ? (e) => { const id = e.dataTransfer.getData(PLANNED_TYPE); setOver(null); if (id) { e.preventDefault(); onDropPlanned(id, d.date, e.altKey); } } : undefined}>
+                  onDragOver={plan && d.date >= now ? (e) => { if (e.dataTransfer.types.includes(PLANNED_TYPE)) { e.preventDefault(); e.dataTransfer.dropEffect = e.altKey ? 'copy' : 'move'; setOver(d.date); } } : undefined}
+                  onDragLeave={plan && d.date >= now ? () => setOver((o) => (o === d.date ? null : o)) : undefined}
+                  onDrop={plan && d.date >= now ? (e) => { const id = e.dataTransfer.getData(PLANNED_TYPE); setOver(null); if (id) { e.preventDefault(); onDropPlanned(id, d.date, e.altKey); } } : undefined}>
                   <div className="cal-day-head">
-                    <span className="cal-date">{dayNumber(d.date)}</span>
-                    {plan && (
+                    <span className="cal-date">{dayNumber(d.date)}{d.date === now && <span className="cal-today-word"> {t('Today')}</span>}</span>
+                    {/* A day gone by takes no new plan: what was planned on it stays, and opens from its tile. */}
+                    {plan && d.date >= now && (
                       <button type="button" className="measure-add plan-add-day" aria-label={t('Plan of {day}', { day: shortDate(d.date) })} title={t('Plan a workout')} onClick={() => onPlanDay(d.date)}>
                         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 2.5h9v8h-9zM1.5 5h9M4 1v2.5M8 1v2.5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg>
                       </button>
                     )}
                     {measures && d.date <= now && (
-                      <button type="button" className="measure-add" aria-label={t('Measurements of {day}', { day: shortDate(d.date) })} title={t('Add a measurement')} onClick={() => onDay(d.date)}>
+                      <button type="button" className="measure-add" aria-label={t('Measurements and note of {day}', { day: shortDate(d.date) })} title={t('Add a measurement or a note')} onClick={() => onDay(d.date)}>
                         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
                       </button>
                     )}
@@ -533,6 +539,7 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, catalog,
                       </>
                     );
                   })()}
+                  {notes?.[d.date] && <NoteChip text={notes[d.date]} onOpen={() => onDay(d.date, NOTE)} />}
                   {measures && (measures.get(d.date) ?? []).map((x) => <MeasureChip key={`${x.kind}:${x.metric ?? ''}`} m={x} catalog={catalog} onOpen={() => onDay(d.date)} />)}
                 </div>
               ))}
