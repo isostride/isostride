@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { filterFromStored, renameInDefinitions, ruleOf, type BlockDefinition } from '@/lib/blocks';
-import { renameTag, type RunTagsFile } from '@/lib/gear';
+import { filterFromStored, renameInDefinitions, ruleOf, type BlockDefinition } from '@isostride/core/blocks';
+import { renameTag, type RunTagsFile } from '@isostride/core/gear';
 
 const def = (id: string, name: string, params: BlockDefinition['params']): BlockDefinition => ({ id, name, origin: 'manual', status: 'active', createdAt: '2026-11-24T10:00:00.000Z', params, tolerances: {} as BlockDefinition['tolerances'] });
 

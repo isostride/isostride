@@ -1,4 +1,4 @@
-import { BrowserFolder, PATHS, readJson, type DataFolder, type FolderEntry } from '@/lib/fs';
+import { BrowserFolder, PATHS, readJson, type DataFolder, type FolderEntry } from '@isostride/core/fs';
 
 /**
  * The runner's folder with a copy of the app's own files in the browser's private storage (ADR "A copy

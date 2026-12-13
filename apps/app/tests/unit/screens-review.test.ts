@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { niceTicks } from '@/components/chartKit';
-import { duration } from '@/lib/format';
-import { BrowserFolder } from '@/lib/fs';
-import { readRunTags, saveRunTag, writeRunTags } from '@/lib/gear';
-import { number, signOf } from '@/lib/i18n';
-import { minSec } from '@/lib/kernel';
-import { formatBoundaries, parseBoundaries } from '@/lib/settings';
+import { duration } from '@isostride/core/format';
+import { BrowserFolder } from '@isostride/core/fs';
+import { readRunTags, saveRunTag, writeRunTags } from '@isostride/core/gear';
+import { number, signOf } from '@isostride/core/i18n';
+import { minSec } from '@isostride/core/kernel';
+import { formatBoundaries, parseBoundaries } from '@isostride/core/settings';
 import { MemDir, dirHandle } from '../support/memFolder';
 
 // The first use of a number format is no part of a test's time.

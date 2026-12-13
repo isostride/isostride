@@ -1,13 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RECOMMENDATIONS_PATH, fromRecommendation, readDefinitions, writeDefinitions, type BlockDefinition, type BlockInstancesFile, type Recommendation, DEFAULT_TOLERANCES } from '@/lib/blocks';
-import { detectInstances, runBlocks, recommend, detectRouteSegments } from '@/lib/detection';
-import { PATHS, readJson } from '@/lib/fs';
-import { resample } from '@/lib/geo';
-import { importFolder, recomputeEverything } from '@/lib/pipeline';
-import { type RunFile, type RunsIndex } from '@/lib/kernel';
-import { parseFit } from '@/lib/ingest';
+import { RECOMMENDATIONS_PATH, fromRecommendation, readDefinitions, writeDefinitions, type BlockDefinition, type BlockInstancesFile, type Recommendation, DEFAULT_TOLERANCES } from '@isostride/core/blocks';
+import { detectInstances, runBlocks, recommend, detectRouteSegments } from '@isostride/core/detection';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { resample } from '@isostride/core/geo';
+import { importFolder, recomputeEverything } from '@isostride/core/pipeline';
+import { type RunFile, type RunsIndex } from '@isostride/core/kernel';
+import { parseFit } from '@isostride/core/ingest';
 import { addFile, fitFixtures, makeDataFolder, recordMeasure, TEST_DATA } from '../support/fixtures';
 import { shapeOf } from '../support/synthetic';
 import type { NodeFolder } from '../support/nodeFolder';
@@ -328,8 +328,8 @@ describe('Blocks detected where something changed', () => {
 
     // New shoes, which no kept block filters by: the context written into the instances, and the next
     // detection reads no run again for it.
-    const { writeGear } = await import('@/lib/gear');
-    const { refreshContext: refresh } = await import('@/lib/pipeline');
+    const { writeGear } = await import('@isostride/core/gear');
+    const { refreshContext: refresh } = await import('@isostride/core/pipeline');
     await writeGear(folder, [{ id: 's', name: 'Shoes S', type: 'shoes', from: '2026-01-01', to: null }]);
     expect(await refresh(folder)).toBe('rejoined');
     const afterShoes = (await runBlocks(folder)).runsRead;
@@ -343,7 +343,7 @@ describe('Blocks detected where something changed', () => {
     const index = (await readJson<RunsIndex>(folder, PATHS.runsIndex))!;
     const id = index.runs[2].id;
     await fs.writeFile(path.join(folder.root, PATHS.runTags), JSON.stringify({ schemaVersion: 1, tags: { [id]: { workoutType: 'tempo' } } }));
-    const { refreshContext } = await import('@/lib/pipeline');
+    const { refreshContext } = await import('@isostride/core/pipeline');
     await refreshContext(folder);
     state = await fromScratch(folder);
     same(state);

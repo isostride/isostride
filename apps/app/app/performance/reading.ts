@@ -1,5 +1,5 @@
-import { number, t } from '@/lib/i18n';
-import { ALLOUT_MEAN, ALLOUT_PEAK, HARD_SHARE, MARKER_DAYS, TAU1_RANGE, TAU2_RANGE, type ModelKey } from '@/lib/load';
+import { number, t } from '@isostride/core/i18n';
+import { ALLOUT_MEAN, ALLOUT_PEAK, HARD_SHARE, MARKER_DAYS, TAU1_RANGE, TAU2_RANGE, type ModelKey } from '@isostride/core/load';
 
 const pct = (v: number) => `${number(Math.round(v * 100))} %`;
 const curve = () => t('A step in the line is a hard effort entering the {days}-day window, or leaving it: the line follows your hardest efforts, not your fitness day by day.', { days: MARKER_DAYS });

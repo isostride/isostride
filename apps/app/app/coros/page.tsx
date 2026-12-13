@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale } from '@/lib/client';
-import { t } from '@/lib/i18n';
-import { COROS_CHANNEL, type SignInAnswer } from '@/lib/coros';
+import { t } from '@isostride/core/i18n';
+import { COROS_CHANNEL, type SignInAnswer } from '@isostride/core/coros';
 
 /**
  * Where COROS's sign-in comes back (requirement "COROS account connected"), in the window the Data

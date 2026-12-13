@@ -1,14 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PATHS, failedFitFiles, listFitFiles, readJson, readManifest, unseenFitFiles } from '@/lib/fs';
-import { distance } from '@/lib/geo';
-import { importFolder } from '@/lib/pipeline';
-import { type RunFile, type RunsIndex, ALGORITHM_VERSION } from '@/lib/kernel';
-import { metricKeyOfField, parseFit } from '@/lib/ingest';
+import { PATHS, failedFitFiles, listFitFiles, readJson, readManifest, unseenFitFiles } from '@isostride/core/fs';
+import { distance } from '@isostride/core/geo';
+import { importFolder } from '@isostride/core/pipeline';
+import { type RunFile, type RunsIndex, ALGORITHM_VERSION } from '@isostride/core/kernel';
+import { metricKeyOfField, parseFit } from '@isostride/core/ingest';
 import { Decoder, Stream } from '@garmin/fitsdk';
 import { FILES, TEST_DATA, addFile, checksums, fitFixtures, makeDataFolder, recordMeasure } from '../support/fixtures';
-import { buildWindows } from '@/lib/prepare';
+import { buildWindows } from '@isostride/core/prepare';
 
 const runs = async (folder: Awaited<ReturnType<typeof makeDataFolder>>) =>
   (await readJson<RunsIndex>(folder, PATHS.runsIndex))!.runs;

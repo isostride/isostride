@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 import { keepTabInside } from './focusTrap';
 
 /**

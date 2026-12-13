@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analysisChanged, analysisQuery, defaultAnalysisName, removeAnalysis, upsertAnalysis } from '@/lib/compare';
+import { analysisChanged, analysisQuery, defaultAnalysisName, removeAnalysis, upsertAnalysis } from '@isostride/core/compare';
 
 const NOW = new Date('2026-11-22T12:00:00Z');
 

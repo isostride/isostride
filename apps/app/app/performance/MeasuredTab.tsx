@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
-import { number, paceUnit, t, toPace } from '@/lib/i18n';
-import { minSec, type RunsIndex } from '@/lib/kernel';
-import { HR_VO2_MEDIAN_DAYS, autoMaxHr, criticalByRun, hrVo2Now, hrVo2Runs, type LoadSummary } from '@/lib/load';
-import type { MeasureKind, Measurement, SettingsFile, ValuesAt } from '@/lib/settings';
+import { number, paceUnit, t, toPace } from '@isostride/core/i18n';
+import { minSec, type RunsIndex } from '@isostride/core/kernel';
+import { HR_VO2_MEDIAN_DAYS, autoMaxHr, criticalByRun, hrVo2Now, hrVo2Runs, type LoadSummary } from '@isostride/core/load';
+import type { MeasureKind, Measurement, SettingsFile, ValuesAt } from '@isostride/core/settings';
 import { KIND, dayShort, measureHref, valueText } from '../measures/Measures';
 import { TimeChart, type TimeSeries } from './TimeChart';
 
@@ -17,7 +17,7 @@ type Kind = Exclude<MeasureKind, 'zones'>;
 const PARTS: Record<MeasuredPart, Kind[]> = { hr: ['restHr', 'maxHr', 'lthr', 'aerobicHr'], thresholds: ['thresholdPace', 'thresholdPower', 'lthr', 'aerobicHr'], body: ['weight', 'vo2max'] };
 /**
  * The lactate thresholds a model gives when none is measured: shares of the maximum heart rate, Seiler's
- * bands as the intensity model reads them (lib/load/assumptions: "Your thresholds lie near 82 % and 87 %
+ * bands as the intensity model reads them (core/load/assumptions: "Your thresholds lie near 82 % and 87 %
  * of your maximum"); a population figure, said so.
  */
 const LT_SHARE = { lthr: 0.87, aerobicHr: 0.82 } as const;

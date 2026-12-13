@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TEST_DATA, addFromPicker, clearAnalysis, nav, showList } from '../e2e/support';
 
 /**
- * The site's screenshots (apps/site/public/shots): the whole window of the app on its demo (lib/demo, the
+ * The site's screenshots (apps/site/public/shots): the whole window of the app on its demo (core/demo, the
  * sample runner the app makes when it is opened with ?demo), never on anybody's own runs. Not part of the
  * test suite:
  *   npx playwright test -c playwright.shots.config.ts
@@ -15,7 +15,7 @@ import { TEST_DATA, addFromPicker, clearAnalysis, nav, showList } from '../e2e/s
  */
 const LANG = process.env.SHOTS_LANG === 'pl' ? 'pl' : 'en';
 const OUT = path.resolve(TEST_DATA, '../../../site/public/shots', LANG === 'en' ? '' : LANG);
-/** The demo's segment of 1 km repetitions, as the demo names it in its language (lib/demo/words.ts). */
+/** The demo's segment of 1 km repetitions, as the demo names it in its language (core/demo/words.ts). */
 const KM_REPS = LANG === 'pl' ? /^Powtórzenia 1 km/ : /^1 km reps/;
 test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'en-GB' });
 

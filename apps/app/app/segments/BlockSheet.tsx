@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 import { EditGlyph, useConfirm, useFocusTrap } from '@/components';
-import { asRuleDefinition, shownName, type BlockDefinition, type Rule } from '@/lib/blocks';
+import { asRuleDefinition, shownName, type BlockDefinition, type Rule } from '@isostride/core/blocks';
 import { useLocale } from '@/lib/client';
-import { msg, t } from '@/lib/i18n';
-import { RuleBuilder, type BuilderOptions } from './RuleBuilder';
+import { msg, t } from '@isostride/core/i18n';
+import type { BuilderOptions } from '@isostride/core/statistics';
+import { RuleBuilder } from './RuleBuilder';
 
 /**
  * The one editor of a block (the runner wanted one way to make a block, not five; requirement

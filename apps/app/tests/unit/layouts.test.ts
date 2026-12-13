@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { RULE_TOLERANCES, decodeRule, encodeRule, followsLayout, patternName, ruleName, ruleOf, type BlockDefinition, type Rule } from '@/lib/blocks';
-import { detectInstances, matchesRunFilter } from '@/lib/detection';
-import type { RunFile } from '@/lib/kernel';
-import { layoutsOf } from '@/app/segments/options';
+import { RULE_TOLERANCES, decodeRule, encodeRule, followsLayout, patternName, ruleName, ruleOf, type BlockDefinition, type Rule } from '@isostride/core/blocks';
+import { detectInstances, matchesRunFilter } from '@isostride/core/detection';
+import type { RunFile } from '@isostride/core/kernel';
+import { layoutsOf } from '@isostride/core/statistics';
 import { rowFor, syntheticRun } from '../support/synthetic';
 
 /** A run of laps one after another, each at its pace (s/km). */

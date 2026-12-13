@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { BrowserFolder } from '@/lib/fs';
+import { BrowserFolder } from '@isostride/core/fs';
 import { MemDir, calls, dirHandle } from '../support/memFolder';
 
 /**

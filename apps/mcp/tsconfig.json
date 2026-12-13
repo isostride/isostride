@@ -1,0 +1,6 @@
+{
+  "extends": "../../apps/app/tsconfig.json",
+  "compilerOptions": { "paths": {}, "plugins": [], "incremental": false, "types": ["node"] },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

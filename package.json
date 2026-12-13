@@ -3,9 +3,10 @@
   "version": "0.2.0",
   "private": true,
   "license": "MIT",
-  "description": "IsoStride: the app (apps/app), the site (apps/site) and their infrastructure on AWS (infra)",
+  "description": "IsoStride: the app (apps/app), the site (apps/site), the MCP server (apps/mcp) and their infrastructure on AWS (infra)",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev": "npm run dev -w @isostride/app",
@@ -13,6 +14,7 @@
     "build": "npm run build -w @isostride/app && npm run build -w @isostride/site",
     "build:app": "npm run build -w @isostride/app",
     "build:site": "npm run build -w @isostride/site",
+    "build:mcp": "npm run build -w @isostride/mcp",
     "check": "npm run check -w @isostride/app",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",

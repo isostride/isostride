@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { joinContext } from '@/lib/context';
-import { PATHS, readJson, writeJson } from '@/lib/fs';
-import type { RunsIndex } from '@/lib/kernel';
-import { writeSettings, DEFAULT_PERFORMANCE } from '@/lib/settings';
+import { joinContext } from '@isostride/core/context';
+import { PATHS, readJson, writeJson } from '@isostride/core/fs';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { writeSettings, DEFAULT_PERFORMANCE } from '@isostride/core/settings';
 import { makeDataFolder, recordMeasure } from '../support/fixtures';
 import { rowFor, syntheticRun } from '../support/synthetic';
 

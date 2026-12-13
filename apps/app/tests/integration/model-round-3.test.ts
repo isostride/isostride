@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { decouplingOf } from '@/lib/blocks';
-import { CURVE_DURATIONS, RIEGEL_DECLINE, fitWholeCurve, ompdRate, ptRate, wholePredictions, wholeValue, type WholeCurve } from '@/lib/curve';
+import { decouplingOf } from '@isostride/core/blocks';
+import { CURVE_DURATIONS, RIEGEL_DECLINE, fitWholeCurve, ompdRate, ptRate, wholePredictions, wholeValue, type WholeCurve } from '@isostride/core/curve';
 import {
   TAU_APART, criticalSeries, danielsVdot, effortVdots, efficiencyNow, efficiencyRuns, fitBanister, hrVo2Now, performancesFor, reserveBalance, summarizeLoad,
   type LoadSummary,
-} from '@/lib/load';
+} from '@isostride/core/load';
 import { syntheticRun } from '../support/synthetic';
 
 const summary = (extra: Partial<LoadSummary>): LoadSummary => ({ duration: 3600, hrFrom: 0, hr: [], hrPeak: null, normSpeed: null, normPower: null, bests: [], moving: 3600, avgHr: 140, ef: 1.4, decoupling: null, ...extra });

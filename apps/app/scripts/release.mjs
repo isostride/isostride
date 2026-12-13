@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 // The repository; another copy of it for the test of this script (RELEASE_ROOT).
 const ROOT = process.env.RELEASE_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const PACKAGES = ['package.json', 'apps/app/package.json', 'apps/site/package.json'];
+const PACKAGES = ['package.json', 'apps/app/package.json', 'apps/site/package.json', 'apps/mcp/package.json', 'packages/core/package.json'];
 
 /** A version given as 0.2 or 0.2.0, as package.json holds it: 0.2.0. Null for anything else. */
 export function fullVersion(v) {
@@ -23,7 +23,7 @@ export const versionLabel = (v) => v.replace(/^(\d+\.\d+)\.0$/, '$1');
 /** package-lock.json with the version of the root and of the workspaces set. */
 export function lockWithVersion(lock, version) {
   const out = { ...lock, version, packages: { ...lock.packages } };
-  for (const key of ['', 'apps/app', 'apps/site']) if (out.packages[key]) out.packages[key] = { ...out.packages[key], version };
+  for (const key of ['', 'apps/app', 'apps/site', 'apps/mcp', 'packages/core']) if (out.packages[key]) out.packages[key] = { ...out.packages[key], version };
   return out;
 }
 

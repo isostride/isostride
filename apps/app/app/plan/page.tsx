@@ -4,14 +4,14 @@ import dynamic from 'next/dynamic';
 import { useMemo } from 'react';
 import { eager } from '@/components';
 import { useLocale } from '@/lib/client';
-import { t } from '@/lib/i18n';
-import { type DoneRun } from '@/lib/plan';
-import { localDay } from '@/lib/log';
+import { t } from '@isostride/core/i18n';
+import { type DoneRun } from '@isostride/core/plan';
+import { localDay } from '@isostride/core/log';
 import { usePlanner } from './usePlanner';
 
 // The plans, loaded beside the screen: it stays within its budget of scripts.
 const PlansTab = dynamic(() => import('./PlansTab').then((m) => m.PlansTab), { ssr: false });
-// The load and form ahead, loaded at once beside the screen: Banister's model (lib/load) stays out of its first scripts.
+// The load and form ahead, loaded at once beside the screen: Banister's model (core/load) stays out of its first scripts.
 const LoadAhead = eager(() => import('./LoadAhead').then((m) => m.LoadAhead));
 
 /**

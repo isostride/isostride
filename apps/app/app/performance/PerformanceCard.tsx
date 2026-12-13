@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { runInWorker, useOpenFolder } from '@/lib/client';
-import { PATHS, readJson } from '@/lib/fs';
-import { paceUnit, t, toPace } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { autoMaxHr, criticalByRun, type LoadSummary } from '@/lib/load';
-import { DEFAULT_PERFORMANCE, PERFORMANCE_RANGES, VALUES_CHANGED, invalidPerformance, parsePerformance, readSettings, writeSettings, type MeasureKind, type PerformanceSettings, type SettingsFile } from '@/lib/settings';
+import { changeModel } from '@isostride/core/edit';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { paceUnit, t, toPace } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { autoMaxHr, criticalByRun, type LoadSummary } from '@isostride/core/load';
+import { DEFAULT_PERFORMANCE, PERFORMANCE_RANGES, VALUES_CHANGED, invalidPerformance, parsePerformance, readSettings, type MeasureKind, type PerformanceSettings, type SettingsFile } from '@isostride/core/settings';
 import { LogCallout, MeasuredSince } from '../measures/Measures';
 import { CurveModelChoice, LoadModelChoice } from './LoadModelPicker';
-import { minSec } from '@/lib/kernel';
+import { minSec } from '@isostride/core/kernel';
 
 /** A pace kept in s/km as m:ss in the units chosen (requirement "Units chosen"), and read back from them. */
 const mmss = (s: number) => minSec(toPace(s));
@@ -98,12 +99,7 @@ export function PerformanceCard({ onSaved, onReady }: { onSaved?: () => void; on
   };
   const save = async () => {
     if (bad.length) return;
-    const s = await readSettings(folder);
-    // The zones stay as they are: the defaults are not saved as the runner's own.
-    // The thresholds of the checks as they are saved now (the card below saves them): not those read when this card opened.
-    const performance = { ...next, thresholds: s.performance.thresholds };
-    // The heart rates and thresholds are the Log's (lib/settings/measurements): as they are, its entries kept.
-    await writeSettings(folder, { schemaVersion: 1, ...(s.defaults ? {} : { zones: s.zones }), performance: { ...performance, restHr: s.performance.restHr, maxHr: s.performance.maxHr, thresholdPace: s.performance.thresholdPace, thresholdPower: s.performance.thresholdPower } });
+    await changeModel(folder, { load: next.load, curve: next.curve, sex: next.sex, fitnessDays: next.fitnessDays, fatigueDays: next.fatigueDays });
     setSaved(now);
     setStatus(t('Recomputing the loads…'));
     await runInWorker('context', handle);

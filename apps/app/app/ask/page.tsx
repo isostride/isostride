@@ -2,8 +2,8 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect } from 'react';
-import { t } from '@/lib/i18n';
-import { STATS, encodeRule, ruleOf, type RuleShape, type Stat } from '@/lib/blocks';
+import { t } from '@isostride/core/i18n';
+import { STATS, encodeRule, ruleOf, type RuleShape, type Stat } from '@isostride/core/blocks';
 
 export default function AskRedirectWrapper() {
   return <Suspense><AskRedirect /></Suspense>;

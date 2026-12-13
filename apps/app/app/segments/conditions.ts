@@ -1,10 +1,10 @@
-import { boundsOn, isBounded, withMeasure, type Bounds, type Conditions, type Stat } from '@/lib/blocks';
+import { boundsOn, isBounded, withMeasure, type Bounds, type Conditions, type Stat } from '@isostride/core/blocks';
 
 /**
  * The segment's conditions as the editor shows them (requirement "Segment conditions on any metric"): a row each, keyed
  * "<metric>|avg" (on the measure's value: its average, or the statistic chosen for it), "<metric>|every" (in every 10 s
  * window), "distance" and "duration" (its totals), "inRunTime" and "inRunDistance" (where it lies in the run). The rule keeps
- * a range a measure and a check (lib/blocks Conditions.measures).
+ * a range a measure and a check (core/blocks Conditions.measures).
  */
 export type { Bounds };
 

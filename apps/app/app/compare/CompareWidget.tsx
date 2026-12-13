@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { OverTimeChart, useMetrics, SLOT_COLORS, SLOT_SHAPES, type OverTimeGroup } from '@/components';
-import { RULE_TOLERANCES, decodeRule, readDefinitions, ruleName, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric } from '@/lib/blocks';
+import { readDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric } from '@isostride/core/blocks';
 import { instancesInWorker, useOpenFolder } from '@/lib/client';
-import { computeTrend, parseItems, runMean, type AnalysisItem } from '@/lib/compare';
-import { PATHS, readJson, readRunFile } from '@/lib/fs';
-import { t, tn } from '@/lib/i18n';
-import type { RunFile, RunsIndex } from '@/lib/kernel';
+import { computeTrend, linkRule, parseItems, runMean, type AnalysisItem } from '@isostride/core/compare';
+import { PATHS, readJson, readRunFile } from '@isostride/core/fs';
+import { t, tn } from '@isostride/core/i18n';
+import type { RunFile, RunsIndex } from '@isostride/core/kernel';
 import { runHref } from './links';
-import { runName, segmentName } from './names';
+import { runName, segmentName } from '@isostride/core/compare';
 
 const DAY = 86_400_000;
 
@@ -48,9 +48,8 @@ export function CompareWidget({ query }: { query: string }) {
 
   // A rule the link carries: its efforts computed in the worker, once.
   const rules = useMemo(() => items.flatMap((i) => {
-    if (i.kind !== 'rule') return [];
-    const rule = decodeRule(i.id);
-    return rule ? [{ code: i.id, def: { id: `q:${i.id}`, name: ruleName(rule), origin: 'manual', status: 'active', createdAt: '', params: { type: 'rule', ...rule }, tolerances: { ...RULE_TOLERANCES } } as BlockDefinition }] : [];
+    const def = i.kind === 'rule' ? linkRule(i.id) : null;
+    return def ? [{ code: i.id, def }] : [];
   }), [items]);
   useEffect(() => {
     if (!rules.length) return;

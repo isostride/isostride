@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { RunChart, WithExpandedHeight, clampDomain, clock, rollingMean, smoothSpan, type Domain, type RunLine } from '@/components';
-import { PATHS, readJson, type DataFolder, readRunFile } from '@/lib/fs';
-import { duration, km, pace } from '@/lib/format';
-import { distanceUnit, paceUnit, t } from '@/lib/i18n';
-import type { RunFile } from '@/lib/kernel';
-import { runMetric, secondsOf, type WindowKey } from './metrics';
+import { PATHS, readJson, type DataFolder, readRunFile } from '@isostride/core/fs';
+import { duration, km, pace } from '@isostride/core/format';
+import { distanceUnit, paceUnit, t } from '@isostride/core/i18n';
+import type { RunFile } from '@isostride/core/kernel';
+import { secondsOf } from '@isostride/core/blocks';
+import { runMetric, type WindowKey } from './metrics';
 
 const DEFAULT: WindowKey[] = ['speed', 'heartRate', 'cadence', 'groundContactTime'];
 

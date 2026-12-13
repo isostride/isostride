@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useLocale, useOpenFolder } from '@/lib/client';
-import { msg, number, t, toPace } from '@/lib/i18n';
+import { msg, number, t, toPace } from '@isostride/core/i18n';
 import { AboutCard, DisplayCard, LanguageCard } from './DeviceCards';
 import { METRICS_CHANGED, useMetrics, eager, useTabInView } from '@/components';
-import { metricInfo, minSec } from '@/lib/kernel';
+import { changeZones } from '@isostride/core/edit';
+import { metricInfo, minSec } from '@isostride/core/kernel';
 
 /** The folder, its import and the integrations: the first tab, loaded with it. */
 const DataTab = eager(() => import('./DataTab').then((m) => m.DataTab));
@@ -18,7 +19,7 @@ const ModelsCard = eager(() => import('./ModelsCard').then((m) => m.ModelsCard))
 /** What the screens show (the figures of a run's head): loaded with their tab. */
 const ScreensCard = eager(() => import('./ScreensCard').then((m) => m.ScreensCard), () => <div className="card muted small" style={{ padding: 18 }}>{t('Loading…')}</div>);
 import { LogCallout, MeasuredSince } from '../measures/Measures';
-import { DEFAULT_ZONES, VALUES_CHANGED, zoneMetricsOf, formatBoundaries, isLogZone, parseBoundaries, readSettings, writeSettings, zoneRanges, zoneTint, type SettingsFile, type ZoneMetric } from '@/lib/settings';
+import { DEFAULT_ZONES, VALUES_CHANGED, zoneMetricsOf, formatBoundaries, isLogZone, parseBoundaries, readSettings, zoneRanges, zoneTint, type SettingsFile, type ZoneMetric } from '@isostride/core/settings';
 
 /** The values of the models (heart rates, thresholds, time constants): loaded with the Models tab. */
 const PerformanceCard = eager(() => import('../performance/PerformanceCard').then((m) => m.PerformanceCard));
@@ -184,18 +185,11 @@ function MetricsCard() {
   const edit = (key: string, text: string) => { setTexts((z) => ({ ...z, [key]: text })); setStatus(null); };
   const save = async () => {
     if (invalid.length) return;
-    const before = await readSettings(folder);
-    // The zones of metrics this folder does not hold stay as they were; those of the Log as they are today
-    // (the defaults included, once the runner saves their own).
-    const kept = Object.fromEntries(Object.entries(before.zones).filter(([k]) => !before.defaults || isLogZone(k)));
-    // The default zones, untouched, are not saved as the runner's own with a direction alone (the checks of
-    // the models then took them for set).
-    const leaveDefaults = !!before.defaults && !zonesTouched;
-    const zones = leaveDefaults ? undefined : { ...kept, ...(parsed as Record<string, number[]>) };
-    await writeSettings(folder, { schemaVersion: 1, ...(zones ? { zones } : {}), performance: before.performance, directions: dirs });
+    // The default zones, untouched, are not saved as the runner's own with a direction alone.
+    const leaveDefaults = defaults && !zonesTouched;
+    const after = await changeZones(folder, leaveDefaults ? null : (parsed as Record<string, number[]>), dirs);
     if (!leaveDefaults) setDefaults(false);
     const directionsChanged = base !== null && dirsOf(dirs) !== dirsOf(base.dirs);
-    const after = await readSettings(folder);
     const typed = textsOf(after);
     setSettings(after); setTexts(typed); setBase({ texts: typed, dirs });
     if (directionsChanged) window.dispatchEvent(new Event(METRICS_CHANGED));

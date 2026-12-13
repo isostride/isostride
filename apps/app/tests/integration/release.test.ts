@@ -15,10 +15,14 @@ function copy(): string {
   const pkg = (version: string, name: string) => JSON.stringify({ name, version, private: true }, null, 2) + '\n';
   fs.mkdirSync(path.join(root, 'apps/app'), { recursive: true });
   fs.mkdirSync(path.join(root, 'apps/site'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'packages/core'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'packages/core/package.json'), pkg('0.1.0', '@isostride/core'));
   fs.writeFileSync(path.join(root, 'package.json'), pkg('0.1.0', 'isostride'));
   fs.writeFileSync(path.join(root, 'apps/app/package.json'), pkg('0.1.0', '@isostride/app'));
   fs.writeFileSync(path.join(root, 'apps/site/package.json'), pkg('0.1.0', '@isostride/site'));
-  fs.writeFileSync(path.join(root, 'package-lock.json'), JSON.stringify({ name: 'isostride', version: '0.1.0', packages: { '': { version: '0.1.0' }, 'apps/app': { version: '0.1.0' }, 'apps/site': { version: '0.1.0' }, 'node_modules/x': { version: '4.0.0' } } }, null, 2) + '\n');
+  fs.mkdirSync(path.join(root, 'apps/mcp'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'apps/mcp/package.json'), pkg('0.1.0', '@isostride/mcp'));
+  fs.writeFileSync(path.join(root, 'package-lock.json'), JSON.stringify({ name: 'isostride', version: '0.1.0', packages: { '': { version: '0.1.0' }, 'apps/app': { version: '0.1.0' }, 'apps/site': { version: '0.1.0' }, 'packages/core': { version: '0.1.0' }, 'node_modules/x': { version: '4.0.0' } } }, null, 2) + '\n');
   fs.writeFileSync(path.join(root, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n\n- Gear renamed.\n\n## 0.1 — 2026-11-24\n\nThe first version.\n');
   return root;
 }
@@ -30,7 +34,7 @@ describe('Version raised by hand', () => {
     const root = copy();
     // npm run release -- 0.2: every package file at 0.2.0, the notes under 0.2 and its date.
     expect(release(root, '0.2')).toMatch(/^Version 0\.2\.0: .* v0\.2\./);
-    for (const f of ['package.json', 'apps/app/package.json', 'apps/site/package.json']) expect(json(root, f).version).toBe('0.2.0');
+    for (const f of ['package.json', 'apps/app/package.json', 'apps/site/package.json', 'apps/mcp/package.json', 'packages/core/package.json']) expect(json(root, f).version).toBe('0.2.0');
     expect(json(root, 'apps/app/package.json').name).toBe('@isostride/app');
     const lock = json(root, 'package-lock.json');
     expect([lock.version, lock.packages[''].version, lock.packages['apps/app'].version, lock.packages['apps/site'].version, lock.packages['node_modules/x'].version]).toEqual(['0.2.0', '0.2.0', '0.2.0', '0.2.0', '4.0.0']);

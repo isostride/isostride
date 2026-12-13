@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { suggestAnalyses, suggestionId, upsertAnalysis, viewsOf, withViews } from '@/lib/compare';
-import type { BlockInstance } from '@/lib/blocks';
+import { suggestAnalyses, suggestionId, upsertAnalysis, viewsOf, withViews } from '@isostride/core/compare';
+import type { BlockInstance } from '@isostride/core/blocks';
 import { inst } from '../support/instances';
 
 /** An effort of a segment on its own day and run, its shoes and its metrics (the others none). */

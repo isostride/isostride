@@ -1,7 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type RefObject, useLayoutEffect } from 'react';
-import { dateText } from '@/lib/i18n';
+import { dateText } from '@isostride/core/i18n';
+import { niceTicks } from '@isostride/core/stats';
+
+export { ensureSpan, niceTicks, robustExtent } from '@isostride/core/stats';
 
 /**
  * The shared pieces of every chart: real-pixel sizing (so text is never stretched), round axis
@@ -49,19 +52,6 @@ export function useWidth<T extends HTMLElement = HTMLDivElement>(initial = 800):
   // or its width was no longer followed and a chart made the whole screen stayed at its old width.
   useEffect(() => () => { stop.current?.(); stop.current = null; seen.current = null; }, []);
   return [ref, width];
-}
-
-/** Round tick values covering [lo, hi]: steps of 1, 2, 2.5 or 5 × 10ⁿ, about `count` of them. */
-export function niceTicks(lo: number, hi: number, count = 4): number[] {
-  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return [];
-  if (hi === lo) { hi = lo + 1; lo = lo - 1; }
-  const raw = (hi - lo) / Math.max(1, count);
-  const mag = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
-  const out: number[] = [];
-  // `|| 0`: a first tick of −0 (a low just under zero) is 0.
-  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(Math.round(v / step) * step || 0);
-  return out;
 }
 
 /**
@@ -118,16 +108,6 @@ export function WashGradient({ id, color, top, base, strength = 0.16 }: { id: st
   );
 }
 
-/**
- * Widens [lo, hi] around its middle to at least `minSpan`, so that a difference too small to
- * matter (1.46 against 1.47 m per beat) does not fill the whole chart.
- */
-export function ensureSpan(lo: number, hi: number, minSpan = 0): [number, number] {
-  if (hi - lo >= minSpan) return [lo, hi];
-  const mid = (lo + hi) / 2;
-  return [mid - minSpan / 2, mid + minSpan / 2];
-}
-
 /** Decimals the labels of these ticks need to differ: 0.005 steps need 3. */
 export function tickDecimals(ticks: number[]): number {
   if (ticks.length < 2) return 0;
@@ -135,16 +115,6 @@ export function tickDecimals(ticks: number[]): number {
   let d = 0;
   while (d < 4 && Math.abs(Math.round(step * 10 ** d) - step * 10 ** d) > 1e-6) d++;
   return d;
-}
-
-/** The range of the values between the q and 1 − q quantiles, padded a little: one spike does not flatten the rest. */
-export function robustExtent(values: number[], q = 0.02, pad = 0.1): [number, number] {
-  const s = values.filter(Number.isFinite).sort((a, b) => a - b);
-  if (!s.length) return [0, 1];
-  const lo = s[Math.floor((s.length - 1) * q)];
-  const hi = s[Math.ceil((s.length - 1) * (1 - q))];
-  const p = (hi - lo) * pad || Math.abs(hi) * 0.05 || 1;
-  return [lo - p, hi + p];
 }
 
 /** 0:00, 12:30, 1:05:00: seconds as a clock. */

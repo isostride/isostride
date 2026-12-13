@@ -3,19 +3,19 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Expandable, FillRoom, ReadError, useBoxHeight, niceTicks, useDataVersion, useExpandedHeight, useWidth, eager } from '@/components';
-import { readDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile } from '@/lib/blocks';
+import { readDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile } from '@isostride/core/blocks';
 import { useLocale, useOpenFolder } from '@/lib/client';
-import type { SavedAnalysesFile, SavedAnalysis } from '@/lib/compare';
-import { TILE_KINDS, addTile, moveTile, paceProfile, readDashboard, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance, writeDashboard, type Tile, type TileKind } from '@/lib/dashboard';
-import { date, km, pace } from '@/lib/format';
-import { dateText, distanceUnit, msg, number, paceUnit, t, tn, toDistance, toPace } from '@/lib/i18n';
-import { PATHS, readJson, type DataFolder, readRunFile } from '@/lib/fs';
-import type { IndexedRun, RunFile, RunsIndex } from '@/lib/kernel';
-import { formSeries, type ModelKey } from '@/lib/load';
+import type { SavedAnalysesFile, SavedAnalysis } from '@isostride/core/compare';
+import { TILE_KINDS, addTile, moveTile, paceProfile, readDashboard, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance, writeDashboard, type Tile, type TileKind } from '@isostride/core/dashboard';
+import { date, km, pace } from '@isostride/core/format';
+import { dateText, distanceUnit, msg, number, paceUnit, t, tn, toDistance, toPace } from '@isostride/core/i18n';
+import { PATHS, readJson, type DataFolder, readRunFile } from '@isostride/core/fs';
+import type { IndexedRun, RunFile, RunsIndex } from '@isostride/core/kernel';
+import { formSeries, type ModelKey } from '@isostride/core/load';
 import { TABS, performanceHref, type Tab } from '../performance/structure';
-import { readSettings } from '@/lib/settings';
+import { readSettings } from '@isostride/core/settings';
 import { DashboardHead, todayText } from './Head';
-import { minSec } from '@/lib/kernel';
+import { minSec } from '@isostride/core/kernel';
 
 /** The tiles resting on the models: loaded only when the Dashboard has one. */
 const ModelTiles = eager(() => import('./ModelTiles').then((m) => m.ModelTiles));

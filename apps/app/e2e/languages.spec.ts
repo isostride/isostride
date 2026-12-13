@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PL } from '../lib/i18n/pl';
+import { PL } from '../../../packages/core/i18n/pl';
 import { fakeFolderPicker, fitFiles, putFitFiles } from './support';
 
 // A browser set to Polish (requirements "App in English and Polish", "Language chosen", "Numbers and dates in the language").

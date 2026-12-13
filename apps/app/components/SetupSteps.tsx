@@ -7,7 +7,7 @@
  * Set when the runner picks a folder on the Welcome screen, the setup's first step (the wizard stopped
  * once the folder of files was given): the wizard goes on to its next step whatever the folder holds.
  */
-import { msg, number, t } from '@/lib/i18n';
+import { msg, number, t } from '@isostride/core/i18n';
 
 export const SETUP_CONTINUE = 'strideprism.setupContinue';
 

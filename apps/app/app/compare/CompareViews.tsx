@@ -1,20 +1,18 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GroupDistribution, GroupHeatmap, OverTimeChart, RunRelation, SLOT_COLORS, useMetrics, type ChartKind, type DistBand, type Marker, type OverTimeGroup, type RelationGroup } from '@/components';
-import type { BlockInstance, BlockMetric } from '@/lib/blocks';
-import { AGGREGATES, BELOW, OTHER, aggregate, binWidthOf, contextFieldsOf, cutOf, fieldKey, fieldLabel, fieldValue, isRange, parseRange, rangeText, seriesByValue, splitName, splitOf, trendOf, type Aggregate, type ContextField, type RunRows, type SeriesEffort, type SeriesPoint } from '@/lib/compare';
+import { GroupDistribution, GroupHeatmap, OverTimeChart, RunRelation, SLOT_COLORS, useMetrics, type DistBand, type Marker, type OverTimeGroup, type RelationGroup } from '@/components';
+import type { BlockInstance, BlockMetric } from '@isostride/core/blocks';
+import { AGGREGATES, BINS, aggregate, binWidthOf, fieldKey, fieldLabel, isRange, metricsShown, parseRange, rangeText, seriesFieldsOf, seriesOfField, splitAt, trendOf, type Aggregate, type AnalysisView, type ContextField, type RunRows, type SeriesEffort, type SeriesPoint, type ViewAxes } from '@isostride/core/compare';
 import { useOpenFolder } from '@/lib/client';
-import { readRunTags, tagKindsOf } from '@/lib/gear';
-import { DEFAULT_HEAT, SCREENS_CHANGED, readScreens, readSettings, type HeatScale } from '@/lib/settings';
-import { msg, t, tn } from '@/lib/i18n';
+import { readRunTags, tagKindsOf } from '@isostride/core/gear';
+import { DEFAULT_HEAT, SCREENS_CHANGED, readScreens, readSettings, type HeatScale } from '@isostride/core/settings';
+import { msg, t, tn } from '@isostride/core/i18n';
 import { runHref } from './links';
 
 /** Six colours of series: the four of the items, then two more. */
 const COLORS = [...SLOT_COLORS, 'var(--series-5)', 'var(--series-6)'];
 const SHAPES: OverTimeGroup['shape'][] = ['circle', 'square', 'triangle', 'diamond'];
-/** The resolutions of a distribution offered: its bins. */
-export const BINS = [10, 20, 40];
 const AGG_NAMES: Record<Aggregate, string> = { effort: msg('Each effort'), run: msg('Each run'), week: msg('Each week'), month: msg('Each month') };
 
 /** An item of Compare as the views take it: its segment's id (null for a run), its name, colour and shape. */
@@ -24,18 +22,6 @@ export interface ViewItem {
   label: string;
   color: string;
   shape: OverTimeGroup['shape'];
-}
-
-/**
- * The metrics of the axes of a distribution and of a relation (the metrics chosen in each view, at its axes: a button at the x and
- * y axis with the choices, the same in x-y, the y of a distribution a second metric):
- * dx and dy (none: the share of the efforts, a histogram; one: a heatmap), rx and ry.
- */
-export interface ViewAxes {
-  dx: string;
-  dy: string | null;
-  rx: string | null;
-  ry: string;
 }
 
 /** What the series are: the items (the segments and runs added), or the values of a field of one segment's efforts. */
@@ -55,7 +41,7 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
   onToggleMetric: (k: BlockMetric) => void;
   axes: ViewAxes;
   onAxes: (next: Partial<ViewAxes>) => void;
-  kind: ChartKind;
+  kind: AnalysisView;
   seriesBy: SeriesBy;
   onSeriesBy: (s: SeriesBy) => void;
   /** the segment whose efforts a field makes series of */
@@ -133,28 +119,25 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
   const segmentEfforts = useMemo(() => (segment ? effortsOf(segment) : []), [segment, effortsOf]);
   const segmentInstances = useMemo(() => segmentEfforts.flatMap((e) => { const i = instanceOf(e.id); return i ? [i] : []; }), [segmentEfforts, instanceOf]);
   // Every dimension of the registry (ADR "OLAP over flat facts") its efforts hold two values of or more.
-  const fields = useMemo(() => contextFieldsOf(segmentInstances, runs).filter((f) => new Set(segmentInstances.map((i) => fieldValue(f, i, runs)).filter((v) => v !== null && v !== '')).size >= 2), [segmentInstances, runs]);
+  const fields = useMemo(() => seriesFieldsOf(segmentInstances, runs), [segmentInstances, runs]);
   const field = seriesBy !== 'item' && fields.includes(fieldKey(seriesBy)) ? fieldKey(seriesBy) : null;
   // A dimension of numbers splits in two (so A and B can be compared by, say, body weight): at the cut given, else the median.
   const range = !!field && isRange(field);
-  const median = useMemo(() => (field && range ? cutOf(field, segmentInstances, runs) : null), [field, range, segmentInstances, runs]);
+  const median = useMemo(() => (field ? splitAt(field, segmentInstances, null, runs) : null), [field, segmentInstances, runs]);
   const at = range ? cut ?? median : null;
 
   /** The metrics the view shown takes: Over time's charts, or its axes. */
-  const used = useMemo(() => (kind === 'time' ? metrics : kind === 'dist' ? [axes.dx, axes.dy] : [axes.rx, axes.ry]).filter((k): k is string => !!k), [kind, metrics, axes.dx, axes.dy, axes.rx, axes.ry]);
+  const used = useMemo(() => metricsShown({ kind, metrics, axes }), [kind, metrics, axes]);
   /** The series: each its key, name, colour, shape and points (gathered as asked). */
   const series = useMemo(() => {
     const raw: { key: string; label: string; efforts: SeriesEffort[]; color?: string; shape?: OverTimeGroup['shape'] }[] = field
-      ? seriesByValue(segmentEfforts, (e) => { const i = instanceOf(e.id); return i ? splitOf(field, i, at, runs) : null; })
-        // The side below the cut first, whichever holds more: its colour stays as the cut moves.
-        .sort((a, b) => (range ? +(b.key === BELOW) - +(a.key === BELOW) : 0))
-        .map((s) => ({ key: s.key, label: s.key === OTHER ? t('other') : s.key ? splitName(field, s.key, at, kindNames) : t('not set'), efforts: s.efforts }))
+      ? seriesOfField(segmentEfforts, instanceOf, field, at, runs, kindNames)
       : items.map((i) => ({ key: i.id, label: i.label, efforts: effortsOf(i), color: i.color, shape: i.shape }));
     // A distribution's values each effort (its choice sets the histogram's resolution, not
     // what the values are); the other views' points as gathered.
     const gather: Aggregate = kind === 'dist' ? 'effort' : by;
     return raw.map((s, k) => ({ ...s, color: s.color ?? COLORS[k % COLORS.length], shape: s.shape ?? SHAPES[k % SHAPES.length], points: aggregate(s.efforts, used, gather) }));
-  }, [field, range, at, runs, kindNames, segmentEfforts, instanceOf, items, effortsOf, used, by, kind]);
+  }, [field, at, runs, kindNames, segmentEfforts, instanceOf, items, effortsOf, used, by, kind]);
   const shown = series.filter((s) => !hidden.has(s.key));
   const pointName = (k: number) => (by === 'effort' || kind === 'dist' ? tn(k, '{n} effort', '{n} efforts') : by === 'run' ? tn(k, '{n} run', '{n} runs') : by === 'week' ? tn(k, '{n} week', '{n} weeks') : tn(k, '{n} month', '{n} months'));
 

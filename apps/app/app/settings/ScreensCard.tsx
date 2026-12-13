@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useMetrics } from '@/components';
-import { binWidthOf } from '@/lib/compare';
+import { binWidthOf } from '@isostride/core/compare';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useOpenFolder } from '@/lib/client';
 import { OverTimeCard, RunChartCard } from './DeviceCards';
-import { distanceUnit, fromPace, msg, number, t, toPace } from '@/lib/i18n';
-import { DEFAULT_BINS, DEFAULT_HEAT, DEFAULT_LOG, DEFAULT_RUN_FIGURES, HEAT_SCALES, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, writeScreens, type FigureInfo, type HeatScale, type LogShown, type ScreensFile } from '@/lib/settings';
+import { distanceUnit, fromPace, msg, number, t, toPace } from '@isostride/core/i18n';
+import { DEFAULT_BINS, DEFAULT_HEAT, DEFAULT_LOG, DEFAULT_RUN_FIGURES, HEAT_SCALES, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, writeScreens, type FigureInfo, type HeatScale, type LogShown, type ScreensFile } from '@isostride/core/settings';
 
 /**
  * Settings, Screens (a Screens tab with a Run category where the runner sets what is shown): what each screen

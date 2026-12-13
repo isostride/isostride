@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { BlockDefinitionsFile } from '@/lib/blocks';
-import type { SavedAnalysesFile } from '@/lib/compare';
-import { PATHS, readJson, type DataFolder } from '@/lib/fs';
-import type { RunsIndex } from '@/lib/kernel';
+import type { BlockDefinitionsFile } from '@isostride/core/blocks';
+import type { SavedAnalysesFile } from '@isostride/core/compare';
+import { PATHS, readJson, type DataFolder } from '@isostride/core/fs';
+import type { RunsIndex } from '@isostride/core/kernel';
 import { useLocale } from '@/lib/client';
-import { dateText, number, signOf, t, tn } from '@/lib/i18n';
-import { formSeries } from '@/lib/load';
-import { anchorsOf, PLAN_CHANGED, planNow, readPlan, recentRuns, todayDay, usualPace } from '@/lib/plan';
-import { readSettings, today as localToday, valuesOn } from '@/lib/settings';
+import { dateText, number, signOf, t, tn } from '@isostride/core/i18n';
+import { formSeries } from '@isostride/core/load';
+import { anchorsOf, PLAN_CHANGED, planNow, readPlan, recentRuns, todayDay, usualPace } from '@isostride/core/plan';
+import { readSettings, today as localToday, valuesOn } from '@isostride/core/settings';
 import { useDataVersion } from './dataVersion';
 
 const short = (iso: string) => dateText(iso, { day: 'numeric', month: 'short' });

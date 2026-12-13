@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFolder, useOpenFolder } from '@/lib/client';
-import { PATHS, readJson } from '@/lib/fs';
-import type { RunsIndex } from '@/lib/kernel';
-import { PLAN_CHANGED, anchorsOf, readPlan, recentRuns, todayDay, usualPace, writePlan, type Anchors, type PlanFile } from '@/lib/plan';
-import { VALUES_CHANGED, readSettings, valuesOn } from '@/lib/settings';
-import { loadUnit } from './words';
+import { PATHS, readJson } from '@isostride/core/fs';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { PLAN_CHANGED, anchorsOf, readPlan, recentRuns, todayDay, usualPace, writePlan, type Anchors, type PlanFile } from '@isostride/core/plan';
+import { VALUES_CHANGED, readSettings, valuesOn } from '@isostride/core/settings';
+import { loadUnit } from '@isostride/core/planner';
 
 type Settings = Awaited<ReturnType<typeof readSettings>>;
 

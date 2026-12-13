@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { t } from '@/lib/i18n';
-import { APP_BUILT, APP_COMMIT, APP_VERSION, RADICAL_URL, releaseNotesUrl, versionLabel } from '@/lib/kernel';
+import { t } from '@isostride/core/i18n';
+import { APP_BUILT, APP_COMMIT, APP_VERSION, RADICAL_URL, releaseNotesUrl, versionLabel } from '@isostride/core/kernel';
 import { Logo } from './Logo';
 
 /**

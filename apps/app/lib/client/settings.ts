@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { isLocale, isUnits, loadLocale, locale, localeOf, onLocale, setLocale, setUnits, shownKey, units, type Locale, type Units } from '@/lib/i18n';
+import { isLocale, isUnits, loadLocale, locale, localeOf, onLocale, setLocale, setUnits, shownKey, units, type Locale, type Units } from '@isostride/core/i18n';
 
 const MAP_TILES = 'strideprism.mapTiles';
 

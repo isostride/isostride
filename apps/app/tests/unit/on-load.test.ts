@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { onLoad, type ModelKey } from '@/lib/load';
+import { onLoad, type ModelKey } from '@isostride/core/load';
 
 describe('Models the load model changes', () => {
   it('The load and what rests on it, directly or through another', () => {

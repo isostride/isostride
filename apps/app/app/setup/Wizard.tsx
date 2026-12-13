@@ -4,16 +4,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { browserName, runInWorker, useFolder, useLocale, useOpenFolder, watchJob, type JobState } from '@/lib/client';
-import { PATHS, listFitFiles, readJson } from '@/lib/fs';
-import { dateText, distanceUnit, fromPace, msg, number, paceUnit, t, tn, toPace } from '@/lib/i18n';
-import { dayOf, newGearId, readGear, writeGear, type Gear, type GearType } from '@/lib/gear';
-import type { RunsIndex } from '@/lib/kernel';
-import { autoMaxHr, criticalByRun, summariesCurrent, type LoadSummary } from '@/lib/load';
-import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, byDay, isLogZone, today, withMeasurement, type Measurement, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@/lib/settings';
+import { PATHS, listFitFiles, readJson } from '@isostride/core/fs';
+import { dateText, distanceUnit, fromPace, msg, number, paceUnit, t, tn, toPace } from '@isostride/core/i18n';
+import { dayOf, newGearId, readGear, writeGear, type Gear, type GearType } from '@isostride/core/gear';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { autoMaxHr, criticalByRun, summariesCurrent, type LoadSummary } from '@isostride/core/load';
+import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, byDay, isLogZone, today, withMeasurement, type Measurement, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@isostride/core/settings';
 import { LoadModelChoice } from '../performance/LoadModelPicker';
 import { DisplayCard, LanguageCard, RunChartCard } from '../settings/DeviceCards';
 import { LibraryPicker, SetupSteps, useMetrics } from '@/components';
-import { minSec } from '@/lib/kernel';
+import { minSec } from '@isostride/core/kernel';
 
 const STEPS = [msg('Your runs'), msg('You'), msg('Zones'), msg('Gear'), msg('Load model'), msg('Look & feel'), msg('Done')] as const;
 /** The zones in groups, every metric's shown (the zones of such metrics as vertical oscillation and ground contact too). */
@@ -130,7 +130,7 @@ export function Wizard() {
   const rest = num(texts.restHr);
   const max = num(texts.maxHr);
   const NONE = { restHr: null, maxHr: null, thresholdPace: null, thresholdPower: null, fitnessDays: null, fatigueDays: null };
-  // The ranges and the pairs the model's card asks too (lib/settings): past them a value was saved as the
+  // The ranges and the pairs the model's card asks too (core/settings): past them a value was saved as the
   // default without a word (fitness 28 and fatigue 28 as 42 and 7, a maximum under the resting rate as none).
   const badYou = rest === null || (texts.maxHr.trim() !== '' && max === null) || invalidPerformance({ ...NONE, restHr: rest, maxHr: max }).length > 0;
   const parsedZones = Object.fromEntries(ALL.map((k) => [k, (zones[k] ?? '').trim() ? parseBoundaries(k, zones[k]) : []]));
@@ -158,7 +158,7 @@ export function Wizard() {
     const z = zonesDefault ? undefined : Object.fromEntries(ALL.map((k) => [k, parsedZones[k] ?? []]));
     const performance = parsePerformance({ ...s.performance, load: p.load, sex: p.sex, restHr: rest ?? s.performance.restHr, maxHr: max, thresholdPace: tPace ?? null, thresholdPower: tPower, fitnessDays: fitness, fatigueDays: fatigue, confirmed: true });
     // The first setup: what is typed here is the runner's first measurements, on the day of the first run (the Log then holds every
-    // value the runs are computed by; lib/settings/measurements), the zones that change with fitness among them. Run again, a value
+    // value the runs are computed by; core/settings/measurements), the zones that change with fitness among them. Run again, a value
     // changed holds from today; the runs before keep the earlier. Only the zones changed here: zones as shares of a measurement stay so.
     const zonesChangedHere = z && Object.fromEntries(Object.entries(z).filter(([k]) => (zones[k] ?? '').trim() !== (savedZones.texts[k] ?? '').trim()));
     const first: Measurement[] = [

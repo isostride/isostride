@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addRange, coversRange, keptStretches, rangeStats, removeRange, windowsInRanges } from '@/lib/blocks';
+import { addRange, coversRange, keptStretches, rangeStats, removeRange, windowsInRanges } from '@isostride/core/blocks';
 import { viewFromParams, viewToParams, type RunView } from '@/components/runView';
 import { syntheticRun } from '../support/synthetic';
 

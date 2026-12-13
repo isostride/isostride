@@ -1,9 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { conditionsFromStored, filterFromStored, REASONS, SHOWN_WORDS, basisOf, reasonText, ruleName, ruleOf, shownName, type RuleShape } from '@/lib/blocks';
-import { IMPORT_REASONS, importReason, readReason } from '@/lib/fs';
-import { dateText, loadLocale, number, setLocale, t, tn } from '@/lib/i18n';
-import { formSeries, performanceReport, type BestOfLength, type LoadSummary } from '@/lib/load';
-import { DEFAULT_PERFORMANCE } from '@/lib/settings';
+import { conditionsFromStored, filterFromStored, REASONS, SHOWN_WORDS, basisOf, reasonText, ruleName, ruleOf, shownName, type RuleShape } from '@isostride/core/blocks';
+import { IMPORT_REASONS, importReason, readReason } from '@isostride/core/fs';
+import { dateText, loadLocale, number, setLocale, t, tn } from '@isostride/core/i18n';
+import { formSeries, performanceReport, type BestOfLength, type LoadSummary } from '@isostride/core/load';
+import { DEFAULT_PERFORMANCE } from '@isostride/core/settings';
 
 /**
  * What the processing code writes for the screens, in Polish (requirement "App in English and Polish"):

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { definitionFromRule, fastestOver, isAutoLapRun, ruleName, ruleOf, type MeasureCondition, type RefPoint, type Rule } from '@/lib/blocks';
-import { buildInstance, detectInstances, detectRouteSegments, findPasses, ruleSegments, stretchSubject } from '@/lib/detection';
-import type { TrackPoint } from '@/lib/geo';
-import { pauseGap, type RunFile } from '@/lib/kernel';
+import { definitionFromRule, fastestOver, isAutoLapRun, ruleName, ruleOf, type MeasureCondition, type RefPoint, type Rule } from '@isostride/core/blocks';
+import { buildInstance, detectInstances, detectRouteSegments, findPasses, ruleSegments, stretchSubject } from '@isostride/core/detection';
+import type { TrackPoint } from '@isostride/core/geo';
+import { pauseGap, type RunFile } from '@isostride/core/kernel';
 import { rowFor, steadyDef, syntheticRun } from '../support/synthetic';
 
 /** A point `north` and `east` metres from a made-up corner, heading `heading`. */

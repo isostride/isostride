@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Samples, Series } from '@/lib/kernel';
-import { buildWindows } from '@/lib/prepare';
+import type { Samples, Series } from '@isostride/core/kernel';
+import { buildWindows } from '@isostride/core/prepare';
 
 /** A synthetic run of `seconds` 1 s samples, every metric from a function of t. */
 function synthetic(seconds: number, f: (t: number) => Partial<Record<string, number | null>>, every: (t: number) => number = () => 1): Samples {

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { ItemKey, Mark, coverTicks, ensureSpan, tickDecimals, useExpandedHeight, useWidth, type Shape } from '@/components';
-import { number, t } from '@/lib/i18n';
+import { number, t } from '@isostride/core/i18n';
 
 const M = { l: 52, r: 16, b: 26 };
 

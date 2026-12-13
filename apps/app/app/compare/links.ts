@@ -1,4 +1,4 @@
-import { minSec } from '@/lib/kernel';
+import { minSec } from '@isostride/core/kernel';
 /** m:ss of a time into a run. */
 export const mmss = (sec: number) => minSec(sec);
 

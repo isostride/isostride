@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { notify } from '@/components';
-import { COROS_AHEAD_DAYS, IMPORT_BACK_DAYS, IMPORT_PARTS, importFromCoros, sendPlanned, sendWorkout, takeTheirs, type CorosConnection, type ImportPart, type PlanConflict } from '@/lib/coros';
-import { dateText, msg, t, tn } from '@/lib/i18n';
-import { daysBetween, isStructured, todayDay, type PlanFile } from '@/lib/plan';
-import { COROS_STATE_WORDS, corosState, exportText, importText, withCoros } from './corosLink';
+import { COROS_AHEAD_DAYS, COROS_STATE_WORDS, IMPORT_BACK_DAYS, IMPORT_PARTS, corosState, exportText, importFromCoros, sendPlanned, sendWorkout, takeTheirs, waitingForCoros, type CorosConnection, type ImportPart, type PlanConflict } from '@isostride/core/coros';
+import { dateText, msg, t, tn } from '@isostride/core/i18n';
+import { todayDay, type PlanFile } from '@isostride/core/plan';
+import { importText, withCoros } from './corosLink';
 import { usePlanner } from './usePlanner';
-import { SPORT_WORDS, dayText } from './words';
+import { SPORT_WORDS, dayText } from '@isostride/core/planner';
 
 const dayShort = (day: string) => dayText(day, { weekday: 'short', day: 'numeric', month: 'short' });
 const PART_WORDS: Record<ImportPart, string> = { schedule: msg('The calendar'), library: msg('The library'), plans: msg('The plans') };
@@ -45,9 +45,7 @@ function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanF
   };
   const settle = (c: PlanConflict) => setConflicts((cs) => cs.filter((x) => x !== c));
   const today = todayDay();
-  // What may go: the planned workouts from today to 90 days on, of a run or a trail run, not of a plan of COROS, not there as they are.
-  const days = useMemo(() => file.schedule.filter((p) => p.day >= today && daysBetween(today, p.day) <= COROS_AHEAD_DAYS && isStructured(p.workout.sport) && !p.workout.coros?.planId && corosState(p.workout) !== 'synced'), [file, today]);
-  const library = useMemo(() => file.library.filter((w) => isStructured(w.sport) && corosState(w) !== 'synced'), [file]);
+  const { planned: days, library } = useMemo(() => waitingForCoros(file, today), [file, today]);
   const picked = chosen ?? new Set(days.map((p) => p.id));
   /** off in the demo: the card it is in says why */
   const off = demo;

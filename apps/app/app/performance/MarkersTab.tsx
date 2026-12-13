@@ -1,12 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import { msg, number, paceUnit, t, toPace } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { MARKER_DAYS, markerRanges, markersOverTime, vdotOverTime, type LoadSummary, type MarkerWeek, type Range } from '@/lib/load';
-import { duration as fmtDuration, pace as fmtPace } from '@/lib/format';
+import { msg, number, paceUnit, t, toPace } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { MARKER_DAYS, markerRanges, markersOverTime, vdotOverTime, type LoadSummary, type MarkerWeek, type Range } from '@isostride/core/load';
+import { duration as fmtDuration, pace as fmtPace } from '@isostride/core/format';
 import { TimeChart } from './TimeChart';
-import type { CurveModel } from '@/lib/settings';
+import type { CurveModel } from '@isostride/core/settings';
 
 const RACES: [number, string][] = [[5000, '5 km'], [10000, '10 km'], [21097.5, msg('half')], [42195, msg('marathon')]];
 const time = (d: string) => new Date(`${d}T12:00:00`).getTime();

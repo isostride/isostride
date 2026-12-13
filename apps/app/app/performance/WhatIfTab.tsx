@@ -3,15 +3,15 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { knownMetricViews } from '@/components';
-import { CS_RANGE, WHOLE_AXIS } from '@/lib/curve';
-import { dateText, distanceUnit, distanceStep, fromDistance, msg, number, paceUnit, t, toDistance, toPace } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
+import { CS_RANGE, WHOLE_AXIS } from '@isostride/core/curve';
+import { dateText, distanceUnit, distanceStep, fromDistance, msg, number, paceUnit, t, toDistance, toPace } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
 import {
   MARKER_DAYS, PATTERN_WEEKS, WHATIF_MAX_PERCENT, WHATIF_WEEKS, curveWhatIf, effortsParam, loadWhatIf, parseClock, parseEfforts, parseWeeks, weeksParam,
   type CurveState, type LoadSummary, type PerformanceNow, type WhatIfEffort, autoMaxHr, performancesFor, responseWhatIf, type ResponseWhatIf,
-} from '@/lib/load';
-import { duration as fmtDuration, pace as fmtPace } from '@/lib/format';
-import type { CurveModel, PerformanceSettings } from '@/lib/settings';
+} from '@isostride/core/load';
+import { duration as fmtDuration, pace as fmtPace } from '@isostride/core/format';
+import type { CurveModel, PerformanceSettings } from '@isostride/core/settings';
 import { CurveChart } from '../compare/CurveChart';
 import { CurveModelNote, drawnCurve, type DrawnCurve } from './curveModel';
 import { FormTab } from './FormTab';

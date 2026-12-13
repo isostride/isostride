@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFolder } from '@/lib/client';
-import { readDefinitions } from '@/lib/blocks';
-import { PATHS, readJson } from '@/lib/fs';
-import { dateText, distanceUnit, msg, number, paceUnit, t, toDistance, toPace } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
+import { readDefinitions } from '@isostride/core/blocks';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { dateText, distanceUnit, msg, number, paceUnit, t, toDistance, toPace } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
 import { SCREEN_LEAVE } from './screenTrail';
 
 type Group = 'Screens' | 'Actions' | 'Runs' | 'Segments';

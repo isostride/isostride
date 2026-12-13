@@ -2,32 +2,15 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ofMoment, useMetrics } from '@/components';
-import { TAG, dimensionsWith, isSet, predicateOf, withPredicate, type Dimension, type Predicate, REFERENCE_SHAPES, patternKey, patternName, repsName, type LayoutFilter, RULE_TOLERANCES, SHOWN_WORDS, STATS, STAT_LABEL, STRETCH_PRESETS, lengthName, ruleName, ruleOf, shownName, type BlockDefinition, type BlockInstance, type BlockStart, type Conditions, type Pick, type Rule, type RuleShape, type RunFilter, type Stat, type Tolerances, shapeName } from '@/lib/blocks';
+import { TAG, dimensionsWith, isSet, predicateOf, withPredicate, type Dimension, type Predicate, REFERENCE_SHAPES, patternKey, patternName, repsName, type LayoutFilter, RULE_TOLERANCES, SHOWN_WORDS, STATS, STAT_LABEL, STRETCH_PRESETS, lengthName, ruleName, ruleOf, shownName, type BlockDefinition, type BlockInstance, type BlockStart, type Conditions, type Pick, type Rule, type RuleShape, type RunFilter, type Stat, type Tolerances, shapeName } from '@isostride/core/blocks';
 import { NO_BOUNDS, boundsOf, filterOf, isBound, withBounds, type Bounds } from './conditions';
 import { PERIOD_PRESETS, presetDates, type PeriodPreset } from './periods';
 import { instancesInWorker, useLocale } from '@/lib/client';
-import { date, pace as fmtPace } from '@/lib/format';
-import { MILE, distanceUnit, fromDistance, fromPace, msg, number, paceUnit, t, tn, toDistance, toPace, units } from '@/lib/i18n';
-import type { FoundLayout } from './options';
-import { minSec } from '@/lib/kernel';
-import { parseClock } from '@/lib/load';
-
-export interface BuilderOptions {
-  workoutTypes: string[];
-  techniqueCues: string[];
-  shoes: string[];
-  heartRateSources: string[];
-  devices: string[];
-  /** the years of the runs, the latest first */
-  years?: string[];
-  /** the layouts of laps the runs follow (requirement "Segments by lap layout") */
-  layouts: FoundLayout[];
-  /** the runner's own kinds of tag, with their values; and the names the runner gave the built-in ones */
-  kinds?: { id: string; name: string; values: string[] }[];
-  kindNames?: Record<string, string>;
-  /** the dimensions of a range some run has a value of, or the Log an entry of (lib/blocks/dimensions): offered to choose runs by */
-  ranges?: string[];
-}
+import { date, pace as fmtPace } from '@isostride/core/format';
+import { MILE, distanceUnit, fromDistance, fromPace, msg, number, paceUnit, t, tn, toDistance, toPace, units } from '@isostride/core/i18n';
+import type { BuilderOptions, FoundLayout } from '@isostride/core/statistics';
+import { minSec } from '@isostride/core/kernel';
+import { parseClock } from '@isostride/core/load';
 
 const mmss = (sec: number) => minSec(sec);
 /** A pace kept in s/km, as m:ss in the units chosen (requirement "Units chosen"), and read back from them. */
@@ -50,7 +33,7 @@ const PICKS: [Pick, string][] = [['best', msg('The fastest one')], ['all', msg('
 const stretchLabel = (w: { kind: 'time' | 'distance'; target: number }) => lengthName(w.kind, w.target, SHOWN_WORDS);
 /** A number as a field shows it, in the language in use; read back with a comma or a point. */
 const num = (v: number) => number(v);
-/** The dimensions (lib/blocks/dimensions), each listed with its attributes, in this order. */
+/** The dimensions (core/blocks/dimensions), each listed with its attributes, in this order. */
 const GROUP_WORDS: Record<Dimension['group'], string> = { time: msg('Time'), training: msg('Training'), gear: msg('Gear'), conditions: msg('Conditions'), athlete: msg('The runner that day') };
 
 /** A pair of inputs for one range; the value is kept in the rule's unit. */
@@ -231,7 +214,7 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
   // The reps' layout is the level's; leaving the reps, it filters the runs, as a layout the runs were filtered by.
   const chooseLevel = (s2: RuleShape) => setShapeTo(s2, s2.type === 'pattern' ? { layout: undefined } : layout ? { layout } : {});
 
-  // The dimensions (lib/blocks/dimensions; the runner's kinds of tag in their place, the layout of laps the runs follow, the
+  // The dimensions (core/blocks/dimensions; the runner's kinds of tag in their place, the layout of laps the runs follow, the
   // position in the run), all listed by their group, each with its choice: the runner wanted the list of dimensions and
   // the ways to aggregate the measures in the segment's dialog. One a kept segment checks shows though no run offers it now.
   const kindOf = (d: Dimension) => (d.key.startsWith(TAG) ? options.kinds?.find((k) => TAG + k.id === d.key) : undefined);
@@ -393,7 +376,7 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
   const matches = (name: string) => !search.trim() || name.toLowerCase().includes(search.trim().toLowerCase());
   const unused = (k: string) => !isOn(k) && !added.includes(k);
   // What the runs can be chosen by, each offered once and only while it is not set: the dimensions by their group (what is no
-  // dimension is not offered: lib/blocks/dimensions' filterOnly). The year is a period of dates (the Date's list holds the years),
+  // dimension is not offered: core/blocks/dimensions' filterOnly). The year is a period of dates (the Date's list holds the years),
   // so it is not offered beside the Date.
   const attributes = (g: Dimension['group']) => dims.filter((d) => d.group === g && !d.filterOnly && d.key !== 'year').map((d): [string, string, string?] => [d.key, labelOf(d), d.kind === 'members' && !d.members ? String(membersOf(d).length) : undefined]);
   const runGroups: [string, [string, string, string?][]][] = [

@@ -99,8 +99,8 @@ function codeFiles(dir: string): string[] {
 /** The lines of the app's own code, the registry left out, read from the disk once (as the parts above). */
 let codeLines: { file: string; line: string; at: number }[] = [];
 beforeAll(() => {
-  const registry = path.join(ROOT, 'lib/blocks/dimensions.ts');
-  codeLines = ['app', 'components', 'lib', 'workers']
+  const registry = path.join(ROOT, '../../packages/core/blocks/dimensions.ts');
+  codeLines = ['app', 'components', 'lib', 'workers', '../../packages/core']
     .filter((dir) => fs.existsSync(path.join(ROOT, dir)))
     .flatMap((dir) => codeFiles(path.join(ROOT, dir)))
     .filter((file) => file !== registry)
@@ -109,7 +109,7 @@ beforeAll(() => {
 
 /**
  * ADR "OLAP over flat facts": the dimensions a rule chooses its runs by are read and written through one
- * registry (lib/blocks/dimensions), so a new dimension is one entry. A filter's predicate reached by its
+ * registry (packages/core/blocks/dimensions), so a new dimension is one entry. A filter's predicate reached by its
  * key elsewhere (`runs.by.workoutType`, `by['shoes']`, `by: { workoutType: … }`) is a dimension kept
  * outside the registry.
  */

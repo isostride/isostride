@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lapTrend, workLaps } from '@/lib/blocks';
+import { lapTrend, workLaps } from '@isostride/core/blocks';
 
 /** A lap of 3 min at a pace, s/km. */
 const v = (pace: number) => ({ distance: (180 * 1000) / pace, duration: 180 });

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { addKind, removeKind, renameKind, renameKindValue, tagKindsOf, tagValue, withKindValues, withTagValue, DEFAULT_DICTIONARY, type RunTagsFile } from '@/lib/gear';
-import { filterFromStored, EMPTY_FILTER, renameInDefinitions, ruleOf, type BlockDefinition, type BlockInstance } from '@/lib/blocks';
-import { matchesRunFilter } from '@/lib/detection';
-import { contextFieldsOf, fieldLabel, fieldValue } from '@/lib/compare';
-import type { IndexedRun } from '@/lib/kernel';
+import { addKind, removeKind, renameKind, renameKindValue, tagKindsOf, tagValue, withKindValues, withTagValue, DEFAULT_DICTIONARY, type RunTagsFile } from '@isostride/core/gear';
+import { filterFromStored, EMPTY_FILTER, renameInDefinitions, ruleOf, type BlockDefinition, type BlockInstance } from '@isostride/core/blocks';
+import { matchesRunFilter } from '@isostride/core/detection';
+import { contextFieldsOf, fieldLabel, fieldValue } from '@isostride/core/compare';
+import type { IndexedRun } from '@isostride/core/kernel';
 
 /**
  * Kinds of tag of the runner's own (new kinds of tag beside the two built in;

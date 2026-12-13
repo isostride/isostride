@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Shell } from '@/components';
 import { FolderProvider } from '@/lib/client';
-import { msg } from '@/lib/i18n';
+import { msg } from '@isostride/core/i18n';
 import { THEME_COLOR } from './theme';
 import './globals.css';
 

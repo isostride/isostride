@@ -1,0 +1,27 @@
+{
+  "name": "@isostride/core",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "description": "IsoStride's logic and its access to the data folder, the same for the app (apps/app) and the MCP server (apps/mcp)",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./*/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@garmin/fitsdk": "^21.222.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^6.0.3"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Edge versions",
+    "last 2 Opera versions"
+  ]
+}

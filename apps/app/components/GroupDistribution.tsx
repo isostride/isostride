@@ -1,12 +1,11 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { ensureSpan, niceTicks, robustExtent, tickDecimals, TipRow, useWidth } from './chartKit';
+import { niceTicks, tickDecimals, TipRow, useWidth } from './chartKit';
 import { useExpandedHeight } from './Expandable';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
+import { countIn, histogramBins } from '@isostride/core/stats';
 
-/** The most bins a histogram of the metric's own width draws: wider bins past them. */
-const MAX_BINS = 400;
 const LEFT = 46;
 const RIGHT = 16;
 const AXIS = 22;
@@ -65,25 +64,13 @@ export function GroupDistribution({ bands, bandHeight: asked = 150, bins, heads 
         const all = band.groups.flatMap((g) => g.values).filter(Number.isFinite);
         const head = heads || band.note ? <div className="dist-band-head">{heads && <b>{band.title}</b>}{band.note}</div> : null;
         if (!all.length) return <div key={band.key} className="dist-band" data-metric={band.key}>{head}<p className="muted small">{t('no data here')}</p></div>;
-        let [lo, hi] = ensureSpan(...robustExtent(all, 0.01, 0.05), band.minSpan);
-        // The metric's own bins (Auto): of its width, on its multiples (so on the zones' boundaries), at most MAX_BINS of them;
-        // else as many as asked across the range.
-        let n: number;
-        if (!bins && band.binWidth && band.binWidth > 0) {
-          let bw = band.binWidth;
-          while ((hi - lo) / bw > MAX_BINS) bw *= 2;
-          lo = Math.floor(lo / bw) * bw;
-          hi = Math.max(lo + bw, Math.ceil(hi / bw) * bw);
-          n = Math.round((hi - lo) / bw);
-        } else n = bins ?? Math.max(6, Math.min(24, Math.round(Math.sqrt(all.length) * 2)));
+        // The metric's own bins (Auto): of its width, on its multiples (so on the zones' boundaries); else as many as asked across the range.
+        const scale = histogramBins(all, { minSpan: band.minSpan, binWidth: band.binWidth, bins });
+        const { lo, hi, n } = scale;
         const w = (hi - lo) / n;
         const fx = (v: number) => (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo);
         const px = (v: number) => LEFT + (band.invert ? 1 - fx(v) : fx(v)) * plotW;
-        const counts = band.groups.map((g) => {
-          const c: number[] = new Array(n).fill(0);
-          for (const v of g.values) if (Number.isFinite(v)) c[Math.min(n - 1, Math.max(0, Math.floor((v - lo) / w)))]++;
-          return c;
-        });
+        const counts = band.groups.map((g) => countIn(scale, g.values));
         const shares = counts.map((c, g) => c.map((x) => (band.groups[g].values.length ? x / band.groups[g].values.length : 0)));
         // The share's axis: round ticks up to the tallest bar, the bars drawn against the last.
         const tallest = Math.max(...shares.flat(), 0.01);

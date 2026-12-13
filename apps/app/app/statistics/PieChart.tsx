@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { number, t } from '@/lib/i18n';
+import { number, t } from '@isostride/core/i18n';
 
 /** One part of a whole: its name, its value, its colour. */
 export interface PieSlice {

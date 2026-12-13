@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   clockSeconds, idIn, importFromCoros, nextCursor, takeTheirs, periodization, planProblems, planSum, readCourses, readPlanDetails, readPlanLibrary, readSchedule, readWorkoutLibrary,
-  sendPlan, sendPlanned, sendWorkout, type CallTool,
-} from '@/lib/coros';
-import { EMPTY_PLAN, addPlanned, fromCourse, sumOf, type PlanFile, type TrainingPlan } from '@/lib/plan';
+  sendPlan, sendPlanned, sendWorkout, waitingForCoros, type CallTool,
+} from '@isostride/core/coros';
+import { EMPTY_PLAN, addPlanned, fromCourse, movePlanned, sumOf, type PlanFile, type TrainingPlan } from '@isostride/core/plan';
 import { EASY_COURSE, LIBRARY_PLAN_DETAILS, PLAN_DETAILS, PLAN_LIBRARY, SCHEDULE, SCHEDULED_DETAILS, THRESHOLD_COURSE, WORKOUT_DETAILS, WORKOUT_LIBRARY } from '../support/corosPlan';
 
 /**
@@ -174,6 +174,20 @@ describe('Export to COROS', () => {
     expect((await sendPlanned(ofPlan, [ok], call, TODAY)).report.skipped[0].reason).toBe('plan');
     expect((await sendPlanned(f, [ok], fakeCoros({}, { createScheduledWorkout: 'No' }).call, TODAY)).report.stopped).toBe('No');
     expect((await sendPlanned(changed, [ok], fakeCoros({}, { updateScheduledWorkout: 'No' }).call, TODAY)).report.stopped).toBe('No');
+  });
+
+  it('COROS gone in the middle of a sending: what was sent is kept as sent', async () => {
+    let f: PlanFile = EMPTY_PLAN;
+    const ids: string[] = [];
+    for (const day of ['2026-12-10', '2026-12-11', '2026-12-12']) { const r = addPlanned(f, day, easy); f = r.file; ids.push(r.planned.id); }
+    let n = 0;
+    const call: CallTool = async () => { if (++n > 1) throw new Error('no network'); return { text: 'Created. idInPlan: 60', isError: false }; };
+    const { file, report } = await sendPlanned(f, ids, call, TODAY);
+    expect(report).toMatchObject({ sent: 1, stopped: 'no network' });
+    expect(waitingForCoros(file, TODAY).planned.map((p) => p.id)).toEqual(ids.slice(1));
+    // Moved here, the one sent waits again; none sent yet, the failure is told as one.
+    expect(waitingForCoros(movePlanned(file, ids[0], '2026-12-14'), TODAY).planned).toHaveLength(3);
+    await expect(sendPlanned(file, ids.slice(1), call, TODAY)).rejects.toThrow('no network');
   });
 
   it('A workout into COROS’s library: made, then changed', async () => {

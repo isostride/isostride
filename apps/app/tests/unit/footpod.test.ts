@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CURVE_K, calibrationPeriods, correctionOf, judge, judgeAll, needsRewrite, podRun, podSummary, ratioAt, shoeSummary, straightStretches, strydDays, SPEED_REF, type PodOfRun, type PodRun } from '@/lib/footpod';
-import type { Samples } from '@/lib/kernel';
+import { CURVE_K, calibrationPeriods, correctionOf, judge, judgeAll, needsRewrite, podRun, podSummary, ratioAt, shoeSummary, straightStretches, strydDays, SPEED_REF, type PodOfRun, type PodRun } from '@isostride/core/footpod';
+import type { Samples } from '@isostride/core/kernel';
 
 /** Metres of a degree of latitude and of longitude at 52° on the WGS84 ellipsoid (the GPS's, the stretches' lines are measured on it). */
 const W = 1 - 0.00669437999014 * Math.sin((52 * Math.PI) / 180) ** 2;

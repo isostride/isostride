@@ -3,21 +3,18 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { EditButton, EditDialog, useConfirm, useFocusTrap } from '@/components';
 import { PinButton } from '../dashboard/PinButton';
-import { date } from '@/lib/format';
-import { SAVED_PARAM, analysisChanged, removeAnalysis, upsertAnalysis, type SavedAnalysesFile, type SavedAnalysis } from '@/lib/compare';
-import { PATHS, readJson, writeJson, type DataFolder } from '@/lib/fs';
-import { t } from '@/lib/i18n';
-import { PIVOT_SUGGESTIONS, pivotSuggestionId, type PivotSuggestion } from './suggested';
+import { date } from '@isostride/core/format';
+import { SAVED_PARAM, analysisChanged, removeAnalysis, upsertAnalysis, type SavedAnalysis } from '@isostride/core/compare';
+import { changeSaved, readSaved } from '@isostride/core/edit';
+import type { DataFolder } from '@isostride/core/fs';
+import { t } from '@isostride/core/i18n';
+import { PIVOT_SUGGESTIONS, pivotSuggestionId, type PivotSuggestion } from '@isostride/core/statistics';
 
 /** The link of a saved pivot, with its id, so the screen knows which one is open. */
 const linkOf = (a: SavedAnalysis) => `${a.query}${a.query ? '&' : ''}${SAVED_PARAM}=${encodeURIComponent(a.id)}`;
 
 /** Changes the saved pivots as the file holds them now, and writes them. */
-async function change(folder: DataFolder, f: (now: SavedAnalysis[]) => SavedAnalysis[]): Promise<SavedAnalysis[]> {
-  const next = f((await readJson<SavedAnalysesFile>(folder, PATHS.pivots))?.analyses ?? []);
-  await writeJson(folder, PATHS.pivots, { analyses: next } satisfies SavedAnalysesFile);
-  return next;
-}
+const change = (folder: DataFolder, f: (now: SavedAnalysis[]) => SavedAnalysis[]) => changeSaved(folder, 'pivots', f);
 
 /**
  * Save analysis, in the head of a pivot (requirement "Saved pivots"): what the pivot shows (its rows,
@@ -38,7 +35,7 @@ export function SavedPivots({ folder, query, offered, onOpen }: {
   const [dialog, setDialog] = useState(false);
   const [confirmDialog, confirm] = useConfirm();
   const openId = new URLSearchParams(query).get(SAVED_PARAM);
-  const load = useCallback(async () => setList((await readJson<SavedAnalysesFile>(folder, PATHS.pivots))?.analyses ?? []), [folder]);
+  const load = useCallback(async () => setList(await readSaved(folder, 'pivots')), [folder]);
   useEffect(() => { load().catch(() => setList([])); }, [load, openId]);
   const current = list.find((a) => a.id === openId) ?? null;
   const changed = analysisChanged(current, query);
@@ -122,7 +119,7 @@ export function SavedPivotList({ folder, levels, onOpen, empty }: {
   const [editing, setEditing] = useState<{ id: string; name: string; description: string } | null>(null);
   const [confirmDialog, confirm] = useConfirm();
   useEffect(() => {
-    readJson<SavedAnalysesFile>(folder, PATHS.pivots).then((f) => setList(f?.analyses ?? [])).catch(() => setList([]));
+    readSaved(folder, 'pivots').then(setList).catch(() => setList([]));
   }, [folder]);
   if (!list) return null;
   /** A suggestion made a saved pivot, under its own id: gone from the suggestions while it is saved. */

@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import { number, signOf, t } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import type { ValuesAt } from '@/lib/settings';
-import { DECOUPLING_MIN, EF_TREND_DAYS, efficiencyNow, efficiencyRuns, trailingMean, type LoadSummary } from '@/lib/load';
+import { number, signOf, t } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import type { ValuesAt } from '@isostride/core/settings';
+import { DECOUPLING_MIN, EF_TREND_DAYS, efficiencyNow, efficiencyRuns, trailingMean, type LoadSummary } from '@isostride/core/load';
 import { TimeChart } from './TimeChart';
 
 /** Decoupling under this is a sign of aerobic endurance (Friel). */
@@ -15,7 +15,7 @@ const DECOUPLING_GOOD = 5;
  * factor of each run with the easy runs' trend, or the Pa:HR decoupling of the long runs.
  */
 export function EfficiencyTab({ part, runs, summaries, maxHr, today, at }: { part: 'ef' | 'decoupling'; runs: RunsIndex['runs']; summaries: Record<string, LoadSummary>; maxHr: number | null; today: string; at?: ValuesAt }) {
-  // A run easy against the maximum that applied on its day (lib/settings/measurements).
+  // A run easy against the maximum that applied on its day (core/settings/measurements).
   const points = useMemo(() => efficiencyRuns(runs, summaries, maxHr, at && ((s) => at(s).maxHr)), [runs, summaries, maxHr, at]);
   if (!points.length) return <div className="card empty">{t('No run with a heart rate yet.')}</div>;
   const now = efficiencyNow(points, today);

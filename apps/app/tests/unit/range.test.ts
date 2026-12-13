@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNEVEN_PACE, endOf, hrRecovery, levelledRun, rangeStats, speedLevel, trendPer10Min, zoneShares } from '@/lib/blocks';
+import { UNEVEN_PACE, endOf, hrRecovery, levelledRun, rangeStats, speedLevel, trendPer10Min, zoneShares } from '@isostride/core/blocks';
 import { syntheticRun } from '../support/synthetic';
 
 const PACE = (s: number) => 1000 / s;

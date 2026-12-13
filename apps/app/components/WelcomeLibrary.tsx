@@ -1,7 +1,7 @@
 'use client';
 
 import { browserName, useFolder } from '@/lib/client';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 import { LibraryPicker } from './LibraryPicker';
 import { SETUP_CONTINUE } from './SetupSteps';
 

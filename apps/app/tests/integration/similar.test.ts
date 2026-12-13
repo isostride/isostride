@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { figuresOf, similarOf } from '@/lib/detection';
-import { PATHS, readJson } from '@/lib/fs';
-import type { RunsIndex } from '@/lib/kernel';
-import { importFolder } from '@/lib/pipeline';
+import { figuresOf, similarOf } from '@isostride/core/detection';
+import { PATHS, readJson } from '@isostride/core/fs';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { importFolder } from '@isostride/core/pipeline';
 import { fitFixtures, makeDataFolder } from '../support/fixtures';
 
 /** Eight runs of late October 2026: some over the same streets, others elsewhere. */

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type BlockInstancesFile, type Recommendation } from '@/lib/blocks';
-import { PATHS, readJson } from '@/lib/fs';
-import { writeGear } from '@/lib/gear';
-import type { RunsIndex } from '@/lib/kernel';
-import { importFolder, refreshBlocks, refreshContext } from '@/lib/pipeline';
+import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type BlockInstancesFile, type Recommendation } from '@isostride/core/blocks';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { writeGear } from '@isostride/core/gear';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { importFolder, refreshBlocks, refreshContext } from '@isostride/core/pipeline';
 import { fitFixtures, makeDataFolder, TEST_DATA } from '../support/fixtures';
 
 const FILES = (await fitFixtures()).filter((f) => f >= '2026-10-01' && f < '2026-11-01').sort();

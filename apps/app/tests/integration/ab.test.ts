@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type BlockInstance, type BlockInstancesFile, type Recommendation } from '@/lib/blocks';
-import { runBlocks } from '@/lib/detection';
-import { abCsv, byField, computeAb, interleaved, hash } from '@/lib/compare';
-import { rng } from '@/lib/stats';
-import { PATHS, readJson } from '@/lib/fs';
-import { importFolder } from '@/lib/pipeline';
+import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type BlockInstance, type BlockInstancesFile, type Recommendation } from '@isostride/core/blocks';
+import { runBlocks } from '@isostride/core/detection';
+import { abCsv, byField, computeAb, interleaved, hash } from '@isostride/core/compare';
+import { rng } from '@isostride/core/stats';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { importFolder } from '@isostride/core/pipeline';
 import { fitFixtures, makeDataFolder, recordMeasure, TEST_DATA } from '../support/fixtures';
 import { shapeOf } from '../support/synthetic';
 import { days, inst } from '../support/instances';

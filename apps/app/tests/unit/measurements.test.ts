@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { runLoads, type LoadSummary } from '@/lib/load';
+import { runLoads, type LoadSummary } from '@isostride/core/load';
 import {
   DEFAULT_PERFORMANCE, addDays, resolveRule, readSettings, valuesAtOf, valuesOn, withLatest, withMeasurement, withoutMeasurement, writeSettings,
   type Measurement, type PerformanceSettings, type RunnerValues, type SettingsFile,
-} from '@/lib/settings';
+} from '@isostride/core/settings';
 import { NodeFolder } from '../support/nodeFolder';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'measurements-'));

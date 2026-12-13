@@ -3705,5 +3705,73 @@
         "y": 120
       }
     }
+  },
+  {
+    "expandedNodeIds": [
+      "73112477-9e31-41e7-b4dd-91c14755c98a"
+    ],
+    "folder": "Logical",
+    "id": "c4fb7b5d-a0c8-4cf1-96a9-b97794ae9a15",
+    "kind": "static",
+    "name": "MCP Server",
+    "nodeIds": [],
+    "partOf": "b813328d-72e0-4b92-b4a0-fc8c4462228c",
+    "pipeline": {
+      "edges": "all",
+      "levels": [
+        {
+          "filters": [
+            {
+              "kind": "within",
+              "nodeId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+              "self": true
+            }
+          ],
+          "ways": [
+            {
+              "types": [
+                "container",
+                "webapp",
+                "component"
+              ]
+            }
+          ]
+        },
+        {
+          "ways": [
+            {
+              "types": [
+                "person",
+                "system",
+                "container",
+                "webapp",
+                "database",
+                "queue",
+                "component"
+              ],
+              "via": {
+                "anyRelation": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "positions": {
+      "73112477-9e31-41e7-b4dd-91c14755c98a": {
+        "height": 200,
+        "width": 300,
+        "x": 12097.515625,
+        "y": 120
+      },
+      "a694fdc9-58ad-462b-a996-c49812b6da79": {
+        "height": 840,
+        "width": 12427.515625,
+        "x": 0,
+        "y": 0
+      }
+    },
+    "subject": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "viewpoint": "container-components"
   }
 ]

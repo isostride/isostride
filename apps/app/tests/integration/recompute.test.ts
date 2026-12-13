@@ -1,11 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { writeGear, readRunTags, writeRunTags } from '@/lib/gear';
-import { joinContext } from '@/lib/context';
-import { PATHS, emptyManifest, isOutdated } from '@/lib/fs';
-import { importFolder, recomputeEverything } from '@/lib/pipeline';
-import { ALGORITHM_VERSION } from '@/lib/kernel';
+import { writeGear, readRunTags, writeRunTags } from '@isostride/core/gear';
+import { joinContext } from '@isostride/core/context';
+import { PATHS, emptyManifest, isOutdated } from '@isostride/core/fs';
+import { importFolder, recomputeEverything } from '@isostride/core/pipeline';
+import { ALGORITHM_VERSION } from '@isostride/core/kernel';
 import { checksums, FILES, fitFixtures, makeDataFolder, recordMeasure, TEST_DATA } from '../support/fixtures';
 
 async function folderWithUserData() {

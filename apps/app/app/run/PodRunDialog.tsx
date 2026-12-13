@@ -2,8 +2,8 @@
 
 import { useRef } from 'react';
 import { useDialogKeys } from './dialogKeys';
-import type { PodRun } from '@/lib/footpod';
-import { t } from '@/lib/i18n';
+import type { PodRun } from '@isostride/core/footpod';
+import { t } from '@isostride/core/i18n';
 import { PodRunChart } from '../settings/PodRunChart';
 
 /**

@@ -1,11 +1,11 @@
 /// <reference lib="webworker" />
-import { forgetRunFiles, isOutdated, keepRunFiles, readManifest, type DataFolder } from '@/lib/fs';
+import { forgetRunFiles, isOutdated, keepRunFiles, readManifest, withFolderLock, type DataFolder } from '@isostride/core/fs';
 import { openDataFolder } from '@/lib/copy';
-import type { BlockDefinition, BlockInstance } from '@/lib/blocks';
-import { curvesOf, type CurvePoint, type CurveSource } from '@/lib/curve';
-import { figuresOf, instancesOf, similarOf, type EffortFigures, type SimilarQuery, type SimilarResult } from '@/lib/detection';
-import { addedRuns, cached, dataStamp, importFolder, podStretchesOf, recomputeEverything, refreshBlocks, refreshContext, seedDemo } from '@/lib/pipeline';
-import type { PodStretch } from '@/lib/footpod';
+import type { BlockDefinition, BlockInstance } from '@isostride/core/blocks';
+import { curvesOf, type CurvePoint, type CurveSource } from '@isostride/core/curve';
+import { figuresOf, instancesOf, similarOf, type EffortFigures, type SimilarQuery, type SimilarResult } from '@isostride/core/detection';
+import { addedRuns, cached, dataStamp, importFolder, podStretchesOf, recomputeEverything, refreshBlocks, refreshContext, seedDemo } from '@isostride/core/pipeline';
+import type { PodStretch } from '@isostride/core/footpod';
 
 /** Messages between the Web App and the Processing Worker. */
 /** podStretches: a run's straight GPS stretches as recorded, for its foot pod's chart; context: gear or tags changed; blocks: block definitions changed; instances: blocks not kept, computed now; curve: pace curves of stretches; similar: stretches like a selected one; figures: the curves of stretches by distance; demo: the next part of the demo folder made. */
@@ -119,16 +119,23 @@ self.onmessage = async (msg: MessageEvent<WorkerRequest | CancelRequest>) => {
       post({ type: 'done', imported: made.imported, duplicates: 0, errors: 0, remaining: made.remaining });
       return;
     }
+    // The MCP server may write the same folder on this computer: one of them at a time. A folder in the browser is the app's alone,
+    // and one kept as a copy is a phone's, where each call to the folder takes long and no server runs.
+    const alone = <T,>(work: () => Promise<T>): Promise<T> => (e.data.inBrowser || e.data.copy ? work() : withFolderLock(folder, 'app', work));
     if (e.data.type === 'context' || e.data.type === 'blocks') {
-      await (e.data.type === 'context' ? refreshContext : refreshBlocks)(folder);
+      await alone<unknown>(() => (e.data.type === 'context' ? refreshContext : refreshBlocks)(folder));
       post({ type: 'done', imported: 0, duplicates: 0, errors: 0 });
       return;
     }
     // The app's own rebuild is decided on the page, before its turn: two tabs opened after an update each
     // asked for one, and the second deleted and rebuilt what the first had just built. Looked at again here,
     // under the lock: a folder current by now is imported into, no more.
-    const rebuild = e.data.type === 'recompute' && !(e.data.ifOutdated && !isOutdated(await readManifest(folder)));
-    const report = await (rebuild ? recomputeEverything : importFolder)(folder, { onProgress });
+    const { type } = e.data;
+    const ifOutdated = 'ifOutdated' in e.data && e.data.ifOutdated;
+    const { rebuild, report } = await alone(async () => {
+      const again = type === 'recompute' && !(ifOutdated && !isOutdated(await readManifest(folder)));
+      return { rebuild: again, report: await (again ? recomputeEverything : importFolder)(folder, { onProgress }) };
+    });
     post({ type: 'done', imported: report.imported, duplicates: report.duplicates, errors: report.errors, runIds: e.data.type === 'import' ? addedRuns(report) : [], ...(e.data.type === 'recompute' ? { rebuilt: rebuild } : {}) });
   } catch (err) {
     post({ type: 'error', message: err instanceof Error ? err.message : String(err) });

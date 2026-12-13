@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_CONDITIONS, conditionsFromStored } from '@/lib/blocks';
+import { EMPTY_CONDITIONS, conditionsFromStored } from '@isostride/core/blocks';
 import { NO_BOUNDS, boundsOf, filterOf, withBounds } from '@/app/segments/conditions';
 
 describe('Segment conditions on any metric', () => {

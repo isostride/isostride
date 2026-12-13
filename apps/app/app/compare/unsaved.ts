@@ -1,4 +1,4 @@
-import type { BlockDefinition } from '@/lib/blocks';
+import type { BlockDefinition } from '@isostride/core/blocks';
 
 /**
  * Segments shown in Compare before they are saved (Compare these efforts opens Compare

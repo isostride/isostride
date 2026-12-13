@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { bestProfileMatch, definitionFromProfile, definitionFromRoute, profileAt, profileOfStretch, profileParts, profileScore, stretchFigures, trackOf } from '@/lib/blocks';
-import { detectInstances, similarIn, trackOfStretch } from '@/lib/detection';
-import { resample } from '@/lib/geo';
-import type { RunFile } from '@/lib/kernel';
+import { bestProfileMatch, definitionFromProfile, definitionFromRoute, profileAt, profileOfStretch, profileParts, profileScore, stretchFigures, trackOf } from '@isostride/core/blocks';
+import { detectInstances, similarIn, trackOfStretch } from '@isostride/core/detection';
+import { resample } from '@isostride/core/geo';
+import type { RunFile } from '@isostride/core/kernel';
 import { rowFor, syntheticRun } from '../support/synthetic';
 
 const PACE = (s: number) => 1000 / s;

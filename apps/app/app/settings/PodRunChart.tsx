@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Key, clock, ensureSpan, niceTicks, robustExtent, useWidth } from '@/components';
 import { podStretchesInWorker, useOpenFolder, type PodStretches } from '@/lib/client';
-import { SPEED_REF, ratioAt, type PodLine, type PodRun } from '@/lib/footpod';
-import { pace as fmtPace } from '@/lib/format';
-import { distanceStep, number, paceUnit, t, tn } from '@/lib/i18n';
+import { SPEED_REF, ratioAt, type PodLine, type PodRun } from '@isostride/core/footpod';
+import { pace as fmtPace } from '@isostride/core/format';
+import { distanceStep, number, paceUnit, t, tn } from '@isostride/core/i18n';
 
 const M = { l: 48, r: 14, t: 12, b: 30 };
 const HEIGHT = 260;

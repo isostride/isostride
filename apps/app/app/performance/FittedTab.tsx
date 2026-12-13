@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import { number, t } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { BANISTER_MIN_POINTS, BANISTER_MIN_SPAN, autoMaxHr, fitBanister, performancesFor, type Criterion, type FormDay, type LoadSummary } from '@/lib/load';
-import type { PerformanceSettings, ValuesAt } from '@/lib/settings';
+import { number, t } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { BANISTER_MIN_POINTS, BANISTER_MIN_SPAN, autoMaxHr, fitBanister, performancesFor, type Criterion, type FormDay, type LoadSummary } from '@isostride/core/load';
+import type { PerformanceSettings, ValuesAt } from '@isostride/core/settings';
 import { TimeChart } from './TimeChart';
 
 const time = (d: string) => new Date(`${d}T12:00:00`).getTime();
@@ -18,7 +18,7 @@ const range = ([low, high]: [number, number]) => t('{low}–{high} d fit as well
  */
 export function FittedTab({ criterion, runs, summaries, performance, days, today, at }: { criterion: Criterion; runs: RunsIndex['runs']; summaries: Record<string, LoadSummary>; performance: PerformanceSettings; days: FormDay[]; today: string; at?: ValuesAt }) {
   const maxHr = performance.maxHr ?? autoMaxHr(Object.values(summaries));
-  // The performances by the heart rates that applied on each run's day (lib/settings/measurements).
+  // The performances by the heart rates that applied on each run's day (core/settings/measurements).
   const perfs = useMemo(() => performancesFor(criterion, runs, summaries, performance.restHr, maxHr, today, at && ((s) => { const v = at(s); return { restHr: v.restHr, maxHr: v.maxHr }; })), [criterion, runs, summaries, today, maxHr, performance.restHr, at]);
   const fit = useMemo(() => fitBanister(days.map((d) => ({ date: d.date, load: d.load })), perfs), [days, perfs]);
   if (!fit) return <div className="card empty">{t('No fit yet: it needs {points} performances or more over {span} days or more ({n} now), and gains that come out positive.', { points: BANISTER_MIN_POINTS, span: BANISTER_MIN_SPAN, n: number(perfs.length) })}</div>;

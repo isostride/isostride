@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { dateText, loadLocale, localeOf, msg, number, setLocale, t, tn } from '@/lib/i18n';
-import { km } from '@/lib/format';
+import { dateText, loadLocale, localeOf, msg, number, setLocale, t, tn } from '@isostride/core/i18n';
+import { km } from '@isostride/core/format';
 
 // The language loaded and the browser's own formats of it used once before any test: on a slow machine their
 // first use took longer than a unit test may (the pipeline's limit of 100 ms, scaled to the machine).

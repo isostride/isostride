@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RECORDS, RECORDS_QUOTED, linkText } from '../support/coros';
-import { CorosError, recordsCounted, CorosMcp, authorizeUrl, discoverCoros, exchangeCode, pkcePair, registerClient, revokeTokens, isFitFile, readFitLinks, readRpc, readSportRecords, type CorosConnection, type CorosServer } from '@/lib/coros';
+import { CorosError, recordsCounted, CorosMcp, authorizeUrl, discoverCoros, exchangeCode, pkcePair, registerClient, revokeTokens, isFitFile, readFitLinks, readRpc, readSportRecords, type CorosConnection, type CorosServer } from '@isostride/core/coros';
 
 /**
  * COROS through its MCP server (ADR "COROS through its MCP server"): the text of its tools read as

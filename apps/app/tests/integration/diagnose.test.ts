@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { diagnose, diagnosticText } from '@/lib/fs';
-import { importFolder } from '@/lib/pipeline';
+import { diagnose, diagnosticText } from '@isostride/core/fs';
+import { importFolder } from '@isostride/core/pipeline';
 import { FILES, makeDataFolder } from '../support/fixtures';
 import { NodeFolder } from '../support/nodeFolder';
 

@@ -5,10 +5,10 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Key, TipRow, WashGradient, columnPath, dayLabel, monthLabel, monthTicks, niceTicks, tickDecimals, useExpandScale, useSvgId, useWidth } from '@/components';
 import { useOpenFolder } from '@/lib/client';
-import { msg, number, t } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { formSeed, formSeries, type FormDay } from '@/lib/load';
-import { DEFAULT_PERFORMANCE, LOAD_MODELS, readSettings, type PerformanceSettings } from '@/lib/settings';
+import { msg, number, t } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { formSeed, formSeries, type FormDay } from '@isostride/core/load';
+import { DEFAULT_PERFORMANCE, LOAD_MODELS, readSettings, type PerformanceSettings } from '@isostride/core/settings';
 
 /** The periods the chart shows, kept in the link (period=90, 365 or all). */
 const PERIODS: [string, string, number | null][] = [['90', msg('90 days'), 90], ['365', msg('1 year'), 365], ['all', msg('All'), null]];
@@ -54,7 +54,7 @@ export function FormTab({ runs, whatIf }: { runs: RunsIndex['runs']; /** a scena
   const today = localDay(new Date());
   const all = useMemo(() => {
     const past = withLoad.map((r) => ({ startTime: r.startTime, load: r.load as number }));
-    // A scenario's days do not move where the averages start: those of the runs alone (lib/load whatif.ts).
+    // A scenario's days do not move where the averages start: those of the runs alone (core/load whatif.ts).
     return formSeries([...past, ...(whatIf?.planned ?? [])], p, whatIf?.until ?? today, whatIf ? formSeed(past, today) : undefined);
   },
     // withLoad follows runs.

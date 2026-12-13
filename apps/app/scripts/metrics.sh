@@ -47,6 +47,9 @@ sense --metric worker.kept_run_file.reads_again=/keptRunFileReadsAgain
 sense --metric footpod.corrected.residual=/podResidualPercent@%
 # ADR "OLAP over flat facts": the dimensions are read and written through the registry alone.
 sense --metric dimensions.outside_registry=/dimensionsOutsideRegistry
+# ADRs "Logic shared by the app and the MCP server" and "Agent's changes at once, with undo".
+sense --metric core.app_and_server.files_differing=/appAndServerFilesDiffering
+sense --metric mcp.undo.files_differing=/undoFilesDiffering --metric mcp.undo.changes_undone=/undoneChanges
 sense --metric import.repeat.records_added=/repeatRecordsAdded
 sense --metric blocks.legacy_differing=/legacyBlocksDiffering --metric ui.block_words=/uiBlockWords --metric run.cross_run_reads=/runCrossRunReads
 sense --label dataset=author --metric import.errors=/historicalImportErrors --metric import.runs_missing_developer_fields=/historicalRunsMissingDeveloperFields

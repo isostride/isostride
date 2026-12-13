@@ -4,21 +4,19 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EditButton, EditDialog, ReadError, eager, useDataVersion } from '@/components';
-import { ADDITIVE, columnOrder, periodStart, pivot, type Fact, type PeriodBy, type PivotNode } from '@/lib/analysis';
+import { ADDITIVE, columnOrder, periodStart, type PeriodBy, type PivotNode } from '@isostride/core/analysis';
 import { runInWorker, useLocale, useOpenFolder } from '@/lib/client';
-import { SAVED_PARAM } from '@/lib/compare';
-import { PATHS, readJson } from '@/lib/fs';
-import { number, signOf, t, tn } from '@/lib/i18n';
-import { dayOfTime, type IndexedRun, type RunsIndex } from '@/lib/kernel';
-import { criticalByRun, formSeries, markersOverTime, summariesCurrent, vdotOverTime, type LoadSummary } from '@/lib/load';
-import { LOAD_MODELS, readSettings, valuesAtOf, type SettingsFile } from '@/lib/settings';
+import { SAVED_PARAM } from '@isostride/core/compare';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { number, signOf, t, tn } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { summariesCurrent, type LoadSummary } from '@isostride/core/load';
+import { readSettings, type SettingsFile } from '@isostride/core/settings';
 import { TimeChart, type TimeScale, type TimeSeries } from '../performance/TimeChart';
 import { PieChart, type PieSlice } from './PieChart';
-import type { BuilderOptions } from '../segments/RuleBuilder';
-import { axisDefs, axisName, isFiltered, keeps, parseFilter, type ShownAxis } from './axes';
 import { PERIOD_KEYS, PivotFields, chartKindOf, valueName, type ChartKind, type PivotConfig } from './Fields';
 import { SavedPivotList, SavedPivots } from './Saved';
-import { AGGREGATE_NAMES, DEFAULT_VALUES, parseValues, valueId, valueText, type MarkersWeek, type ModelThreshold, type Sources, type Value } from './measures';
+import { AGGREGATE_NAMES, DEFAULT_VALUES, axisDefs, axisName, isFiltered, levelsOf, parsePivot, pivotCsv, pivotTable, statisticsSources, valueId, valueText, type BuilderOptions, type ShownAxis, type Sources, type Value } from '@isostride/core/statistics';
 
 // The Pin of the pivot's card, loaded with the screen's content (as Compare's).
 const PinButton = eager(() => import('../dashboard/PinButton').then((m) => m.PinButton));
@@ -32,8 +30,6 @@ const COLORS = Array.from({ length: MAX_SERIES }, (_, i) => `var(--series-${i + 
 
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const noon = (day: string) => new Date(`${day}T12:00:00`);
-/** The levels a link holds (rows=year,month), each once. */
-const levelsOf = (text: string | null): string[] => [...new Set((text ?? '').split(',').filter(Boolean))];
 
 interface Data {
   runs: RunsIndex['runs'];
@@ -95,15 +91,15 @@ export function Analysis({ query }: { /** the pivot's link, as a widget of the D
         setData({ runs, settings });
         setSummaries(null);
         // What the runs offer to split and filter by: the runner's names of the kinds of tag, the ranges held.
-        import('../segments/options').then((m) => m.builderOptions(folder, runs)).then((o) => { if (live) setOptions(o); }).catch(() => undefined);
+        import('@isostride/core/statistics').then((m) => m.builderOptions(folder, runs)).then((o) => { if (live) setOptions(o); }).catch(() => undefined);
       })
       .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [folder, version, again]);
 
   const today = localDay(new Date());
-  const listed = params.get('values');
-  const values = useMemo(() => parseValues(listed) ?? DEFAULT_VALUES, [listed]);
+  const read = params.toString();
+  const { rows: rowKeys, cols: colKeys, values, filter } = useMemo(() => parsePivot(read, options), [read, options]);
   const needsSummaries = values.some((v) => v.measure.efforts);
   const summariesRead = summaries !== null;
   useEffect(() => {
@@ -121,69 +117,13 @@ export function Analysis({ query }: { /** the pivot's link, as a widget of the D
     })().catch(() => { if (live) setSummaries({}); });
     return () => { live = false; };
   }, [needsSummaries, summariesRead, data, folder, handle]);
-  const filterText = params.get('filter');
-  const filter = useMemo(() => parseFilter(filterText), [filterText]);
   const defs = useMemo(() => axisDefs(options), [options]);
-  const rowsText = params.get('rows');
-  const colsText = params.get('cols');
-  // i18n-ignore: the axis's key, not a text
-  const rowKeys = useMemo(() => (rowsText === null ? ['week'] : levelsOf(rowsText).filter((k) => defs.some((d) => d.key === k))), [rowsText, defs]);
-  const colKeys = useMemo(() => levelsOf(colsText).filter((k) => defs.some((d) => d.key === k) && !rowKeys.includes(k)), [colsText, rowKeys, defs]);
   // A new hierarchy of rows opens unfolded.
   useEffect(() => { setFolded(new Set()); setHold(null); }, [rowKeys]);
 
-  const sources = useMemo((): Sources | null => {
-    if (!data) return null;
-    const { runs, settings } = data;
-    let markers: MarkersWeek[] | null = null;
-    let thresholds: Record<ModelThreshold, Fact<IndexedRun>[]> | null = null;
-    const loaded = runs.filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number }));
-    return {
-      runs,
-      measurements: settings.measurements ?? [],
-      days: formSeries(loaded, settings.performance, today),
-      loadUnit: LOAD_MODELS.find((m) => m.key === settings.performance.load)?.unit ?? '',
-      markers: () => {
-        if (!summaries) return [];
-        if (!markers) {
-          const weeks = markersOverTime(runs, summaries, today, settings.performance.curve);
-          const vdots = vdotOverTime(weeks);
-          markers = weeks.map((w, i) => ({ ...w, vdot: vdots[i].vdot, day: w.end < today ? w.end : today }));
-        }
-        return markers;
-      },
-      modelThresholds: () => {
-        if (!summaries) return { thresholdPace: [], thresholdPower: [] };
-        if (!thresholds) {
-          const at = valuesAtOf(settings);
-          const speed = criticalByRun(runs, summaries, 'speed');
-          const power = criticalByRun(runs, summaries, 'power');
-          // A run whose day holds no value of the Log: the model's, as the load model takes it there.
-          const ofRuns = (by: Record<string, number | null>, held: (r: IndexedRun) => number | null, as: (v: number) => number) => runs.flatMap((r) => {
-            const v = by[r.id];
-            return held(r) === null && typeof v === 'number' && v > 0 ? [{ day: dayOfTime(r.startTime), value: as(v), run: r }] : [];
-          });
-          thresholds = {
-            thresholdPace: ofRuns(speed, (r) => at(r.startTime).thresholdPace, (v) => 1000 / v),
-            thresholdPower: ofRuns(power, (r) => at(r.startTime).thresholdPower, (v) => v),
-          };
-        }
-        return thresholds;
-      },
-    };
-  }, [data, summaries, today]);
+  const sources = useMemo((): Sources | null => (data ? statisticsSources(data.runs, data.settings, summaries, today) : null), [data, summaries, today]);
 
-  const table = useMemo(() => {
-    if (!sources) return null;
-    const byMeasure = new Map(values.map((v) => [v.measure.key, v.measure.facts(sources).filter((f) => f.day <= today && keeps(filter, f))]));
-    const all = [...byMeasure.values()].flat();
-    const context = { facts: all, today, options };
-    const build = (k: string) => defs.find((d) => d.key === k)!.build(context);
-    const rowAxes = rowKeys.map(build);
-    const colAxes = colKeys.map(build);
-    const result = pivot(values.map((v) => ({ facts: byMeasure.get(v.measure.key)!, aggregate: v.aggregate })), rowAxes, colAxes, today);
-    return { rowAxes, colAxes, result, empty: !all.length };
-  }, [sources, values, filter, defs, rowKeys, colKeys, today, options]);
+  const table = useMemo(() => (sources ? pivotTable(sources, { rows: rowKeys, cols: colKeys, values, filter }, options, today) : null), [sources, values, filter, rowKeys, colKeys, today, options]);
 
   // The link as last written: changes made one after another before the screen follows the link (a click
   // each) build on each other, none on a link already replaced.
@@ -217,25 +157,8 @@ export function Analysis({ query }: { /** the pivot's link, as a widget of the D
 
   const exportCsv = () => {
     if (!table) return;
-    const { rowAxes, colAxes, result } = table;
-    const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-    const num = (x: number | null) => (x === null ? '' : String(Math.round(x * 100) / 100));
-    const cols = columnOrder(result.cols);
-    // i18n-ignore: the head of the CSV file, in English as its other columns
-    const colName = (c: PivotNode) => (c.depth < 0 ? (colAxes.length ? 'Overall' : '') : c.path.map((m, l) => colAxes[l].label(m)).join(' / ') + (c.children.length ? ' total' : ''));
-    const head = [...rowAxes.map((a) => a.key), ...cols.flatMap((c) => values.map((v) => `${colName(c)}${colName(c) ? ' ' : ''}${valueId(v)}`.trim()))];
-    const lines: string[] = [];
-    const walk = (n: PivotNode) => {
-      for (const c of n.children) {
-        const labels = rowAxes.map((a, l) => (l < c.path.length ? a.label(c.path[l]) : ''));
-        lines.push([...labels, ...cols.flatMap((col) => values.map((_, vi) => num(result.cell(vi, c, col))))].map(esc).join(','));
-        walk(c);
-      }
-    };
-    walk(result.rows);
-    lines.push(['Overall', ...rowAxes.slice(1).map(() => ''), ...cols.flatMap((col) => values.map((_, vi) => num(result.cell(vi, result.rows, col))))].map(esc).join(','));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([[head.map(esc).join(','), ...lines].join('\n') + '\n'], { type: 'text/csv' }));
+    a.href = URL.createObjectURL(new Blob([pivotCsv(table)], { type: 'text/csv' }));
     a.download = `analysis-${rowKeys.join('-') || 'all'}${colKeys.length ? `-by-${colKeys.join('-')}` : ''}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);

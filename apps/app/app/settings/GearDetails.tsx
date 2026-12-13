@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { columnPath, useWidth } from '@/components';
-import { duration, pace } from '@/lib/format';
-import type { Gear } from '@/lib/gear';
-import { dateText, distanceText, distanceUnit, number, t, tn, toDistance } from '@/lib/i18n';
-import type { IndexedRun } from '@/lib/kernel';
+import { duration, pace } from '@isostride/core/format';
+import type { Gear } from '@isostride/core/gear';
+import { dateText, distanceText, distanceUnit, number, t, tn, toDistance } from '@isostride/core/i18n';
+import type { IndexedRun } from '@isostride/core/kernel';
 import { FootpodCard, type FootpodState } from './FootpodCard';
 
 /** The distance most running shoes last, from and to (m): the shoes' bar of wear is drawn against it. */

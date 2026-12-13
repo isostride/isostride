@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { NEW_FOR_MS, markRunsNew, markRunsSeen, readNewRuns } from '@/lib/fs';
-import { addedRuns, importFolder, recomputeEverything } from '@/lib/pipeline';
+import { NEW_FOR_MS, markRunsNew, markRunsSeen, readNewRuns } from '@isostride/core/fs';
+import { addedRuns, importFolder, recomputeEverything } from '@isostride/core/pipeline';
 import { FILES, addFile, makeDataFolder } from '../support/fixtures';
 
 /**

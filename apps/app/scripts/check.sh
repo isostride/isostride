@@ -52,7 +52,11 @@ if [ "$stage" = all ] || [ "$stage" = static ]; then
   run node scripts/boundaries.mjs
   run node scripts/frameworks.mjs
   run node scripts/framework-support.mjs
-  run npx eslint lib app components workers
+  run npx eslint lib app components workers ../../packages/core
+  # The MCP server: its own lint and types, and that it builds into its one file.
+  run npm run -s lint -w @isostride/mcp --prefix ../..
+  run npm run -s typecheck -w @isostride/mcp --prefix ../..
+  run npm run -s build -w @isostride/mcp --prefix ../..
 fi
 
 if [ "$stage" = all ] || [ "$stage" = verdict ]; then

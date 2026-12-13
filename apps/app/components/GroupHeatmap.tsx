@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { ensureSpan, niceTicks, robustExtent, useWidth } from './chartKit';
-import { t } from '@/lib/i18n';
+import { niceTicks, useWidth } from './chartKit';
+import { t } from '@isostride/core/i18n';
+import { binOf, heatCells } from '@isostride/core/stats';
 
-/** The most cells an axis of a heatmap draws: wider cells past them. */
-const MAX_CELLS = 40;
 const LEFT = 52;
 const RIGHT = 12;
 const TOP = 8;
@@ -30,18 +29,6 @@ export interface HeatGroup {
   label: string;
   color: string;
   points: { x: number; y: number }[];
-}
-
-/** The cells of an axis: of the metric's own width on its multiples (at most MAX_CELLS), else as many as asked. */
-function cellsOf(lo: number, hi: number, width: number | undefined, asked: number | undefined): { lo: number; hi: number; n: number } {
-  if (!asked && width && width > 0) {
-    let w = width;
-    while ((hi - lo) / w > MAX_CELLS) w *= 2;
-    const a = Math.floor(lo / w) * w;
-    const b = Math.max(a + w, Math.ceil(hi / w) * w);
-    return { lo: a, hi: b, n: Math.round((b - a) / w) };
-  }
-  return { lo, hi, n: asked ?? 16 };
 }
 
 /** A cell's colour: the scale's two mixed by its share of the most (its square root, so the few still show). */
@@ -71,8 +58,8 @@ export function GroupHeatmap({ x, y, groups, height, bins, scale, countText }: {
   const [hover, setHover] = useState<{ g: string; i: number; j: number; mx: number; my: number } | null>(null);
   const all = groups.flatMap((g) => g.points);
   if (!all.length) return <div ref={box} className="group-heatmap"><p className="muted small">{t('no data here')}</p></div>;
-  const xs = cellsOf(...ensureSpan(...robustExtent(all.map((p) => p.x), 0.01, 0.04), x.minSpan), x.binWidth, bins);
-  const ys = cellsOf(...ensureSpan(...robustExtent(all.map((p) => p.y), 0.01, 0.04), y.minSpan), y.binWidth, bins);
+  const xs = heatCells(all.map((p) => p.x), { minSpan: x.minSpan, binWidth: x.binWidth, bins });
+  const ys = heatCells(all.map((p) => p.y), { minSpan: y.minSpan, binWidth: y.binWidth, bins });
   const G = Math.max(1, groups.length);
   const cols = Math.min(G, 3);
   const rows = Math.ceil(G / cols);
@@ -91,8 +78,7 @@ export function GroupHeatmap({ x, y, groups, height, bins, scale, countText }: {
   const counted = groups.map((g) => {
     const c = new Map<number, number>();
     for (const p of g.points) {
-      const i = Math.min(xs.n - 1, Math.max(0, Math.floor((p.x - xs.lo) / cw)));
-      const j = Math.min(ys.n - 1, Math.max(0, Math.floor((p.y - ys.lo) / ch)));
+      const [i, j] = [binOf(xs, p.x), binOf(ys, p.y)];
       c.set(j * xs.n + i, (c.get(j * xs.n + i) ?? 0) + 1);
     }
     return c;

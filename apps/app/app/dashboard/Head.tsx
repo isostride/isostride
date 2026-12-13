@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale } from '@/lib/client';
-import { dateText, t } from '@/lib/i18n';
+import { dateText, t } from '@isostride/core/i18n';
 
 /** Today as the Dashboard's head shows it over its title: "Tuesday, November 24". */
 export const todayText = (today = new Date()): string => dateText(today, { weekday: 'long', day: 'numeric', month: 'long' });

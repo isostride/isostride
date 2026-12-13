@@ -1,0 +1,31 @@
+{
+  "name": "@isostride/mcp",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "description": "IsoStride's MCP server: an AI agent on your computer reads and changes your training data folder as the app does",
+  "type": "module",
+  "bin": {
+    "isostride-mcp": "dist/isostride-mcp.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@isostride/core": "0.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { DEFAULT_TOLERANCES, defaultTolerances, type BlockDefinition, type BlockParams } from '@/lib/blocks';
-import { detectInstances, factsOf, recommend, usualSpeeds } from '@/lib/detection';
-import type { RunFile } from '@/lib/kernel';
+import { DEFAULT_TOLERANCES, defaultTolerances, type BlockDefinition, type BlockParams } from '@isostride/core/blocks';
+import { detectInstances, factsOf, recommend, usualSpeeds } from '@isostride/core/detection';
+import type { RunFile } from '@isostride/core/kernel';
 import { rowFor, syntheticRun } from '../support/synthetic';
 
 const EASY = 1000 / 360; // 6:00/km

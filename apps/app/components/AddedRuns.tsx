@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { PATHS, readJson, type DataFolder } from '@/lib/fs';
-import { date, km, time } from '@/lib/format';
-import { distanceUnit, t, tn } from '@/lib/i18n';
-import type { IndexedRun, RunsIndex } from '@/lib/kernel';
+import { PATHS, readJson, type DataFolder } from '@isostride/core/fs';
+import { date, km, time } from '@isostride/core/format';
+import { distanceUnit, t, tn } from '@isostride/core/i18n';
+import type { IndexedRun, RunsIndex } from '@isostride/core/kernel';
 
 /** How many runs a notice names; the others are counted. */
 const NAMED = 3;

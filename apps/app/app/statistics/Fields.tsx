@@ -1,14 +1,14 @@
 'use client';
 
-import { ADDITIVE, type Aggregate } from '@/lib/analysis';
-import type { RunFilter } from '@/lib/blocks';
-import { msg, t } from '@/lib/i18n';
-import type { IndexedRun } from '@/lib/kernel';
-import type { BuilderOptions } from '../segments/RuleBuilder';
-import { axisName, type AxisDef } from './axes';
+import { ADDITIVE, type Aggregate } from '@isostride/core/analysis';
+import type { RunFilter } from '@isostride/core/blocks';
+import { msg, t } from '@isostride/core/i18n';
+import type { IndexedRun } from '@isostride/core/kernel';
+import type { BuilderOptions } from '@isostride/core/statistics';
+import { axisName, type AxisDef } from '@isostride/core/statistics';
 import { FilterBar } from './FilterBar';
 import { Levels } from './Levels';
-import { AGGREGATE_NAMES, DEFAULT_VALUES, GROUP_NAMES, MEASURES, valueId, type MeasureGroup, type Value } from './measures';
+import { AGGREGATE_NAMES, DEFAULT_VALUES, GROUP_NAMES, MEASURES, valueId, type MeasureGroup, type Value } from '@isostride/core/statistics';
 
 const GROUPS: MeasureGroup[] = ['runs', 'log', 'model', 'capacity'];
 

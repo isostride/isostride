@@ -1,4 +1,4 @@
-import { dayOfTime } from '@/lib/kernel';
+import { dayOfTime } from '@isostride/core/kernel';
 
 /** The period presets of the segment editor (its own, not the rules': every route with the rules carried them). */
 export const PERIOD_PRESETS = ['all', 'month', 'quarter', 'year'] as const;

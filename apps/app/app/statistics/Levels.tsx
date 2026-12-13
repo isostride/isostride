@@ -1,7 +1,7 @@
 'use client';
 
-import { msg, t } from '@/lib/i18n';
-import type { AxisDef } from './axes';
+import { msg, t } from '@isostride/core/i18n';
+import type { AxisDef } from '@isostride/core/statistics';
 
 const AXIS_GROUPS = [['time', msg('Time')], ['runs', msg('Runs')]] as const;
 

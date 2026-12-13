@@ -62,6 +62,14 @@
     "targetId": "1660cc95-0e4b-4a00-9892-b2ebbcc0f88b"
   },
   {
+    "id": "0173a624-8c72-47dc-a9c1-952b58db8a8b",
+    "label": "Starts it and calls its tools",
+    "relationType": "interacts",
+    "sourceId": "92d55aa9-2c88-44e2-92cf-f9323d86fe72",
+    "targetId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "technology": "MCP over stdio"
+  },
+  {
     "id": "0191d2ba-4ad5-4048-b81f-8ed7874d5d26",
     "relationType": "part-of",
     "sourceId": "8de8aec9-2d36-4186-a029-a11a7a751c77",
@@ -79,6 +87,13 @@
     "relationType": "traces-to",
     "sourceId": "2bdfee86-5b8d-4650-a0b1-f547bf6df2f4",
     "targetId": "f3de29b6-3564-4a94-96f5-ea8dd99f97ec"
+  },
+  {
+    "id": "02344624-beb9-4f34-8e70-66d515896a7f",
+    "quote": "The runner chose COROS in the server too, as the last stage: a sign-in of its own, its token kept on the computer outside the data folder.",
+    "relationType": "derives",
+    "sourceId": "ea9601ee-c5ae-4d43-a858-d6b4eddddc72",
+    "targetId": "efe0ff39-e718-461a-8c2d-de14225f4a71"
   },
   {
     "id": "024ad3ba-ac73-4966-88a3-a0407d47d28d",
@@ -162,6 +177,13 @@
     "relationType": "derives",
     "sourceId": "2ee5b387-72f8-482a-95d0-9159fd6bb065",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "0573a530-bad4-4ca4-b7d1-12a6c51cb8be",
+    "quote": "The runner chose that changes which delete or replace are made at once, with an undo: the previous version of the file is kept, and such tools are marked as destructive.",
+    "relationType": "derives",
+    "sourceId": "5fad2aa9-ad1b-459b-96b6-21c643322217",
+    "targetId": "efe0ff39-e718-461a-8c2d-de14225f4a71"
   },
   {
     "id": "05918d0d-e12a-4cb8-9cd2-2e3eb92963c2",
@@ -742,6 +764,12 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "d00107b1-a4df-4790-b933-7c13969f8952"
+  },
+  {
+    "id": "10719fdd-2713-4222-971c-7e4eea0ce266",
+    "relationType": "satisfies",
+    "sourceId": "244fc1c2-dda7-40cd-ab1e-27a047cccdc1",
+    "targetId": "b903f42a-a33a-4230-9017-ada3c5470d24"
   },
   {
     "id": "10821af7-9912-44e4-88b0-c4574e08e093",
@@ -1371,6 +1399,12 @@
     "targetId": "b493eda5-2af5-4894-8ad8-5ddd03cd76ff"
   },
   {
+    "id": "1bb33ae1-f04c-4d20-810e-494372243476",
+    "relationType": "verifies",
+    "sourceId": "595da034-65e9-41f3-845b-410d0e0a6f68",
+    "targetId": "b9ce5cd7-85af-4c61-b3cf-2fe3e7f75231"
+  },
+  {
     "id": "1be7a9ad-1fe1-46a5-a2b0-236791086bd4",
     "relationType": "satisfies",
     "sourceId": "20773fe3-dac4-43a8-b0a4-5098326b5d59",
@@ -1433,6 +1467,13 @@
     "relationType": "transition",
     "sourceId": "3427be02-d02e-446f-ab48-68ebfcc2c505",
     "targetId": "4c3ad656-ed99-4be7-991c-f998441a50f0"
+  },
+  {
+    "id": "1db60a9f-c14a-4443-992c-27369819f527",
+    "label": "Asks about their training and has it changed",
+    "relationType": "interacts",
+    "sourceId": "f58f1376-76ae-401e-9a0b-97fb2c636e4f",
+    "targetId": "92d55aa9-2c88-44e2-92cf-f9323d86fe72"
   },
   {
     "id": "1db79791-709c-4eb9-9a8d-4166a4b02dbf",
@@ -1669,6 +1710,12 @@
     "targetId": "e6a5afbb-9945-4524-9a7e-6aa34d59ea8e"
   },
   {
+    "id": "2207b390-72f4-4295-8a69-4ce5ce85397e",
+    "relationType": "satisfies",
+    "sourceId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "targetId": "b9ce5cd7-85af-4c61-b3cf-2fe3e7f75231"
+  },
+  {
     "event": "69367c1d-bff7-410b-a7c6-431d0f38ceec",
     "id": "22103a7a-6a09-4ec0-8654-e313a8d5eefa",
     "relationType": "transition",
@@ -1900,6 +1947,12 @@
     "targetId": "7b3e4237-0133-4605-9a4b-c44539577d82"
   },
   {
+    "id": "2614bb66-aa9c-4c7f-aecb-0b1361025829",
+    "relationType": "constrains",
+    "sourceId": "2a815e0a-4681-4286-b7aa-368851908c12",
+    "targetId": "73112477-9e31-41e7-b4dd-91c14755c98a"
+  },
+  {
     "id": "262493dd-7f29-49dc-9c37-0ddf70e6f207",
     "quote": "In the distribution, the resolution sets the histogram's bins without replacing the values, its Auto suited to the metric and its range as its zones show, finer, such as one beat of heart rate and one watt of power, and set in Settings.",
     "relationType": "derives",
@@ -2050,6 +2103,12 @@
     "relationType": "verifies",
     "sourceId": "dd518dbe-e2c6-409f-8002-93257a9e0127",
     "targetId": "66c08f28-2ad0-47c0-be7c-2854c56e3145"
+  },
+  {
+    "id": "2a302169-f84b-4719-ab5a-d66a8e98902f",
+    "relationType": "verifies",
+    "sourceId": "f985e185-c344-4824-959b-ad8cc2c33a32",
+    "targetId": "b903f42a-a33a-4230-9017-ada3c5470d24"
   },
   {
     "id": "2a40df12-7b35-42e4-bad4-98fe43e87611",
@@ -2274,6 +2333,12 @@
     "relationType": "emits",
     "sourceId": "df4990c9-dd90-49cc-9eca-6507c3d5dd66",
     "targetId": "877fa040-1fb5-4ff9-8761-46995488d503"
+  },
+  {
+    "id": "2da7a432-2daf-4c17-9502-be5ff28f95db",
+    "relationType": "satisfies",
+    "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
+    "targetId": "85750236-a39b-4299-9553-dbdbe678347e"
   },
   {
     "id": "2dc0048e-6465-4fdd-9f34-440a196dd230",
@@ -2814,6 +2879,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "39767df4-b1f2-4e50-9e08-67418170b87c",
+    "relationType": "constrains",
+    "sourceId": "0cb25b47-770d-4a6d-8fb9-86089082b027",
+    "targetId": "73112477-9e31-41e7-b4dd-91c14755c98a"
+  },
+  {
     "id": "399009e7-de75-4c6f-9cd6-c3faafc5c7ca",
     "label": "Use in analysis / Save and use",
     "relationType": "navigates-to",
@@ -3077,6 +3148,14 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "40842d1a-f820-4ca4-84e0-3c389838213d",
+    "label": "Fetches runs, imports the plan, sends workouts",
+    "relationType": "interacts",
+    "sourceId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "targetId": "7f6ed566-2dac-4505-af87-88711fdd8c66",
+    "technology": "MCP over HTTP, OAuth 2.0 PKCE"
+  },
+  {
     "id": "40b88abc-e323-4f6f-9051-31f29456b595",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -3177,6 +3256,13 @@
     "relationType": "performed-by",
     "sourceId": "1ad982a1-40bd-440d-976f-54c359ab7cc3",
     "targetId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9"
+  },
+  {
+    "id": "42add732-6a0b-44c8-8320-bbd5efd08972",
+    "quote": "The runner wants a guide for the agent, so that it understands what segments, comparisons and statistics are.\nThe agent must be able to analyse the data the same way the runner does in the app.",
+    "relationType": "derives",
+    "sourceId": "b9ce5cd7-85af-4c61-b3cf-2fe3e7f75231",
+    "targetId": "efe0ff39-e718-461a-8c2d-de14225f4a71"
   },
   {
     "id": "42ebb095-c118-4fc2-add8-5fc92268683c",
@@ -3917,6 +4003,12 @@
     "targetId": "be3423a1-1145-46d6-97c5-40b0abf4f00b"
   },
   {
+    "id": "53735f07-eb71-4a95-99d6-1f7e76a41e56",
+    "relationType": "constrains",
+    "sourceId": "0cb25b47-770d-4a6d-8fb9-86089082b027",
+    "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f"
+  },
+  {
     "id": "53d24782-0f27-47f4-a7ff-4187df22dee1",
     "relationType": "verifies",
     "sourceId": "a100e95b-2194-466f-b61d-4b7ada465259",
@@ -4377,6 +4469,12 @@
     "targetId": "0e952c97-92a0-4037-846e-9154619a2261"
   },
   {
+    "id": "5f996490-6afb-4c99-b94c-790ac278ac88",
+    "relationType": "traces-to",
+    "sourceId": "ea9601ee-c5ae-4d43-a858-d6b4eddddc72",
+    "targetId": "49a7c174-419c-4933-9340-17ca2c617bb6"
+  },
+  {
     "id": "5fd65301-324e-4741-91d1-dd06c13277a6",
     "relationType": "verifies",
     "sourceId": "ee1fabf2-790e-4692-b839-eb7bbda5b35e",
@@ -4647,6 +4745,14 @@
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
+    "id": "64e2a655-9607-4833-86ee-7929ab065523",
+    "label": "Reads and changes it, keeps the undo, locks and marks it",
+    "relationType": "interacts",
+    "sourceId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "targetId": "ae98bcc0-d501-45fc-b39d-c304e5a7b242",
+    "technology": "packages/core/fs over the disk"
+  },
+  {
     "id": "655453c2-1562-4840-bf74-ca1247f711ec",
     "relationType": "satisfies",
     "sourceId": "e6d75f58-bc3e-4c9c-b845-c6282fc4848d",
@@ -4752,6 +4858,12 @@
     "relationType": "satisfies",
     "sourceId": "ce42067b-80ea-40e1-a577-39607ab89630",
     "targetId": "7379e576-1802-487b-bc76-a9d745b2e2bd"
+  },
+  {
+    "id": "684aa27c-b3f8-483a-a171-c38fd9f7f77b",
+    "relationType": "satisfies",
+    "sourceId": "d0291cd1-bdf1-4c49-8333-4b658a02f95d",
+    "targetId": "b903f42a-a33a-4230-9017-ada3c5470d24"
   },
   {
     "id": "684fbdb0-622c-4218-9176-4be699f82568",
@@ -4967,6 +5079,13 @@
     "targetId": "936e1f6e-a1ae-4a68-84db-f7e636ec464e"
   },
   {
+    "id": "6d192ed1-1e5b-4904-b88c-6c9affefedc2",
+    "quote": "They need the agent to read and change their training data as they do it in the app",
+    "relationType": "derives",
+    "sourceId": "b903f42a-a33a-4230-9017-ada3c5470d24",
+    "targetId": "efe0ff39-e718-461a-8c2d-de14225f4a71"
+  },
+  {
     "id": "6d3cd073-874b-420b-abdb-594fd1cebf9e",
     "relationType": "satisfies",
     "sourceId": "a694fdc9-58ad-462b-a996-c49812b6da79",
@@ -5048,6 +5167,12 @@
     "relationType": "satisfies",
     "sourceId": "989ddea4-2268-46b9-a61d-ef102ca319a6",
     "targetId": "a90357d6-8d79-4dd5-bb07-f49493d04b3c"
+  },
+  {
+    "id": "6faaeec2-2807-4db7-b32c-925eb8d11234",
+    "relationType": "verifies",
+    "sourceId": "b1876cc6-7dea-400e-895e-4dc85cac0fce",
+    "targetId": "d34b8db9-1eb6-4d1a-897a-d57c0049c6ce"
   },
   {
     "id": "6fd1378c-82db-418d-b116-d65f100479e9",
@@ -6359,6 +6484,12 @@
     "targetId": "5c74f072-bc1e-432a-b153-61e4dd5f1f64"
   },
   {
+    "id": "8afba64d-6283-4656-abb4-e52e372f959f",
+    "relationType": "satisfies",
+    "sourceId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "targetId": "5fad2aa9-ad1b-459b-96b6-21c643322217"
+  },
+  {
     "id": "8aff4c7a-9510-404a-ae41-e2c128606172",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -6544,6 +6675,12 @@
     "targetId": "edf14cec-c720-4d6e-b09b-f2ad6d867283"
   },
   {
+    "id": "8faa6085-d291-4c66-988d-17cabfcc49c8",
+    "relationType": "satisfies",
+    "sourceId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "targetId": "85750236-a39b-4299-9553-dbdbe678347e"
+  },
+  {
     "id": "8fdd25a3-da32-424a-b437-8eeeb7ffec2e",
     "quote": "The runner chose to keep planned workouts in the Log's calendar, the days ahead planned and the days gone by planned against done",
     "relationType": "derives",
@@ -6595,10 +6732,23 @@
     "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
+    "id": "90fc3c25-2f5f-4e4c-b45a-c609a5be0101",
+    "relationType": "verifies",
+    "sourceId": "a9c85f73-c63d-44ee-b3a9-51f03767dbf2",
+    "targetId": "85750236-a39b-4299-9553-dbdbe678347e"
+  },
+  {
     "id": "9103d4ea-4cc1-45ae-95f1-29aeecc57f28",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "9c40c226-291f-47ed-a418-fb01d435a41b"
+  },
+  {
+    "id": "91312fd0-8fe5-4fc0-bdcc-dd8cb12467ca",
+    "quote": "The server must use the same code to reach the data on the disk as the app, so the whole layer of logic moves to a shared part.",
+    "relationType": "derives",
+    "sourceId": "85750236-a39b-4299-9553-dbdbe678347e",
+    "targetId": "efe0ff39-e718-461a-8c2d-de14225f4a71"
   },
   {
     "id": "91347e0c-9ff3-4408-b5e6-45f50a22b97f",
@@ -7538,6 +7688,12 @@
     "targetId": "feb88f6f-7f4a-4c10-8b16-3df1103b3e5a"
   },
   {
+    "id": "a70f5263-6aa8-45f3-aaf2-8a498297026f",
+    "relationType": "satisfies",
+    "sourceId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "targetId": "ea9601ee-c5ae-4d43-a858-d6b4eddddc72"
+  },
+  {
     "id": "a73a5423-826b-4abb-9069-c4d9af0f8c5a",
     "relationType": "verifies",
     "sourceId": "b9907905-f70c-445d-a7f0-9e0d2355b3e4",
@@ -7737,6 +7893,12 @@
     "relationType": "derives",
     "sourceId": "e8bb9ffb-0654-41f5-9db4-030694a5cfc1",
     "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
+  },
+  {
+    "id": "aba0a802-f302-449d-86d6-47553fdfe6a4",
+    "relationType": "verifies",
+    "sourceId": "3192caf0-f542-468d-b812-e1aa6dd82b73",
+    "targetId": "ea9601ee-c5ae-4d43-a858-d6b4eddddc72"
   },
   {
     "id": "aba43952-89ab-4d45-9c01-115f1cc2c081",
@@ -8861,6 +9023,12 @@
     "targetId": "05f9f3c1-e668-46eb-8e4b-92bddc5f4e89"
   },
   {
+    "id": "c4950dbe-a0fa-46ef-a423-0904d45f3a65",
+    "relationType": "verifies",
+    "sourceId": "4a1607a0-b771-48c7-b03d-ff993ef2d079",
+    "targetId": "b903f42a-a33a-4230-9017-ada3c5470d24"
+  },
+  {
     "id": "c4a7b80e-81a0-4422-82a9-a5b86645f7ac",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -9157,6 +9325,12 @@
     "targetId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358"
   },
   {
+    "id": "cc3f0c97-875f-4984-bd37-8317858efb4b",
+    "relationType": "verifies",
+    "sourceId": "2c788b8c-4524-4fe8-99aa-125624eb0345",
+    "targetId": "5fad2aa9-ad1b-459b-96b6-21c643322217"
+  },
+  {
     "id": "cc5a54be-73ea-46e2-894c-38c2ea28bd75",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -9409,6 +9583,12 @@
     "relationType": "satisfies",
     "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
     "targetId": "36038f78-a505-4196-a7a7-9dbac6a637e8"
+  },
+  {
+    "id": "d19bfe32-1188-4da0-8a29-cbc20ed0581f",
+    "relationType": "traces-to",
+    "sourceId": "5fad2aa9-ad1b-459b-96b6-21c643322217",
+    "targetId": "2a815e0a-4681-4286-b7aa-368851908c12"
   },
   {
     "id": "d1a967a2-a2f1-4619-9895-235cb4064612",
@@ -9760,6 +9940,13 @@
     "targetId": "5ba5e99c-da08-4beb-bd36-da1fd533abce"
   },
   {
+    "id": "d95a75d8-745d-4053-ac8b-7d855a7f68c0",
+    "quote": "The runner wants a local MCP server they connect to from Claude or another agent.\nThe server must give tools for everything the runner can do in the app.\nThe runner chose to run it from the repository for themselves first, and to make it a package later.",
+    "relationType": "derives",
+    "sourceId": "d34b8db9-1eb6-4d1a-897a-d57c0049c6ce",
+    "targetId": "efe0ff39-e718-461a-8c2d-de14225f4a71"
+  },
+  {
     "id": "d965d990-32c6-451d-b299-b296030391df",
     "quote": "The runner wants no Planner button on the Log, the Plan screen being in the side menu already.",
     "relationType": "derives",
@@ -9807,6 +9994,12 @@
     "relationType": "verifies",
     "sourceId": "55d0b210-956f-4684-8298-a275017afb06",
     "targetId": "35cf3a74-f6aa-4e4e-9d29-09e491acb525"
+  },
+  {
+    "id": "da552bc1-a0ab-4773-bb35-e9244efb3b3c",
+    "relationType": "traces-to",
+    "sourceId": "b903f42a-a33a-4230-9017-ada3c5470d24",
+    "targetId": "0cb25b47-770d-4a6d-8fb9-86089082b027"
   },
   {
     "id": "da77971e-9faa-4ddf-a03c-b56ee05ddcf1",
@@ -9892,6 +10085,12 @@
     "relationType": "verifies",
     "sourceId": "166494b3-11bf-4194-977e-60681fc6cdd8",
     "targetId": "782e1f6e-9b72-449b-84ad-0c5ee7af58df"
+  },
+  {
+    "id": "dd5f4bc7-b7cd-4487-b5ba-babd4362db32",
+    "relationType": "implements",
+    "sourceId": "589cba09-23b6-4548-b3bb-9cd8b4edfbb0",
+    "targetId": "0cb25b47-770d-4a6d-8fb9-86089082b027"
   },
   {
     "id": "dd65bef3-685c-49fb-8475-2572a2928758",
@@ -10356,6 +10555,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "e781ad5c-2eff-4b0c-a88b-5f04d0d0a040",
+    "relationType": "satisfies",
+    "sourceId": "73112477-9e31-41e7-b4dd-91c14755c98a",
+    "targetId": "d34b8db9-1eb6-4d1a-897a-d57c0049c6ce"
+  },
+  {
     "actions": "scan all historical runs",
     "id": "e78ff8f8-0422-4328-94af-5252b88b98e3",
     "relationType": "transition",
@@ -10816,6 +11021,12 @@
     "targetId": "a186d879-5c52-450e-8b3f-33105d2cca8e"
   },
   {
+    "id": "f12473b4-8b1a-4fb7-a7ba-f6fa7f7535e7",
+    "relationType": "constrains",
+    "sourceId": "0cb25b47-770d-4a6d-8fb9-86089082b027",
+    "targetId": "d87e0d82-063d-4c7c-b571-c0a59b6a4ef7"
+  },
+  {
     "id": "f1484501-16e8-450d-8792-5063353e9050",
     "relationType": "verifies",
     "sourceId": "90f9c131-7c8c-4cf0-b58b-15a4585f04c5",
@@ -10834,6 +11045,12 @@
     "relationType": "navigates-to",
     "sourceId": "22c09ac4-050d-4fe3-b0e2-eedd9b8a51a3",
     "targetId": "a58faa23-2592-4664-90ca-6b1c0143af21"
+  },
+  {
+    "id": "f2951329-0c88-464b-a9e0-ac10168e1834",
+    "relationType": "implements",
+    "sourceId": "1ba2a2b4-3460-4e09-be4a-716ce7fae39b",
+    "targetId": "2a815e0a-4681-4286-b7aa-368851908c12"
   },
   {
     "id": "f2a3e5de-4927-4c1e-935f-be2801beb6c7",
@@ -11059,6 +11276,12 @@
     "relationType": "verifies",
     "sourceId": "16f06ef5-ebe6-4665-b8d2-80ae4f642587",
     "targetId": "db69ac34-ea77-4637-a975-7b59ad32b41d"
+  },
+  {
+    "id": "f6fe0cc4-053a-40e0-b2b2-7340da042c57",
+    "relationType": "traces-to",
+    "sourceId": "85750236-a39b-4299-9553-dbdbe678347e",
+    "targetId": "0cb25b47-770d-4a6d-8fb9-86089082b027"
   },
   {
     "id": "f771e507-6138-407c-890e-c46cd52c133b",

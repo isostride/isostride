@@ -1,10 +1,10 @@
 import fs from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { fromRecommendation, RECOMMENDATIONS_PATH, writeDefinitions, type BlockInstancesFile, type Recommendation } from '@/lib/blocks';
-import { runBlocks } from '@/lib/detection';
-import { instancesCsv, selectInstances, computeTrend, profiles } from '@/lib/compare';
-import { PATHS, readJson } from '@/lib/fs';
-import { importFolder } from '@/lib/pipeline';
+import { fromRecommendation, RECOMMENDATIONS_PATH, writeDefinitions, type BlockInstancesFile, type Recommendation } from '@isostride/core/blocks';
+import { runBlocks } from '@isostride/core/detection';
+import { instancesCsv, selectInstances, computeTrend, profiles } from '@isostride/core/compare';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { importFolder } from '@isostride/core/pipeline';
 import { TEST_DATA, makeDataFolder, recordMeasure } from '../support/fixtures';
 import { days, inst } from '../support/instances';
 
@@ -134,7 +134,7 @@ describe('Export to CSV', () => {
 
 describe('Show trend', () => {
   it('Trend opens on a metric with a result', async () => {
-    const { firstUsableMetric, reasonSummary } = await import('@/lib/compare');
+    const { firstUsableMetric, reasonSummary } = await import('@isostride/core/compare');
     // Heart rate recorded in 2 instances only (no heart rate in the other runs), pace in all 6.
     const all = days('2026-08-03', 6).map((d, k) => inst(d, { metrics: { heartRate: k < 2 ? 150 : null } }));
     expect(firstUsableMetric(all, 'def', ['heartRate', 'speed'])).toBe('speed');
@@ -145,7 +145,7 @@ describe('Show trend', () => {
 
 describe('Running efficiency metric', () => {
   it('Instances from an older version have no efficiency', async () => {
-    const { selectInstances, valueOf } = await import('@/lib/compare');
+    const { selectInstances, valueOf } = await import('@isostride/core/compare');
     // A file written before efficiency existed: the field is missing, not null.
     const old = inst('2026-08-03', { metrics: { heartRate: 150 } });
     delete (old.metrics as Partial<typeof old.metrics>).efficiency;

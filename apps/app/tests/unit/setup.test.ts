@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readSetup, setupWanted, writeSetup } from '@/lib/settings';
-import type { DataFolder } from '@/lib/fs';
+import { readSetup, setupWanted, writeSetup } from '@isostride/core/settings';
+import type { DataFolder } from '@isostride/core/fs';
 
 /** A folder in memory: its files by path. */
 function memoryFolder(): DataFolder & { files: Map<string, string> } {

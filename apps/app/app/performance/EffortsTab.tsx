@@ -2,16 +2,16 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { dateText, msg, number, paceUnit, t, tn, toPace } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
-import { MARKER_DAYS, pairEfforts, type BestEffort, type Effort, type PerformanceNow } from '@/lib/load';
-import { WHOLE_AXIS, type CurveMetric } from '@/lib/curve';
-import { date, pace as fmtPace } from '@/lib/format';
+import { dateText, msg, number, paceUnit, t, tn, toPace } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { MARKER_DAYS, pairEfforts, type BestEffort, type Effort, type PerformanceNow } from '@isostride/core/load';
+import { WHOLE_AXIS, type CurveMetric } from '@isostride/core/curve';
+import { date, pace as fmtPace } from '@isostride/core/format';
 import { CellBar, knownMetricViews } from '@/components';
 import { CurveChart } from '../compare/CurveChart';
 import { runHref } from '../compare/links';
 import { CurveModelNote, drawnCurve } from './curveModel';
-import type { CurveModel } from '@/lib/settings';
+import type { CurveModel } from '@isostride/core/settings';
 
 const EFFORT_LABEL: Record<Effort, string> = { allout: msg('all-out'), hard: msg('hard, not all-out'), easy: msg('not all-out'), unknown: msg('no heart rate') };
 /** A day short: without the year when it is this year's. */

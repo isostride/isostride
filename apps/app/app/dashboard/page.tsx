@@ -1,7 +1,7 @@
 'use client';
 
 import { eager } from '@/components';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 import { DashboardHead } from './Head';
 
 const reading = () => <div className="page wide-page dashboard-page"><DashboardHead /><p className="muted small" role="status">{t('Reading your data…')}</p></div>;

@@ -1,7 +1,7 @@
 'use client';
 
 import { demoSupported, librarySupported, useFolder } from '@/lib/client';
-import { number, t } from '@/lib/i18n';
+import { number, t } from '@isostride/core/i18n';
 import { eager } from './eager';
 import { Logo } from './Logo';
 import { SETUP_CONTINUE, SETUP_STEPS, SetupSteps } from './SetupSteps';

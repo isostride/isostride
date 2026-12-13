@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { notify } from '@/components';
-import { SHOWN_WORDS, encodeRule, isAutoLapRun, patternName, patternOf, ruleOf } from '@/lib/blocks';
-import { date } from '@/lib/format';
-import type { DataFolder } from '@/lib/fs';
-import { t } from '@/lib/i18n';
-import type { RunFile } from '@/lib/kernel';
-import { readPlan, saveWorkout, workoutOfLaps, writePlan } from '@/lib/plan';
+import { SHOWN_WORDS, encodeRule, isAutoLapRun, patternName, patternOf, ruleOf } from '@isostride/core/blocks';
+import { date } from '@isostride/core/format';
+import type { DataFolder } from '@isostride/core/fs';
+import { t } from '@isostride/core/i18n';
+import type { RunFile } from '@isostride/core/kernel';
+import { readPlan, saveWorkout, workoutOfLaps, writePlan } from '@isostride/core/plan';
 
 /**
  * Compare with the previous run of a workout's layout (requirement "Previous workout of a layout"):
@@ -31,7 +31,7 @@ export function WorkoutLink({ run }: { run: Pick<RunFile, 'id' | 'laps' | 'durat
 
 /**
  * A run of reps kept as a workout of the library (the third of the four steps proposed, all taken by the runner): its laps read
- * as steps (lib/plan workoutOfLaps), named by the run's title, opened on the Workouts screen to be put on a day or sent to COROS.
+ * as steps (core/plan workoutOfLaps), named by the run's title, opened on the Workouts screen to be put on a day or sent to COROS.
  * Not for a run lapped by the watch alone (auto-laps), nor one without reps.
  */
 export function SaveAsWorkout({ run, folder, title }: { run: Pick<RunFile, 'laps' | 'startTime'>; folder: DataFolder; title: string | null }) {

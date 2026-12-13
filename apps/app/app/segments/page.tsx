@@ -4,15 +4,15 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { EditButton, useDataVersion, eager } from '@/components';
-import { RECOMMENDATIONS_PATH, RULE_TOLERANCES, SHOWN_WORDS, asRule, basisOf, fromRecommendation, readDefinitions, ruleName, ruleOf, shapeName, shownName, shownSuggestionName, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type Recommendation } from '@/lib/blocks';
+import { RECOMMENDATIONS_PATH, RULE_TOLERANCES, SHOWN_WORDS, asRule, basisOf, fromRecommendation, readDefinitions, ruleName, ruleOf, shapeName, shownName, shownSuggestionName, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type Recommendation } from '@isostride/core/blocks';
 import { runInWorker, useLocale, useOpenFolder } from '@/lib/client';
-import { date } from '@/lib/format';
-import { PATHS, readJson } from '@/lib/fs';
-import { msg, number, t } from '@/lib/i18n';
-import type { RunsIndex } from '@/lib/kernel';
+import { date } from '@isostride/core/format';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { msg, number, t } from '@isostride/core/i18n';
+import type { RunsIndex } from '@isostride/core/kernel';
 import { ComparisonsTabs } from '../compare/ComparisonsTabs';
-import { builderOptions } from './options';
-import type { BuilderOptions } from './RuleBuilder';
+import { builderOptions } from '@isostride/core/statistics';
+import type { BuilderOptions } from '@isostride/core/statistics';
 
 /** The one editor of a block: loaded when it opens. */
 const BlockSheet = eager(() => import('./BlockSheet').then((m) => m.BlockSheet));

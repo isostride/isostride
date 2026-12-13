@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CURVE_DURATIONS, OMPD_TCPMAX, PT_TMAP, RIEGEL_DECLINE, curveOfWhole, fitWholeCurve, ompdRate, ptRate, wholeValue } from '@/lib/curve';
-import { nelderMead } from '@/lib/stats';
+import { CURVE_DURATIONS, OMPD_TCPMAX, PT_TMAP, RIEGEL_DECLINE, curveOfWhole, fitWholeCurve, ompdRate, ptRate, wholeValue } from '@isostride/core/curve';
+import { nelderMead } from '@isostride/core/stats';
 
 describe('Whole curve', () => {
   it('Simplex finds a minimum', () => {
@@ -62,7 +62,7 @@ describe('Whole curve', () => {
 
 describe('Curve model chosen', () => {
   it('Predicted times of the whole curve', async () => {
-    const { wholePredictions } = await import('@/lib/curve');
+    const { wholePredictions } = await import('@isostride/core/curve');
     const truth = { mas: 5, s: 150, a: 0.25 };
     const c = fitWholeCurve(CURVE_DURATIONS.map((d) => ({ duration: d, value: 1000 / ptRate(truth, d) })), 'speed')!;
     const p = wholePredictions(c);
@@ -75,7 +75,7 @@ describe('Curve model chosen', () => {
   });
 
   it('Chosen in the settings, Riegel by default', async () => {
-    const { parsePerformance, DEFAULT_PERFORMANCE } = await import('@/lib/settings');
+    const { parsePerformance, DEFAULT_PERFORMANCE } = await import('@isostride/core/settings');
     expect(DEFAULT_PERFORMANCE.curve).toBe('riegel');
     expect(parsePerformance({ curve: 'whole' }).curve).toBe('whole');
     expect(parsePerformance({ curve: 'other' }).curve).toBe('riegel');
@@ -83,8 +83,8 @@ describe('Curve model chosen', () => {
   });
 
   it('What if predicts by the model chosen, as Capacity does', async () => {
-    const { curveWhatIf } = await import('@/lib/load');
-    const { wholePredictions } = await import('@/lib/curve');
+    const { curveWhatIf } = await import('@isostride/core/load');
+    const { wholePredictions } = await import('@isostride/core/curve');
     const truth = { mas: 5, s: 150, a: 0.25 };
     const bests = CURVE_DURATIONS.filter((d) => d <= 3600).map((d) => ({ duration: d, speed: ptRate(truth, d) }));
     const riegel = curveWhatIf(bests, []);
@@ -119,7 +119,7 @@ describe('Whole curve as an envelope', () => {
   });
 
   it('Riegel and critical speed: no value under 2 minutes', async () => {
-    const { curveOfEstimate, estimateCurve } = await import('@/lib/curve');
+    const { curveOfEstimate, estimateCurve } = await import('@isostride/core/curve');
     const e = estimateCurve([120, 180, 300, 600, 900, 1200].map((d) => ({ duration: d, value: 1000 / (4 + 200 / d) })))!;
     const c = curveOfEstimate(e);
     expect(Number.isNaN(c.at(60))).toBe(true);

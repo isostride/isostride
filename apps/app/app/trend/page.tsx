@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect } from 'react';
-import { t } from '@/lib/i18n';
+import { t } from '@isostride/core/i18n';
 
 /** The Trend screen became Analysis: old links (/trend?def=…) open the same block there. */
 function TrendRedirect() {

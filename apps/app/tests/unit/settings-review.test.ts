@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { spanTicks } from '@/components/chartZoom';
 import { viewFromParams, type RunView } from '@/components/runView';
-import { DEFAULT_PERFORMANCE, invalidPerformance, parsePerformance } from '@/lib/settings';
+import { DEFAULT_PERFORMANCE, invalidPerformance, parsePerformance } from '@isostride/core/settings';
 
 const PREFS: RunView = { range: null, slots: ['speed', 'heartRate'], focus: null, layout: 'overlay', axis: 'time', smooth: true, blocks: true, map: null };
 const KEYS = { has: () => true };

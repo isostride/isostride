@@ -3,14 +3,15 @@
 import { eager } from './eager';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Fragment, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useFolder, useLocale, useNarrowMenu, useStartLocale, useTheme } from '@/lib/client';
-import { msg, t } from '@/lib/i18n';
-import { APP_COMMIT, APP_VERSION, versionLabel } from '@/lib/kernel';
+import { msg, t } from '@isostride/core/i18n';
+import { APP_COMMIT, APP_VERSION, versionLabel } from '@isostride/core/kernel';
 import { DataPlace } from './DataPlace';
 import { Logo } from './Logo';
 import { Welcome } from './Welcome';
 import { CommandPalette } from './CommandPalette';
+import { notify } from './notify';
 import { recordAddress } from './screenTrail';
 
 /** The automatic import, loaded after the screen: it waits for the folder anyway (requirement "New runs imported by themselves"). */
@@ -146,6 +147,30 @@ function ScreenTrail() {
   return null;
 }
 
+/** How long the page keeps its height while a screen drawn again reads its data, ms: the place it was scrolled to stays. */
+const HELD = 3000;
+
+/** Says that another program changed the data, and keeps the page's height while the screen is drawn again. */
+function useOutsideChange(outside: number, main: RefObject<HTMLDivElement | null>) {
+  const height = useRef(0);
+  // The height of the screen as it was before the change: taken while it stands, not once it is empty.
+  useEffect(() => {
+    const el = main.current;
+    if (!el) return;
+    const seen = new ResizeObserver(() => { if (!el.style.minHeight) height.current = el.offsetHeight; });
+    seen.observe(el);
+    return () => seen.disconnect();
+  });
+  useLayoutEffect(() => {
+    const el = main.current;
+    if (!outside || !el) return;
+    el.style.minHeight = `${height.current}px`;
+    notify({ text: t('Your data was changed outside the app: shown as it is now.') });
+    const done = setTimeout(() => { el.style.minHeight = ''; }, HELD);
+    return () => { clearTimeout(done); el.style.minHeight = ''; };
+  }, [outside, main]);
+}
+
 /**
  * App Shell: the sidebar (folder, search, screens) and the page; the Welcome screen until the data
  * folder is open. On a phone the same elements are laid out by the stylesheet as a slim top bar
@@ -159,8 +184,10 @@ export function Shell({ children }: { children: ReactNode }) {
   // The app in its language from the first paint (requirement "Language chosen"); the menu follows a change.
   useStartLocale();
   useLocale();
-  const { state } = useFolder();
+  const { state, outside } = useFolder();
   const path = usePathname();
+  const main = useRef<HTMLDivElement>(null);
+  useOutsideChange(outside, main);
   const [collapsed] = useNarrowMenu();
   const [theme, setTheme] = useTheme();
   /** a line of facts under each screen of the menu, by its link */
@@ -217,9 +244,10 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <SidebarFacts folder={state.folder} path={path} onFacts={setFacts} />
       </aside>
-      <div className="main">
+      <div ref={main} className="main">
         {state.demo && <DemoBar />}
-        {children}
+        {/* Changed by another program: the screen is drawn again, so each of its parts reads its files as they are now. */}
+        <Fragment key={outside}>{children}</Fragment>
       </div>
       <SetupGate folder={state.folder} demo={!!state.demo} />
       <AutoImport />

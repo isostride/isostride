@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { definitionFromRule, readDefinitions, ruleOf, writeDefinitions, type BlockInstancesFile } from '@/lib/blocks';
-import { instancesOf } from '@/lib/detection';
-import { PATHS, readJson } from '@/lib/fs';
-import { readRunTags, writeGear, writeRunTags } from '@/lib/gear';
-import type { RunsIndex } from '@/lib/kernel';
-import { writeSettings } from '@/lib/settings';
-import { bumpStamp, cached, dataStamp, importFolder, refreshBlocks, refreshContext } from '@/lib/pipeline';
+import { definitionFromRule, readDefinitions, ruleOf, writeDefinitions, type BlockInstancesFile } from '@isostride/core/blocks';
+import { instancesOf } from '@isostride/core/detection';
+import { PATHS, readJson } from '@isostride/core/fs';
+import { readRunTags, writeGear, writeRunTags } from '@isostride/core/gear';
+import type { RunsIndex } from '@isostride/core/kernel';
+import { writeSettings } from '@isostride/core/settings';
+import { bumpStamp, cached, dataStamp, importFolder, refreshBlocks, refreshContext } from '@isostride/core/pipeline';
 import { FILES, makeDataFolder, recordMeasure } from '../support/fixtures';
 import type { NodeFolder } from '../support/nodeFolder';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TILES, addTile, hasTile, moveTile, paceProfile, readDashboard, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance, writeDashboard, type Tile } from '@/lib/dashboard';
-import type { DataFolder } from '@/lib/fs';
+import { DEFAULT_TILES, addTile, hasTile, moveTile, paceProfile, readDashboard, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance, writeDashboard, type Tile } from '@isostride/core/dashboard';
+import type { DataFolder } from '@isostride/core/fs';
 
 /** A folder in memory: its files by path. */
 const memoryFolder = (): DataFolder => { const files = new Map<string, string>(); return { name: 'mem', readText: async (p: string) => files.get(p) ?? null, writeText: async (p: string, t: string) => { files.set(p, t); } } as unknown as DataFolder; };
