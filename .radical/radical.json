@@ -1341,6 +1341,12 @@
     { "element": "d79d862a-dc97-4d10-82b7-6108300fb211", "name": "Tab names whole on a phone", "tests": [
       "apps/app/e2e/mobile.spec.ts › The tab bar names its screens whole › en-GB › Names whole in en-GB",
       "apps/app/e2e/mobile.spec.ts › The tab bar names its screens whole › pl-PL › Names whole in pl-PL"
+    ] },
+    { "element": "06c5a766-9105-4fb8-9c04-c3bd765b8ef0", "name": "Note of a day written", "tests": [
+      "apps/app/e2e/log.spec.ts › Measurements in the Log › Note of a day written in the Log"
+    ] },
+    { "element": "408de9f5-2065-4093-b3c9-f30b3d272a8f", "name": "Notes of days kept", "tests": [
+      "apps/app/tests/unit/day-notes.test.ts"
     ] }
   ]
 }

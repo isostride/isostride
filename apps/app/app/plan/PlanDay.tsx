@@ -17,7 +17,7 @@ import { WorkoutDialog } from './WorkoutDialog';
  * A day of the Log's plan (need "Training planner": workouts planned in the Log's calendar, the days ahead, and
  * for the days gone by the plan against what was done): its planned workouts, each with what it comes to and, on a day gone by, the run of the day
  * against it; each edited (moved by its day, removed) in the app's one editor, kept in the library or sent to COROS;
- * a workout new or of the library put on it. A dialog over the Log; Esc or a click beside it closes it.
+ * a workout new or of the library put on it, today or a day to come. A dialog over the Log; Esc or a click beside it closes it.
  */
 export function PlanDay({ day, file, anchors, runs, onSave, onClose, demo }: {
   day: string; file: PlanFile; anchors: Anchors;
@@ -122,9 +122,10 @@ export function PlanDay({ day, file, anchors, runs, onSave, onClose, demo }: {
             );
           })}
         </ul>
-        <div className="plan-add">
+        {/* Nothing new is planned on a day gone by. */}
+        {day >= today && <div className="plan-add">
           <button type="button" className="btn primary" onClick={() => setEditing(null)}>{t('Plan a workout')}</button>
-        </div>
+        </div>}
         {confirmDialog}
       </div>
     </div>

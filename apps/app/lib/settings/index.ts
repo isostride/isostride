@@ -4,3 +4,4 @@ export * from './performance';
 export * from './setup';
 export * from './screens';
 export * from './measurements';
+export * from './dayNotes';

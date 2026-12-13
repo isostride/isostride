@@ -73,8 +73,8 @@ function LogCard({ log, onChange }: { log: LogShown; onChange: (next: LogShown) 
       <div className="settings-head"><div><h2>{t('Calendar')}</h2><p className="muted small">{t('What the calendar of the Log shows beside your runs. Kept in your data folder; the Log follows a change at once.')}</p></div></div>
       <div className="display-row">
         <label htmlFor="log-measurements">
-          <div className="display-name">{t('Measurements')}</div>
-          <div className="muted small">{t('Your measurements on their days: weight, resting heart rate, threshold and the rest.')}</div>
+          <div className="display-name">{t('Measurements and notes')}</div>
+          <div className="muted small">{t('Your measurements on their days (weight, resting heart rate, threshold and the rest) and your notes of days.')}</div>
         </label>
         <input id="log-measurements" type="checkbox" className="switch" checked={log.measurements} onChange={(e) => onChange({ ...log, measurements: e.target.checked })} />
       </div>

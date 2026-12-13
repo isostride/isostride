@@ -248,7 +248,7 @@ export const PLAN: Dictionary = {
   '{percent} % of the plan': '{percent} % planu',
   'of {plan} planned': 'z {plan} w planie',
   'What the calendar of the Log shows beside your runs. Kept in your data folder; the Log follows a change at once.': 'Co kalendarz Dziennika pokazuje obok biegów. Zapisywane w folderze danych; Dziennik od razu uwzględnia zmianę.',
-  'Your measurements on their days: weight, resting heart rate, threshold and the rest.': 'Twoje pomiary w ich dniach: waga, tętno spoczynkowe, progi i reszta.',
+  'Your measurements on their days (weight, resting heart rate, threshold and the rest) and your notes of days.': 'Twoje pomiary w ich dniach (waga, tętno spoczynkowe, progi i reszta) i notatki dni.',
   'The planned workouts on their days, each done one joined to its run, and the plan of each week beside its totals.': 'Zaplanowane treningi w ich dniach, każdy wykonany połączony ze swoim biegiem, i plan każdego tygodnia obok jego sum.',
   'What to import': 'Co importować',
   'The library and the plans are read workout by workout: a large library takes a while.': 'Biblioteka i plany są czytane trening po treningu: duża biblioteka zajmuje chwilę.',

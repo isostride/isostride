@@ -85,8 +85,8 @@ function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: A
               {stored && <button type="button" className="btn" onClick={async () => { const c = { ...copyWorkout(draft), name: t('{name} (copy)', { name: draft.name }) }; await save(saveWorkout(file, c)); void choose(c, true); }}>{t('Duplicate')}</button>}
               {stored && <CompareDone workout={stored} />}
               <span className="spacer" />
-              <label className="small">{t('On')} <input type="date" aria-label={t('The day to put it on')} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} /></label>
-              <button type="button" className="btn" onClick={async () => { await save(addPlanned(saveWorkout(file, draft), day, draft).file); notify({ text: t('{name} planned on {day}.', { name: draft.name || t('Workout'), day: dayText(day, { day: 'numeric', month: 'long' }) }) }); }}>{t('Put on the day')}</button>
+              <label className="small">{t('On')} <input type="date" aria-label={t('The day to put it on')} min={todayDay()} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} /></label>
+              <button type="button" className="btn" disabled={day < todayDay()} onClick={async () => { await save(addPlanned(saveWorkout(file, draft), day, draft).file); notify({ text: t('{name} planned on {day}.', { name: draft.name || t('Workout'), day: dayText(day, { day: 'numeric', month: 'long' }) }) }); }}>{t('Put on the day')}</button>
               <button type="button" className="btn" disabled={busy || demo || !stored} title={demo ? t('Off in the demo') : !stored ? t('Save it first') : undefined} onClick={async () => {
                 setBusy(true);
                 notify({ text: await withCoros(async (call) => {

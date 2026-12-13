@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readText } from './support';
 
 /** The names of the folders in the browser's private storage. */
 const stored = (page: Page) => page.evaluate(async () => {
@@ -87,6 +88,8 @@ test.describe('Demo', () => {
     await expect(today().getByRole('region', { name: 'Tomorrow', exact: true })).toHaveCount(0);
     await today().getByRole('radio', { name: 'Today and tomorrow' }).click();
     await expect(today().getByRole('region', { name: 'Tomorrow', exact: true })).toBeVisible();
+    // Shown at once, written a moment after: left before that, the setting was lost.
+    await expect.poll(() => readText(page, '.isostride/user/dashboard.json', 'IsoStride demo')).toContain('"tomorrow"');
     await page.reload();
     await expect(today().getByRole('region', { name: 'Tomorrow', exact: true })).toBeVisible({ timeout: 30_000 });
 
@@ -104,7 +107,8 @@ test.describe('Demo', () => {
     await expect.poll(height, { timeout: 30_000 }).toBeGreaterThan(alone + 150);
     const left = () => today().evaluate((el) => el.querySelector('a.row-open')!.getBoundingClientRect().top - Math.max(...[...el.querySelectorAll('.dash-today-item, .dash-today-week')].map((x) => x.getBoundingClientRect().bottom)));
     await expect.poll(left).toBeLessThan(30);
-    await expect(today().getByRole('region', { name: 'Tomorrow', exact: true }).getByRole('listitem').getByRole('listitem').first()).toBeVisible();
+    // Of today and tomorrow whichever has a workout: a day of the demo's plan may be one of rest.
+    await expect(today().getByRole('listitem').getByRole('listitem').first()).toBeVisible();
     await width(2);
     await expect.poll(height, { timeout: 30_000 }).toBeLessThan(alone + 5);
   });

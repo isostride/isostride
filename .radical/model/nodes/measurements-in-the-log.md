@@ -28,3 +28,5 @@ The values the app computes by, such as the resting and maximum heart rate, the 
 - For thresholds such as the lactate threshold, the runner wants each value shown with whether it was measured or deduced from a model.
 - The runner chose the name Physiology for that tab.
 - The runner chose to rename the Performance screen Fitness.
+- The runner wants to add a note to a day of the Log, for example that they are ill that day.
+- The runner wants the look of that note in the calendar worked on, after seeing it as a grey tile among the runs.

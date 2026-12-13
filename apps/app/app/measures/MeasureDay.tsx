@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useConfirm, useFocusTrap } from '@/components';
 import { dateText, fromPace, msg, t, tn, toPace } from '@/lib/i18n';
 import { metricInfo, minSec, type MetricInfo } from '@/lib/kernel';
 import {
-  FROM_RUNS, MEASURE_RANGES, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, measureUnit, parseBoundaries, resolveRule, sameEntry, today, valuesOn, withMeasurement, withoutMeasurement, zoneMetricsOf,
+  DAY_NOTE_MAX, FROM_RUNS, MEASURE_RANGES, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, measureUnit, parseBoundaries, resolveRule, sameEntry, today, trimNote, valuesOn, withMeasurement, withoutMeasurement, zoneMetricsOf,
   type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,
 } from '@/lib/settings';
-import { ANCHOR_WORDS, KIND, ZONES_OF, ZoneChips, dayShort, nameOf, valueText, whatOf } from './Measures';
+import { ANCHOR_WORDS, KIND, NOTE, ZONES_OF, ZoneChips, dayShort, nameOf, valueText, whatOf } from './Measures';
 
 /**
  * The dialog of a day of the Log (app/measures/Measures holds what the rest of the app shows of the
@@ -50,13 +50,50 @@ function parseValue(kind: MeasureKind, metric: string | undefined, text: string,
 }
 
 /**
+ * The day's note: what the runner wants remembered of it (ill, travelling), typed and saved; emptied and
+ * saved, it is gone. `draft` holds a text not saved yet, kept when the dialog closes: words typed are not lost.
+ */
+function DayNote({ note, focus, draft, onSave }: { note: string; focus: boolean; draft: RefObject<string | null>; onSave: (text: string) => Promise<boolean> }) {
+  const [text, setText] = useState(note);
+  const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { if (focus) input.current?.focus(); }, [focus]);
+  const changed = trimNote(text) !== note;
+  const save = async () => {
+    if (!changed || busy) return;
+    setBusy(true);
+    draft.current = null;
+    if (!(await onSave(text))) draft.current ??= text;
+    setBusy(false);
+    // The button goes when there is nothing more to save: the focus stays in the note.
+    input.current?.focus();
+  };
+  return (
+    <form className="day-note" aria-label={t('Note of the day')} onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      {/* Save beside the name, its place held while there is nothing to save: the dialog does not move as one types. */}
+      <div className="day-note-head">
+        <h3 id="day-note-title">{t('Note')}</h3>
+        <button type="submit" className={`btn sm primary${changed ? '' : ' none'}`} disabled={busy}>{t('Save note')}</button>
+      </div>
+      <textarea ref={input} rows={2} maxLength={DAY_NOTE_MAX} aria-labelledby="day-note-title" placeholder={t('What to remember of this day, e.g. ill, travelling, slept badly')} value={text}
+        onChange={(e) => { setText(e.target.value); draft.current = trimNote(e.target.value) === note ? null : e.target.value; }}
+        onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void save(); } }} />
+    </form>
+  );
+}
+
+/**
  * A day of the Log's measurements (the Runs tab became a calendar where measurements are added too,
  * since a run is a measurement as well): its entries, each edited, moved to another day or removed, a new one added, and the
  * values that held on it. A dialog over the Log; Esc or a click beside it closes it.
  */
-export function MeasureDay({ day, settings, runs, catalog, onCommit, onClose, status, add }: {
+export function MeasureDay({ day, settings, runs, catalog, note, onNote, onCommit, onClose, status, add }: {
   day: string; settings: SettingsFile; runs: number; catalog: readonly MetricInfo[];
-  /** what is picked to add when it opens: a kind, or `zones:<metric>` (a link from Settings) */
+  /** the day's note, empty without one; null when the notes could not be read */
+  note: string | null;
+  /** writes the note; false when it could not be written */
+  onNote: (text: string) => Promise<boolean>;
+  /** what is picked to add when it opens: a kind, or `zones:<metric>` (a link from Settings), or the day's note (NOTE) */
   add?: string;
   onCommit: (next: Measurement[]) => Promise<void>;
   onClose: () => void;
@@ -66,11 +103,18 @@ export function MeasureDay({ day, settings, runs, catalog, onCommit, onClose, st
   const box = useRef<HTMLDivElement>(null);
   useFocusTrap(box);
   const [confirmDialog, confirm] = useConfirm();
-  const close = useRef(onClose);
-  useEffect(() => { close.current = onClose; }, [onClose]);
+  const draft = useRef<string | null>(null);
+  const finish = () => {
+    if (draft.current !== null) void onNote(draft.current);
+    draft.current = null;
+    onClose();
+  };
+  const close = useRef(finish);
+  useEffect(() => { close.current = finish; });
   useEffect(() => {
     // The value of what is picked (a link from Settings), else the first tile: one selector would take the earlier in the page.
-    (box.current?.querySelector<HTMLElement>('.measure-form .measure-value input') ?? box.current?.querySelector<HTMLElement>('.measure-tile'))?.focus();
+    // The note, when it is what is picked, takes the focus itself.
+    if (add !== NOTE) (box.current?.querySelector<HTMLElement>('.measure-form .measure-value input') ?? box.current?.querySelector<HTMLElement>('.measure-tile'))?.focus();
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role="alertdialog"]')) close.current(); };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -85,7 +129,7 @@ export function MeasureDay({ day, settings, runs, catalog, onCommit, onClose, st
     await onCommit(withoutMeasurement(ms, m));
   };
   return (
-    <div className="confirm-backdrop" onClick={onClose}>
+    <div className="confirm-backdrop" onClick={finish}>
     <div ref={box} className="measure-dialog" role="dialog" aria-modal="true" aria-labelledby="measure-day-title" onClick={(e) => e.stopPropagation()}>
       <div className="measure-head">
         <div>
@@ -94,8 +138,10 @@ export function MeasureDay({ day, settings, runs, catalog, onCommit, onClose, st
         </div>
         <span className="spacer" />
         {status && <span className="muted small" role="status">{status}</span>}
-        <button type="button" className="btn sm" onClick={onClose}>{t('Close')}</button>
+        <button type="button" className="btn sm" onClick={finish}>{t('Close')}</button>
       </div>
+
+      {note !== null && <DayNote note={note} focus={add === NOTE} draft={draft} onSave={onNote} />}
 
       {entries.length > 0 && <h3>{t('Measured this day')}</h3>}
       {entries.length > 0 && <ul className="measure-entries">

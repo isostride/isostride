@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fitFiles, importAll, nav, openWithFolder, readText } from './support';
+import { fitFiles, importAll, nav, openWithFolder, putText, readText } from './support';
 
 /**
  * The training planner (need "Training planner"): a workout built step by step in the library of the Plan screen,
@@ -169,11 +169,19 @@ test.describe('Training planner', () => {
     await page.getByRole('button', { name: 'Add an easy run, a tempo run, intervals and a long run' }).click();
     const editor = page.getByRole('region', { name: 'Workout', exact: true });
     await expect(editor.getByLabel('Name')).toHaveValue('Easy run');
-    for (const day of ['2026-11-04', '2026-11-05', '2026-12-31']) {
+    // Nothing is put on a day gone by; what was planned for one while it was to come is written into the file.
+    await editor.getByLabel('The day to put it on').fill('2026-11-25');
+    await expect(editor.getByRole('button', { name: 'Put on the day' })).toBeDisabled();
+    for (const day of ['2026-11-26', '2026-11-27', '2026-12-31']) {
       await editor.getByLabel('The day to put it on').fill(day);
       await editor.getByRole('button', { name: 'Put on the day' }).click();
     }
-    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day).sort()).toEqual(['2026-11-04', '2026-11-05', '2026-12-31']);
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day).sort()).toEqual(['2026-11-26', '2026-11-27', '2026-12-31']);
+    const plan = JSON.parse(await readText(page, '.isostride/user/plan.json'));
+    const gone: Record<string, string> = { '2026-11-26': '2026-11-04', '2026-11-27': '2026-11-05' };
+    for (const p of plan.schedule) p.day = gone[p.day] ?? p.day;
+    await putText(page, '.isostride/user/plan.json', JSON.stringify(plan));
+    await page.reload();
 
     await nav(page, 'Log');
     const calendar = page.getByRole('region', { name: 'Calendar of runs' });
@@ -189,6 +197,10 @@ test.describe('Training planner', () => {
       expect(box.y + box.height).toBeLessThan(900);
       expect(Math.abs(box.y + box.height / 2 - (head.y + head.height + 900) / 2) < 40 || y >= end - 1).toBe(true);
     }).toPass({ timeout: 10_000 });
+    // This week and today stand out, each named: the week in its first column, the day in its date.
+    await expect(calendar.locator('.cal-week', { hasText: 'This week' })).toHaveAttribute('data-week', '2026-11-23');
+    await expect(calendar.locator('.cal-day', { hasText: 'Today' }).locator('.cal-date')).toHaveText('26 Today');
+    expect(await day('2026-11-23', 3).evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(await day('2026-11-23', 2).evaluate((e) => getComputedStyle(e).backgroundColor));
     // The weeks at a glance stop at this week: the plan's weeks to come are on the calendar, not run.
     await expect(page.locator('.glance-now')).toContainText('This week');
     // Done: the plan a strip over its run, the two one tile; the run's own tag left to the plan's name.
@@ -201,6 +213,15 @@ test.describe('Training planner', () => {
     const missed = day('2026-11-02', 3).getByRole('button', { name: 'Planned: Easy run, Missed' });
     await expect(missed.locator('.plan-tile-name')).toHaveCSS('text-decoration-line', 'line-through');
     await expect(missed).not.toContainText('km');
+    // A day gone by takes no new plan, its own still opens; today and the days to come do.
+    await expect(day('2026-11-02', 3).getByRole('button', { name: /^Plan of / })).toHaveCount(0);
+    await expect(day('2026-11-23', 2).getByRole('button', { name: /^Plan of / })).toHaveCount(0);
+    await expect(day('2026-11-23', 3).getByRole('button', { name: /^Plan of / })).toHaveCount(1);
+    await expect(day('2026-11-23', 4).getByRole('button', { name: /^Plan of / })).toHaveCount(1);
+    await missed.click();
+    await expect(page.getByRole('dialog').locator('.planned-card')).toHaveCount(1);
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Plan a workout' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
     // To come: an outline, dashed and unfilled, where a run is a filled tile.
     const ahead = day('2026-12-28', 3).getByRole('button', { name: 'Planned: Easy run, Planned' });
     await expect(ahead).toHaveCSS('border-top-style', 'dashed');

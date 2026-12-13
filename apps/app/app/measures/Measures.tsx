@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { useConfirm, useFocusTrap } from '@/components';
+import { notify, useConfirm, useFocusTrap } from '@/components';
 import { runInWorker, useOpenFolder } from '@/lib/client';
 import { dateText, fromPace, msg, number, paceUnit, t, tn, toPace } from '@/lib/i18n';
 import { metricInfo, minSec, type MetricInfo } from '@/lib/kernel';
 import {
-  FROM_RUNS, MEASURE_RANGES, MEASURE_WORDS, MODEL_KINDS, VALUES_CHANGED, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, parseBoundaries, readSettings, resolveRule, sameEntry, today, valuesOn,
-  withLatest, withMeasurement, withoutMeasurement, writeSettings, zoneMetricsOf, zoneRanges, zoneTint, type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,
+  FROM_RUNS, MEASURE_RANGES, MEASURE_WORDS, MODEL_KINDS, VALUES_CHANGED, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, parseBoundaries, readDayNotes, readSettings, resolveRule, sameEntry, today, valuesOn,
+  withLatest, withMeasurement, withoutMeasurement, writeDayNote, writeSettings, zoneMetricsOf, zoneRanges, zoneTint, type DayNotes, type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,
 } from '@/lib/settings';
 
 /**
@@ -39,6 +39,9 @@ export const dayShort = (day: string) => dateText(at(day), { day: 'numeric', mon
 // i18n-ignore
 export const ZONES_OF = 'zones:';
 export const whatOf = (m: Pick<Measurement, 'kind' | 'metric'>) => (m.kind === 'zones' ? ZONES_OF + m.metric : m.kind);
+/** What the day's dialog opens with to write the day's note (the Log's ?add=), as a kind is picked to add. */
+// i18n-ignore
+export const NOTE = 'note';
 
 /** An entry's name: its kind, and for zones the metric's. */
 export const nameOf = (m: Pick<Measurement, 'kind' | 'metric'>, catalog: readonly MetricInfo[]) =>
@@ -72,6 +75,39 @@ export function MeasureChip({ m, catalog, onOpen }: { m: Measurement; catalog: r
       <span>{label}</span>
     </button>
   );
+}
+
+/** A day's note as a chip of its day in the Log: its first lines, the whole of it when pointed at; on a phone its mark alone. */
+export function NoteChip({ text, onOpen }: { text: string; onOpen: () => void }) {
+  return (
+    <button type="button" className="measure-chip note-chip" title={text} aria-label={t('Note: {text}', { text })} onClick={onOpen}>
+      <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5h8v6L7.5 10.5H2zM4 4h4M4 6.2h2.5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" /></svg>
+      <span>{text}</span>
+    </button>
+  );
+}
+
+/**
+ * The notes of days (lib/settings/dayNotes), null until read, and what writes a day's: whether it was
+ * written, a failure said in a notice, as the dialog may be closed by then. `onStatus` hears the state of the saving.
+ */
+export function useDayNotes(onStatus: (s: string | null) => void): [DayNotes | null, (day: string, text: string) => Promise<boolean>] {
+  const { folder } = useOpenFolder();
+  const [notes, setNotes] = useState<DayNotes | null>(null);
+  useEffect(() => { readDayNotes(folder).then(setNotes).catch(() => undefined); }, [folder]);
+  const save = async (day: string, text: string) => {
+    onStatus(t('Saving…'));
+    try {
+      setNotes(await writeDayNote(folder, day, text));
+      onStatus(t('Saved'));
+      return true;
+    } catch {
+      onStatus(null);
+      notify({ text: t('The note could not be saved.') });
+      return false;
+    }
+  };
+  return [notes, save];
 }
 
 /** The settings with the measurements, read again on every change of them (here, in Settings, in the Log). */

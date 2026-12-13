@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { EditDialog } from '@/components';
 import { t } from '@/lib/i18n';
-import { copyWorkout, type Anchors, type Workout } from '@/lib/plan';
+import { copyWorkout, todayDay, type Anchors, type Workout } from '@/lib/plan';
 import { SPORT_WORDS } from './words';
 import { WorkoutEditor } from './WorkoutEditor';
 
@@ -26,8 +26,10 @@ export function WorkoutDialog({ title, initial, anchors, library, day, onSave, o
 }) {
   const [draft, setDraft] = useState(initial);
   const [on, setOn] = useState(day);
+  // Moved to today or later only; one of a day gone by is edited where it is.
+  const today = todayDay();
   return (
-    <EditDialog kind="workout" kindLabel={t('Workout')} title={title} wide onCancel={onCancel} onDelete={onDelete}
+    <EditDialog kind="workout" kindLabel={t('Workout')} title={title} wide canSave={on === undefined || on === day || on >= today} onCancel={onCancel} onDelete={onDelete}
       onSave={() => onSave({ ...draft, name: draft.name.trim() || t('Workout') }, on)}>
       {library && (
         <label className="field-col"><span className="muted small">{t('Start from the library')}</span>
@@ -40,7 +42,7 @@ export function WorkoutDialog({ title, initial, anchors, library, day, onSave, o
       <WorkoutEditor value={draft} onChange={setDraft} anchors={anchors} />
       {on !== undefined && (
         <label className="field-col narrow"><span className="muted small">{t('Day')}</span>
-          <input type="date" value={on} onChange={(e) => e.target.value && setOn(e.target.value)} />
+          <input type="date" min={day! < today ? undefined : today} value={on} onChange={(e) => e.target.value && setOn(e.target.value)} />
         </label>
       )}
     </EditDialog>
