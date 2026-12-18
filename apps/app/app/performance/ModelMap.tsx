@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { msg, t, tn } from '@isostride/core/i18n';
 import type { ModelGroup, ModelKey, ModelReport, Trust } from '@isostride/core/load';
 import { TRUST_LABEL, WhyButton, WhyDialog, shortName, type Models } from './Assumptions';

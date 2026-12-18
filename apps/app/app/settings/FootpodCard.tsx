@@ -53,7 +53,7 @@ export function FootpodCard({ initial, busy, podId }: { initial: FootpodState; b
   const read = useCallback(async () => setState(await readFootpod(folder)), [folder]);
   // Read again when a save of the gear ends: the window drew it whole at first, from what the tab read.
   useEffect(() => { if (!busy) read().catch(() => undefined); }, [read, busy]);
-  const { pods, on } = state;
+  const { on } = state;
   const runs = useMemo(() => state.runs.filter((r) => r.judged?.podId === podId), [state.runs, podId]);
   const judged = useMemo(() => new Map(runs.map((r): [string, PodJudgement] => [r.id, { ...(r.judged ?? { basis: 'none', podId: null, error: null }), line: null }])), [runs]);
   const summary = useMemo(() => podSummary(runs, judged), [runs, judged]);

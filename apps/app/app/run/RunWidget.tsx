@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { RunChart, WithExpandedHeight, clampDomain, clock, rollingMean, smoothSpan, type Domain, type RunLine } from '@/components';
-import { PATHS, readJson, type DataFolder, readRunFile } from '@isostride/core/fs';
+import { type DataFolder, readRunFile } from '@isostride/core/fs';
 import { duration, km, pace } from '@isostride/core/format';
 import { distanceUnit, paceUnit, t } from '@isostride/core/i18n';
 import type { RunFile } from '@isostride/core/kernel';

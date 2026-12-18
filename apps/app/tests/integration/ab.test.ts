@@ -1,22 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RECOMMENDATIONS_PATH, fromRecommendation, writeDefinitions, type BlockInstance, type BlockInstancesFile, type Recommendation } from '@isostride/core/blocks';
 import { runBlocks } from '@isostride/core/detection';
-import { abCsv, byField, computeAb, interleaved, hash } from '@isostride/core/compare';
+import { computeAb, hash } from '@isostride/core/compare';
 import { rng } from '@isostride/core/stats';
 import { PATHS, readJson } from '@isostride/core/fs';
 import { importFolder } from '@isostride/core/pipeline';
-import { fitFixtures, makeDataFolder, recordMeasure, TEST_DATA } from '../support/fixtures';
+import { fitFixtures, makeDataFolder, recordMeasure } from '../support/fixtures';
 import { shapeOf } from '../support/synthetic';
-import { days, inst } from '../support/instances';
-
-/** 8 + 8 promenade passes: A every other week, B the weeks between (rotated). */
-function shoes(gctA: number[], gctB: number[], rotated = true) {
-  const d = days('2026-08-03', 16);
-  const a = gctA.map((v, k) => inst(rotated ? d[2 * k] : d[k], { metrics: { groundContactTime: v }, run: { shoes: 'Shoes A' } }));
-  const b = gctB.map((v, k) => inst(rotated ? d[2 * k + 1] : d[8 + k], { metrics: { groundContactTime: v }, run: { shoes: 'Shoes B' } }));
-  return [...a, ...b];
-}
-const split = byField('shoes', 'Shoes A', 'Shoes B');
 
 describe('Real data', () => {
   let all: BlockInstance[] = [];

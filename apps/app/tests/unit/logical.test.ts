@@ -49,7 +49,6 @@ describe('Effort blocks on any route', () => {
 describe('Efforts against the usual pace', () => {
   // The author's 25 min time trial (8 Dec 2026): a warm-up, the time trial and a cool-down, each a file of its own,
   // the cool-down starting slower still; the runner's usual pace 6:00/km.
-  const warmUp = () => run('w', '2026-12-08', [[900, EASY]]);
   const trial = () => run('tt', '2026-12-08', [[1500, FAST]]);
   const coolDown = () => run('cd', '2026-12-08', [[270, 1000 / 480], [540, 1000 / 350]]);
   const tenMin = def({ type: 'effort', kind: 'time', target: 600 });

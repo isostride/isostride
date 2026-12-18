@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { conditionsFromStored, EMPTY_CONDITIONS, SAVED_WORDS, SHOWN_WORDS, effortName, profileSegmentName, routeName, ruleName, ruleOf, shapeName, type ProfileKey } from '@isostride/core/blocks';
+import { conditionsFromStored, SAVED_WORDS, SHOWN_WORDS, effortName, profileSegmentName, routeName, ruleName, ruleOf, shapeName, type ProfileKey } from '@isostride/core/blocks';
 import { distance, km, pace } from '@isostride/core/format';
 import { distanceText, elevationText, elevationUnit, fromElevation, fromPace, isUnits, onLocale, paceUnit, setUnits, shownKey, toElevation, toPace, units } from '@isostride/core/i18n';
 import { formatBoundaries, parseBoundaries } from '@isostride/core/settings';

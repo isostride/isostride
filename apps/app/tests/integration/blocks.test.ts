@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RECOMMENDATIONS_PATH, fromRecommendation, readDefinitions, writeDefinitions, type BlockDefinition, type BlockInstancesFile, type Recommendation, DEFAULT_TOLERANCES } from '@isostride/core/blocks';
-import { detectInstances, runBlocks, recommend, detectRouteSegments } from '@isostride/core/detection';
+import { detectInstances, runBlocks, detectRouteSegments } from '@isostride/core/detection';
 import { PATHS, readJson } from '@isostride/core/fs';
 import { resample } from '@isostride/core/geo';
 import { importFolder, recomputeEverything } from '@isostride/core/pipeline';

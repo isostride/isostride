@@ -1,0 +1,54 @@
+# Static analysis (ADR "Static analysis with CodeQL"): GitHub's CodeQL on the code of the app, the site,
+# the MCP server, the scripts and the workflows. CI/CD (deploy.yml) calls it on each push and pull
+# request, and its verdict judges what was found against the model (the sensors of .radical/sensors, radical
+# check). Once a week it runs by itself on master: CodeQL learns new rules, and code nobody touched may
+# break one. The findings are in the repository's Security tab, which only its maintainers see.
+name: CodeQL
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  analyse:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # No package is installed: the code in git is what is analysed.
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          config-file: ./.github/codeql/config.yml
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
+          output: sarif
+      # Through the private bucket, as the other reports: the repository's artifacts are public.
+      - name: Sign in to AWS (the run's reports)
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ vars.AWS_CI_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - name: Report for the verdict
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          REPORTS: s3://${{ vars.TEST_DATA_BUCKET }}/ci/${{ github.run_id }}
+        run: |
+          for f in sarif/*.sarif; do aws s3 cp "$f" "$REPORTS/codeql/${{ matrix.language }}-$(basename "$f")" --only-show-errors; done

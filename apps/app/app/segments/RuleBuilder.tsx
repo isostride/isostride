@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ofMoment, useMetrics } from '@/components';
-import { TAG, dimensionsWith, isSet, predicateOf, withPredicate, type Dimension, type Predicate, REFERENCE_SHAPES, patternKey, patternName, repsName, type LayoutFilter, RULE_TOLERANCES, SHOWN_WORDS, STATS, STAT_LABEL, STRETCH_PRESETS, lengthName, ruleName, ruleOf, shownName, type BlockDefinition, type BlockInstance, type BlockStart, type Conditions, type Pick, type Rule, type RuleShape, type RunFilter, type Stat, type Tolerances, shapeName } from '@isostride/core/blocks';
+import { TAG, dimensionsWith, isSet, predicateOf, withPredicate, type Dimension, type Predicate, REFERENCE_SHAPES, patternKey, patternName, repsName, type LayoutFilter, RULE_TOLERANCES, SHOWN_WORDS, STATS, STAT_LABEL, STRETCH_PRESETS, lengthName, ruleName, ruleOf, shownName, type BlockDefinition, type BlockInstance, type Conditions, type Pick, type Rule, type RuleShape, type RunFilter, type Stat, type Tolerances, shapeName } from '@isostride/core/blocks';
 import { NO_BOUNDS, boundsOf, filterOf, isBound, withBounds, type Bounds } from './conditions';
 import { PERIOD_PRESETS, presetDates, type PeriodPreset } from './periods';
 import { instancesInWorker, useLocale } from '@/lib/client';
@@ -371,8 +371,6 @@ export function RuleBuilder({ initial, initialName, options, handle, footer, tol
   const addChip = (k: string) => { setAdded((a) => (a.includes(k) ? a : [...a, k])); openChip(k); };
   /** Opens the list of what a section can add (one list at a time, no chip open beside it). */
   const toggleAdding = (which: 'runs' | 'segment') => { const next = adding === which ? null : which; openChip(null); setSearch(''); setAdding(next); };
-  /** The measures whose value is not the statistic of the rest (a condition on a measure sets it: More options lists them). */
-  const valueKeys = metricRows.filter((m) => (rule.stats?.[m] ?? rule.stat) !== rule.stat);
   const matches = (name: string) => !search.trim() || name.toLowerCase().includes(search.trim().toLowerCase());
   const unused = (k: string) => !isOn(k) && !added.includes(k);
   // What the runs can be chosen by, each offered once and only while it is not set: the dimensions by their group (what is no

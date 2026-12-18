@@ -208,10 +208,10 @@
     { "element": "7d17eb04-3492-4f0e-aeeb-19d8c09e5022", "name": "Unsteady pass rejected", "tests": [
       "tests/unit/matching.test.ts › Reject with reason › Unsteady pass rejected"
     ] },
-    { "element": "49ca3dc4-6bd9-4cc2-9e66-d0167cd137c8", "name": "Early pass rejected for HR", "tests": [
+    { "element": "49ca3dc4-6bd9-4cc2-9e66-d0167cd137c8", "name": "Early pass keeps its heart rate", "tests": [
       "tests/unit/matching.test.ts › Reject with reason › Early pass keeps its heart rate"
     ] },
-    { "element": "e1dd5d44-08ba-4641-b568-dc638874fbca", "name": "Short block, no HR result", "tests": [
+    { "element": "e1dd5d44-08ba-4641-b568-dc638874fbca", "name": "Short block has every result", "tests": [
       "tests/unit/matching.test.ts › Minimum block length › Short block has every result"
     ] },
     { "element": "bce684cd-a33b-41b5-afe7-ab471102446f", "name": "Very short block, no result", "tests": [
@@ -329,7 +329,7 @@
     { "element": "443e43b6-6641-4758-a0ae-f73ca1bd3601", "name": "Static export only", "tests": [
       "e2e/export.spec.ts › Static export build › Static export builds"
     ] },
-    { "element": "b4dabb76-4038-490d-b824-c77328ba52ac", "name": "Auto-pause counts as stopped", "tests": [
+    { "element": "b4dabb76-4038-490d-b824-c77328ba52ac", "name": "Stop measured on the moving part", "tests": [
       "tests/unit/matching.test.ts › Strict condition matching › Stop measured on the moving part"
     ] },
     { "element": "b0e29eb0-ab9e-4b68-be1e-f42e6071ba9f", "name": "Matches preliminary analysis", "tests": [
@@ -555,7 +555,7 @@
     { "element": "e9317352-47f8-494e-a3c2-092628b5c40d", "name": "Time and distance mapped", "tests": [
       "tests/unit/chartZoom.test.ts › Time or distance on the x axis › Time and distance mapped"
     ] },
-    { "element": "c377cce8-1e53-471d-892c-62320e56d3a7", "name": "Chart set up in the side menu", "tests": [
+    { "element": "c377cce8-1e53-471d-892c-62320e56d3a7", "name": "Run chart without a menu", "tests": [
       "e2e/run.spec.ts › Run chart › Metrics laid over one chart, zoomed in and out"
     ] },
     { "element": "b7dbaa34-7d0f-4b7f-ba30-8780a49aeb4e", "name": "Rolling mean of a line", "tests": [
@@ -739,7 +739,7 @@
     { "element": "3828b443-8b56-40b5-b1d9-11cc7e92ba6b", "name": "Palette searched and opened", "tests": [
       "e2e/runs.spec.ts › Search runs › Runs searched and the calendar browsed"
     ] },
-    { "element": "a4c3a2bf-49e0-4aaa-b00a-2d2b896b07ec", "name": "Folder menu and history used", "tests": [
+    { "element": "a4c3a2bf-49e0-4aaa-b00a-2d2b896b07ec", "name": "Data tab and history used", "tests": [
       "e2e/journeys.spec.ts › Journeys › Import, recompute, block definition, trend, export and A/B without the network"
     ] },
     { "element": "0d40d086-746a-4574-9906-9fd84865b734", "name": "Route coloured and read on a large map", "tests": [
@@ -796,7 +796,7 @@
     { "element": "0314585b-4250-4c14-b64c-f07e032051e6", "name": "Wizard on the first launch", "tests": [
       "e2e/import.spec.ts › Pick data folder › First launch picks folder"
     ] },
-    { "element": "67154087-bcdd-43be-ad6f-bd9c3fef0932", "name": "Wizard on a folder set up before", "tests": [
+    { "element": "67154087-bcdd-43be-ad6f-bd9c3fef0932", "name": "Wizard goes on from the folder", "tests": [
       "e2e/import.spec.ts › Reopen same folder › Later launch reopens folder"
     ] },
     { "element": "79c59153-cd4d-4b15-81fe-de41f4378eed", "name": "Paths of the static export served", "tests": [
@@ -1383,6 +1383,14 @@
       "apps/app/tests/integration/mcp.test.ts › Analysing as in the app › Split by shoes and by a value cut in two, as a distribution and one metric against another",
       "apps/app/tests/integration/mcp.test.ts › Analysing as in the app › A saved comparison opens by its id, looked at another way without changing it",
       "apps/app/tests/integration/mcp.test.ts › Analysing as in the app › A run looked into: its laps, the time at each value, the moments at given values"
+    ] },
+    { "element": "dffb8c3f-cd63-475d-98bc-1c5aba131a26", "name": "Finding stops a change", "tests": [
+      "apps/app/tests/integration/codeql.test.ts › Static analysis › A finding, or no analysis, fails the verdict of a change",
+      "apps/app/tests/integration/codeql.test.ts › Static analysis › CI/CD analyses every push and pull request and waits for what was found"
+    ] },
+    { "element": "80054bb5-c031-4763-ae3f-aa1779a261e2", "name": "Findings measured apart", "tests": [
+      "apps/app/tests/integration/codeql.test.ts › Static analysis › Security, quality and the code not read are measured apart",
+      "apps/app/tests/integration/codeql.test.ts › Static analysis › An analysis that did not run measures nothing"
     ] }
   ]
 }

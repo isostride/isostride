@@ -3,7 +3,7 @@ import { t } from '@isostride/core/i18n';
 import type { BlockInstance, BlockMetric } from '@isostride/core/blocks';
 import { correctForPace, fieldValue, selectInstances, sourceOf, type ContextField, type ContextFilter, type Rejected } from './select';
 import { cell } from './csv';
-import { hash, type Verdict } from './trend';
+import { type Verdict } from './trend';
 
 /**
  * An A/B comparison needs this many runs on each side before it gets a verdict (spec section 5: four;

@@ -1,15 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { notify, useConfirm, useFocusTrap } from '@/components';
+import { useEffect, useState } from 'react';
+import { notify } from '@/components';
 import { runInWorker, useOpenFolder } from '@/lib/client';
-import { dateText, fromPace, msg, number, paceUnit, t, tn, toPace } from '@isostride/core/i18n';
+import { dateText, msg, number, paceUnit, t, toPace } from '@isostride/core/i18n';
 import { changeMeasurements } from '@isostride/core/edit';
 import { metricInfo, minSec, type MetricInfo } from '@isostride/core/kernel';
 import {
-  FROM_RUNS, MEASURE_RANGES, MEASURE_WORDS, MODEL_KINDS, VALUES_CHANGED, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, parseBoundaries, readDayNotes, readSettings, resolveRule, sameEntry, today, valuesOn,
-  withMeasurement, withoutMeasurement, writeDayNote, zoneMetricsOf, zoneRanges, zoneTint, type DayNotes, type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,
+  FROM_RUNS, MEASURE_WORDS, MODEL_KINDS, VALUES_CHANGED, formatBoundaries, isRule, readDayNotes, readSettings,
+  resolveRule, today, writeDayNote, zoneRanges, zoneTint, type DayNotes, type MeasureKind, type Measurement,
+  type RunnerValues, type SettingsFile, type ZoneAnchor,
 } from '@isostride/core/settings';
 
 /**

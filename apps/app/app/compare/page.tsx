@@ -73,7 +73,6 @@ function AnalysisPage() {
   const { folder, handle } = useOpenFolder();
   // The folder's metrics (requirement "Every metric offered everywhere") and how each is shown.
   const known = useMetrics();
-  const view = known.view;
   const METRICS = useMemo(() => known.blockKeys.map(known.view), [known]);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -177,9 +176,6 @@ function AnalysisPage() {
   }, [want, handle]);
 
   const all = useMemo(() => [...kept, ...[...adhoc.values()].flat()], [kept, adhoc]);
-  // The runs added whole, on the Efforts tab as one more choice: each run a row, its laps its efforts (the Efforts tab used to be empty).
-  const runIds = useMemo(() => items.filter((i) => i.kind === 'run').map((i) => i.id), [items]);
-  // i18n-ignore: an id, never shown
 
   // The metrics chosen live in the URL too (m=speed,heartRate); none given: the first with a result.
   const firstBlock = blocks[0] ? defId(blocks[0]) : null;

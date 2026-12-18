@@ -29,7 +29,8 @@ describe('Journeys tested before merge', () => {
       config: {}, suites: [{ title: 'trend.spec.ts', file: 'trend.spec.ts', specs: [], suites: [{ title: 'Show trend', file: 'trend.spec.ts', specs: [{ title: 'Trend draws noise threshold and gear changes', file: 'trend.spec.ts', ok: false, tests: [{ projectName: 'chromium', status: 'unexpected', results: [{ status: 'failed' }] }] }] }] }],
       errors: [], stats: { expected: 0, unexpected: 1, flaky: 0, skipped: 0 },
     };
-    const file = path.join(os.tmpdir(), `broken-journey-${process.pid}.json`);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'broken-journey-'));
+    const file = path.join(dir, 'report.json');
     fs.writeFileSync(file, JSON.stringify(report));
     let out = '';
     let code = 0;
@@ -40,7 +41,7 @@ describe('Journeys tested before merge', () => {
       code = (e as { status: number }).status;
       out = (e as { stdout: string }).stdout;
     } finally {
-      fs.rmSync(file, { force: true });
+      fs.rmSync(dir, { recursive: true, force: true });
     }
     const result = JSON.parse(out);
     expect(code).not.toBe(0);

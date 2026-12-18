@@ -4,7 +4,7 @@ import { PATHS, readJson } from '@isostride/core/fs';
 import { writeGear } from '@isostride/core/gear';
 import type { RunsIndex } from '@isostride/core/kernel';
 import { importFolder, refreshBlocks, refreshContext } from '@isostride/core/pipeline';
-import { fitFixtures, makeDataFolder, TEST_DATA } from '../support/fixtures';
+import { fitFixtures, makeDataFolder } from '../support/fixtures';
 
 const FILES = (await fitFixtures()).filter((f) => f >= '2026-10-01' && f < '2026-11-01').sort();
 

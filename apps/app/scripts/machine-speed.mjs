@@ -39,10 +39,15 @@ export function measure() {
   return times[4];
 }
 
+/** The time measured before the unit tests, 0 when none was. */
+function timedBefore() {
+  try { return JSON.parse(fs.readFileSync('reports/machine.json', 'utf8')).workMs; } catch (e) { if (e.code === 'ENOENT') return 0; throw e; }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // Measured again after the unit tests: the slower of the two stands, as the machine's speed may
   // change while they run (a shared runner).
-  const before = fs.existsSync('reports/machine.json') && process.argv[2] === 'again' ? JSON.parse(fs.readFileSync('reports/machine.json', 'utf8')).workMs : 0;
+  const before = process.argv[2] === 'again' ? timedBefore() : 0;
   const ms = Math.max(measure(), before);
   const reference = REFERENCE_MS;
   const factor = Math.max(1, Math.round((ms / reference) * 100) / 100);

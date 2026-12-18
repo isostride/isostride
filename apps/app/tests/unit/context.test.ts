@@ -1,12 +1,7 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { computeDayStates, contextFor, joinContext } from '@isostride/core/context';
-import { readGear, writeGear, type Gear, readRunTags, writeRunTags } from '@isostride/core/gear';
-import { PATHS, readJson } from '@isostride/core/fs';
-import { importFolder } from '@isostride/core/pipeline';
-import { type RunIndexRow, type RunsIndex } from '@isostride/core/kernel';
-import { FILES, makeDataFolder } from '../support/fixtures';
+import { computeDayStates, contextFor } from '@isostride/core/context';
+import { type Gear } from '@isostride/core/gear';
+import { type RunIndexRow } from '@isostride/core/kernel';
 
 const row = (startTime: string, id = startTime.slice(0, 10)): RunIndexRow => ({
   id, startTime, file: `fit/${id}.fit`, device: 'COROS PACE 4', distance: 10000, duration: 3000, avgSpeed: 3.33,

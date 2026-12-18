@@ -98,6 +98,7 @@ npm run build                    # both static exports, into apps/*/.next-build/
 npm run build:mcp                # the MCP server, into apps/mcp/dist/
 npm run typecheck
 npm run check                    # the app: tests + e2e + metrics, then radical check against the architecture model
+npm run codeql                   # GitHub's static analysis on this computer (needs the CodeQL CLI)
 npm test -w @isostride/app     # the app's unit and integration tests (Vitest)
 npm run e2e -w @isostride/app  # its end-to-end tests (Playwright: Chromium, plus WebKit for the not-supported message)
 ```
@@ -105,6 +106,10 @@ npm run e2e -w @isostride/app  # its end-to-end tests (Playwright: Chromium, plu
 The first `npm run e2e` needs the browsers: `npx playwright install chromium webkit`.
 
 Most tests read real FIT files from `apps/app/test_data/coros_fit_2026/`. That folder holds personal health data, so it is not in the repository. Without it, the tests that need it fail.
+
+### Static analysis
+
+GitHub's CodeQL checks the code, the scripts and the workflows on each push and pull request, and once a week on `master` (`.github/workflows/codeql.yml`; its rules in `.github/codeql/config.yml`). Any finding fails the check. The findings are in the repository's Security tab, which its maintainers see. The sensors in `.radical/sensors/` count them, and how much of the code was read, for the fitness functions of the architecture model. `npm run codeql` runs the same analysis here in about a minute and lists what it finds. It needs the CodeQL CLI on the `PATH` or its path in `CODEQL`. Without the CLI, `npm run check` judges by the pipeline's last measurement.
 
 ### Architecture model
 

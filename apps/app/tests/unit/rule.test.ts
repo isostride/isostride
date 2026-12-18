@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { conditionsFromStored, filterFromStored, DIMENSIONS, EMPTY_CONDITIONS, EMPTY_FILTER, RULE_TOLERANCES, decodeRule, defaultTolerances, definitionFromRule, dimensionOf, encodeRule, predicates, readDefinitions, ruleName, ruleOf, withPredicate, type Rule } from '@isostride/core/blocks';
+import { conditionsFromStored, filterFromStored, DIMENSIONS, EMPTY_FILTER, RULE_TOLERANCES, decodeRule, defaultTolerances, definitionFromRule, dimensionOf, encodeRule, predicates, readDefinitions, ruleName, ruleOf, withPredicate, type Rule } from '@isostride/core/blocks';
 import { presetDates } from '@/app/segments/periods';
 import { valueOf } from '@isostride/core/compare';
 import { detectInstances, instancesOf, matchesRunFilter, needsDetection, runKeyParts, windowStat } from '@isostride/core/detection';

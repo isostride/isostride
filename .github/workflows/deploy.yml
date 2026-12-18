@@ -220,11 +220,21 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # GitHub's CodeQL on all the code (ADR "Static analysis with CodeQL"), judged by the verdict with the rest.
+  # A push to master is analysed for a tree checked before too: the Security tab shows master as it is.
+  codeql:
+    name: static analysis
+    permissions:
+      contents: read
+      id-token: write
+      security-events: write
+    uses: ./.github/workflows/codeql.yml
+
   # The verdict, under the name the protection of master requires: every report of the run judged
   # against the model (radical check); it runs when a job before it failed too, so its report is whole.
   check:
     name: check
-    needs: [known, tests, shuffled, e2e, e2e-webkit, static]
+    needs: [known, tests, shuffled, e2e, e2e-webkit, static, codeql]
     # Left out only for a tree checked before; should the job that asks fail, it runs and fails with the
     # reports missing, so a pull request never passes on a check that did not run.
     if: ${{ !cancelled() && needs.known.outputs.checked != 'true' }}
@@ -263,6 +273,7 @@ jobs:
           mkdir -p reports reports/blob
           cp -R ci/tests/. reports/ 2>/dev/null || true
           cp -R ci/static/. reports/ 2>/dev/null || true
+          mkdir -p reports/codeql && cp -R ci/codeql/. reports/codeql/ 2>/dev/null || true
           cp ci/shuffled/measures-nightly.json reports/ 2>/dev/null || true
           # Each shard's blob under its job's name: two shards may name theirs alike (report-1.zip).
           for d in ci/e2e-*; do for f in "$d"/blob/*.zip; do [ -f "$f" ] && cp "$f" "reports/blob/$(basename "$d")-$(basename "$f")"; done; done
@@ -299,7 +310,7 @@ jobs:
       # The tree passed: its mark, so a push to master of the same tree runs no test again. Only when
       # every job before the verdict passed too.
       - name: Mark the tree as checked
-        if: ${{ success() && needs.tests.result == 'success' && needs.shuffled.result == 'success' && needs.e2e.result == 'success' && needs.e2e-webkit.result == 'success' && needs.static.result == 'success' }}
+        if: ${{ success() && needs.tests.result == 'success' && needs.shuffled.result == 'success' && needs.e2e.result == 'success' && needs.e2e-webkit.result == 'success' && needs.static.result == 'success' && needs.codeql.result == 'success' }}
         run: echo "${{ github.run_id }}-${{ github.run_attempt }} ${{ github.sha }}" | aws s3 cp - "s3://${TEST_DATA_BUCKET}/ci/checked/${{ needs.known.outputs.tree }}" --only-show-errors
       - name: The builds for the deploy
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'

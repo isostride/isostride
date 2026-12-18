@@ -20,7 +20,8 @@ export default class FlakyReporter implements Reporter {
   onTestRunEnd(modules: ReadonlyArray<TestModule>) {
     const flaky = modules.flatMap((m) => [...m.children.allTests()]).filter((t) => t.diagnostic()?.flaky).map((t) => `${path.relative(process.cwd(), t.module.moduleId)} › ${t.fullName.replace(/ > /g, ' › ')}`);
     const file = this.files.flaky;
-    const seen: string[] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+    let seen: string[] = [];
+    try { seen = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e; }
     fs.writeFileSync(file, JSON.stringify([...new Set([...seen, ...flaky])], null, 2));
     const quarantine: Entry[] = JSON.parse(fs.readFileSync(this.files.quarantine, 'utf8'));
     const open = flaky.filter((name) => !quarantine.some((q) => q.test === name));

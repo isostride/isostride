@@ -991,6 +991,12 @@
     "targetId": "b42594f3-27b1-4808-a1a2-8db3d739d2d9"
   },
   {
+    "id": "14b1ff14-044f-4527-bc76-b50bcc8c1c05",
+    "relationType": "implements",
+    "sourceId": "9edfb755-0233-4c81-9036-9db7ebbf181a",
+    "targetId": "2cbb90e2-25bb-42fe-a1ca-c7481555bacf"
+  },
+  {
     "id": "14b5943e-b2d7-43b2-b0d3-e9f621ff0f99",
     "relationType": "illustrates",
     "sourceId": "338e617d-2563-4e79-997a-bf7596ac10aa",
@@ -1121,6 +1127,13 @@
     "relationType": "derives",
     "sourceId": "8cf1c005-f4b2-4f81-bb4c-c03e064266fd",
     "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
+    "id": "171ca362-12e0-4859-8059-da0f66f814ee",
+    "quote": "What the analysis finds is to be held by fitness functions of the architecture model, measured by sensors.",
+    "relationType": "derives",
+    "sourceId": "234ead2c-2f37-417c-975d-349b1167808c",
+    "targetId": "d409f358-d026-40f2-9dff-1b5fa397cf29"
   },
   {
     "id": "171dd628-07a1-41cb-8edc-5c8d3832eb80",
@@ -2135,6 +2148,12 @@
     "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f"
   },
   {
+    "id": "2aa48031-ea91-40dd-9699-08a106703822",
+    "relationType": "implements",
+    "sourceId": "5799b229-b303-47ec-b468-99ff81319f57",
+    "targetId": "2cbb90e2-25bb-42fe-a1ca-c7481555bacf"
+  },
+  {
     "id": "2ac2527b-d16d-43db-a470-5bba36ac9203",
     "relationType": "satisfies",
     "sourceId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9",
@@ -2940,6 +2959,13 @@
     "relationType": "verifies",
     "sourceId": "acb761e9-0316-41ae-bd9c-b06d49ea35da",
     "targetId": "8c0a0d30-4eae-411d-bd58-74d5cc17059c"
+  },
+  {
+    "id": "3b5a8bd0-0308-4f24-bf15-bb6e7bca3a87",
+    "quote": "The runner needs GitHub's static analysis on it, so that security flaws and plain mistakes in the code are found by a machine before a change is merged.",
+    "relationType": "derives",
+    "sourceId": "1463757f-13cf-44bf-97f3-5221a82319e5",
+    "targetId": "d409f358-d026-40f2-9dff-1b5fa397cf29"
   },
   {
     "id": "3b6a7559-0c04-4bf1-bcbe-3df47fc499b8",
@@ -4456,6 +4482,12 @@
     "targetId": "dc376765-30bc-40ce-95cb-ee18043b1064"
   },
   {
+    "id": "5ec693b6-3ea3-4a9c-aa74-ea5f76625474",
+    "relationType": "satisfies",
+    "sourceId": "a694fdc9-58ad-462b-a996-c49812b6da79",
+    "targetId": "1463757f-13cf-44bf-97f3-5221a82319e5"
+  },
+  {
     "id": "5ec71945-f0ee-4fd4-a528-aafd19078b75",
     "quote": "The runner found the names in the bottom menu of the phone not fitting, and wants them to fit.",
     "relationType": "derives",
@@ -5860,6 +5892,12 @@
     "targetId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382"
   },
   {
+    "id": "7e576617-dac7-4d84-8efd-137847b03822",
+    "relationType": "verifies",
+    "sourceId": "80054bb5-c031-4763-ae3f-aa1779a261e2",
+    "targetId": "234ead2c-2f37-417c-975d-349b1167808c"
+  },
+  {
     "id": "7e619ccc-3210-411a-a1a0-0c1b3eacc80e",
     "label": "⌘K",
     "relationType": "navigates-to",
@@ -5919,6 +5957,12 @@
     "relationType": "constrains",
     "sourceId": "cdb3ba69-24a7-48b5-a970-522185fa982b",
     "targetId": "dcc9c750-4930-43ec-b29a-96d8cc3419e7"
+  },
+  {
+    "id": "7f7b0a9d-6892-42fa-b65d-5e19b86b6353",
+    "relationType": "constrains",
+    "sourceId": "2cbb90e2-25bb-42fe-a1ca-c7481555bacf",
+    "targetId": "a694fdc9-58ad-462b-a996-c49812b6da79"
   },
   {
     "id": "7f821045-d460-4270-ad25-d5b9d05999cd",
@@ -7353,6 +7397,12 @@
     "relationType": "derives",
     "sourceId": "83816ea6-8c1f-42fc-bc74-944304c249f5",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "9fdfb694-baf3-446b-9a8e-7fd3539a9af3",
+    "relationType": "implements",
+    "sourceId": "9938b90c-d871-440d-a49e-a49067ba6d76",
+    "targetId": "2cbb90e2-25bb-42fe-a1ca-c7481555bacf"
   },
   {
     "id": "a048e45e-a7a9-49e6-a583-49c800247fe4",
@@ -9940,6 +9990,12 @@
     "targetId": "5ba5e99c-da08-4beb-bd36-da1fd533abce"
   },
   {
+    "id": "d92490e6-4a66-4068-9292-95207b6f4abb",
+    "relationType": "satisfies",
+    "sourceId": "a694fdc9-58ad-462b-a996-c49812b6da79",
+    "targetId": "234ead2c-2f37-417c-975d-349b1167808c"
+  },
+  {
     "id": "d95a75d8-745d-4053-ac8b-7d855a7f68c0",
     "quote": "The runner wants a local MCP server they connect to from Claude or another agent.\nThe server must give tools for everything the runner can do in the app.\nThe runner chose to run it from the repository for themselves first, and to make it a package later.",
     "relationType": "derives",
@@ -10818,6 +10874,12 @@
     "targetId": "9e7af7b2-85a4-43a5-9638-893bdaaa7b65"
   },
   {
+    "id": "ed218419-cf2e-4c30-a9e2-7fbcab3183e8",
+    "relationType": "traces-to",
+    "sourceId": "1463757f-13cf-44bf-97f3-5221a82319e5",
+    "targetId": "2cbb90e2-25bb-42fe-a1ca-c7481555bacf"
+  },
+  {
     "id": "ed3db228-c69a-4595-a433-0cc4f2fa483a",
     "quote": "F10. Automatic detection of instances in historical runs",
     "relationType": "derives",
@@ -11289,6 +11351,12 @@
     "relationType": "derives",
     "sourceId": "de34688d-e396-4d2a-9461-bfc5d27540a6",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "f7804086-941a-4a96-b27f-66584edc9a42",
+    "relationType": "verifies",
+    "sourceId": "dffb8c3f-cd63-475d-98bc-1c5aba131a26",
+    "targetId": "1463757f-13cf-44bf-97f3-5221a82319e5"
   },
   {
     "id": "f7a86e71-f9f8-47e4-9ad5-3f074c3a9a2f",
