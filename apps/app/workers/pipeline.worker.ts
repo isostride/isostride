@@ -62,6 +62,8 @@ let readingFolder: Promise<DataFolder> | null = null;
 const cancelled = new Set<number>();
 
 self.onmessage = async (msg: MessageEvent<WorkerRequest | CancelRequest>) => {
+  // Only the page that started this worker speaks to it, and its messages have no source window.
+  if (msg.source !== null) return;
   if (msg.data.type === 'cancel') {
     cancelled.add(msg.data.id);
     return;

@@ -57,6 +57,9 @@ if [ "$stage" = all ] || [ "$stage" = static ]; then
   run npm run -s lint -w @isostride/mcp --prefix ../..
   run npm run -s typecheck -w @isostride/mcp --prefix ../..
   run npm run -s build -w @isostride/mcp --prefix ../..
+  # CodeQL, where its CLI is installed; the pipeline always runs it, in a job of its own. Without either, no
+  # report of an earlier tree is left to stand for this one: the last measurement of the pipeline does.
+  if [ -z "${CI:-}" ]; then if command -v "${CODEQL:-codeql}" >/dev/null 2>&1; then run sh scripts/codeql.sh; else rm -rf reports/codeql; fi; fi
 fi
 
 if [ "$stage" = all ] || [ "$stage" = verdict ]; then
@@ -69,8 +72,11 @@ fs.writeFileSync("reports/timing.json", JSON.stringify({ ...read("reports/timing
   run node scripts/coverage-new.mjs
   run node scripts/test-metrics.mjs
   run sh scripts/metrics.sh
-  # With METRICS_OUT (CI) the measurements are in files there (scripts/metrics.sh), read beside the reports.
-  run sh ../../radical.sh check ../../.radical/model --report reports/vitest.json --report reports/playwright.json ${METRICS_OUT:+--metrics "$METRICS_OUT"}
+  # With METRICS_OUT (CI) the measurements are in files there (scripts/metrics.sh), read beside the reports;
+  # without it, only those of the model's sensors are (reports/sensors).
+  metrics=${METRICS_OUT:-reports/sensors}
+  ls "$metrics"/*.json >/dev/null 2>&1 || metrics=
+  run sh ../../radical.sh check ../../.radical/model --report reports/vitest.json --report reports/playwright.json ${metrics:+--metrics "$metrics"}
 fi
 
 exit $failed

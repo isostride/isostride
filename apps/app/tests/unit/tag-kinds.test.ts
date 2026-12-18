@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addKind, removeKind, renameKind, renameKindValue, tagKindsOf, tagValue, withKindValues, withTagValue, DEFAULT_DICTIONARY, type RunTagsFile } from '@isostride/core/gear';
-import { filterFromStored, EMPTY_FILTER, renameInDefinitions, ruleOf, type BlockDefinition, type BlockInstance } from '@isostride/core/blocks';
+import { filterFromStored, renameInDefinitions, ruleOf, type BlockDefinition, type BlockInstance } from '@isostride/core/blocks';
 import { matchesRunFilter } from '@isostride/core/detection';
 import { contextFieldsOf, fieldLabel, fieldValue } from '@isostride/core/compare';
 import type { IndexedRun } from '@isostride/core/kernel';

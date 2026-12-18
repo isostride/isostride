@@ -1,0 +1,14 @@
+# What CodeQL checks (ADR "Static analysis with CodeQL"), in the pipeline (.github/workflows/codeql.yml)
+# and by hand (npm run codeql): its security and quality rules on all the code in git. A rule is left out
+# here only with its reason, and the fitness function "All the code analysed" counts them.
+name: IsoStride
+queries:
+  - uses: security-and-quality
+# CodeQL leaves hidden folders out unless they are named: the sensors are code too.
+paths:
+  - '.'
+  - .radical/sensors
+query-filters:
+  # "Network data written to file": writing the runs COROS sends into the runner's folder is what the app is for.
+  - exclude:
+      id: js/http-to-file-access

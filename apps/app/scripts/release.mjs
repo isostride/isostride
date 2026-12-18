@@ -20,6 +20,9 @@ export function fullVersion(v) {
 /** A version as shown and tagged: a patch of 0 left out (0.2.0 → 0.2). */
 export const versionLabel = (v) => v.replace(/^(\d+\.\d+)\.0$/, '$1');
 
+/** A text as a regular expression reads it literally. */
+const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** package-lock.json with the version of the root and of the workspaces set. */
 export function lockWithVersion(lock, version) {
   const out = { ...lock, version, packages: { ...lock.packages } };
@@ -33,7 +36,7 @@ export function lockWithVersion(lock, version) {
  */
 export function changelogReleased(text, version, date) {
   const label = versionLabel(version);
-  if (new RegExp(`^## ${label.replace(/\./g, '\\.')}( |$)`, 'm').test(text)) throw new Error(`CHANGELOG.md has ${label} already`);
+  if (new RegExp(`^## ${literal(label)}( |$)`, 'm').test(text)) throw new Error(`CHANGELOG.md has ${label} already`);
   const m = /^## Unreleased[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text);
   if (!m) throw new Error('CHANGELOG.md has no "## Unreleased" section');
   const notes = m[1].trim();
@@ -44,7 +47,7 @@ export function changelogReleased(text, version, date) {
 /** The notes of a version in CHANGELOG.md, null when it has no section. */
 export function notesOf(text, version) {
   const label = versionLabel(fullVersion(version) ?? version);
-  const m = new RegExp(`^## ${label.replace(/\./g, '\\.')}(?: [^\\n]*)?\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm').exec(text);
+  const m = new RegExp(`^## ${literal(label)}(?: [^\\n]*)?\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm').exec(text);
   return m ? m[1].trim() : null;
 }
 

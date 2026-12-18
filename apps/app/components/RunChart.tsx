@@ -6,7 +6,7 @@ import { t } from '@isostride/core/i18n';
 import { zoneColor, zoneOf, zoneRanges } from '@isostride/core/settings';
 import { addRange, coversRange, removeRange, type ValueRange as Range } from '@isostride/core/blocks';
 import { LANE, smoothPaths, thinPoints } from './charts';
-import { MIN_SPAN, clampDomain, kmLabel, kmTicks, panDomain, spanTicks, stepTicks, wheelFactor, zoomDomain, type DistanceMap, type Domain } from './chartZoom';
+import { clampDomain, kmLabel, kmTicks, panDomain, spanTicks, stepTicks, wheelFactor, zoomDomain, type DistanceMap, type Domain } from './chartZoom';
 
 export * from './chartZoom';
 

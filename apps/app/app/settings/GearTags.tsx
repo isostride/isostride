@@ -8,7 +8,6 @@ import { changeGear, changePodCorrection, changeTags, deleteTagKind, renameTagVa
 import { PATHS, readJson } from '@isostride/core/fs';
 import { EditButton, EditDialog, notify, useConfirm } from '@/components';
 import { distanceText, locale, msg, number, t, tn } from '@isostride/core/i18n';
-import { median } from '@isostride/core/stats';
 import type { IndexedRun, RunsIndex } from '@isostride/core/kernel';
 import { shoeSummary, type FootpodFile } from '@isostride/core/footpod';
 import { StrydSuggestion, percent, readFootpod, type FootpodState } from './FootpodCard';

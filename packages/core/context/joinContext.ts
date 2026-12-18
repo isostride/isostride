@@ -1,5 +1,5 @@
 import { PATHS, readJson, writeJson, type DataFolder, readRunFile } from '@isostride/core/fs';
-import { type RunFile, type RunIndexRow, type RunsIndex, ALGORITHM_VERSION, type RunContext } from '@isostride/core/kernel';
+import { type RunIndexRow, type RunsIndex, ALGORITHM_VERSION, type RunContext } from '@isostride/core/kernel';
 import { LOAD_SUMMARY_VERSION, formSeries, runLoads, summariesCurrent, summarizeLoad, type LoadSummary, type RunLoad } from '@isostride/core/load';
 import { MEASURED_KINDS, readSettings, valuesAtOf, valuesOn, type SettingsFile } from '@isostride/core/settings';
 import { computeDayStates, type DayState } from './dayState';

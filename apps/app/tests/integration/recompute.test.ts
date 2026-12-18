@@ -3,10 +3,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { writeGear, readRunTags, writeRunTags } from '@isostride/core/gear';
 import { joinContext } from '@isostride/core/context';
-import { PATHS, emptyManifest, isOutdated } from '@isostride/core/fs';
+import { PATHS } from '@isostride/core/fs';
 import { importFolder, recomputeEverything } from '@isostride/core/pipeline';
-import { ALGORITHM_VERSION } from '@isostride/core/kernel';
-import { checksums, FILES, fitFixtures, makeDataFolder, recordMeasure, TEST_DATA } from '../support/fixtures';
+import { checksums, FILES, fitFixtures, makeDataFolder, recordMeasure } from '../support/fixtures';
 
 async function folderWithUserData() {
   const folder = await makeDataFolder([FILES.pace4, FILES.pace3, FILES.pace4First, FILES.later]);

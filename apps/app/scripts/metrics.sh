@@ -99,4 +99,10 @@ sense --metric fixtures.load_errors=/fixturesLoadErrors --metric fixtures.withou
 sense --metric compat.violations=/compatViolations --metric ui.other_frameworks=/otherFrameworks --metric styles.untokenized_colours=/untokenizedColours
 [ -f reports/measures-js.json ] && radsense reports/measures-js.json --metric js.route.transfer.max=/scriptMaxKB@KB >/dev/null
 [ -f reports/measures-eol.json ] && radsense reports/measures-eol.json --metric framework.near_eol=/frameworksNearEol >/dev/null
+# The sensors the model's fitness functions name themselves (their Measure: .radical/sensors/sensors.json).
+# One that could not measure says so here, and radical check judges its condition as not measured.
+sensed=${METRICS_OUT:-reports/sensors}
+[ -n "${METRICS_OUT:-}" ] || rm -rf "$sensed"
+mkdir -p "$sensed"
+sh ../../radical.sh sense run --trigger pull-request --folder ../../.radical/model --out "$sensed" || echo "metrics: a sensor could not measure"
 echo "metrics recorded"

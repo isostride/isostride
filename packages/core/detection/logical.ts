@@ -1,5 +1,5 @@
 import type { BlockStart } from '@isostride/core/blocks';
-import { metricSeries, sampleHold, type IndexedRun, type Lap, type RunFile } from '@isostride/core/kernel';
+import { metricSeries, sampleHold, type IndexedRun, type RunFile } from '@isostride/core/kernel';
 import { fastestFragment } from '@isostride/core/blocks';
 import { startKind, stopTimes } from './instance';
 export { effortName, fastestFragment, followsPattern, patternKey, patternName, patternOf, tagName } from '@isostride/core/blocks';

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useConfirm, useFocusTrap } from '@/components';
 import { dateText, fromPace, msg, t, tn, toPace } from '@isostride/core/i18n';
-import { metricInfo, minSec, type MetricInfo } from '@isostride/core/kernel';
+import { minSec, type MetricInfo } from '@isostride/core/kernel';
 import {
   DAY_NOTE_MAX, FROM_RUNS, MEASURE_RANGES, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, measureUnit, parseBoundaries, resolveRule, sameEntry, today, trimNote, valuesOn, withMeasurement, withoutMeasurement, zoneMetricsOf,
   type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,

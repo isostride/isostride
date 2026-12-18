@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunLaps, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunView, backTarget, previousPage, runStartOf, eager } from '@/components';
 import { readChartSettings, runInWorker, useChartSettings, useLocale, useOpenFolder } from '@/lib/client';
@@ -10,7 +10,7 @@ import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTags
 import { PATHS, readJson, readRunFile, markRunsSeen } from '@isostride/core/fs';
 import type { RunFile, RunsIndex } from '@isostride/core/kernel';
 import type { FootpodFile, PodBasis, PodRun } from '@isostride/core/footpod';
-import { END_SECONDS, UNEVEN_PACE, asRule, levelledRun, keptStretches, rangeStats, secondsOf, selectedLaps, selectedPairs, selectedSeconds, selectionOf, windowSeriesOf, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@isostride/core/blocks';
+import { END_SECONDS, UNEVEN_PACE, asRule, levelledRun, keptStretches, secondsOf, selectedLaps, selectedPairs, selectedSeconds, selectionOf, windowSeriesOf, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@isostride/core/blocks';
 import { date, duration, km, pace, time } from '@isostride/core/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@isostride/core/settings';
 import { runMetric, runMetricsOf, type WindowKey } from './metrics';
@@ -107,7 +107,6 @@ function RunPage() {
   const id = params.get('id') ?? '';
   const { folder, handle } = useOpenFolder();
   const touch = useTouch();
-  const router = useRouter();
   // A run opened is no longer new (requirement "New runs marked new").
   useEffect(() => { if (id) markRunsSeen(folder, [id]).catch(() => undefined); }, [folder, id]);
   // The back link (requirement "Back to the previous screen"): what was shown before the run, as the back

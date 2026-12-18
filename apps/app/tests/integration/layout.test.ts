@@ -9,7 +9,7 @@ import { PATHS, readJson, readManifest } from '@isostride/core/fs';
 import { LEGACY_ROOT, moveLegacyData } from '@isostride/core/legacy';
 import { importFolder } from '@isostride/core/pipeline';
 import { type RunFile, type RunsIndex, SCHEMA_VERSION, ALGORITHM_VERSION } from '@isostride/core/kernel';
-import { fitFixtures, makeDataFolder, recordMeasure, TEST_DATA } from '../support/fixtures';
+import { fitFixtures, makeDataFolder, recordMeasure } from '../support/fixtures';
 
 const SINCE_AUG = (await fitFixtures()).filter((f) => f >= '2026-08-03').sort();
 

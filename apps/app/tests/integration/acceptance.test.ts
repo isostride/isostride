@@ -5,7 +5,7 @@ import { MIN_TREND_INSTANCES, computeTrend, selectInstances } from '@isostride/c
 import { PATHS, readJson } from '@isostride/core/fs';
 import { importFolder } from '@isostride/core/pipeline';
 import { shapeOf } from '../support/synthetic';
-import { fitFixtures, makeDataFolder, recordMeasure, TEST_DATA } from '../support/fixtures';
+import { fitFixtures, makeDataFolder, recordMeasure } from '../support/fixtures';
 
 const SINCE_AUG = (await fitFixtures()).filter((f) => f >= '2026-08-03').sort();
 

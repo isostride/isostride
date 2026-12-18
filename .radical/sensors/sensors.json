@@ -1,0 +1,7 @@
+{
+  "sensors": {
+    "codeql-security": { "command": "node .radical/sensors/codeql.mjs security" },
+    "codeql-quality": { "command": "node .radical/sensors/codeql.mjs quality" },
+    "codeql-scope": { "command": "node .radical/sensors/codeql.mjs scope" }
+  }
+}

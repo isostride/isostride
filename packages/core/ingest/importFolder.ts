@@ -1,4 +1,4 @@
-import { ALGORITHM_VERSION, KNOWN_METRICS, SCHEMA_VERSION, type MetricInfo, type MetricsFile, type Windows, type Lap, type Samples, type RunFile, type RunIndexRow, type RunsIndex } from '@isostride/core/kernel';
+import { ALGORITHM_VERSION, KNOWN_METRICS, SCHEMA_VERSION, type MetricInfo, type MetricsFile, type Windows, type RunFile, type RunIndexRow, type RunsIndex } from '@isostride/core/kernel';
 import { IMPORT_REASONS, PATHS, importReason, isLastingReason, listFitFiles, readJson, writeJson, type DataFolder, emptyManifest, readManifest, writeManifest, type Manifest } from '@isostride/core/fs';
 import { buildWindows } from '@isostride/core/prepare';
 import { podRun, type FootpodFile } from '@isostride/core/footpod';

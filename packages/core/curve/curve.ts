@@ -155,7 +155,7 @@ export function mergeBests(curve: CurvePoint[], more: CurvePoint[], metric: Curv
 export async function curvesOf(folder: DataFolder, sources: CurveSource[], onProgress?: (p: { done: number; total: number; file: string }) => void): Promise<Record<string, CurvePoint[]>> {
   const rows = new Map(((await readJson<RunsIndex>(folder, PATHS.runsIndex))?.runs ?? []).map((r) => [r.id, r]));
   const ids = [...new Set(sources.flatMap((s) => Object.keys(s.ranges)))].filter((id) => rows.has(id));
-  const out: Record<string, CurvePoint[]> = Object.fromEntries(sources.map((s) => [s.key, []]));
+  const out = new Map<string, CurvePoint[]>(sources.map((s) => [s.key, []]));
   let done = 0;
   for (const id of ids) {
     const row = rows.get(id)!;
@@ -166,8 +166,8 @@ export async function curvesOf(folder: DataFolder, sources: CurveSource[], onPro
       const ranges = s.ranges[id];
       if (!ranges?.length) continue;
       const metric = s.metric ?? 'speed';
-      out[s.key] = mergeBests(out[s.key], bestsWithin(run, ranges, metric).map((b) => ({ ...b, runId: id, date: run.startTime, title: row.title ?? null })), metric);
+      out.set(s.key, mergeBests(out.get(s.key)!, bestsWithin(run, ranges, metric).map((b) => ({ ...b, runId: id, date: run.startTime, title: row.title ?? null })), metric));
     }
   }
-  return out;
+  return Object.fromEntries(out);
 }

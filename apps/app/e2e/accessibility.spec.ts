@@ -79,7 +79,7 @@ test.describe('Accessible to WCAG 2.2 AA', () => {
       await page.keyboard.press('Escape');
       // The picker of the Analysis screen: its list.
       await nav(page, 'Comparisons');
-      const dialog = await openPicker(page);
+      await openPicker(page);
       found.push(...(await serious(page, `Picker list (${scheme})`)));
       await page.keyboard.press('Escape');
       // The Blocks screen, and the one editor of a block with the segments counted.

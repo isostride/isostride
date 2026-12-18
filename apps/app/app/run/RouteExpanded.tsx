@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { FullScreenIcon, RouteMap } from '@/components';
 import { useDialogKeys } from './dialogKeys';
 import { msg, number, t } from '@isostride/core/i18n';

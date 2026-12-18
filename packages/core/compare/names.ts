@@ -1,5 +1,5 @@
 import { asRule, shownName, type BlockDefinition, type BlockParams } from '@isostride/core/blocks';
-import { dateText, distanceText, msg, number, paceUnit, t, toPace } from '@isostride/core/i18n';
+import { dateText, distanceText, msg, paceUnit, t, toPace } from '@isostride/core/i18n';
 import { minSec } from '@isostride/core/kernel';
 
 /** A run's name in the Analysis screen: its title if any, its date and its distance. */

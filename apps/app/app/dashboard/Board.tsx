@@ -10,7 +10,7 @@ import { TILE_KINDS, addTile, moveTile, paceProfile, readDashboard, removeTile, 
 import { date, km, pace } from '@isostride/core/format';
 import { dateText, distanceUnit, msg, number, paceUnit, t, tn, toDistance, toPace } from '@isostride/core/i18n';
 import { PATHS, readJson, type DataFolder, readRunFile } from '@isostride/core/fs';
-import type { IndexedRun, RunFile, RunsIndex } from '@isostride/core/kernel';
+import type { IndexedRun, RunsIndex } from '@isostride/core/kernel';
 import { formSeries, type ModelKey } from '@isostride/core/load';
 import { TABS, performanceHref, type Tab } from '../performance/structure';
 import { readSettings } from '@isostride/core/settings';

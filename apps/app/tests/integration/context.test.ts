@@ -1,22 +1,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { computeDayStates, contextFor, joinContext, measuredOn } from '@isostride/core/context';
+import { joinContext, measuredOn } from '@isostride/core/context';
 import { readGear, writeGear, type Gear, readRunTags, writeRunTags } from '@isostride/core/gear';
 import { PATHS, readJson } from '@isostride/core/fs';
 import { importFolder } from '@isostride/core/pipeline';
-import { type RunIndexRow, type RunsIndex } from '@isostride/core/kernel';
+import { type RunsIndex } from '@isostride/core/kernel';
 import { DEFAULT_PERFORMANCE, logLacking, writeSettings, type Measurement, type SettingsFile } from '@isostride/core/settings';
 import { FILES, makeDataFolder } from '../support/fixtures';
 
-const row = (startTime: string, id = startTime.slice(0, 10)): RunIndexRow => ({
-  id, startTime, file: `fit/${id}.fit`, device: 'COROS PACE 4', distance: 10000, duration: 3000, avgSpeed: 3.33,
-  avgHeartRate: 150, temperature: null, hasGps: true, laps: 1, metrics: ['speed', 'heartRate'], algorithmVersion: 1,
-});
 const shoesA: Gear = { id: 'a', name: 'Shoes A', type: 'shoes', from: '2026-08-03', to: '2026-10-31' };
-const shoesB: Gear = { id: 'b', name: 'Shoes B', type: 'shoes', from: '2026-09-01', to: null };
 const armBand: Gear = { id: 'hr', name: 'Arm band', type: 'hrSensor', from: '2026-10-15', to: null };
-const noTags = { dictionary: { workoutTypes: [], techniqueCues: [] }, tags: {} };
 
 describe('Gear register', () => {
   it('Register shoes', async () => {

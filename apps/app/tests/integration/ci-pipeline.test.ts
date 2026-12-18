@@ -56,9 +56,10 @@ describe('CI/CD pipeline', () => {
     for (const step of after) expect(step, step.split('\n')[0]).toContain("if: env.DEPLOY == 'true'");
     // Every action of another repository by its commit, the version beside it: a tag can be moved.
     const action = fs.readFileSync(path.join(REPO, '.github/actions/setup/action.yml'), 'utf8');
-    const used = [...`${yml}\n${action}`.matchAll(/uses: (\S+)(.*)/g)].filter((m) => !m[1].startsWith('./'));
+    const codeql = fs.readFileSync(path.join(REPO, '.github/workflows/codeql.yml'), 'utf8');
+    const used = [...`${yml}\n${action}\n${codeql}`.matchAll(/uses: (\S+)(.*)/g)].filter((m) => !m[1].startsWith('./'));
     expect(used.length).toBeGreaterThan(10);
-    for (const m of used) expect(`${m[1]}${m[2]}`).toMatch(/^[\w-]+\/[\w-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+    for (const m of used) expect(`${m[1]}${m[2]}`).toMatch(/^[\w-]+\/[\w/-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
   });
 
   it("Nothing of the runner's leaves the pipeline", () => {
@@ -128,7 +129,7 @@ describe('CI/CD pipeline', () => {
     const mark = check.slice(check.indexOf('- name: Mark the tree as checked'));
     expect(mark.indexOf('- name: Mark the tree as checked')).toBeGreaterThan(-1);
     expect(check.indexOf('- name: Verdict')).toBeLessThan(check.indexOf('- name: Mark the tree as checked'));
-    for (const name of ['tests', 'shuffled', 'e2e', 'e2e-webkit', 'static']) expect(mark).toContain(`needs.${name}.result == 'success'`);
+    for (const name of ['tests', 'shuffled', 'e2e', 'e2e-webkit', 'static', 'codeql']) expect(mark).toContain(`needs.${name}.result == 'success'`);
     expect(mark).toContain('if: ${{ success() && ');
     expect(mark).toContain('"s3://${TEST_DATA_BUCKET}/ci/checked/${{ needs.known.outputs.tree }}"');
     // A tree checked before is built with master's commit, and the deploy takes that build or the whole

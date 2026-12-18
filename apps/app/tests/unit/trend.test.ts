@@ -1,11 +1,5 @@
-import fs from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { fromRecommendation, RECOMMENDATIONS_PATH, writeDefinitions, type BlockInstancesFile, type Recommendation } from '@isostride/core/blocks';
-import { runBlocks } from '@isostride/core/detection';
 import { instancesCsv, selectInstances, computeTrend, profiles } from '@isostride/core/compare';
-import { PATHS, readJson } from '@isostride/core/fs';
-import { importFolder } from '@isostride/core/pipeline';
-import { TEST_DATA, makeDataFolder, recordMeasure } from '../support/fixtures';
 import { days, inst } from '../support/instances';
 
 describe('Show trend', () => {
