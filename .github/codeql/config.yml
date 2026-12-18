@@ -4,6 +4,10 @@
 name: IsoStride
 queries:
   - uses: security-and-quality
+# CodeQL leaves hidden folders out unless they are named: the sensors are code too.
+paths:
+  - '.'
+  - .radical/sensors
 query-filters:
   # "Network data written to file": writing the runs COROS sends into the runner's folder is what the app is for.
   - exclude:

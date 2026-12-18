@@ -41,9 +41,9 @@ export function findingsOf(runs) {
 /** The languages of the runs, by the category each was analysed under (/language:<name>). */
 export const languagesOf = (runs) => [...new Set(runs.map((r) => /\/language:([\w-]+)/.exec(r.automationDetails?.id ?? '')?.[1]).filter(Boolean))].sort();
 
-/** The code files no run read. */
+/** The code files the analysis of JavaScript and TypeScript did not read (that of the workflows lists some too, and checks none). */
 export function missedBy(runs, files) {
-  const read = new Set(runs.flatMap((r) => (r.artifacts ?? []).map((a) => decodeURIComponent(a.location?.uri ?? ''))));
+  const read = new Set(runs.filter((r) => languagesOf([r])[0]?.startsWith('javascript')).flatMap((r) => (r.artifacts ?? []).map((a) => decodeURIComponent(a.location?.uri ?? ''))));
   return files.filter((f) => CODE.test(f) && !read.has(f));
 }
 

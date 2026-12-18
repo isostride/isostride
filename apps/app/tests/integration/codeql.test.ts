@@ -44,7 +44,8 @@ describe('Static analysis', () => {
   it('Security, quality and the code not read are measured apart', () => {
     const root = repository('found', {
       'js.sarif': sarif('javascript-typescript', ['a.ts'], [finding('js/regex-injection', 'a.ts', 'Built from input.'), finding('js/unused-local-variable', 'a.ts', 'Unused variable x.')]),
-      'actions.sarif': sarif('actions', []),
+      // The analysis of the workflows lists a code file too, and checks none.
+      'actions.sarif': sarif('actions', ['b c.tsx']),
     });
     const security = sense(root, 'security');
     expect(security).toMatchObject({ code: 0, values: { 'codeql.security.findings': 1 } });
@@ -99,6 +100,6 @@ describe('Static analysis', () => {
     expect(codeql).toMatch(/schedule:\n\s+- cron:/);
     expect(codeql).toContain('language: [javascript-typescript, actions]');
     expect(codeql).toContain('config-file: ./.github/codeql/config.yml');
-    expect(fs.readFileSync(path.join(REPO, '.github/codeql/config.yml'), 'utf8')).toContain('- uses: security-and-quality');
+    expect(fs.readFileSync(path.join(REPO, '.github/codeql/config.yml'), 'utf8')).toMatch(/- uses: security-and-quality[\s\S]*\npaths:\n {2}- '\.'\n {2}- \.radical\/sensors\n/);
   });
 });
