@@ -18,6 +18,8 @@ const GearTags = eager(() => import('./GearTags').then((m) => m.GearTags), () =>
 const ModelsCard = eager(() => import('./ModelsCard').then((m) => m.ModelsCard));
 /** What the screens show (the figures of a run's head): loaded with their tab. */
 const ScreensCard = eager(() => import('./ScreensCard').then((m) => m.ScreensCard), () => <div className="card muted small" style={{ padding: 18 }}>{t('Loading…')}</div>);
+/** What the analysis of a video starts from: loaded with its tab, as the calculations of Motion come with it. */
+const MotionCard = eager(() => import('./MotionCard').then((m) => m.MotionCard), () => <div className="card muted small" style={{ padding: 18 }}>{t('Loading…')}</div>);
 import { LogCallout, MeasuredSince } from '../measures/Measures';
 import { DEFAULT_ZONES, VALUES_CHANGED, zoneMetricsOf, formatBoundaries, isLogZone, parseBoundaries, readSettings, zoneRanges, zoneTint, type SettingsFile, type ZoneMetric } from '@isostride/core/settings';
 
@@ -47,15 +49,15 @@ function ZoneChips({ m, boundaries }: { m: ZoneMetric; boundaries: number[] }) {
 }
 
 /**
- * The Settings tabs (requirement "Settings in tabs"), kept in the link (tab=models, metrics, gears, tags,
+ * The Settings tabs (requirement "Settings in tabs"), kept in the link (tab=models, metrics, gears, tags, screens, motion,
  * language, display, about; Data first, the folder's screen once under the logo and moved whole under
  * Settings as its first tab; About a tab of its own): the zones inside Metrics, as zones are of a
  * metric; the charts inside Display; then Gears, Tags and Models.
  */
-type Tab = 'data' | 'metrics' | 'screens' | 'gears' | 'tags' | 'display' | 'language' | 'models' | 'about';
-const TABS: [Tab, string][] = [['data', 'Data'], ['models', 'Models'], ['metrics', 'Metrics'], ['gears', 'Gears'], ['tags', 'Tags'], ['screens', 'Screens'], ['display', 'Look & feel'], ['language', 'Language & region'], ['about', 'About']];
+type Tab = 'data' | 'metrics' | 'screens' | 'motion' | 'gears' | 'tags' | 'display' | 'language' | 'models' | 'about';
+const TABS: [Tab, string][] = [['data', 'Data'], ['models', 'Models'], ['metrics', 'Metrics'], ['gears', 'Gears'], ['tags', 'Tags'], ['screens', 'Screens'], ['motion', 'Motion'], ['display', 'Look & feel'], ['language', 'Language & region'], ['about', 'About']];
 /** A tab's name in the language in use (TABS keeps the English as plain text: the test of the links reads it there). */
-const tabName = (tab: Tab): string => ({ data: t('Data'), models: t('Models'), metrics: t('Metrics'), screens: t('Screens'), gears: t('Gears'), tags: t('Tags'), display: t('Look & feel'), language: t('Language & region'), about: t('About') })[tab];
+const tabName = (tab: Tab): string => ({ data: t('Data'), models: t('Models'), metrics: t('Metrics'), screens: t('Screens'), motion: t('Motion'), gears: t('Gears'), tags: t('Tags'), display: t('Look & feel'), language: t('Language & region'), about: t('About') })[tab];
 /** The tabs of links made before (tab=zones, gear, charts): the tab that holds them now. */
 const MOVED: Record<string, Tab> = { zones: 'metrics', gear: 'gears', charts: 'screens' };
 /** The tab of /settings with no tab named: the first. */
@@ -109,6 +111,7 @@ function SettingsPage() {
         {tab === 'data' && <DataTab />}
         {tab === 'metrics' && <MetricsCard />}
         {tab === 'screens' && <ScreensCard />}
+        {tab === 'motion' && <MotionCard />}
         {tab === 'gears' && <GearTags part="gear" />}
         {tab === 'tags' && <GearTags part="tags" />}
         {/* The thresholds' card below the load model's once that is drawn, so it is not pushed down (layout shift 0). */}

@@ -6,6 +6,8 @@ import type { PoseFrame } from './gait';
 export interface AnalysisOptions extends RunnerOptions {
   /** Every n-th frame. */
   step: number;
+  /** How sure the detector has to be that it sees a person, 0 to 1; its own value (settings.ts) where not given, as in analyses kept before it could be set. */
+  personSure?: number;
   /** Seconds; to the end of the video when `to` is null. */
   from: number;
   to: number | null;

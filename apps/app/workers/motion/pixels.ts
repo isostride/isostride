@@ -82,3 +82,18 @@ export function poseInput(img: Pixels, crop: Crop): Float32Array {
   }
   return input;
 }
+
+/**
+ * The people in the answer of the detector: a box and how sure it is in five numbers, the surest first; boxes of the same
+ * person are left out by the network.
+ * @param ratio of the detector's picture to the video's
+ * @param least how sure it has to be
+ */
+export function boxesOf(answer: Float32Array, count: number, ratio: number, least: number): Box[] {
+  const boxes: Box[] = [];
+  for (let i = 0; i < count && answer[i * 5 + 4] > least; i++) {
+    const [x1, y1, x2, y2] = answer.subarray(i * 5, i * 5 + 4);
+    boxes.push({ x1: x1 / ratio, y1: y1 / ratio, x2: x2 / ratio, y2: y2 / ratio });
+  }
+  return boxes;
+}

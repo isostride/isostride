@@ -2634,6 +2634,12 @@
     "targetId": "79da75f6-c312-4ebe-a947-0adb968ff622"
   },
   {
+    "id": "2e7bcbec-06f5-517f-adcc-73bc14630574",
+    "relationType": "verifies",
+    "sourceId": "423d258c-b3fd-52a7-b907-e60dee54d9aa",
+    "targetId": "f30a8b2e-be0b-5163-9f6c-7a2b7b832c70"
+  },
+  {
     "id": "2e81f1ba-5b2f-4945-a014-7b7ad3e56782",
     "relationType": "verifies",
     "sourceId": "e6e91dad-bae3-40f2-992e-007235fc15d1",
@@ -5389,6 +5395,12 @@
     "targetId": "fd0a299b-2073-4758-a3c8-abd7a18087be"
   },
   {
+    "id": "667d84ef-f7e3-5ea2-8af7-0b80f399b01f",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "f30a8b2e-be0b-5163-9f6c-7a2b7b832c70"
+  },
+  {
     "id": "6690d654-2879-4626-ab8e-4444abc6998b",
     "relationType": "verifies",
     "sourceId": "ee2b3d3e-1b8e-429c-85c0-9f5ab9aee41e",
@@ -6563,6 +6575,12 @@
     "relationType": "performed-by",
     "sourceId": "f8af159a-4630-47ab-974a-40b94967fc25",
     "targetId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9"
+  },
+  {
+    "id": "7d0e44a5-9b75-5925-b91d-a6c812533ebb",
+    "relationType": "verifies",
+    "sourceId": "2ff23381-a208-521b-a641-15b07ec16060",
+    "targetId": "f30a8b2e-be0b-5163-9f6c-7a2b7b832c70"
   },
   {
     "id": "7d0f905c-685f-4aa8-b6ac-c46dc1d163b1",
@@ -11296,6 +11314,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "d8ce93e5-d560-53c7-b307-40ac76a7870e",
+    "relationType": "traces-to",
+    "sourceId": "f30a8b2e-be0b-5163-9f6c-7a2b7b832c70",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
+  },
+  {
     "id": "d8f7fd27-c217-4bfa-a299-23f818748e7d",
     "relationType": "verifies",
     "sourceId": "2eea07a3-376f-4995-bd4e-0129ff4704c2",
@@ -12290,6 +12314,13 @@
     "relationType": "derives",
     "sourceId": "d3295c52-b649-4492-aa82-5539aa4a1a1b",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "ed580516-737b-5557-a1d5-67651ec0e7f9",
+    "quote": "settings przy motions - np. wzrost, wymiary konsci i parametry modeli dodaj do settings isostride - zakladka motion",
+    "relationType": "derives",
+    "sourceId": "f30a8b2e-be0b-5163-9f6c-7a2b7b832c70",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
   },
   {
     "id": "ed678891-a81b-4925-8e08-2030799e882c",

@@ -277,6 +277,14 @@
   .tied .detail :is(th, td) { padding-inline: 6px; }
   .tied .detail tr:not(.group) td:first-child { padding-left: 6px; }
   .tied select { min-width: 0; max-width: min(420px, 100%); }
+  .from-settings, .settings-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 32px; }
+  /* its room is there before the word, on a phone too */
+  .settings-note [role=status] { min-width: 130px; min-height: 1.5em; }
+  .motion-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; align-items: start; }
+  .motion-settings > .card { display: grid; gap: 16px; }
+  .motion-settings > .card > .btn { justify-self: start; }
+  .network-list { display: grid; gap: 10px; font-size: 13px; }
+  .network-list small { display: block; }
   .networks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   dialog { width: min(480px, calc(100vw - 28px)); max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); }
   dialog::backdrop { background: var(--scrim); backdrop-filter: blur(3px); }

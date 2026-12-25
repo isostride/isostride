@@ -11,6 +11,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - A video is one more sensor of its run, named *video*: cadence, contact and flight time, oscillation, trunk lean, where the foot lands, shin and knee at landing, braking of the pelvis and the score are metrics of the run at the seconds of the recording, beside the watch's own. The run's chart, segments, Comparisons, zones, exports and the MCP server take them like any other metric.
 - A run leads to the videos of it, from the head of its screen, and ⌘K finds an analysed video by its name.
 - The Log's calendar shows the analysed videos on the days they were recorded, with their scores, on days without a run too; *Videos* in Settings › Screens › Log hides them.
+- Settings has a tab *Motion*: your height, the lengths of your body segments, the camera, how many frames are looked at, how sure the network has to be that it sees a person, and the networks this browser keeps. Kept in the data folder; every new analysis starts from them, and those already made keep their own.
 - The day and time of a recording can be changed at the head of its analysis; the time is optional, and that of the file can be taken back.
 - Everything is computed in the browser; the video and its analysis stay in the data folder (`.isostride/motion/`). Nothing is sent anywhere.
 

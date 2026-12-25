@@ -1,5 +1,5 @@
 /** The whole analysis, beside the page: decoding, networks, metrics, pictures. */
-import { type AnalysisOptions, type AnalysisResult, type Answer, background, type Box, type ChartsData, contactsOf, drawOverlay, drawSkeleton, follow, JOINT_NAMES, type JointName, label, measure, median, onlyTheRunner, type People, type Phase, type PoseFrame, type Progress, report, type Report, type Request, type Row, runnerSeen, stillShown } from '@isostride/core/motion';
+import { type AnalysisOptions, type AnalysisResult, type Answer, background, type Box, type ChartsData, contactsOf, drawOverlay, drawSkeleton, follow, JOINT_NAMES, type JointName, label, measure, median, onlyTheRunner, type People, PERSON_SURE, type Phase, type PoseFrame, type Progress, report, type Report, type Request, type Row, runnerSeen, stillShown } from '@isostride/core/motion';
 import { DepthEstimator } from './depth';
 import { CannotDecode, type Frame, openVideo, pixelReader, sizeWithin, type Video, videoWriter } from './frames';
 import type { Pixels } from './pixels';
@@ -47,7 +47,7 @@ async function analyse(file: Blob, options: AnalysisOptions, known?: PoseFrame[]
     if (from < 0 || to - from < 2 * step) throw new Error('Too few frames in this part of the video');
 
     const backend = known ? await bestBackend() : (await networks()).backend;
-    const poses = onlyTheRunner(known ?? await findPoses(video, from, to, step));
+    const poses = onlyTheRunner(known ?? await findPoses(video, from, to, step, options.personSure ?? PERSON_SURE));
     const seen = poses.filter(p => runnerSeen(p.score));
     if (seen.length < 2) throw new NoRunner('No runner found');
 
@@ -71,7 +71,7 @@ async function analyse(file: Blob, options: AnalysisOptions, known?: PoseFrame[]
 /** An addition that fails must not take the whole analysis with it; the page says that it is missing. */
 const unlessFailed = <T>(made: Promise<T>): Promise<T | null> => made.catch(error => { console.error(error); return null; });
 
-async function findPoses(video: Video, from: number, to: number, step: number): Promise<PoseFrame[]> {
+async function findPoses(video: Video, from: number, to: number, step: number, personSure: number): Promise<PoseFrame[]> {
   const { estimator } = await networks();
   const reader = pixelReader(video.width, video.height);
   const poseIn = async ({ index, timestampMs }: Omit<Frame, 'sample'>, img: Pixels, box?: Box): Promise<PoseFrame> => {
@@ -83,7 +83,7 @@ async function findPoses(video: Video, from: number, to: number, step: number): 
   progress('pose', 0, total);
   const started = performance.now();
   for await (const { sample, ...frame } of video.frames(from, to, step)) {
-    const img = reader.read(sample), boxes = await estimator.people(img);
+    const img = reader.read(sample), boxes = await estimator.people(img, personSure);
     people.push({ timestampMs: frame.timestampMs, boxes });
     poses.push(await poseIn(frame, img, boxes[0]));
     progress('pose', poses.length, total, { perFrameMs: (performance.now() - started) / poses.length });

@@ -94,6 +94,60 @@ test.describe('Motion on its screen', () => {
     }
   });
 
+  test('Set in Settings, the height, the lengths and the networks are what a new analysis starts from', async ({ page }) => {
+    const file = '.isostride/user/motion.json', kept = async () => JSON.parse((await readText(page, file).catch(() => '')) || '{}') as Record<string, unknown>;
+    await start(page);
+    await page.goto('/settings');
+    await page.getByRole('tab', { name: 'Motion', exact: true }).click();
+    const tab = page.getByRole('region', { name: 'Motion', exact: true }), height = tab.getByLabel('Height');
+    // Out of its limits it is not written
+    await height.fill('17');
+    await expect(tab.getByRole('status')).toHaveText('Not saved yet');
+    expect(await kept()).toEqual({});
+    await height.fill('178');
+    await tab.getByLabel('Shank').fill('43.5');
+    await tab.getByLabel('Certainty of the detector').fill('20');
+    await tab.getByRole('group', { name: 'Frames' }).getByRole('button', { name: 'Every 2nd' }).click();
+    await expect(tab.getByRole('status')).toHaveText('Saved');
+    await expect.poll(kept).toMatchObject({ heightCm: 178, segments: { shank: 43.5 }, side: 'auto', view: 'auto', step: 2, personSure: 0.2, depth: false, strobe: false });
+    await expect(tab.getByRole('listitem')).toHaveCount(3);
+    await expect(tab.getByRole('button', { name: 'Remove the networks' })).toBeDisabled();
+
+    // Another tab of Settings and a reload keep it, and a new analysis has it
+    await page.reload();
+    await expect(height).toHaveValue('178');
+    await page.goto('/motion?view=new');
+    const form = page.locator('.motion form'), keepThese = form.getByRole('button', { name: 'Save in Settings' });
+    await expect(form.getByLabel('Height')).toHaveValue('178');
+    await expect(form.getByRole('button', { name: 'Every 2nd' })).toHaveAttribute('aria-pressed', 'true');
+    await form.getByText('Lengths of body segments').click();
+    await expect(form.getByLabel('Shank')).toHaveValue('43.5');
+    // Another height is of this analysis alone, until it is kept
+    await expect(keepThese).toBeDisabled();
+    await form.getByLabel('Height').fill('165');
+    await expect(keepThese).toBeEnabled();
+    expect((await kept()).heightCm).toBe(178);
+    await keepThese.click();
+    await expect.poll(async () => (await kept()).heightCm).toBe(165);
+    await expect(keepThese).toBeDisabled();
+    await form.getByRole('link', { name: 'Settings › Motion' }).click();
+    await expect(height).toHaveValue('165');
+  });
+
+  test('The first height given is kept for the next analyses, a later one is of its analysis', async ({ page }) => {
+    await start(page);
+    // The networks do not come: only what the analysis starts with matters
+    await page.route('**/models/**', () => new Promise(() => undefined));
+    for (const [given, then] of [['178', 178], ['165', 178]] as const) {
+      await page.goto('/motion?view=new');
+      await page.locator('.motion input[type=file]').setInputFiles(VIDEO);
+      await page.getByLabel('Height').fill(given);
+      await page.getByRole('button', { name: 'Analyse', exact: true }).click();
+      await expect(page.locator('.motion .task-steps')).toBeVisible();
+      await expect.poll(async () => (JSON.parse((await readText(page, '.isostride/user/motion.json')) || '{}') as { heightCm?: number }).heightCm).toBe(then);
+    }
+  });
+
   test('A file that is no video is explained, and the next one can be analysed', async ({ page }) => {
     await start(page);
     await page.goto('/motion?view=new');
@@ -691,7 +745,15 @@ test.describe('Motion on its screen', () => {
       const left = await english(page);
       await page.getByRole('button', { name: 'Biegacz i kamera' }).click();
       left.push(...await english(page));
+      await page.goto('/motion?view=new');
+      await page.getByText('Sieci', { exact: true }).click();
+      await page.getByLabel('Wzrost').fill('17');
+      left.push(...await english(page));
+      await page.goto('/settings?tab=motion');
+      await page.getByLabel('Pewność wykrywania').fill('5');
+      left.push(...await english(page));
       expect(left).toEqual([]);
+      await openOne(page);
       await expect(page.locator('.motion')).toContainText('Nad czym pracować');
       expect(await page.locator('.motion .detail, .motion .technique, .motion .score').allInnerTexts().then(all => all.join(' ').match(/\b(the|good|and|with|of|short|high|ideal|weight)\b/gi) ?? [])).toEqual([]);
     });

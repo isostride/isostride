@@ -17,6 +17,7 @@
     "core/kernel",
     "core/load",
     "core/log",
+    "core/motion",
     "core/pipeline",
     "core/plan",
     "core/planner",

@@ -1,13 +1,12 @@
 import * as ort from 'onnxruntime-web/webgpu';
 import { type Box, loadModel, MODELS } from '@isostride/core/motion';
-import { cropAround, DETECT_SIZE, detectorInput, type Pixels, POSE_HEIGHT, POSE_WIDTH, poseInput } from './pixels';
+import { boxesOf, cropAround, DETECT_SIZE, detectorInput, type Pixels, POSE_HEIGHT, POSE_WIDTH, poseInput } from './pixels';
 
 // Bundled, onnxruntime does not know its own address, so it is told where its WebAssembly is: a file of the build, under
 // the app's own policy. One thread: the page is not cross-origin isolated, and the loader inside the bundle then serves.
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = { wasm: new URL(new URL('onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm', import.meta.url).href, location.origin).href };
 
-const SCORE_MIN = 0.3;
 const Z_RANGE = 2.1744869;   // metres, as in rtmlib
 export const LANDMARKS = 133;
 
@@ -48,18 +47,15 @@ export class PoseEstimator {
     return new PoseEstimator(detector, await load(1));
   }
 
-  /** Everybody in the picture, first whoever the detector is surest of. */
-  async people(img: Pixels): Promise<Box[]> {
+  /**
+   * Everybody in the picture, first whoever the detector is surest of.
+   * @param least how sure it has to be
+   */
+  async people(img: Pixels, least: number): Promise<Box[]> {
     const { input, ratio } = detectorInput(img);
     const tensor = new ort.Tensor('float32', input, [1, 3, DETECT_SIZE, DETECT_SIZE]);
     const out = (await this.detector.run({ [this.detector.inputNames[0]]: tensor }))[this.detector.outputNames[0]];
-    const data = await out.getData() as Float32Array, boxes: Box[] = [];
-    // A box and how sure it is in five numbers, the surest first; boxes of the same person are left out by the network
-    for (let i = 0; i < out.dims[1] && data[i * 5 + 4] > SCORE_MIN; i++) {
-      const [x1, y1, x2, y2] = data.subarray(i * 5, i * 5 + 4);
-      boxes.push({ x1: x1 / ratio, y1: y1 / ratio, x2: x2 / ratio, y2: y2 / ratio });
-    }
-    return boxes;
+    return boxesOf(await out.getData() as Float32Array, out.dims[1], ratio, least);
   }
 
   /** The body of whoever is in the box; without one, as in rtmlib, of whoever is in the picture. */

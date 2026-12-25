@@ -127,6 +127,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
         { group: 'Screens', glyph: 'settings', label: msg('Setup wizard'), hint: msg('Settings'), run: go('/setup') },
         { group: 'Screens', glyph: 'gear', label: msg('Gears'), hint: msg('Settings'), run: go('/settings?tab=gears') },
         { group: 'Screens', glyph: 'tags', label: msg('Tags'), hint: msg('Settings'), run: go('/settings?tab=tags') },
+        { group: 'Screens', glyph: 'settings', label: msg('Motion'), hint: msg('Settings · height, lengths of the body, networks'), run: go('/settings?tab=motion') },
         { group: 'Screens', glyph: 'display', label: msg('Look & feel'), hint: msg('Settings · theme, map background, charts'), run: go('/settings?tab=display') },
         { group: 'Screens', glyph: 'display', label: msg('Language & region'), hint: msg('Settings · the language, its numbers and dates'), run: go('/settings?tab=language') },
         { group: 'Actions', glyph: 'block', label: msg('New segment'), hint: msg('Segments · which runs, which part of each, which conditions'), run: go('/segments?new=1') },

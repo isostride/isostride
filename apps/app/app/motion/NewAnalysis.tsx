@@ -1,29 +1,30 @@
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { msg, number, t } from '@isostride/core/i18n';
-import { type AnalysisOptions, keptModels, MODELS, type Phase, PHASES } from '@isostride/core/motion';
+import { keptModels, MODELS, MOTION_DEFAULTS, type MotionSettings, type Phase, PHASES, sameMotionSettings } from '@isostride/core/motion';
 import { notify } from '@/components';
 import { size, type Text } from './text';
 import { go, hrefOf, PageHead, usePlace } from './place';
 import { type Draft, DropZone, keepDraft, keptDraft } from './DropZone';
 import { Icon } from './icons';
 import { useBlobUrl } from './Library';
-import { readPref, writePref } from './prefs';
-import { Choice, RunnerForm, validRunner } from './RunnerForm';
+import { readPref } from './prefs';
+import { AnalysisForm, RunnerForm, SURE_PER_CENT, SureForm, validRunner, validSettings } from './RunnerForm';
+import { keepSettings, keptSettings } from './settings';
 import { clearTask, discardTask, FRAME_MS, type Kept, runTask, saveAgain, stopTask, type Task, taskFailed, useBusy, useTask } from './task';
 import { clock, problemText } from './words';
-
-const LAST = 'motion.options';
-type Choices = Omit<AnalysisOptions, 'from' | 'to'>;
-const DEFAULTS: Choices = { heightCm: null, segments: {}, side: 'auto', view: 'auto', step: 1, depth: false, strobe: false };
-
-function lastOptions(): Choices {
-  try { return { ...DEFAULTS, ...JSON.parse(readPref(LAST) ?? '{}') as Choices }; } catch { return DEFAULTS; }
-}
 
 export function NewAnalysis() {
   const place = usePlace(), task = useTask(), busy = useBusy();
   const [draft, setDraft] = useState(keptDraft), file = draft?.file ?? null, range = draft?.range ?? null;
-  const [options, setOptions] = useState(lastOptions);
+  // Null until read: the form is not seen before, so that nothing in it changes under the eyes or the fingers
+  const [settings, setSettings] = useState<MotionSettings | null>(null), [options, setOptions] = useState(MOTION_DEFAULTS);
+  useEffect(() => {
+    let here = true;
+    void keptSettings(place.folder).then(kept => { if (here) { setSettings(kept); setOptions(kept); } });
+    return () => { here = false; };
+  }, [place.folder]);
+  const keep = () => keepSettings(place.folder, options).then(() => { setSettings(options); return true; }, () => false);
   const running = task?.state === 'running';
   // An analysis that failed was of another video
   const change = (next: Draft | null) => { keepDraft(next); setDraft(next); };
@@ -44,7 +45,8 @@ export function NewAnalysis() {
   }, [task]);
   const start = async () => {
     if (!file) return;
-    writePref(LAST, JSON.stringify(options));
+    // The first height given is the runner's own; later another one may be of somebody else, and is kept only when asked
+    if (settings && !settings.heightCm && options.heightCm) void keep();
     // Asks that the browser does not clear the analyses when the disk gets full
     void navigator.storage?.persist?.();
     const whole = !range || range.to >= range.length - 0.02;
@@ -63,20 +65,22 @@ export function NewAnalysis() {
         </section>
         <section className="card pad">
           {task ? <Steps task={task} onBack={clearTask} onSaved={saved => done(saved, task.name, task.video)} /> : (
-            <form onSubmit={e => { e.preventDefault(); void start(); }}>
+            <form style={settings ? undefined : { visibility: 'hidden' }} onSubmit={e => { e.preventDefault(); void start(); }}>
               <h2>{t('The runner')}</h2>
               <RunnerForm value={options} onChange={o => setOptions({ ...options, ...o })} />
               <h2>{t('The analysis')}</h2>
-              <div className="field">
-                <span>{t('Frames')}</span>
-                <Choice label={t('Frames')} value={options.step} onChange={step => setOptions({ ...options, step })}
-                  options={[[1, t('Every')], [2, t('Every 2nd')], [3, t('Every 3rd')]]} />
-              </div>
-              <Check checked={options.strobe} onChange={strobe => setOptions({ ...options, strobe })}
-                text={t('Whole run in one picture')} note={t('For a camera that stands still')} />
-              <Check checked={options.depth} onChange={depth => setOptions({ ...options, depth })}
-                text={t('Depth map')} note={t('How far everything is, as a second video')} />
-              <button ref={submit} className="btn primary wide" disabled={busy || !file || !validRunner(options)}>{t('Analyse')}</button>
+              <AnalysisForm value={options} onChange={setOptions} />
+              <details className="more">
+                <summary>{t('The networks')}</summary>
+                <SureForm value={options} onChange={setOptions} />
+              </details>
+              {!validSettings(options) && validRunner(options) && <p className="warning">{t('Certainty of the detector')}: {t('In per cent, from {least} to {most}.', SURE_PER_CENT)}</p>}
+              <button ref={submit} className="btn primary wide" disabled={busy || !file || !validSettings(options)}>{t('Analyse')}</button>
+              <p className="note from-settings">
+                <span>{t('It starts from what is set in')} <Link href="/settings?tab=motion">{t('Settings')} › {t('Motion')}</Link>.</span>
+                <button type="button" className="btn sm" disabled={!settings || !validSettings(options) || sameMotionSettings(settings, options)}
+                  onClick={() => void keep().then(kept => { if (!kept) notify({ text: t('The change could not be saved. See that your data folder is where it was, and try again.') }); })}>{t('Save in Settings')}</button>
+              </p>
               {busy && <Making />}
               <Estimate options={options} seconds={range ? range.to - range.from : null} />
             </form>
@@ -92,17 +96,8 @@ export const Making = () => (
   <p className="warning">{t('A video is being made. The analysis can start after it.')} <button type="button" className="btn sm" onClick={stopTask}>{t('Stop')}</button></p>
 );
 
-export function Check({ checked, onChange, text, note }: { checked: boolean; onChange: (v: boolean) => void; text: string; note: string }) {
-  return (
-    <label className="check">
-      <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
-      <span>{text}<small>{note}</small></span>
-    </label>
-  );
-}
-
 /** What still has to be fetched, and whether there is a graphics card to run on. */
-function Estimate({ options, seconds }: { options: Choices; seconds: number | null }) {
+function Estimate({ options, seconds }: { options: MotionSettings; seconds: number | null }) {
   const [missing, setMissing] = useState(0);
   const [slow, setSlow] = useState(false);
   useEffect(() => {

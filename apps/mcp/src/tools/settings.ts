@@ -4,6 +4,7 @@ import { changeCheckThresholds, changeGear, changeModel, changePodCorrection, ch
 import { PATHS, readJson } from '@isostride/core/fs';
 import { shoeSummary, type FootpodFile } from '@isostride/core/footpod';
 import { addKind, newGearId, newKindId, readGear, readRunTags, renameKind, tagKindsOf, withKindValues, type Gear, type RunTagsFile } from '@isostride/core/gear';
+import { HEIGHT, LENGTH, MOTION_DEFAULTS, readMotionSettings, SEGMENT_NAMES, SIDES_TO_CHOOSE, STEPS, SURE, VIEWS_TO_CHOOSE, writeMotionSettings, type MotionSettings } from '@isostride/core/motion';
 import { THRESHOLD_FIELDS, thresholdValue, thresholdsOf } from '@isostride/core/load';
 import {
   CURVE_MODELS, HEAT_SCALES, LOAD_MODELS, PERFORMANCE_RANGES, RUN_FIGURES, isLogZone, readScreens, sortBoundaries, writeScreens, zoneMetricsOf, type CurveModel, type LoadModel, type RunFigure,
@@ -16,6 +17,9 @@ import { measurementRow } from './log';
 const LOADS = LOAD_MODELS.map((m) => m.key) as LoadModel[];
 const CURVES = CURVE_MODELS.map((m) => m.key) as CurveModel[];
 const FIGURES = RUN_FIGURES.map((f) => f.key) as RunFigure[];
+/** The settings of Motion in the words and units of the tools. */
+const motionRow = (m: MotionSettings) => ({ height_cm: m.heightCm, segments_cm: m.segments, camera: m.view, leg: m.side, every_nth_frame: m.step, person_certainty_percent: round(m.personSure * 100, 1), whole_run_picture: m.strobe, depth_map: m.depth });
+const LENGTHS = z.object(Object.fromEntries(SEGMENT_NAMES.map((n) => [n, z.number().min(LENGTH.least).max(LENGTH.most).nullable().optional()]))).strict();
 /** A kind of tag by its id or its name. */
 function kindOf(file: RunTagsFile, name: string) {
   const kinds = tagKindsOf(file.dictionary);
@@ -27,10 +31,10 @@ function kindOf(file: RunTagsFile, name: string) {
 export const settingsTools = [
   tool({
     name: 'get_settings', title: 'Settings', kind: 'read',
-    description: 'What the app\'s Settings hold in the data folder: the measurements, the zones, the model and its checks\' thresholds, the gear with its distance and what each foot pod was judged to be off by, the kinds of tag with their values, and what the screens show. The language, units, theme and map belong to the browser and are not here.',
+    description: 'What the app\'s Settings hold in the data folder: the measurements, the zones, the model and its checks\' thresholds, the gear with its distance and what each foot pod was judged to be off by, the kinds of tag with their values, what the screens show, and what the analysis of a video on the Motion screen starts from. The language, units, theme and map belong to the browser and are not here.',
     input: {},
     run: async (ws) => {
-      const [s, runs, metrics, gear, tags, screens, pods, defs] = await Promise.all([ws.settings(), ws.runs(), ws.metrics(), readGear(ws.folder), readRunTags(ws.folder), readScreens(ws.folder), readJson<FootpodFile>(ws.folder, PATHS.footpod), readDefinitions(ws.folder)]);
+      const [s, runs, metrics, gear, tags, screens, pods, defs, motion] = await Promise.all([ws.settings(), ws.runs(), ws.metrics(), readGear(ws.folder), readRunTags(ws.folder), readScreens(ws.folder), readJson<FootpodFile>(ws.folder, PATHS.footpod), readDefinitions(ws.folder), readMotionSettings(ws.folder)]);
       const p = s.performance;
       const thresholds = thresholdsOf(p.thresholds);
       const worn = (g: Gear) => runs.filter((r) => (g.type === 'shoes' ? r.shoes === g.name : g.type === 'hrSensor' ? r.heartRateSource === g.name : false));
@@ -53,6 +57,7 @@ export const settingsTools = [
         }),
         tags: tagKindsOf(tags.dictionary).map((k) => kept({ id: k.id, name: k.own ?? k.name, values: k.values, built_in: k.builtIn || null, segments_choosing_by_it: defs.filter((d) => usesTagKind(d, k.id)).length || null })),
         screens: { run_figures: screens.run, run_figures_to_choose: RUN_FIGURES.map((f) => `${f.key}: ${f.name}`), bin_widths: screens.bins, heatmap: screens.heat, log_shows: screens.log },
+        motion: motionRow(motion ?? MOTION_DEFAULTS),
       };
     },
   }),
@@ -70,6 +75,11 @@ export const settingsTools = [
       bin_widths: z.record(z.string(), z.number().positive().nullable()).optional().describe('of a metric\'s histogram; null: the app\'s own'),
       heatmap: z.object({ low: z.string().regex(/^#[0-9a-f]{6}$/i), high: z.string().regex(/^#[0-9a-f]{6}$/i) }).strict().optional().describe(`two colours, as ${HEAT_SCALES.map((h) => `${h.name} ${h.scale.low} ${h.scale.high}`).join(', ')}`),
       log_shows: z.object({ measurements: z.boolean().optional(), plan: z.boolean().optional(), videos: z.boolean().optional() }).strict().optional(),
+      motion: z.object({
+        height_cm: z.number().min(HEIGHT.least).max(HEIGHT.most).nullable().optional(), segments_cm: LENGTHS.optional().describe('lengths between the joints; null: measured in the video'),
+        camera: z.enum(VIEWS_TO_CHOOSE).optional(), leg: z.enum(SIDES_TO_CHOOSE).optional().describe('the leg measured; auto: the one better seen'), every_nth_frame: z.number().int().min(STEPS[0]).max(STEPS[STEPS.length - 1]).optional(),
+        person_certainty_percent: z.number().min(SURE.least * 100).max(SURE.most * 100).optional().describe('how sure the detector has to be that it sees a person'), whole_run_picture: z.boolean().optional(), depth_map: z.boolean().optional(),
+      }).strict().optional().describe('what the next analyses of a video start from; those made keep their own'),
     },
     run: (ws, a) => ws.change('change_settings', async (folder) => {
       const said: string[] = [];
@@ -107,6 +117,14 @@ export const settingsTools = [
         const bins = Object.fromEntries(Object.entries({ ...s.bins, ...a.bin_widths }).filter((e): e is [string, number] => e[1] !== null));
         await writeScreens(folder, { run: a.run_figures ?? s.run, bins, heat: a.heatmap ?? s.heat, log: { ...s.log, ...a.log_shows } });
         said.push('what the screens show');
+      }
+      if (a.motion && Object.keys(a.motion).length) {
+        const m = a.motion, s = (await readMotionSettings(folder)) ?? MOTION_DEFAULTS;
+        await writeMotionSettings(folder, {
+          heightCm: m.height_cm === undefined ? s.heightCm : m.height_cm, segments: { ...s.segments, ...m.segments_cm } as MotionSettings['segments'], view: m.camera ?? s.view, side: m.leg ?? s.side, step: m.every_nth_frame ?? s.step,
+          personSure: m.person_certainty_percent === undefined ? s.personSure : m.person_certainty_percent / 100, strobe: m.whole_run_picture ?? s.strobe, depth: m.depth_map ?? s.depth,
+        });
+        said.push(`Motion ${Object.keys(m).join(', ')}`);
       }
       if (!said.length) throw new ToolError('Name a setting to change.');
       return { summary: `Settings: ${said.join('; ')}`, refresh: Object.keys(model).length || a.foot_pod_correction !== undefined || a.zones ? 'context' : null };

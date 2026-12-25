@@ -1865,6 +1865,17 @@
       "tests/integration/motion/sensor.test.ts › A video is a sensor of its run › Everything recomputed, or a run written again by its foot pod: the values are there",
       "tests/integration/motion/sensor.test.ts › A video is a sensor of its run › Nothing changed: nothing is written",
       "e2e/motion.spec.ts › Motion on its screen › What a video measured is a metric of its run, of the sensor video, as long as it is tied to it"
+    ] },
+    { "element": "2ff23381-a208-521b-a641-15b07ec16060", "name": "Settings start an analysis", "tests": [
+      "tests/unit/motion-settings.test.ts › Settings of Motion › Kept in the data folder, and not lost when other settings are saved",
+      "tests/unit/motion-settings.test.ts › Settings of Motion › Changed quickly, the file ends with the last change",
+      "tests/unit/motion-settings.test.ts › Settings of Motion › Who the detector is less sure of than set is nobody",
+      "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the lengths and the networks are what a new analysis starts from",
+      "e2e/motion.spec.ts › Motion on its screen › The first height given is kept for the next analyses, a later one is of its analysis"
+    ] },
+    { "element": "423d258c-b3fd-52a7-b907-e60dee54d9aa", "name": "Setting that cannot be used", "tests": [
+      "tests/unit/motion-settings.test.ts › Settings of Motion › A value that cannot be used is taken as not set, the others stay",
+      "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the lengths and the networks are what a new analysis starts from"
     ] }
   ]
 }

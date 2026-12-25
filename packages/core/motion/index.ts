@@ -17,6 +17,7 @@ export * from './run';
 export * from './runner';
 export * from './segments';
 export * from './sensor';
+export * from './settings';
 export * from './signal';
 export * from './store';
 export * from './strobe';

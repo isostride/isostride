@@ -207,6 +207,9 @@ export const MOTION: Dictionary = {
   '{time} left': 'zostało {time}',
   'once more where it was not the runner': 'jeszcze raz tam, gdzie to nie był biegacz',
   'You can look at other pages in the meantime. Keep this tab open.': 'Możesz w tym czasie oglądać inne strony. Nie zamykaj tej karty.',
+  'The networks': 'Sieci',
+  'It starts from what is set in': 'Zaczyna od wartości z',
+  'Save in Settings': 'Zapisz w Ustawieniach',
   // Player
   'Skeleton': 'Szkielet',
   'Joint angles': 'Kąty w stawach',
@@ -251,6 +254,9 @@ export const MOTION: Dictionary = {
   'Better seen': 'Lepiej widoczna',
   'Left': 'Lewa',
   'Right': 'Prawa',
+  'Certainty of the detector': 'Pewność wykrywania',
+  'How sure the network has to be that it sees a person; usually {usual} %. Lower where the runner is small or dark and is missed, higher where it takes other things for people.': 'Jak pewna musi być sieć, że widzi człowieka; zwykle {usual} %. Niżej, gdy biegacz jest mały albo ciemny i sieć go gubi, wyżej, gdy bierze za ludzi inne rzeczy.',
+  'In per cent, from {least} to {most}.': 'W procentach, od {least} do {most}.',
   'Lengths of body segments': 'Długości części ciała',
   'Left empty, they are measured in the video.': 'Puste zostaną zmierzone na nagraniu.',
   'In centimetres, from {least} to {most}.': 'W centymetrach, od {least} do {most}.',
@@ -306,7 +312,16 @@ export const MOTION: Dictionary = {
   'The cadence comes from the rest of it, the angles from all of it.': 'Kadencja pochodzi z pozostałej części, a kąty z całości.',
   'The rest is too short to tell the cadence and gives only {times}. The angles come from all of the video.': 'Reszta jest za krótka na kadencję i daje tylko {times}. Kąty pochodzą z całego nagrania.',
   'The angles can be told from it, but not the cadence or the times of contact and flight. For those, choose a video that plays at the speed of the run.': 'Można z niego odczytać kąty, ale nie kadencję ani czasy kontaktu i lotu. Te pokaże nagranie z normalną prędkością.',
+  // Settings, Motion
+  'Finds people in the picture': 'Znajduje ludzi w obrazie',
+  'Finds the joints of the runner': 'Znajduje stawy biegacza',
+  'Tells how far everything is, for the depth map': 'Określa odległości, do mapy głębi',
+  'Every new analysis of a video starts from these values and can change them for itself. Analyses already made keep their own.': 'Każda nowa analiza nagrania zaczyna od tych wartości i może je zmienić dla siebie. Gotowe analizy zachowują swoje.',
+  'Not saved yet': 'Jeszcze niezapisane',
+  'in this browser': 'w tej przeglądarce',
+  'fetched when first needed': 'pobierana przy pierwszym użyciu',
   // CommandPalette
+  'Settings · height, lengths of the body, networks': 'Ustawienia · wzrost, wymiary ciała, sieci',
   'Your technique, from a video': 'Twoja technika z nagrania',
   // SidebarFacts
   '{n} videos analysed': { one: '{n} przeanalizowane nagranie', few: '{n} przeanalizowane nagrania', many: '{n} przeanalizowanych nagrań', other: '{n} przeanalizowanego nagrania' },

@@ -67,6 +67,8 @@ export const PATHS = {
   dayNotes: '.isostride/user/day-notes.json',
   /** what the screens show, as set in Settings, Screens (the figures of a run's head) */
   screens: '.isostride/user/screens.json',
+  /** what the analysis of a video starts from, as set in Settings, Motion: the runner's height and lengths, the camera, the networks (core/motion/settings) */
+  motionSettings: '.isostride/user/motion.json',
   /** the activities fetched from COROS, by their labelId, and the day of the last full fetch (requirement "Runs fetched from COROS") */
   coros: '.isostride/user/coros.json',
   /** the planner's library of workouts, its calendar of planned workouts and its plans (core/plan) */
