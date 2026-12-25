@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { msg, number, t } from '@isostride/core/i18n';
 import { date, size } from './text';
-import { forgetModels, getFile, keptModels, type ModelName, MODELS, type Summary } from '@isostride/core/motion';
+import { forgetModels, getFile, keptModels, type ModelName, MODELS, type Summary, whenRecorded } from '@isostride/core/motion';
 import { PageHead, To, usePlace } from './place';
 import { DropZone } from './DropZone';
 import { Icon } from './icons';
@@ -63,7 +63,7 @@ function Entry({ a }: { a: Summary }) {
     <To className="card entry" to={{ id: a.id }}>
       <img src={picture} alt="" />
       <div>
-        <p className="eyebrow">{date(a.recordedAt ?? a.createdAt)} · {viewName(a.view)}{a.slowMotion && <> · <span style={{ whiteSpace: 'nowrap' }}>{t('slow motion')}</span></>}</p>
+        <p className="eyebrow">{date(whenRecorded(a) ?? a.createdAt)} · {viewName(a.view)}{a.slowMotion && <> · <span style={{ whiteSpace: 'nowrap' }}>{t('slow motion')}</span></>}</p>
         <h2>{a.name}</h2>
         {a.damaged ? <p className="figure">⚠<small>{t('damaged')}</small></p>
           : a.cadence === null && !a.slowMotion ? <p className="figure">–<small>{t('no steps found')}</small></p>

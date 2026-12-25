@@ -292,6 +292,64 @@ test.describe('Motion on its screen', () => {
     await expect(chips).toHaveCount(0);
   });
 
+  test('The day of the recording is changed: the calendar and the run follow, and the time of the file can be taken back', async ({ page }) => {
+    await openWithFolder(page, await fitFiles(2, '2026-10-01'));
+    await importAll(page);
+    const [run] = JSON.parse(await readText(page, '.isostride/derived/runs-index.json')).runs, pad = (n: number) => String(n).padStart(2, '0');
+    const during = new Date(Date.parse(run.startTime) + 600_000), day = `${during.getFullYear()}-${pad(during.getMonth() + 1)}-${pad(during.getDate())}`;
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    const head = page.locator('.motion .run-head .eyebrow'), change = page.getByRole('button', { name: 'Change the day of the recording' }), dialog = page.getByRole('dialog');
+    const summary = async () => JSON.parse((await readText(page, '.isostride/motion/one/summary.json')) || '{}');
+    await expect(head).toContainText('Day of the recording not known');
+    // A day alone: in the calendar, but beside no run
+    await change.click();
+    await dialog.getByLabel('Time, if you know it').fill('10:00');
+    await expect(dialog.getByRole('alert')).toContainText('Give the day');
+    await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await dialog.getByLabel('Time, if you know it').fill('');
+    await dialog.getByLabel('Day').fill('2030-01-01');
+    await expect(dialog.getByRole('alert')).toContainText('yet to come');
+    await dialog.getByLabel('Day').fill(day);
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(change).toBeFocused();
+    await expect(head).toContainText('Recorded');
+    await expect.poll(summary).toMatchObject({ recordedAt: null, recordedDay: day });
+    const tied = page.locator('.motion .tied');
+    await expect(tied.getByRole('combobox')).toHaveValue('');
+    // With the time its run is found
+    await change.click();
+    await expect(dialog.getByLabel('Day')).toHaveValue(day);
+    await dialog.getByLabel('Time, if you know it').fill([during.getHours(), during.getMinutes(), during.getSeconds()].map(pad).join(':'));
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(tied.getByRole('combobox')).toHaveValue(run.id);
+    await expect.poll(async () => Math.abs(Date.parse((await summary()).recordedAt) - during.getTime())).toBeLessThan(1000);
+    await nav(page, 'Log');
+    await expect(page.locator('.cal-day').filter({ has: page.locator('.video-chip', { hasText: 'morning run' }) }).locator('.run-tile')).not.toHaveCount(0);
+    // A file whose camera wrote the time: 20 November 2026, 07:10 UTC
+    await page.evaluate(async () => {
+      const box = (name: string, body: number[]) => { const n = body.length + 8; return [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255, ...[...name].map(c => c.charCodeAt(0)), ...body]; };
+      const u32 = (n: number) => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], at = Date.UTC(2026, 10, 20, 7, 10) / 1000 + 2_082_844_800;
+      let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('data');
+      for (const p of ['.isostride', 'motion', 'one']) dir = await dir.getDirectoryHandle(p);
+      const w = await (await dir.getFileHandle('video.webm')).createWritable();
+      await w.write(Uint8Array.from(box('moov', box('mvhd', [...u32(0), ...u32(at), ...u32(at), ...u32(600), ...u32(1200), ...u32(0)]))));
+      await w.close();
+    });
+    await page.goto('/motion?id=one');
+    await change.click();
+    await dialog.getByRole('button', { name: 'Take the time from the file' }).click();
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(async () => (await summary()).recordedAt).toBe('2026-11-20T07:10:00.000Z');
+    // An empty day: not known again
+    await change.click();
+    await dialog.getByLabel('Day').fill('');
+    await dialog.getByLabel('Time, if you know it').fill('');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(head).toContainText('Day of the recording not known');
+  });
+
   test('The run of a video fits the narrow screen of a phone', async ({ page }) => {
     await openWithFolder(page, await fitFiles(2, '2026-10-01'));
     await importAll(page);

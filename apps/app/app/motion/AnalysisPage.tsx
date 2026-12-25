@@ -12,6 +12,7 @@ import { StorageProblem, useBlobUrl } from './Library';
 import { Metrics, Tiles } from './Metrics';
 import { Check, Making, Steps } from './NewAnalysis';
 import { Player } from './Player';
+import { RecordedDialog } from './RecordedDialog';
 import { RunnerForm, validRunner } from './RunnerForm';
 import { clearTask, runRendering, runTask, stopTask, useBusy, useRendering, useTask } from './task';
 import { Score, Technique } from './Technique';
@@ -93,6 +94,7 @@ function Shown({ run }: { run: Loaded }) {
   const [playhead] = useState(() => createPlayhead(startOf(report.charts)));
   const [range, setRange] = useState<[number, number] | null>(null);
   const video = useBlobUrl(run.video), depth = useBlobUrl(run.depth), strobe = useBlobUrl(run.strobe);
+  const [recording, setRecording] = useState(false);
   const other = useMemo(() => goesOver(analysis.poses), [analysis.poses]), slow = slowMotion(report.run);
   const { width, height, fps, codec } = analysis.video;
   const facts = [
@@ -100,17 +102,19 @@ function Shown({ run }: { run: Loaded }) {
     `${width}×${height} · ${number(fps, 0)} fps${codec ? ` · ${codec.toUpperCase()}` : ''}`,
     ...(summary.heightCm ? [`${number(summary.heightCm, 0)} cm`] : []),
     t(report.run.measurement_method === 'skeleton_3d' ? msg('measured in 3D') : msg('measured in the picture')),
+    t('analysed {date}', { date: date(summary.createdAt) }),
   ];
   return (
     <>
       <header className="run-head">
-        <p className="eyebrow"><To to="list">← {t('Motion')}</To> · {date(summary.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+        <p className="eyebrow"><To to="list">← {t('Motion')}</To> · <Recorded summary={summary} onChange={() => setRecording(true)} /></p>
         <div className="run-title">
           <Name summary={summary} />
           <Actions run={run} />
         </div>
         <ul className="facts">{facts.map(f => <li key={f}>{f}</li>)}</ul>
       </header>
+      {recording && <RecordedDialog summary={summary} onClose={() => setRecording(false)} />}
       {notARun(report.run) && (
         <div className="card pad doubt" role="note">
           <h2>⚠ {t('These results cannot be right')}</h2>
@@ -169,6 +173,17 @@ function isVideoOf({ video, fileName }: Analysis, file: File): Promise<boolean> 
     at.onerror = () => resolve(file.name === fileName);
     at.src = url;
   }).finally(() => URL.revokeObjectURL(url));
+}
+
+/** When it was recorded, with the way to change it: a file sent by a messenger has often lost it. */
+function Recorded({ summary: { recordedAt, recordedDay }, onChange }: { summary: Summary; onChange: () => void }) {
+  return (
+    <>
+      {recordedAt ? t('Recorded {date}', { date: date(recordedAt, { dateStyle: 'medium', timeStyle: 'short' }) })
+        : recordedDay ? t('Recorded {date}', { date: date(`${recordedDay}T12:00:00`, { dateStyle: 'medium' }) }) : t('Day of the recording not known')}
+      <button type="button" className="rename" aria-label={t('Change the day of the recording')} title={t('Change the day of the recording')} onClick={onChange}><Icon of="edit" size={13} /></button>
+    </>
+  );
 }
 
 function Name({ summary }: { summary: Summary }) {

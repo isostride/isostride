@@ -3902,6 +3902,12 @@
     "targetId": "ecf2e2e1-ad11-4e0b-8b48-7a2dc4edd702"
   },
   {
+    "id": "47dfa765-d669-51a4-a111-91f3233eaa17",
+    "relationType": "verifies",
+    "sourceId": "e23b4ecd-17ef-58e4-87eb-7853342e36ec",
+    "targetId": "b2bfa390-736e-5556-9b11-99bfc12b0198"
+  },
+  {
     "id": "47e63fcc-ebd5-4ae9-b464-bedeb8870f23",
     "quote": "The runner wants every chart in the app to offer what the run chart does, being shown on the whole screen and turned on its side on a phone, every expanded chart filling the whole screen, on a desktop too.",
     "relationType": "derives",
@@ -6213,6 +6219,12 @@
     "targetId": "993f5e93-1328-41e0-bd41-40d71f889daf"
   },
   {
+    "id": "76410a91-b8f9-5176-91a2-d34c89de1989",
+    "relationType": "traces-to",
+    "sourceId": "b2bfa390-736e-5556-9b11-99bfc12b0198",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
+  },
+  {
     "id": "767977df-e60c-4125-a12c-4d7ff2042d6d",
     "relationType": "satisfies",
     "sourceId": "c14dbde0-de4f-48ba-a569-779a0fdfc5c8",
@@ -7865,6 +7877,12 @@
     "relationType": "verifies",
     "sourceId": "a025de2c-5474-4895-8005-020e88ecb052",
     "targetId": "94c0358a-e500-4a46-915b-1c5bc0b2dd38"
+  },
+  {
+    "id": "958816e1-4ea1-5ae2-bebb-f19a7ebc86e6",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "b2bfa390-736e-5556-9b11-99bfc12b0198"
   },
   {
     "id": "9589564d-b53d-4f2c-ab32-fcb07e01d8c2",
@@ -12544,6 +12562,13 @@
     "relationType": "traces-to",
     "sourceId": "782e1f6e-9b72-449b-84ad-0c5ee7af58df",
     "targetId": "f1caed16-5140-4c23-8191-35d22546562a"
+  },
+  {
+    "id": "f37a2224-b8fc-5e9d-909f-5326ae0c911b",
+    "quote": "\"Daj nozlowoed zmiany daty nagrania\" (the possibility to change the date of a recording)",
+    "relationType": "derives",
+    "sourceId": "b2bfa390-736e-5556-9b11-99bfc12b0198",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
   },
   {
     "id": "f3821d22-5fa9-4fab-8714-723a5383af30",

@@ -17,8 +17,10 @@ export interface Summary {
   id: string;
   name: string;
   createdAt: number;
-  /** When the camera recorded it, by the file; null when the file does not say. */
+  /** When it was recorded, by the file or by the runner; null when neither says. */
   recordedAt: string | null;
+  /** The day of it (yyyy-mm-dd), given by the runner without a time; never beside `recordedAt`. */
+  recordedDay?: string;
   /** The run of the folder it belongs to: chosen by the runner, or null for none; not there while nothing was chosen by hand. */
   runId?: string | null;
   seconds: number;            // analysed
@@ -209,6 +211,7 @@ export async function saveAnalysis(
         id, name: now?.name ?? withoutExtension(fileName),
         createdAt: now?.createdAt ?? Date.now(),
         recordedAt: now?.recordedAt ?? file?.recordedAt ?? null,
+        ...(now?.recordedDay && { recordedDay: now.recordedDay }),
         ...(now?.runId !== undefined && { runId: now.runId }),
         ...figures(report, options),
         hasVideo: !!oldVideo, video: now?.video ?? null,
@@ -247,6 +250,15 @@ export const renameAnalysis = (place: MotionPlace, id: string, name: string) => 
 
 /** The run it belongs to, by the runner's choice; null: none. */
 export const tieToRun = (place: MotionPlace, id: string, runId: string | null) => change(place, id, () => ({ runId }));
+
+/** When it was recorded, by the runner: a time (ISO), a day alone (yyyy-mm-dd), or null for not known. */
+export const setRecorded = (place: MotionPlace, id: string, when: string | null) => {
+  const dayAlone = when?.length === 10;
+  return change(place, id, () => ({ recordedAt: dayAlone ? null : when, recordedDay: dayAlone ? when : undefined }));
+};
+
+/** When it was recorded: the time, or the noon of a day given alone, on this computer's clock; null when not known. */
+export const whenRecorded = (s: Summary): string | null => s.recordedAt ?? (s.recordedDay ? new Date(`${s.recordedDay}T12:00:00`).toISOString() : null);
 
 /** Puts back a video that did not fit. */
 export async function attachVideo(place: MotionPlace, id: string, file: File): Promise<void> {

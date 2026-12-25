@@ -10,6 +10,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - An analysis is tied to the run it was filmed on, and its cadence, contact time and the rest stand beside what the watch wrote for that part of the run.
 - A run leads to the videos of it, from the head of its screen, and ⌘K finds an analysed video by its name.
 - The Log's calendar shows the analysed videos on the days they were recorded, with their scores, on days without a run too; *Videos* in Settings › Screens › Log hides them.
+- The day and time of a recording can be changed at the head of its analysis; the time is optional, and that of the file can be taken back.
 - Everything is computed in the browser; the video and its analysis stay in the data folder (`.isostride/motion/`). Nothing is sent anywhere.
 
 ### Your AI agent on your data: a local MCP server

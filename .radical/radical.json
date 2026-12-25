@@ -1849,6 +1849,10 @@
     { "element": "e126310c-add6-53d7-8f4c-28f975c6684f", "name": "Video on its day", "tests": [
       "tests/unit/motion-store.test.ts › Video tied to its run › In the calendar a video is on the day of its recording, else of its run, and one with neither on none",
       "e2e/motion.spec.ts › Motion on its screen › A video is on its day in the calendar, with a run or without, until it is switched off"
+    ] },
+    { "element": "e23b4ecd-17ef-58e4-87eb-7853342e36ec", "name": "Day given without a time", "tests": [
+      "tests/unit/motion-store.test.ts › Video tied to its run › The runner says when it was recorded: a time, a day alone or not known, which stays when it is measured again",
+      "e2e/motion.spec.ts › Motion on its screen › The day of the recording is changed: the calendar and the run follow, and the time of the file can be taken back"
     ] }
   ]
 }

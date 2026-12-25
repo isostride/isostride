@@ -153,8 +153,8 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
       }
       // The videos analysed on the Motion screen, by their names; its calculations are loaded only where there is one.
       if ((await state.folder.list(PATHS.motion)).length) {
-        for (const a of await import('@isostride/core/motion').then((m) => m.listAnalyses(state)).catch(() => [])) {
-          const d = new Date(a.recordedAt ?? a.createdAt);
+        for (const a of await import('@isostride/core/motion').then(async (m) => (await m.listAnalyses(state)).map((x) => ({ ...x, when: m.whenRecorded(x) }))).catch(() => [])) {
+          const d = new Date(a.when ?? a.createdAt);
           all.push({ group: 'Videos', glyph: 'video', label: a.name, hint: `${dateText(d, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t('Motion')}`, keys: `Motion ${dateText(d, { month: 'long' })}`, run: go(`/motion?id=${encodeURIComponent(a.id)}`) });
         }
       }

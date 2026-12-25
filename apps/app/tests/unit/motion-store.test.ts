@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BrowserFolder, PATHS, readJson, writeJson } from '@isostride/core/fs';
 import {
   type AnalysisOptions, type AnalysisResult, attachVideo, countAnalyses, deleteAnalysis, findSummary, getAnalysis, getFile, getSummary, Gone, listAnalyses, momentOf,
-  onChange, recordedAt, renameAnalysis, runOfVideo, saveAnalysis, tieToRun, videosOfRun,
+  onChange, recordedAt, renameAnalysis, runOfVideo, saveAnalysis, setRecorded, tieToRun, videosOfRun, whenRecorded,
 } from '@isostride/core/motion';
 import { videosByDay } from '@/app/motion/days';
 import { dirHandle, MemDir } from '../support/memFolder';
@@ -296,6 +296,24 @@ describe('Video tied to its run', () => {
     expect(days).toEqual([
       ['2026-11-20', [['of its run', 80]]], ['2026-11-22', [['earlier', 80], ['later', 80], ['its own day first', 80]]], ['2026-11-23', [['no steps', null]]],
     ]);
+  });
+
+  it('The runner says when it was recorded: a time, a day alone or not known, which stays when it is measured again', async () => {
+    const { place } = open(), run = { id: 'a', startTime: '2026-11-20T07:00:00.000Z', length: 3600 };
+    const { id } = await saveAnalysis(place, { ...film(), recordedAt: null }, OPTIONS, result()), days = async () => [...(await videosByDay(place)).keys()];
+    expect(await days()).toEqual([]);
+    // A day alone places it, and claims no moment of a run
+    await setRecorded(place, id, '2026-11-20');
+    await saveAnalysis(place, null, OPTIONS, result(), id);
+    expect(await getSummary(place, id)).toMatchObject({ recordedAt: null, recordedDay: '2026-11-20' });
+    expect([await days(), await videosOfRun(place, run)]).toEqual([['2026-11-20'], []]);
+    await setRecorded(place, id, '2026-11-20T07:20:00.000Z');
+    await saveAnalysis(place, null, OPTIONS, result(), id);
+    const timed = (await getSummary(place, id))!;
+    expect([timed.recordedAt, timed.recordedDay, whenRecorded(timed)]).toEqual(['2026-11-20T07:20:00.000Z', undefined, '2026-11-20T07:20:00.000Z']);
+    expect(await videosOfRun(place, run)).toHaveLength(1);
+    await setRecorded(place, id, null);
+    expect([await days(), whenRecorded((await getSummary(place, id))!)]).toEqual([[], null]);
   });
 
   it('The videos of a run are those recorded within it and those tied to it, but none tied elsewhere', async () => {
