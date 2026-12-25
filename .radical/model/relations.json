@@ -8311,6 +8311,12 @@
     "targetId": "c6b6af5b-b448-4610-b76f-9621eaef5f67"
   },
   {
+    "id": "9caa4bb5-869d-5dbf-8bd5-ea47cf13d5c0",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "b8c56daf-10bb-54f8-aac5-e35df4e0fe61"
+  },
+  {
     "id": "9caafcf4-bbb5-4b69-bd8d-3776bfd0c7a7",
     "relationType": "verifies",
     "sourceId": "ad22c80f-c82c-4d21-ad60-2e568333f3a4",
@@ -10252,6 +10258,12 @@
     "targetId": "0585b389-f971-4a83-b491-a151cb44d2c0"
   },
   {
+    "id": "c1ff0908-d3dc-59a8-900a-bf2d64bb8580",
+    "relationType": "traces-to",
+    "sourceId": "b8c56daf-10bb-54f8-aac5-e35df4e0fe61",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
+  },
+  {
     "id": "c2112e6e-2329-4886-a223-9cfa63fd2e44",
     "relationType": "performed-by",
     "sourceId": "81475179-8098-4898-ad72-034a87d3a989",
@@ -10274,6 +10286,13 @@
     "relationType": "constrains",
     "sourceId": "849939df-4bd6-415e-b844-a5d5a27b1425",
     "targetId": "a694fdc9-58ad-462b-a996-c49812b6da79"
+  },
+  {
+    "id": "c26e53d1-c967-59a9-b1d6-513cc4170a1d",
+    "quote": "zmiana planow -- chce motion ... a po polsku ma byc ruch",
+    "relationType": "derives",
+    "sourceId": "b8c56daf-10bb-54f8-aac5-e35df4e0fe61",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
   },
   {
     "id": "c2c670b7-b501-4671-8ce5-d0eca2bef4fe",
@@ -13255,6 +13274,12 @@
     "relationType": "verifies",
     "sourceId": "59f985e0-e9d9-4b19-806c-f8a755df82cc",
     "targetId": "fa7f8c0f-e351-4d84-ba0c-816d194e88a5"
+  },
+  {
+    "id": "fd17882b-0488-58f0-8a1a-d6578514778f",
+    "relationType": "verifies",
+    "sourceId": "21594a92-0768-5729-93ef-8754dd8ad9d1",
+    "targetId": "b8c56daf-10bb-54f8-aac5-e35df4e0fe61"
   },
   {
     "id": "fd2e9a1a-2b08-4d23-991a-62e0c41e0303",

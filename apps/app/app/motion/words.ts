@@ -77,7 +77,7 @@ export const doubtful = (a: Summary) => (a.cadence === null && !a.slowMotion)
 export function captions({ run, evaluation }: Pick<Report, 'run' | 'evaluation'>): string[] {
   const { cadence_spm: cadence, foot_strike_pattern: strike } = run, score = `${number(evaluation.overall_score, 0)}/100`;
   return [
-    ['isoStride Motion', ...(noSteps(run) || notARun(run) ? [] : [score, ...(whyPartial(run).length ? [t('partial')] : [])])].join(' · '),
+    [`isoStride ${t('Motion')}`, ...(noSteps(run) || notARun(run) ? [] : [score, ...(whyPartial(run).length ? [t('partial')] : [])])].join(' · '),
     ...(cadence === null || impossible.cadence(cadence) ? [] : [`${number(cadence, 0)} ${t('steps/min')}`]),
     ...(strike ? [plain(strike)] : []),
   ];

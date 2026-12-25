@@ -156,7 +156,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
       if ((await state.folder.list(PATHS.motion)).length) {
         for (const a of await import('@isostride/core/motion').then(async (m) => (await m.listAnalyses(state)).map((x) => ({ ...x, when: m.whenRecorded(x) }))).catch(() => [])) {
           const d = new Date(a.when ?? a.createdAt);
-          all.push({ group: 'Videos', glyph: 'video', label: a.name, hint: `${dateText(d, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t('Motion')}`, keys: `Motion ${dateText(d, { month: 'long' })}`, run: go(`/motion?id=${encodeURIComponent(a.id)}`) });
+          all.push({ group: 'Videos', glyph: 'video', label: a.name, hint: `${dateText(d, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t('Motion')}`, keys: `${t('Motion')} ${dateText(d, { month: 'long' })}`, run: go(`/motion?id=${encodeURIComponent(a.id)}`) });
         }
       }
       setItems(all);

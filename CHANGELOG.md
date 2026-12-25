@@ -5,6 +5,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 ## Unreleased
 
 ### Motion
+- In Polish the screen is named *Ruch*: in the menu, ⌘K, the tab of Settings, the messages, on an exported video and on the site. In English it stays Motion.
 - What the score of the technique is given by can be set in Settings › Motion: for each metric the range that gets 100 points, what a landing on the heel or a mixed one is worth, and how much each area counts. Empty means the default, which is what it was, so nothing changes until you set something. The words and the advice follow the same ranges.
 - An analysis already made keeps its score. *Score the analyses made again* gives all of them the score of the values you set, without looking at the videos again. An analysis scored by your own values says so.
 - An agent on the MCP server reads and changes these values too.

@@ -822,6 +822,13 @@ test.describe('Motion on its screen', () => {
       await page.getByLabel('Kadencja, od').fill('300');
       left.push(...await english(page));
       expect(left).toEqual([]);
+      // The screen is named Ruch, wherever it is named
+      await expect(page.getByRole('tab', { name: 'Ruch', exact: true })).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator('.sidebar a[href="/motion"]')).toContainText('Ruch');
+      await expect(page.locator('body')).not.toContainText('Motion');
+      await page.goto('/motion');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ruch');
+      await expect(page.locator('body')).not.toContainText('Motion');
       await openOne(page);
       await expect(page.locator('.motion')).toContainText('Nad czym pracować');
       expect(await page.locator('.motion .detail, .motion .technique, .motion .score').allInnerTexts().then(all => all.join(' ').match(/\b(the|good|and|with|of|short|high|ideal|weight)\b/gi) ?? [])).toEqual([]);
