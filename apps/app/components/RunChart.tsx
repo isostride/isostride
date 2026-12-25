@@ -149,11 +149,13 @@ export function sparseDots(y: (number | null)[], pts: ([number, number] | null)[
   if (y.reduce<number>((n, v) => n + (v === null ? 0 : 1), 0) > SPARSE * y.length) return [];
   const dots: [number, number][] = [];
   let from = -1;
-  for (let i = 0; i <= pts.length; i++) {
-    if (pts[i]) { if (from < 0) from = i; continue; }
-    if (from >= 0 && pts[i - 1]![0] - pts[from]![0] < SEEN) dots.push(pts[(from + i - 1) >> 1]!);
-    from = -1;
-  }
+  pts.forEach((p, i) => {
+    if (!p) { from = -1; return; }
+    if (from < 0) from = i;
+    // The last of its stretch
+    const ends = i === pts.length - 1 || !pts[i + 1];
+    if (ends && p[0] - pts[from]![0] < SEEN) dots.push(pts[(from + i) >> 1]!);
+  });
   return dots;
 }
 

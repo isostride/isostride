@@ -26,7 +26,10 @@ async function networks() {
 }
 const bestBackend = async (): Promise<Backend> => await navigator.gpu?.requestAdapter().catch(() => null) ? 'webgpu' : 'wasm';
 
-addEventListener('message', async ({ data }: MessageEvent<Request>) => {
+addEventListener('message', async (message: MessageEvent<Request>) => {
+  // Only the page that started this worker speaks to it, and its messages have no source window
+  if (message.source !== null) return;
+  const { data } = message;
   try {
     if (data.type === 'analyse') say({ type: 'analysed', result: await analyse(data.file, data.options, data.poses) });
     else say({ type: 'rendered', video: await render(data.file, data.charts, data.label) });

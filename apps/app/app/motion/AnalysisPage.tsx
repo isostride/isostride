@@ -8,7 +8,7 @@ import { Charts } from './Charts';
 import { DropZone } from './DropZone';
 import { Icon } from './icons';
 import { Menu } from './Menu';
-import { StorageProblem, useBlobUrl } from './Library';
+import { addressOf, StorageProblem, useBlobUrl } from './Library';
 import { Metrics, Tiles } from './Metrics';
 import { Making, Steps } from './NewAnalysis';
 import { Player } from './Player';
@@ -165,7 +165,7 @@ function Missing({ run: { summary, analysis } }: { run: Loaded }) {
 
 /** By its length and shape; where the browser cannot play it, by its name. */
 function isVideoOf({ video, fileName }: Analysis, file: File): Promise<boolean> {
-  const at = document.createElement('video'), url = URL.createObjectURL(file);
+  const at = document.createElement('video'), url = addressOf(file);
   return new Promise<boolean>(resolve => {
     at.preload = 'metadata';
     at.onloadedmetadata = () => resolve(at.videoWidth > 0 && Math.abs(at.duration - video.seconds) < 1

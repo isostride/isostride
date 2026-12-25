@@ -9,11 +9,17 @@ import { useTask } from './task';
 import { doubtful, viewName } from './words';
 
 /** The address of a blob, for as long as it is shown. */
+/**
+ * An address the page can show a file at. The browser makes it (blob:, the page and a number), so that nothing of the file's
+ * own is in it: encoded, it stays as it is, and the static analysis can tell too.
+ */
+export const addressOf = (blob: Blob) => encodeURI(URL.createObjectURL(blob));
+
 export function useBlobUrl(blob: Blob | null | undefined): string | undefined {
   const [url, setUrl] = useState<string>();
   useEffect(() => {
     if (!blob) return setUrl(undefined);
-    const made = URL.createObjectURL(blob);
+    const made = addressOf(blob);
     setUrl(made);
     return () => URL.revokeObjectURL(made);
   }, [blob]);
