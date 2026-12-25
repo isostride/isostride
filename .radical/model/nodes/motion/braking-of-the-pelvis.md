@@ -5,4 +5,4 @@ label: "Braking of the pelvis"
 kind: "brief"
 ---
 
-User, 2026-12-24: „dodaj jeszcze jednego agenta - chce aby niezaleznie popracowal nad nowa metryka - wychamowanie miednicy". A new metric: how much the pelvis is slowed down horizontally after the foot lands.
+The runner wants a new metric, the braking of the pelvis: how much the pelvis is slowed down horizontally after the foot lands. They asked on 24 Dec 2026 for it to be worked out independently of the other metrics.

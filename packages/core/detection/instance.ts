@@ -1,4 +1,4 @@
-import { MAX_SAMPLE_COVER, metricSeries, pauseGap, recordedSmart, sampleHold, type IndexedRun, type RunFile, type Series } from '@isostride/core/kernel';
+import { MAX_SAMPLE_COVER, isVideoMetric, metricSeries, pauseGap, recordedSmart, sampleHold, type IndexedRun, type RunFile, type Series } from '@isostride/core/kernel';
 
 import { MIN_SECONDS, REASONS, SAVED_WORDS, blockMetricsOf, decouplingOf, efficiencyOf, STANDING_WINDOW, type BlockDefinition, type BlockInstance, type BlockMetric, type Tolerances } from '@isostride/core/blocks';
 
@@ -74,12 +74,21 @@ export function buildInstance(def: BlockDefinition, run: RunFile, row: IndexedRu
   const minutes = Math.max(1, Math.ceil((end - start) / 60));
   // The moving samples of each minute, sorted out once: every metric's profile reads them (each metric
   // looked through every sample for every minute, an hour's run 2 million looks a time).
-  const byMinute: number[][] = Array.from({ length: minutes }, () => []);
-  for (const i of moving) { const k = Math.floor((s.t[i] - start) / 60); if (k >= 0 && k < minutes) byMinute[k].push(i); }
+  const inMinutes = (of: number[]) => {
+    const by: number[][] = Array.from({ length: minutes }, () => []);
+    for (const i of of) { const k = Math.floor((s.t[i] - start) / 60); if (k >= 0 && k < minutes) by[k].push(i); }
+    return by;
+  };
+  const all = { of: moving, byMinute: inMinutes(moving) };
+  // A video's values are of its own seconds and not smoothed over a stop as a watch's are: only the seconds stopped are left
+  // out, or a video begun just after one was missing from its segment, though the run's screen showed it.
+  let filmed: typeof all | null = null;
+  const ofVideo = () => filmed ??= (() => { const of = idx.filter((i) => (speedSeries[i] ?? STOPPED_SPEED) >= STOPPED_SPEED); return { of, byMinute: inMinutes(of) }; })();
   for (const m of blockMetricsOf(run.metrics.map((x) => x.key))) {
     if (m === 'efficiency') continue;
     const series = metricSeries(s, m);
-    metrics[m] = held(s.t, moving, series);
+    const { of, byMinute } = isVideoMetric(m) ? ofVideo() : all;
+    metrics[m] = held(s.t, of, series);
     profile[m] = byMinute.map((inMinute) => {
       const v = held(s.t, inMinute, series);
       return v === null ? null : round(v, 2);

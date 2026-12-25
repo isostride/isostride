@@ -9,6 +9,7 @@ import { logLacking } from '@isostride/core/settings';
 import type { DataFolder } from '@isostride/core/fs';
 import type { RunsIndex } from '@isostride/core/kernel';
 import { AddedRuns } from './AddedRuns';
+import { tellOtherTabs } from './dataVersion';
 import { onNotice, type Notice } from './notify';
 
 /** The least time between two looks at the folder, ms: focus and visibility often come together. */
@@ -26,7 +27,9 @@ async function videosIntoRuns(folder: DataFolder, handle: FileSystemDirectoryHan
   const [dirs, index] = await Promise.all([folder.list(PATHS.motion), readJson<RunsIndex>(folder, PATHS.runsIndex)]);
   const rows = index?.runs ?? [];
   if (!rows.length || (!dirs.length && !rows.some((r) => r.videos))) return;
-  if (await (await import('@isostride/core/motion')).videosLacking(folder, rows)) await runInWorker('videos', handle);
+  if (!await (await import('@isostride/core/motion')).videosLacking(folder, rows)) return;
+  await runInWorker('videos', handle);
+  tellOtherTabs();
 }
 
 /**

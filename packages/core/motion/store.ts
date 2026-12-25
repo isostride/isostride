@@ -28,7 +28,8 @@ export interface Summary {
   /** Where in the video the analysed part starts, seconds, and when it was measured; not there in one made before they were kept. */
   from?: number;
   measuredAt?: number;
-  score: number;
+  /** Null when nothing that counts in the score could be measured. */
+  score: number | null;
   grade: string;
   cadence: number | null;
   contactMs: number | null;
@@ -43,6 +44,8 @@ export interface Summary {
   /** The name of the video in the analysis's folder. */
   video: string | null;
   bytes: number;
+  /** Only in the file: the analysis is written anew just now, or that was cut off (writeResults), so that what was measured is told by it. */
+  unsettled?: true;
   /** Not in the file: said of an analysis nothing of which can be read any more, so that it can still be deleted. */
   damaged?: true;
 }
@@ -141,8 +144,11 @@ export async function findSummary(place: MotionPlace, id: string): Promise<Summa
     // Damaged is as good as missing; a disk that cannot be read is neither
     try { return await file; } catch (e) { if (e instanceof SyntaxError) return null; throw e; }
   };
-  const kept = await read(getSummary(place, id));
-  if (kept) return kept;
+  const file = await read(getSummary(place, id));
+  if (file) {
+    const { unsettled, ...kept } = file, told = unsettled ? await read(getAnalysis(place, id)) : null;
+    return { ...kept, ...(told?.report && figures(told.report, told.options)) };
+  }
   const files = (await place.folder.list(PATHS.motion)).some(e => e.kind === 'directory' && e.name === id) ? await place.folder.list(dirOf(id)) : null;
   if (!files) { await seen(place); return null; }
   const analysis = await read(getAnalysis(place, id));
@@ -164,12 +170,26 @@ const figures = ({ run, evaluation }: Report, options: AnalysisOptions) => ({
   view: run.camera_view, heightCm: options.heightCm,
 });
 
-/** The analyses of the folder, the newest first. One that cannot be read now leaves the others shown. */
+/** The day it is listed by, ms: that of the recording, else that of the analysis. */
+const listedAt = (s: Summary) => { const when = whenRecorded(s); return when ? Date.parse(when) : s.createdAt; };
+
+/** The analyses of the folder, the one recorded last first. One that cannot be read now leaves the others shown. */
 export async function listAnalyses(place: MotionPlace): Promise<Summary[]> {
   const dirs = (await place.folder.list(PATHS.motion)).filter(e => e.kind === 'directory');
   if (!dirs.length) await seen(place);
   const found = await Promise.all(dirs.map(d => findSummary(place, d.name).catch(() => null)));
-  return found.filter(s => s !== null).sort((a, b) => b.createdAt - a.createdAt);
+  return found.filter(s => s !== null).sort((a, b) => listedAt(b) - listedAt(a) || b.createdAt - a.createdAt);
+}
+
+/**
+ * The results in both files. A disk that gets full, or a tab closed, between the two would leave the list with other results
+ * than the page: the summary there before says first that the analysis tells them.
+ */
+async function writeResults(place: MotionPlace, before: Summary | null, analysis: Analysis, summary: Summary): Promise<void> {
+  const file = `${dirOf(summary.id)}/summary.json`;
+  if (before && !before.damaged) await writeJson(place.folder, file, { ...before, measuredAt: Date.now(), unsettled: true } satisfies Summary);
+  await writeJson(place.folder, `${dirOf(summary.id)}/analysis.json`, analysis);
+  await writeJson(place.folder, file, summary);
 }
 
 /** Deleted while it was measured anew. */
@@ -210,8 +230,7 @@ export async function saveAnalysis(
       // Read again: it may have been renamed, tied to a run or deleted since
       const now = again ? await findSummary(place, id) : null;
       if (again && !now) throw new Gone('This analysis was deleted'); // i18n-ignore: never shown
-      await writeJson(place.folder, `${dirOf(id)}/analysis.json`, { id, fileName, options, report, poses, video } satisfies Analysis);
-      await writeJson(place.folder, `${dirOf(id)}/summary.json`, {
+      await writeResults(place, now, { id, fileName, options, report, poses, video }, {
         id, name: now?.name ?? withoutExtension(fileName),
         createdAt: now?.createdAt ?? Date.now(), measuredAt: Date.now(),
         recordedAt: now?.recordedAt ?? file?.recordedAt ?? null,
@@ -220,7 +239,7 @@ export async function saveAnalysis(
         ...figures(report, options),
         hasVideo: !!oldVideo, video: now?.video ?? null,
         bytes: (oldVideo?.size ?? 0) + (strobe?.size ?? 0) + (depth?.size ?? oldDepth?.size ?? 0),
-      } satisfies Summary);
+      });
       if (again) for (const [kind, blob, keep] of pictures) if (!blob && !keep) await place.folder.remove(`${dirOf(id)}/${NAMES[kind]}`);
     });
     if (!again) await draw();
@@ -234,9 +253,8 @@ export async function saveAnalysis(
   if (file) {
     onKept?.(id);
     changed();   // it can be opened while its video, which may be long, is written
-    const name = `video.${extension(file.name)}`;
     // Without it the results stand: a failure here is no reason to write them once more
-    videoKept = await writeBlob(place, id, name, file.blob).then(() => change(place, id, s => ({ hasVideo: true, video: name, bytes: s.bytes + file.blob.size }))).then(() => true, () => false);
+    videoKept = await putVideo(place, id, file.name, file.blob).then(() => true, () => false);
   }
   changed();
   return { id, videoKept };
@@ -264,10 +282,10 @@ export async function scoreAgain(place: MotionPlace, own: ScoreOwn, done?: (shar
         const [summary, analysis] = await Promise.all([findSummary(place, id), getAnalysis(place, id).catch((e: unknown) => { if (e instanceof SyntaxError) return null; throw e; })]);
         if (!summary || !analysis) return;
         const { report } = analysis, evaluation = evaluate({ ...emptyRun(), ...report.run }, report.charts.rows.map(r => ({ trunk_lean_angle: r.trk })), own);
-        if (JSON.stringify(analysis.options.score ?? {}) === JSON.stringify(own)) return;
+        // By the same values too, one made by an older version may have other words, or points for nothing
+        if (JSON.stringify([analysis.options.score ?? {}, report.evaluation]) === JSON.stringify([own, evaluation])) return;
         const options = { ...analysis.options, score: own };
-        await writeJson(place.folder, `${dirOf(id)}/analysis.json`, { ...analysis, options, report: { ...report, evaluation } } satisfies Analysis);
-        await writeJson(place.folder, `${dirOf(id)}/summary.json`, { ...summary, measuredAt: Date.now(), score: evaluation.overall_score, grade: evaluation.grade } satisfies Summary);
+        await writeResults(place, summary, { ...analysis, options, report: { ...report, evaluation } }, { ...summary, measuredAt: Date.now(), score: evaluation.overall_score, grade: evaluation.grade });
         scored++;
       });
       done?.((i + 1) / all.length);
@@ -280,8 +298,8 @@ export async function scoreAgain(place: MotionPlace, own: ScoreOwn, done?: (shar
 
 export const renameAnalysis = (place: MotionPlace, id: string, name: string) => change(place, id, () => ({ name }));
 
-/** The run it belongs to, by the runner's choice; null: none. */
-export const tieToRun = (place: MotionPlace, id: string, runId: string | null) => change(place, id, () => ({ runId }));
+/** The run it belongs to, by the runner's choice; null: none; undefined: the one found by the time again. */
+export const tieToRun = (place: MotionPlace, id: string, runId: string | null | undefined) => change(place, id, () => ({ runId }));
 
 /** When it was recorded, by the runner: a time (ISO), a day alone (yyyy-mm-dd), or null for not known. */
 export const setRecorded = (place: MotionPlace, id: string, when: string | null) => {
@@ -293,10 +311,18 @@ export const setRecorded = (place: MotionPlace, id: string, when: string | null)
 export const whenRecorded = (s: Summary): string | null => s.recordedAt ?? (s.recordedDay ? new Date(`${s.recordedDay}T12:00:00`).toISOString() : null);
 
 /** Puts back a video that did not fit. */
-export async function attachVideo(place: MotionPlace, id: string, file: File): Promise<void> {
-  const name = `video.${extension(file.name)}`;
-  await writeBlob(place, id, name, file);
-  await change(place, id, s => ({ hasVideo: true, video: name, bytes: s.bytes + (s.hasVideo ? 0 : file.size) }));
+export const attachVideo = (place: MotionPlace, id: string, file: File): Promise<void> => putVideo(place, id, file.name, file);
+
+/** Its video, in the folder and in the summary, or in neither: one the summary does not know takes room and is never shown. */
+async function putVideo(place: MotionPlace, id: string, of: string, blob: Blob): Promise<void> {
+  const name = `video.${extension(of)}`, had = (await findSummary(place, id))?.hasVideo;
+  await writeBlob(place, id, name, blob);
+  try {
+    await change(place, id, s => ({ hasVideo: true, video: name, bytes: s.bytes + (s.hasVideo ? 0 : blob.size) }));
+  } catch (e) {
+    if (!had) await place.folder.remove(`${dirOf(id)}/${name}`).catch(() => undefined);
+    throw e;
+  }
 }
 
 export async function deleteAnalysis(place: MotionPlace, id: string): Promise<void> {

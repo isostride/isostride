@@ -90,12 +90,31 @@ export function wrongScore(own: ScoreOwn): string[] {
   return [...new Set(wrong)];
 }
 
+/** The keys with the other end of each range among them: an end alone means another range. */
+const wholeRanges = (keys: string[]) => new Set(keys.flatMap(k => /\.(from|to)$/.test(k) ? [k.replace(/\w+$/, 'from'), k.replace(/\w+$/, 'to')] : [k]));
+/** `own` with these keys as `other` has them. */
+const withKeysOf = (own: ScoreOwn, keys: Set<string>, other: ScoreOwn): ScoreOwn =>
+  Object.fromEntries([...Object.entries(own).filter(([k]) => !keys.has(k)), ...Object.entries(other).filter(([k]) => keys.has(k))]);
+
 /** What a file holds, without what cannot be used and what is the usual anyway. */
 export function parseScore(v: unknown): ScoreOwn {
   const held = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
   const own: ScoreOwn = Object.fromEntries(SCORE_FIELDS.filter(f => typeof held[f.key] === 'number' && held[f.key] !== f.usual).map(f => [f.key, held[f.key] as number]));
-  const wrong = wrongScore(own);
-  return Object.fromEntries(Object.entries(own).filter(([k]) => !wrong.includes(k)));
+  return usableScore(own, {});
+}
+
+/** What was typed, with what cannot be used of it as it was before. */
+export function usableScore(typed: ScoreOwn, before: ScoreOwn): ScoreOwn {
+  const wrong = wrongScore(typed);
+  if (!wrong.length) return typed;
+  const usable = withKeysOf(typed, wholeRanges(wrong), before);
+  return wrongScore(usable).length ? before : usable;
+}
+
+/** What was changed from `from` to `to`, made to what is kept `now`: what somebody else set meanwhile stays. */
+export function rebaseScore(now: ScoreOwn, from: ScoreOwn, to: ScoreOwn): ScoreOwn {
+  const changed = Object.keys({ ...from, ...to }).filter(k => from[k] !== to[k]), next = withKeysOf(now, wholeRanges(changed), to);
+  return wrongScore(next).length ? to : next;   // both took the weight of the last areas that count
 }
 
 /** What the evaluation judges by. */

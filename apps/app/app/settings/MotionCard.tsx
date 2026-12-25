@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { msg, t } from '@isostride/core/i18n';
-import { forgetModels, keptModels, type ModelName, MODELS, type MotionSettings } from '@isostride/core/motion';
+import { forgetModels, keptModels, type ModelName, MODELS, MOTION_DEFAULTS, type MotionSettings, sameMotionSettings, usableSettings } from '@isostride/core/motion';
 import { AnalysisForm, RunnerForm, SureForm, validSettings } from '../motion/RunnerForm';
 import { keepSettings, keptSettings } from '../motion/settings';
 import { usePlace } from '../motion/place';
@@ -15,29 +15,45 @@ const NETWORKS: [ModelName, string][] = [['detector', msg('Finds people in the p
 
 /**
  * Settings, Motion: what every new analysis of a video starts from (requirement "Motion set in Settings"): the runner's
- * height, the camera, the networks and the ranges and weights of the score. Saved at once, as long as all of it can be used.
+ * height, the camera, the networks and the ranges and weights of the score. Saved at once, all of it that can be used.
  */
 export function MotionCard() {
   const place = usePlace(), { folder } = place;
   const [settings, setSettings] = useState<MotionSettings | null>(null), [kept, setKept] = useState<ModelName[] | null>(null);
   const [written, setWritten] = useState<boolean | null>(null);
+  // As in the file; the last that could be used; and that before the value being typed, which is what stays when it is refused
+  const known = useRef({ at: MOTION_DEFAULTS }), usable = useRef(MOTION_DEFAULTS), before = useRef(MOTION_DEFAULTS);
+  const typed = useRef<{ field: EventTarget | null; text: string; replaced: boolean }>({ field: null, text: '', replaced: false });
   useEffect(() => {
     let here = true;
-    void Promise.all([keptSettings(folder), keptModels()]).then(([s, networks]) => { if (here) { setSettings(s); setKept(networks); } });
+    void Promise.all([keptSettings(folder), keptModels()]).then(([s, networks]) => {
+      if (!here) return;
+      known.current = { at: s }; usable.current = before.current = s;
+      setSettings(s); setKept(networks);
+    });
     return () => { here = false; };
   }, [folder]);
   if (!settings || !kept) return <section className="card muted small" aria-label={t('Motion')} style={{ padding: 18 }}>{t('Loading…')}</section>;
+  // A value begins where the text of a field is cut or replaced, and goes on while more is typed at its end: 9 on the way from 10 to 95 is none
+  const typing = (field: EventTarget) => {
+    if (!(field instanceof HTMLInputElement) || field.type !== 'number') return;
+    const last = typed.current, text = field.value, same = last.field === field, goesOn = same && !!last.text && text.startsWith(last.text);
+    if (!same || !goesOn && !last.replaced) before.current = usable.current;
+    typed.current = { field, text, replaced: same && !goesOn };
+  };
   const change = (next: MotionSettings) => {
     setSettings(next);
-    if (validSettings(next)) keepSettings(folder, next).then(() => setWritten(true), () => setWritten(false));
-    else setWritten(null);
+    const now = usableSettings(next, before.current);
+    if (sameMotionSettings(now, usable.current) && !validSettings(next)) return;
+    usable.current = now;
+    keepSettings(folder, known.current, now).then(() => setWritten(true), () => setWritten(false));
   };
   return (
-    <section className="motion" aria-label={t('Motion')}>
+    <section className="motion" aria-label={t('Motion')} onInputCapture={e => typing(e.target)}>
       <p className="note settings-note">
         <span>{t('Every new analysis of a video starts from these values and can change them for itself. Analyses already made keep their own.')}</span>
-        <span role="status" className={written === false ? 'warning' : undefined}>{written ? t('Saved')
-          : written === false ? t('The change could not be saved. See that your data folder is where it was, and try again.') : validSettings(settings) ? '' : t('Not saved yet')}</span>
+        <span role="status" className={written === false ? 'warning' : undefined}>{written === false ? t('The change could not be saved. See that your data folder is where it was, and try again.')
+          : !validSettings(settings) ? t('The marked values are not saved, the others are.') : written && t('Saved')}</span>
       </p>
       <div className="motion-settings">
         <section className="card pad">

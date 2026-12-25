@@ -57,6 +57,7 @@ export const plTechnique: Record<string, string> = {
   '↑ too long — passive ground contact': '↑ za długi – bierny kontakt z podłożem',
   '↑ very springy gait': '↑ bardzo sprężysty bieg',
   '✓ good elasticity': '✓ dobra sprężystość',
+  '✓ short flight phase — as usual at an easy pace': '✓ krótka faza lotu – jak zwykle w spokojnym biegu',
   '⚠ short flight phase — typical at slow pace': '⚠ krótka faza lotu – typowa przy wolnym tempie',
   '↓ no flight phase — check pace / 30fps measurement': '↓ brak fazy lotu – sprawdź tempo i liczbę klatek nagrania',
   '✓ very low — fast pace / sprint technique': '✓ bardzo niski – szybkie tempo, technika sprintu',
@@ -65,8 +66,6 @@ export const plTechnique: Record<string, string> = {
   '↑ high — short flight phase': '↑ wysoki – krótka faza lotu',
   // Posture
   '↑ too upright — lean forward from ankles (~8°)': '↑ zbyt pionowo – pochyl się od kostek (ok. 8°)',
-  'slightly low — aim for 6–12°': 'nieco za małe – celuj w 6–12°',
-  '✓ ideal lean (natural 6–12°)': '✓ bardzo dobre (naturalne to 6–12°)',
   '⚠ slightly excessive — risk of overload': '⚠ nieco za duże – ryzyko przeciążenia',
   '↑↑ excessive lean': '↑↑ za duże pochylenie',
   '✓ very stable posture': '✓ bardzo stabilna postawa',

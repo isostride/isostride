@@ -14,7 +14,8 @@ export interface CategoryScore {
 }
 
 export interface TechniqueEvaluation {
-  overall_score: number;
+  /** Null when nothing that counts was measured: a score of nothing would mislead. The grade is empty then. */
+  overall_score: number | null;
   grade: string;
   running_style_pl: string;
   running_style_en: string;
@@ -41,11 +42,11 @@ export function evaluate(run: RunMetrics, frames: Leaning[], own: ScoreOwn = {})
     landing(run, rules), upperBody(run, rules), pelvic(run, rules), symmetry(run, rules),
   ];
   const weight = sum(categories.map(c => c.weight));
-  const overall = weight > 0 ? clamp(sum(categories.map(c => c.score * c.weight)) / weight) : 50;
+  const overall = weight > 0 ? clamp(sum(categories.map(c => c.score * c.weight)) / weight) : null;
   const [running_style_pl, running_style_en] = runningStyle(run);
   return {
-    overall_score: round(overall, 1),
-    grade: gradeOf(overall),
+    overall_score: overall === null ? null : round(overall, 1),
+    grade: overall === null ? '' : gradeOf(overall),
     running_style_pl,
     running_style_en,
     categories,
@@ -103,8 +104,9 @@ class Category {
 
 // ── Categories ───────────────────────────────────────────────────────────────
 
-// A note begins with ✓ only where the row has 75 points or more, and with an arrow only where it has fewer:
-// that is also what a category needs to be praised
+// A note begins with ✓ wherever the value lies in the range of 100 points, and beside it only down to 75; with an arrow
+// only below 75. A category is praised when all its notes begin with ✓. A note that names a number judges by the value
+// as it is shown beside it.
 
 /** Elastic running: short contact, low duty factor, a phase of flight. */
 function spring(run: RunMetrics, rules: Rules): CategoryScore {
@@ -125,6 +127,7 @@ function spring(run: RunMetrics, rules: Rules): CategoryScore {
     c.add(1.5, 'Flight / contact ratio', `${shown(ratio, 2)}×`, within(at, ...JUDGED.elasticity.good, 0.05, 3),
       at > 1.5 ? '↑ very springy gait'
         : at >= 0.5 ? '✓ good elasticity'
+        : at >= JUDGED.elasticity.good[0] ? '✓ short flight phase — as usual at an easy pace'
         : at >= 0.15 ? '⚠ short flight phase — typical at slow pace'
         : '↓ no flight phase — check pace / 30fps measurement');
   }
@@ -148,8 +151,8 @@ function posture(run: RunMetrics, frames: Leaning[], rules: Rules): CategoryScor
     const at = rules.at('lean', lean);
     c.add(1.5, 'Trunk lean', `${shown(lean, 1)}°`, within(at, ...JUDGED.lean.good, 0, 22),
       at < 3 ? `↑ too upright — lean forward from ankles (~${aim(rules, 'lean', '8', midway)}°)`
-        : at <= 5 ? `slightly low — aim for ${aim(rules, 'lean', '6–12')}°`
-        : at <= 12 ? `✓ ideal lean (natural ${aim(rules, 'lean', '6–12')}°)`
+        : at < 4.95 ? `slightly low — aim for ${aim(rules, 'lean', '5–12')}°`
+        : at < 12.05 ? `✓ ideal lean (natural ${aim(rules, 'lean', '5–12')}°)`
         : at <= 17 ? '⚠ slightly excessive — risk of overload'
         : '↑↑ excessive lean');
   }
@@ -173,8 +176,8 @@ function cadence(run: RunMetrics, rules: Rules): CategoryScore {
     const at = rules.at('cadence', spm);
     c.add(1, 'Cadence', `${shown(spm, 0)} spm`, within(at, ...JUDGED.cadence.good, 148, 205),
       at < 155 ? '↑ low — increase by ~5% every 2 weeks (metronome/music)'
-        : at < 168 ? `⚠ slightly low — aim for ${aim(rules, 'cadence', '170–185')} spm`
-        : at <= 185 ? '✓ natural / fascial range'
+        : at < 169.5 ? `⚠ slightly low — aim for ${aim(rules, 'cadence', '170–185')} spm`
+        : at < 185.5 ? '✓ natural / fascial range'
         : at <= 195 ? 'high — check stride length (may be too short)'
         : '⚠ too high — may shorten stride');
   }
@@ -285,7 +288,7 @@ function landing(run: RunMetrics, rules: Rules): CategoryScore {
     const at = rules.at('kneeBend', flexion);
     c.add(1, 'Knee flexion range', `${shown(flexion, 1)}°`, within(at, ...JUDGED.kneeBend.good, 5, 60),
       at < 8 ? '↓ small range — stiff landing, no load absorption'
-        : at <= 15 ? '⚠ slight flexion — could increase micro-flexion'
+        : at < JUDGED.kneeBend.good[0] ? '⚠ slight flexion — could increase micro-flexion'
         : at <= 45 ? '✓ good flexion range — effective absorption'
         : '↑ large range — possible excessive crouch');
   }
@@ -333,7 +336,7 @@ function pelvic(run: RunMetrics, rules: Rules): CategoryScore {
     const at = rules.at('thighs', apart);
     c.add(1.5, 'Thigh separation', `${shown(apart, 1)}°`, within(at, ...JUDGED.thighs.good, 15, 70),
       at < 20 ? '↓ minimal separation — short stride / shuffling'
-        : at <= 35 ? '⚠ compact stride — could open up slightly'
+        : at < JUDGED.thighs.good[0] ? '⚠ compact stride — could open up slightly'
         : at <= 55 ? '✓ good thigh separation — dynamic stride'
         : at <= 65 ? '⚠ wide separation — check for overstriding'
         : '↑ excessive — risk of hamstring strain');
@@ -429,7 +432,7 @@ function runningStyle(run: RunMetrics): [pl: string, en: string] {
 }
 
 /**
- * What to praise and what to work on. A category is praised only when none of its rows is off, and the advice is for the
+ * What to praise and what to work on. A category is praised only when each of its rows is, and the advice is for the
  * side on which its worst row is off: a cadence may be too high too.
  */
 function narrative(run: RunMetrics, categories: CategoryScore[], rules: Rules) {
@@ -493,7 +496,7 @@ function narrative(run: RunMetrics, categories: CategoryScore[], rules: Rules) {
     if (!weight) continue;   // what was not measured is not something to work on
     const worst = rows.reduce((a, b) => b.score < a.score ? b : a);
     if (score < 75 || worst.score < 50) improvements.push(poor(worst.label));
-    else if (worst.score >= 75 && !single.some(([of]) => of === name)) strengths.push(good);
+    else if (rows.every(r => r.note.startsWith('✓')) && !single.some(([of]) => of === name)) strengths.push(good);
   }
   improvements.push(...single.filter(([name]) => categories.some(c => c.name_en === name && c.weight)).map(([, text]) => text), side
     ? 'Seen from the side: the drop of the pelvis and the rotation of the trunk and hips cannot be measured — record from the front or from behind too'

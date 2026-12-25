@@ -375,6 +375,12 @@
     "targetId": "a86c78df-cf97-4315-ba16-57a66a78fd9e"
   },
   {
+    "id": "08dafa39-8456-5e11-9c46-909cf6311a2c",
+    "relationType": "verifies",
+    "sourceId": "ff159bda-88a6-5269-a489-4abdc122412b",
+    "targetId": "7d0e4864-3854-5db3-886a-b5cd0d9692fb"
+  },
+  {
     "id": "08ffa489-e6f0-42ab-9335-a8477bc45d14",
     "label": "Hosts and navigates",
     "relationType": "interacts",
@@ -1011,7 +1017,7 @@
   },
   {
     "id": "138b559f-e160-4583-9e33-0668def8949d",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "cabd379a-3689-4af3-b808-fb47ebeb5b4b",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -1116,6 +1122,12 @@
     "relationType": "illustrates",
     "sourceId": "8b8003c2-e262-4787-95d6-4576f080cdf3",
     "targetId": "4f0cddbc-e222-42f9-bd63-ca73494e743d"
+  },
+  {
+    "id": "14e69214-dd7e-58fb-84a4-798b7d813519",
+    "relationType": "satisfies",
+    "sourceId": "07fa4d5a-08c1-40d9-a08a-5bc31ba55476",
+    "targetId": "c04204de-acfe-5c78-ad5f-dd9a5fc539b3"
   },
   {
     "id": "14f7c87d-324c-49c9-bdc2-744090b3df9b",
@@ -1439,7 +1451,7 @@
   },
   {
     "id": "19ebbd03-a694-4710-9108-1242db2b25ac",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "b3903337-653f-4e6b-975e-2acef34c913e",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -1559,7 +1571,7 @@
   },
   {
     "id": "1be156f6-0474-421c-9697-de1344148463",
-    "quote": "analizy techniki biegu",
+    "quote": "analyses running technique",
     "relationType": "derives",
     "sourceId": "72b101d0-3fe1-4167-987c-d7d2b0b47f78",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -2717,7 +2729,7 @@
   },
   {
     "id": "2f7cca1a-cd61-4af3-a643-dcf36df7cf8a",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "ae3ad081-b312-4b6e-a79e-df6e5754e58e",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -2793,7 +2805,7 @@
   },
   {
     "id": "3145e1df-afc6-4b01-836c-3517f40d79b0",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "9eba3861-6499-49ff-b9e5-d0123bfa9d4f",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -3030,7 +3042,7 @@
   },
   {
     "id": "35b1a680-ba0a-4d1b-a703-f442a9d4e2d5",
-    "quote": "analizy techniki biegu",
+    "quote": "analyses running technique",
     "relationType": "derives",
     "sourceId": "a6df4d39-7ecd-4c50-8501-92d413911298",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -3091,6 +3103,12 @@
     "relationType": "derives",
     "sourceId": "400ec5b1-5434-4245-b147-aa3648c52c95",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "3766e349-cd32-54cc-91f5-cee21aca9d0c",
+    "relationType": "traces-to",
+    "sourceId": "92f11cbd-27d4-5cea-862c-7120452999e9",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
   },
   {
     "id": "3781e5ad-37e0-4cbb-b9df-cfcf0f2f1bac",
@@ -3617,6 +3635,12 @@
     "targetId": "c0730042-6cec-4e3c-91a9-a2058a3c8dc5"
   },
   {
+    "id": "41f1b920-f97c-5efe-9086-5d68d3b4a0a6",
+    "relationType": "verifies",
+    "sourceId": "1cd8ebdc-3295-5c48-94f6-b11d7a34d1f7",
+    "targetId": "f30a8b2e-be0b-5163-9f6c-7a2b7b832c70"
+  },
+  {
     "id": "41fc7b23-0afe-46e0-ab15-e72bdb846e4c",
     "relationType": "constrains",
     "sourceId": "7764c1ed-26dd-49a2-9781-faf1777c8088",
@@ -3930,6 +3954,13 @@
     "relationType": "verifies",
     "sourceId": "491bbe6f-72fb-40d7-a857-a7ff18a38f66",
     "targetId": "ecf2e2e1-ad11-4e0b-8b48-7a2dc4edd702"
+  },
+  {
+    "id": "47de5d5c-bc0d-5905-91e7-583028ab0afa",
+    "quote": "The runner had this version tested again, and chose to have the faults found in the settings and in the score corrected: settings that were lost, and scores that did not agree with their words.",
+    "relationType": "derives",
+    "sourceId": "c04204de-acfe-5c78-ad5f-dd9a5fc539b3",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
   },
   {
     "id": "47dfa765-d669-51a4-a111-91f3233eaa17",
@@ -4497,7 +4528,7 @@
   },
   {
     "id": "52853005-83fd-44d3-87c1-41ede259e6fa",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "da1a6241-7e96-40ef-af31-a65fac002343",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -4655,7 +4686,7 @@
   },
   {
     "id": "56359769-4560-5ff7-adcc-8332925f04f4",
-    "quote": "tak, dopisz Motion do strony i dołóż do PR",
+    "quote": "The site must show Motion, in both languages, and its lead must name the analysis of video.",
     "relationType": "derives",
     "sourceId": "98ba2768-7a96-555b-9ddc-221d6eb38b3a",
     "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
@@ -4736,10 +4767,16 @@
   },
   {
     "id": "580de643-268c-559a-b0a7-2408390f5f09",
-    "quote": "Asked whether Motion should become a screen of IsoStride with the calculations in the shared code, its results in the data folder and each video tied to its run",
+    "quote": "its results in the data folder and each video tied to its run",
     "relationType": "derives",
     "sourceId": "7d0e4864-3854-5db3-886a-b5cd0d9692fb",
     "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
+  },
+  {
+    "id": "5815ad87-ef48-584c-aced-19744a071203",
+    "relationType": "verifies",
+    "sourceId": "7da00572-8d57-504a-bdd5-a11f87fc152f",
+    "targetId": "9c817b97-50d1-47d3-85b2-51d267f632b6"
   },
   {
     "id": "58187a37-632a-492b-8e24-db7675a90e28",
@@ -4778,6 +4815,12 @@
     "relationType": "derives",
     "sourceId": "ae184204-c310-427a-a40a-2a9f7874d794",
     "targetId": "db299f43-a8a3-427c-9a82-e06f7c501cf1"
+  },
+  {
+    "id": "59395d1d-0673-578d-896b-3de1728bfc6e",
+    "relationType": "verifies",
+    "sourceId": "7a102838-f4ee-50a1-a232-caa241cca8e4",
+    "targetId": "92f11cbd-27d4-5cea-862c-7120452999e9"
   },
   {
     "id": "599b88d0-79e6-490a-9152-bed539c5b53c",
@@ -4865,6 +4908,12 @@
     "targetId": "2ee5b387-72f8-482a-95d0-9159fd6bb065"
   },
   {
+    "id": "5b417b06-5f8b-5f09-955d-dde9ce24f3af",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "c04204de-acfe-5c78-ad5f-dd9a5fc539b3"
+  },
+  {
     "id": "5b42d7db-5cd4-49c6-bbe4-56f031f8156d",
     "quote": "People use this front end on their own devices, browsers and networks, some with disabilities and assistive technology. It has to load and respond quickly on an ordinary phone, work in the browsers its users have, be usable by everyone, look and behave consistently, and be built on a framework the team knows and that keeps receiving fixes. The choices and the numbers it is held to must be written down and checked, not rediscovered after users complain. The checks assume one front end per repository with its package.json at the root, a versions.txt listing the endoflife.date products and cycles in use, server templates (htmx) under templates/ or src/, and a RUM table rum_events(name, value, page_group, received_at) fed by the page.",
     "relationType": "derives",
@@ -4880,7 +4929,7 @@
   },
   {
     "id": "5b98b785-9353-489c-aef5-1784568c320b",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "46b51e37-cdf2-4185-a219-4fea44e38e7d",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -5059,6 +5108,12 @@
     "targetId": "0e952c97-92a0-4037-846e-9154619a2261"
   },
   {
+    "id": "5f4aa41d-f34a-5b9c-addd-897b78a0ed93",
+    "relationType": "verifies",
+    "sourceId": "a9ea3570-8d36-574d-9033-19c87e825950",
+    "targetId": "b2bfa390-736e-5556-9b11-99bfc12b0198"
+  },
+  {
     "id": "5f996490-6afb-4c99-b94c-790ac278ac88",
     "relationType": "traces-to",
     "sourceId": "ea9601ee-c5ae-4d43-a858-d6b4eddddc72",
@@ -5123,7 +5178,7 @@
   },
   {
     "id": "60fb6d0a-91e3-5c55-a9f9-e46bc84a74f9",
-    "quote": "the runner answered: \"Traktuj te dane jak z każdego innego sensora. Nazwa sensora - video\"",
+    "quote": "The runner wants the data of a video compared and analysed like the data of every other sensor. The name of the sensor is video.",
     "relationType": "derives",
     "sourceId": "aff0e40d-b882-5967-96fb-02aa6d98fac8",
     "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
@@ -5599,6 +5654,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "69449bc0-62c1-5af6-9a8c-fba0e6edc2a6",
+    "quote": "The runner had this version tested again, and chose to have the faults found in the settings and in the score corrected: settings that were lost, and scores that did not agree with their words.",
+    "relationType": "derives",
+    "sourceId": "92f11cbd-27d4-5cea-862c-7120452999e9",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
+  },
+  {
     "id": "6944ff98-8cda-4d2a-86d6-ceadc5e36b8d",
     "quote": "The runner wants a better Runs screen: a calendar of runs, statistics per week, and the weeks grouped by month.",
     "relationType": "derives",
@@ -5626,7 +5688,7 @@
   },
   {
     "id": "69b21364-ad63-4607-9ae8-862949fc3f8e",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "0b6c945d-ea86-4ecc-8c97-b0642c195ce8",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -5738,7 +5800,7 @@
   },
   {
     "id": "6c70f227-8483-4675-aa82-a801b744ab0f",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "0b6a9922-47e0-4d02-a07e-c2ff6134c74a",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -6143,7 +6205,7 @@
   },
   {
     "id": "734c8689-b268-4e67-a1dd-b3b3680a2972",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "c190bb44-b2e8-4e3c-a8f0-a39f90ad4bcd",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -6480,6 +6542,12 @@
     "relationType": "satisfies",
     "sourceId": "c8fb6f34-4a5f-4f86-99e2-77f6e6d27d54",
     "targetId": "7379e576-1802-487b-bc76-a9d745b2e2bd"
+  },
+  {
+    "id": "7abe5aaf-1361-50d2-87dd-b3f8c0fce816",
+    "relationType": "verifies",
+    "sourceId": "7a4bff0b-c3e4-5e30-940c-2fd8c0278fc7",
+    "targetId": "aff0e40d-b882-5967-96fb-02aa6d98fac8"
   },
   {
     "id": "7acd2fad-230e-40f9-8412-b28ccc0991a1",
@@ -7194,7 +7262,7 @@
   },
   {
     "id": "86c25d4b-97c6-4fdd-9a80-013b43d6f2ed",
-    "quote": "ladowanie przed biodrami ? to nie blad",
+    "quote": "landing ahead of the hips is no fault",
     "relationType": "derives",
     "sourceId": "5e7104bc-1f8d-46ec-b006-82caaf25b9e6",
     "targetId": "dec7a4f2-b122-45c8-abb6-31725d731150"
@@ -7509,6 +7577,12 @@
     "targetId": "f38be323-1d87-49bf-bcaa-54521f704865"
   },
   {
+    "id": "8c78ffb9-4548-5605-87c7-612e565d6de1",
+    "relationType": "verifies",
+    "sourceId": "eef6c506-0c60-5a0a-8e7c-64018ea03a37",
+    "targetId": "ecaf19bf-b3cb-5960-8f58-14c3f05db639"
+  },
+  {
     "id": "8c8b136d-5d86-4ebb-bd4f-5e178db05238",
     "relationType": "verifies",
     "sourceId": "fc1c8315-1671-4f38-993f-109ee6458bbc",
@@ -7762,7 +7836,7 @@
   },
   {
     "id": "9215bcec-e0df-40e9-8123-634162d13c8e",
-    "quote": "analizy techniki biegu",
+    "quote": "analyses running technique",
     "relationType": "derives",
     "sourceId": "df344893-f9d2-481f-92a0-657aa332c3f4",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -7772,6 +7846,12 @@
     "relationType": "satisfies",
     "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
     "targetId": "2ee74c50-9198-519a-8082-186eb6a0b6a0"
+  },
+  {
+    "id": "9228dba6-cdc4-553c-affd-835f1cf52787",
+    "relationType": "verifies",
+    "sourceId": "384c21da-cace-571c-b0c8-43652a536143",
+    "targetId": "c04204de-acfe-5c78-ad5f-dd9a5fc539b3"
   },
   {
     "id": "92300234-94b3-450a-8703-4a272257357f",
@@ -8242,6 +8322,12 @@
     "targetId": "4f0f6f76-68be-40ad-aa24-033e76d0db05"
   },
   {
+    "id": "9aecdd48-2f0c-5698-b084-dbc661c1df45",
+    "relationType": "verifies",
+    "sourceId": "78c674e1-881a-5ea6-ac2c-deaba8115aa1",
+    "targetId": "697a7cbb-6919-4961-a069-35f06b45d08d"
+  },
+  {
     "id": "9afa830e-8852-4e8a-8555-df0dc7695ce9",
     "quote": "The runner wants the route map zoomed and panned, the run chart following it automatically.",
     "relationType": "derives",
@@ -8698,7 +8784,7 @@
   },
   {
     "id": "a555c388-86d8-5d10-a3d4-c1afa7038965",
-    "quote": "paramrtry oceny ruchu daj do settings ... zostaw default",
+    "quote": "The runner wants the parameters of the score in Settings too, with the present ones as the defaults.",
     "relationType": "derives",
     "sourceId": "124128ae-6745-509f-bb4e-6c6422ea2664",
     "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
@@ -9160,7 +9246,7 @@
   },
   {
     "id": "ae7266e8-fbc9-55c0-a8f0-20328858b48c",
-    "quote": "The runner answered: \"tak, dodaj nagrania Motion do kalendarza\"",
+    "quote": "a mark with the name and the score on the day of the recording",
     "relationType": "derives",
     "sourceId": "2ee74c50-9198-519a-8082-186eb6a0b6a0",
     "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
@@ -9355,7 +9441,7 @@
   },
   {
     "id": "b0f2b208-301d-4537-851d-bf8aacbdfe38",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "8f1c9a9b-f52e-4057-a964-0ec2f43eb249",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -10289,7 +10375,7 @@
   },
   {
     "id": "c26e53d1-c967-59a9-b1d6-513cc4170a1d",
-    "quote": "zmiana planow -- chce motion ... a po polsku ma byc ruch",
+    "quote": "The screen is named Motion in English and Ruch in Polish.",
     "relationType": "derives",
     "sourceId": "b8c56daf-10bb-54f8-aac5-e35df4e0fe61",
     "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
@@ -10353,7 +10439,7 @@
   },
   {
     "id": "c3cb146b-558c-4dd9-be34-70dae3ee7c28",
-    "quote": "nowa metryka - wychamowanie miednicy",
+    "quote": "how much the pelvis is slowed down horizontally after the foot lands",
     "relationType": "derives",
     "sourceId": "fa7f8c0f-e351-4d84-ba0c-816d194e88a5",
     "targetId": "2c4f07b6-d426-4a67-8a18-d5f80e031fe5"
@@ -10875,6 +10961,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "cecf6d9e-b659-5986-9816-23de7d5ba508",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "92f11cbd-27d4-5cea-862c-7120452999e9"
+  },
+  {
     "id": "ced71d2e-eaa3-49dd-ba89-7a6c6096ab19",
     "relationType": "derives",
     "sourceId": "926b6151-74aa-4ef8-a743-8930a57ae529",
@@ -10948,6 +11040,12 @@
     "relationType": "implements",
     "sourceId": "1a793ea3-d335-4fe1-aa57-feba437b067d",
     "targetId": "db7bc61d-5dad-4fc7-a241-5d1fa31ca854"
+  },
+  {
+    "id": "d0122a9d-3995-516b-8092-cb27bfaaf2a5",
+    "relationType": "verifies",
+    "sourceId": "32905ae9-8e65-5483-a3a0-7b42f925157a",
+    "targetId": "b4b221e2-9bf4-4166-b055-d255f8e0b444"
   },
   {
     "id": "d033e890-a8a5-4e67-8fd9-832fd28828cf",
@@ -11026,7 +11124,7 @@
   },
   {
     "id": "d1f1c720-0814-4ba0-bb5a-1e243c1b478d",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "611646c7-dc5e-4a79-b24d-e2ebce2e5627",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -11057,7 +11155,7 @@
   },
   {
     "id": "d224fc55-01b2-4786-8ad0-29c956feabe7",
-    "quote": "analizy techniki biegu z nagrań wideo",
+    "quote": "analyses running technique from video recordings",
     "relationType": "derives",
     "sourceId": "1b96f874-a265-4a77-9f3d-79ae866d3ae6",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -11208,7 +11306,7 @@
   },
   {
     "id": "d44320c1-6f79-4a8a-a67e-aeeecb3c7f46",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "f538a77f-bfef-419a-b249-b5bd80e08ca9",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -11555,7 +11653,7 @@
   },
   {
     "id": "dc13f231-4fce-4c7a-b72f-7d46bae771eb",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "2961adf3-b44d-40a4-94d0-b8656399f0ad",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -11889,7 +11987,7 @@
   },
   {
     "id": "e2a5af04-5be3-46df-9328-017048da46f7",
-    "quote": "oblicza biomechaniczne parametry biegu",
+    "quote": "calculates the biomechanical parameters of the run",
     "relationType": "derives",
     "sourceId": "800a3a3a-1858-4275-a525-3e0ec3dc3476",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
@@ -11918,6 +12016,12 @@
     "relationType": "verifies",
     "sourceId": "2c0b7ca7-d960-4e72-a2d3-8008da1a2549",
     "targetId": "d02fd861-20a1-4567-98d7-a603d612429d"
+  },
+  {
+    "id": "e38b5313-b044-531b-86b8-95d2b29c7db8",
+    "relationType": "verifies",
+    "sourceId": "e4ee656e-27d9-5dc7-8c0a-acf129b690f0",
+    "targetId": "4421ab2b-c81d-4e9d-97c5-123860181012"
   },
   {
     "id": "e3d6a7cf-1418-4695-8257-f742b14f9bf9",
@@ -11979,6 +12083,12 @@
     "relationType": "derives",
     "sourceId": "31edf6a9-090b-4580-abac-a4c0c13d251f",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "e51a049f-51a2-5469-9778-7419c4550bfc",
+    "relationType": "verifies",
+    "sourceId": "8b7fecdf-25a5-5acc-b322-fdfb99627588",
+    "targetId": "aff0e40d-b882-5967-96fb-02aa6d98fac8"
   },
   {
     "id": "e52f7cd9-7267-45db-8bb7-a5493be4a88a",
@@ -12422,7 +12532,7 @@
   },
   {
     "id": "ed580516-737b-5557-a1d5-67651ec0e7f9",
-    "quote": "settings przy motions - np. wzrost, wymiary konsci i parametry modeli dodaj do settings isostride - zakladka motion",
+    "quote": "The runner wants the settings of Motion, such as the height and the parameters of the models, in the Settings of IsoStride, in a tab named Motion.",
     "relationType": "derives",
     "sourceId": "f30a8b2e-be0b-5163-9f6c-7a2b7b832c70",
     "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
@@ -12530,7 +12640,7 @@
   },
   {
     "id": "eee2b346-4707-53ed-ace3-2e96c5f5adbb",
-    "quote": "Asked whether Motion should become a screen of IsoStride with the calculations in the shared code, its results in the data folder and each video tied to its run",
+    "quote": "its results in the data folder and each video tied to its run",
     "relationType": "derives",
     "sourceId": "ecaf19bf-b3cb-5960-8f58-14c3f05db639",
     "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
@@ -12579,6 +12689,12 @@
     "relationType": "realises",
     "sourceId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9",
     "targetId": "7e47fd98-2218-4d27-b2e9-81cc404c4533"
+  },
+  {
+    "id": "efb55202-4351-58eb-8c5e-a5de9a0aa3c6",
+    "relationType": "verifies",
+    "sourceId": "6b5b334f-611c-57a9-b09a-aee2d45fae82",
+    "targetId": "aff0e40d-b882-5967-96fb-02aa6d98fac8"
   },
   {
     "id": "efc0c2fd-a5ec-49f0-971e-14b1e84039d8",
@@ -12732,7 +12848,7 @@
   },
   {
     "id": "f37a2224-b8fc-5e9d-909f-5326ae0c911b",
-    "quote": "\"Daj nozlowoed zmiany daty nagrania\" (the possibility to change the date of a recording)",
+    "quote": "The runner wants to change the date of a recording.",
     "relationType": "derives",
     "sourceId": "b2bfa390-736e-5556-9b11-99bfc12b0198",
     "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"

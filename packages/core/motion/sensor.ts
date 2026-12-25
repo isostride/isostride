@@ -25,8 +25,8 @@ export const noSteps = (run: KeptRun) => run.cadence_spm === null && !hiddenBySl
 export const notARun = (run: Pick<RunMetrics, 'cadence_spm' | 'vertical_oscillation_cm' | 'avg_trunk_lean' | 'avg_overstride_cm'>) =>
   impossible.cadence(run.cadence_spm) || impossible.bounce(run.vertical_oscillation_cm) || impossible.lean(run.avg_trunk_lean) || impossible.ahead(run.avg_overstride_cm);
 
-/** Raised when the values below are taken in another way: those in the runs' files are then written again. */
-const SENSOR_VERSION = 1;
+/** Raised when the values below, or a segment's of them (core/detection), are taken in another way: the runs' files are then written again, and their segments found anew. */
+const SENSOR_VERSION = 2;
 
 /** What the sensor measured, by the key of the metric, in its unit. Nothing of a video whose steps were not followed. */
 export function sensorValues({ run, evaluation }: Pick<Report, 'run' | 'evaluation'>): Record<string, number> {
@@ -70,7 +70,13 @@ export async function videosInRuns(folder: DataFolder, rows: readonly IndexedRun
   const dirs = (await folder.list(PATHS.motion)).filter(e => e.kind === 'directory');
   if (!dirs.length) return found;
   const summaries = (await Promise.all(dirs.map(d => readKept<Summary>(folder, `${PATHS.motion}/${d.name}/summary.json`))))
-    .filter(s => s !== null).sort((a, b) => a.createdAt - b.createdAt);
+    .filter(s => s !== null);
+  // One whose results were being written when that was cut off: the analysis tells them
+  for (const s of summaries.filter(x => x.unsettled)) {
+    const told = await readVideo(folder, s.id);
+    if (told?.report) Object.assign(s, { from: told.options.from, seconds: told.report.run.analysis_duration_s });
+  }
+  summaries.sort((a, b) => a.createdAt - b.createdAt);
   const newest = [...rows].sort((a, b) => Date.parse(b.startTime) - Date.parse(a.startTime));
   const lengths = new Map<string, number>();
   const lengthOf = async (r: IndexedRun) => {

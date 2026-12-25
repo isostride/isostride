@@ -8,8 +8,8 @@ source: "The runner's requests in the chat of 24 Dec 2026"
 
 Before the move the runner asked for the measurement to be tested and corrected, on films of professional runners too.
 
-- "ok wroce do komputera za 3 godziny, uruchom crucible i tesy exploracyjen"; on the 32 faults it found: "tak, popraw te błędy i dopisz testy"
-- "przetestuj tez na filmach z youtube ... profesjonalnych biegaczy" and "stworz wikesza baze filmow do porownan"
-- On the rewriting of the calculations, checked against the ones before: "zostaw rozwiazanie w pythone jako referencyjne ale nie poprawiaj tam bledow ... skup sie na wersji typescript i web"
+- The runner wants the measurement tested by fuzzing and exploratory tests, and chose to have the 32 faults found corrected, each with a test.
+- The runner wants it tested on films of professional runners from YouTube too, and a larger base of films to compare with.
+- The calculations were rewritten and checked against the ones before. The solution in Python stays as the reference, with its faults left as they are; the work goes into the TypeScript and web version.
 
 The films are other people's, so they stay on the runner's computer, and what was measured in them is in the test data, not in the repository.

@@ -1,6 +1,7 @@
 /** The run of the folder a video was recorded in, and what the watch measured then (requirement "Video tied to its run"). */
 import { PATHS, readJson, readRunFile, type DataFolder } from '@isostride/core/fs';
 import type { RunFile, RunsIndex } from '@isostride/core/kernel';
+import { videosInRuns } from './sensor';
 import { listAnalyses, type MotionPlace, type Summary } from './store';
 
 /** What the watch says of the moment of the video, averaged; null for a metric it did not measure. */
@@ -25,11 +26,11 @@ export async function runOfVideo(folder: DataFolder, recordedAt: string | null, 
   return null;
 }
 
-/** The videos of a run, the newest first: tied to it by hand, or recorded while it went on and tied to none. */
-export async function videosOfRun(place: MotionPlace, run: { id: string; startTime: string; length: number }): Promise<Summary[]> {
-  const start = Date.parse(run.startTime);
-  return (await listAnalyses(place)).filter(a => !a.damaged && (a.runId !== undefined ? a.runId === run.id
-    : a.recordedAt !== null && Date.parse(a.recordedAt) >= start && Date.parse(a.recordedAt) <= start + run.length * 1000));
+/** The videos of a run, the one recorded last first: tied to it by hand, or those whose values it holds (videosInRuns). */
+export async function videosOfRun(place: MotionPlace, runId: string): Promise<Summary[]> {
+  const [all, held] = await Promise.all([listAnalyses(place), runsOf(place.folder).then(rows => videosInRuns(place.folder, rows))]);
+  const within = new Set(held.get(runId)?.videos.map(v => v.id));
+  return all.filter(a => !a.damaged && (a.runId === runId || within.has(a.id)));
 }
 
 /** The runs of the folder, the newest first. */

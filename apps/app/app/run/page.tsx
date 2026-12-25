@@ -13,7 +13,7 @@ import type { FootpodFile, PodBasis, PodRun } from '@isostride/core/footpod';
 import { END_SECONDS, UNEVEN_PACE, asRule, levelledRun, keptStretches, secondsOf, selectedLaps, selectedPairs, selectedSeconds, selectionOf, windowSeriesOf, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@isostride/core/blocks';
 import { date, duration, km, pace, time } from '@isostride/core/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@isostride/core/settings';
-import { runMetric, runMetricsOf, type WindowKey } from './metrics';
+import { runMetric, runMetricsOf, slotsFor, type WindowKey } from './metrics';
 import type { PlannedRun } from '@isostride/core/planner';
 
 /** Pin to the Dashboard, in the board's corner: loaded after the screen, as the budget wants. */
@@ -32,6 +32,8 @@ const RouteExpanded = eager(() => import('./RouteExpanded').then((m) => m.RouteE
 /** The metrics shown, at most 4: a slot each, the slot giving the colour, so a metric keeps its colour while shown. */
 const SLOTS_KEY = 'strideprism.runChart';
 const SLOT_COUNT = 4;
+/** The videos of the run among its actions; the rest at a click. */
+const FIRST_VIDEOS = 3;
 const DEFAULT_SLOTS: (WindowKey | null)[] = ['speed', 'heartRate', 'cadence', 'groundContactTime'];
 /** A metric's key in a link or a saved view: any metric's (ADR "Metrics from the file"); a run without it shows none. */
 const KEYS = { has: (k: string) => /^[A-Za-z][\w.]*$/.test(k) };
@@ -177,7 +179,9 @@ function RunPage() {
     } catch { /* none */ }
     return viewFromParams(mergeParams(link, memory), lastChoices(), KEYS);
   });
-  const [slots, setSlots] = useState<(WindowKey | null)[]>(start.slots as (WindowKey | null)[]);
+  /** The metrics chosen, here or on the run seen last; of a run that has none of them its usual ones are drawn, and the choice stays. */
+  const [chosen, setSlots] = useState<(WindowKey | null)[]>(start.slots as (WindowKey | null)[]);
+  const slots = useMemo(() => (run ? slotsFor(run, chosen, DEFAULT_SLOTS) : chosen), [run, chosen]);
   const [focus, setFocus] = useState<string | null>(start.focus);
   /**
    * The range of time drawn, which is also the selection (the two merged): the statistics, the marks,
@@ -360,11 +364,11 @@ function RunPage() {
         // the position and jumped to the laps' end).
         localStorage.removeItem(leftKey(id));
         localStorage.setItem(viewKey(id), query);
-        localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
+        localStorage.setItem(SLOTS_KEY, JSON.stringify(chosen));
       } catch { /* not kept */ }
     }, 250);
     return () => clearTimeout(timer);
-  }, [id, zoom, slots, focus, layout, axis, smooth, showBlocks, mapLed, mapCam, values, chartKind]);
+  }, [id, zoom, slots, chosen, focus, layout, axis, smooth, showBlocks, mapLed, mapCam, values, chartKind]);
   useEffect(() => () => {
     if (!unsaved.current) return;
     try {
@@ -379,6 +383,7 @@ function RunPage() {
   const version = useDataVersion();
   /** Its videos analysed on the Motion screen, the way there. */
   const [videos, setVideos] = useState<{ id: string; name: string }[]>([]);
+  const [allVideos, setAllVideos] = useState(false);
   useEffect(() => {
     // The run shown with what depends on it and would move the screen if it came after it (the runner's screens hold still): the
     // planned workout of its laps and the scripts of the buttons of a workout, read beside it.
@@ -390,7 +395,7 @@ function RunPage() {
         .then(([m, s, idx]) => m.plannedRun(folder, r, idx, s)).catch(() => null) : null;
       // The calculations of Motion's part are loaded only where there is a video
       const v = r && (await folder.list(PATHS.motion)).length ? await import('@isostride/core/motion')
-        .then((m) => m.videosOfRun({ folder, handle }, { id, startTime: r.startTime, length: Math.max(r.elapsed, r.duration) })).catch(() => []) : [];
+        .then((m) => m.videosOfRun({ folder, handle }, id)).catch(() => []) : [];
       if (live) { setPlanned(p); setVideos(v); setRun(r); }
     })().catch(() => { if (live) setRun(null); });
     Promise.all([readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), readJson<FootpodFile>(folder, PATHS.footpod)]).then(([s, idx, pods]) => {
@@ -638,11 +643,14 @@ function RunPage() {
           </button>
           <WorkoutLink run={run} />
           <SaveAsWorkout run={run} folder={folder} title={title} />
-          {videos.slice(0, 3).map((v) => (
+          {(allVideos ? videos : videos.slice(0, FIRST_VIDEOS)).map((v) => (
             <Link key={v.id} className="btn run-video" href={`/motion?id=${encodeURIComponent(v.id)}`} title={t('Your technique in a video of this run: {name}', { name: v.name })}>
               <ActionIcon d="M3 6h12v12H3z|M15 10l6-3v10l-6-3" /><span>{t('Video: {name}', { name: v.name })}</span>
             </Link>
           ))}
+          {!allVideos && videos.length > FIRST_VIDEOS && (
+            <button type="button" className="btn" onClick={() => setAllVideos(true)}>{tn(videos.length - FIRST_VIDEOS, '{n} more video', '{n} more videos')}</button>
+          )}
         </div>
         <span className="spacer" />
         <span className="chip">{run.device}</span>

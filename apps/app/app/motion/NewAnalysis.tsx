@@ -10,7 +10,7 @@ import { Icon } from './icons';
 import { useBlobUrl } from './Library';
 import { readPref } from './prefs';
 import { AnalysisForm, RunnerForm, SURE_PER_CENT, SureForm, validRunner, validSettings } from './RunnerForm';
-import { keepSettings, keptSettings } from './settings';
+import { keepFilled, keepSettings, keptSettings, withFilled } from './settings';
 import { clearTask, discardTask, FRAME_MS, type Kept, runTask, saveAgain, stopTask, type Task, taskFailed, useBusy, useTask } from './task';
 import { clock, problemText } from './words';
 
@@ -21,10 +21,16 @@ export function NewAnalysis() {
   const [settings, setSettings] = useState<MotionSettings | null>(null), [options, setOptions] = useState(MOTION_DEFAULTS);
   useEffect(() => {
     let here = true;
-    void keptSettings(place.folder).then(kept => { if (here) { setSettings(kept); setOptions(kept); } });
+    void keptSettings(place.folder).then(kept => { if (here) { setSettings(kept); setOptions(withFilled(place.folder, kept)); } });
     return () => { here = false; };
   }, [place.folder]);
-  const keep = () => keepSettings(place.folder, options).then(() => { setSettings(options); return true; }, () => false);
+  const fill = (next: MotionSettings) => { setOptions(next); if (settings) keepFilled({ folder: place.folder, from: settings, to: next }); };
+  const keep = async (from: MotionSettings) => {
+    try { await keepSettings(place.folder, { at: from }, options); } catch { return false; }
+    keepFilled(null);
+    setSettings(options);
+    return true;
+  };
   const running = task?.state === 'running';
   // An analysis that failed was of another video
   const change = (next: Draft | null) => { keepDraft(next); setDraft(next); };
@@ -32,6 +38,7 @@ export function NewAnalysis() {
   const done = (saved: Kept | null, name: string, video: Blob) => {
     const here = location.pathname + location.search === hrefOf('new');
     if (!saved) { if (!here && taskFailed()) notify({ text: t('The analysis of {name} did not work. See why on the Motion screen.', { name }) }); return; }
+    keepFilled(null);   // it was of this video
     // Another one may have been chosen meanwhile, to be analysed next
     if (keptDraft()?.file === video) change(null);
     if (saved.elsewhere) return;
@@ -46,7 +53,7 @@ export function NewAnalysis() {
   const start = async () => {
     if (!file) return;
     // The first height given is the runner's own; later another one may be of somebody else, and is kept only when asked
-    if (settings && !settings.heightCm && options.heightCm) void keep();
+    if (settings && !settings.heightCm && options.heightCm) void keep(settings);
     // Asks that the browser does not clear the analyses when the disk gets full
     void navigator.storage?.persist?.();
     const whole = !range || range.to >= range.length - 0.02;
@@ -67,19 +74,19 @@ export function NewAnalysis() {
           {task ? <Steps task={task} onBack={clearTask} onSaved={saved => done(saved, task.name, task.video)} /> : (
             <form style={settings ? undefined : { visibility: 'hidden' }} onSubmit={e => { e.preventDefault(); void start(); }}>
               <h2>{t('The runner')}</h2>
-              <RunnerForm value={options} onChange={o => setOptions({ ...options, ...o })} />
+              <RunnerForm value={options} onChange={o => fill({ ...options, ...o })} />
               <h2>{t('The analysis')}</h2>
-              <AnalysisForm value={options} onChange={setOptions} />
+              <AnalysisForm value={options} onChange={fill} />
               <details className="more">
                 <summary>{t('The networks')}</summary>
-                <SureForm value={options} onChange={setOptions} />
+                <SureForm value={options} onChange={fill} />
               </details>
               {!validSettings(options) && validRunner(options) && <p className="warning">{t('Certainty of the detector')}: {t('In per cent, from {least} to {most}.', SURE_PER_CENT)}</p>}
               <button ref={submit} className="btn primary wide" disabled={busy || !file || !validSettings(options)}>{t('Analyse')}</button>
               <p className="note from-settings">
                 <span>{t('It starts from what is set in')} <Link href="/settings?tab=motion">{t('Settings')} › {t('Motion')}</Link>.</span>
                 <button type="button" className="btn sm" disabled={!settings || !validSettings(options) || sameMotionSettings(settings, options)}
-                  onClick={() => void keep().then(kept => { if (!kept) notify({ text: t('The change could not be saved. See that your data folder is where it was, and try again.') }); })}>{t('Save in Settings')}</button>
+                  onClick={() => void keep(settings!).then(kept => { if (!kept) notify({ text: t('The change could not be saved. See that your data folder is where it was, and try again.') }); })}>{t('Save in Settings')}</button>
               </p>
               {busy && <Making />}
               <Estimate options={options} seconds={range ? range.to - range.from : null} />

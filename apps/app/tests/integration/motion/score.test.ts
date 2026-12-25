@@ -71,6 +71,7 @@ test('with other ranges too the words agree with the points, and nothing is prai
 
 test('a text names the range that was set', () => {
   const own = { 'cadence.from': 180, 'cadence.to': 192.5 };
+  assert.doesNotMatch(said({ cadence_spm: 177 }, own).praise, /adence/);
   assert.match(said({ cadence_spm: 177 }, own).rows[0].note, /aim for 180–192\.5 spm/);
   assert.match(said({ cadence_spm: 170 }, own).advice, /Cadence 170 spm — gradually increase toward 180–192\.5 spm/);
   assert.equal(technique('Cadence 170 spm — gradually increase toward 180–192.5 spm', 'pl'), 'Kadencja 170 kroków/min – zwiększaj ją stopniowo do 180–192.5');
@@ -84,9 +85,11 @@ test('an area that counts nothing is out of the score and out of the advice', ()
   const without = said(run, { 'weight.Cadence': 0 });
   assert.doesNotMatch(`${without.advice}${without.praise}`, /adence|spm/);
   assert.equal(without.overall_score, 100);
+  // All that was measured left out: no score, and not one of nothing
+  assert.equal(said({ cadence_spm: 176 }, { 'weight.Cadence': 0 }).overall_score, null);
   // Twice as much for one of two pulls the mean to it
   const two = { cadence_spm: 148, symmetry_knee: 1 };
-  assert.ok(Math.abs(said(two, { 'weight.Cadence': 3 }).overall_score - 100 * 1.5 / 4.5) < 0.1);
+  assert.ok(Math.abs(said(two, { 'weight.Cadence': 3 }).overall_score! - 100 * 1.5 / 4.5) < 0.1);
   assert.deepEqual(wrongScore(Object.fromEntries(Object.keys(AREAS).map(a => [`weight.${a}`, 0]))).length, 9);
 });
 

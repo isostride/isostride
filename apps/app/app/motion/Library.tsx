@@ -64,16 +64,17 @@ export function StorageProblem() {
 }
 
 function Entry({ a }: { a: Summary }) {
-  const picture = useBlobUrl(useThumbnail(a));
+  const picture = useBlobUrl(useThumbnail(a)), recorded = whenRecorded(a);
   return (
     <To className="card entry" to={{ id: a.id }}>
       <img src={picture} alt="" />
       <div>
-        <p className="eyebrow">{date(whenRecorded(a) ?? a.createdAt)} · {viewName(a.view)}{a.slowMotion && <> · <span style={{ whiteSpace: 'nowrap' }}>{t('slow motion')}</span></>}</p>
+        <p className="eyebrow">{recorded ? date(recorded) : t('analysed {date}', { date: date(a.createdAt) })} · {viewName(a.view)}{a.slowMotion && <> · <span style={{ whiteSpace: 'nowrap' }}>{t('slow motion')}</span></>}</p>
         <h2>{a.name}</h2>
         {a.damaged ? <p className="figure">⚠<small>{t('damaged')}</small></p>
           : a.cadence === null && !a.slowMotion ? <p className="figure">–<small>{t('no steps found')}</small></p>
           : doubtful(a) ? <p className="figure" title={t('These results cannot be right')}>⚠<small>{t('not reliable')}</small></p>
+          : a.score === null ? <p className="figure">–<small>{t('no score')}</small></p>
           : <p className="figure">{number(a.score, 0)}<small>/ 100 · {a.view === 'side' && !a.slowMotion ? a.grade : t('partial')}</small></p>}
         <dl>
           <div><dd>{a.cadence === null ? '–' : number(a.cadence, 0)}</dd><dt>{t('steps/min')}</dt></div>

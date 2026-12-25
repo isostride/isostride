@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BrowserFolder, PATHS, writeJson } from '@isostride/core/fs';
-import { AREAS, MOTION_DEFAULTS, type MotionSettings, parseMotionSettings, readMotionSettings, sameMotionSettings, writeMotionSettings } from '@isostride/core/motion';
+import { AREAS, changeMotionSettings, MOTION_DEFAULTS, type MotionSettings, parseMotionSettings, readMotionSettings, sameMotionSettings, usableSettings, writeMotionSettings } from '@isostride/core/motion';
 import { readSettings, writeSettings } from '@isostride/core/settings';
-import { keepSettings } from '@/app/motion/settings';
+import { keepFilled, keepSettings, withFilled } from '@/app/motion/settings';
 import { boxesOf } from '@/workers/motion/pixels';
 import { dirHandle, MemDir } from '../support/memFolder';
 
@@ -51,7 +51,50 @@ describe('Settings of Motion', () => {
 
   it('Changed quickly, the file ends with the last change', async () => {
     const folder = open();
-    await Promise.all([170, 171, 172].map(heightCm => keepSettings(folder, { ...OWN, heightCm })));
-    expect((await readMotionSettings(folder))!.heightCm).toBe(172);
+    const known = { at: MOTION_DEFAULTS };
+    await Promise.all([170, 171, 172].map(heightCm => keepSettings(folder, known, { ...OWN, heightCm })));
+    expect(await readMotionSettings(folder)).toEqual({ ...OWN, heightCm: 172 });
+  });
+
+  it('A change is made to the file as it is now: what another tab or the MCP server set stays', async () => {
+    const folder = open(), seen = { ...OWN, score: {} };
+    await writeMotionSettings(folder, { ...seen, view: 'rear', score: { 'cadence.from': 175, 'cadence.to': 195, 'weight.Cadence': 5 } });
+    await changeMotionSettings(folder, seen, { ...seen, heightCm: 179 });
+    expect(await readMotionSettings(folder)).toEqual({ ...seen, heightCm: 179, view: 'rear', score: { 'cadence.from': 175, 'cadence.to': 195, 'weight.Cadence': 5 } });
+    // One range set in both: the later one, whole; a value taken back is taken back alone
+    await changeMotionSettings(folder, seen, { ...seen, score: { 'cadence.to': 172 } });
+    expect((await readMotionSettings(folder))!.score).toEqual({ 'cadence.to': 172, 'weight.Cadence': 5 });
+    await changeMotionSettings(folder, { ...seen, score: { 'weight.Cadence': 5 } }, seen);
+    expect((await readMotionSettings(folder))!.score).toEqual({ 'cadence.to': 172 });
+  });
+
+  it('What the folder did not take is written with the next change', async () => {
+    const folder = open(), known = { at: MOTION_DEFAULTS }, write = folder.writeText.bind(folder);
+    folder.writeText = () => Promise.reject(new Error('full'));
+    await expect(keepSettings(folder, known, { ...MOTION_DEFAULTS, heightCm: 180 })).rejects.toThrow('full');
+    folder.writeText = write;
+    await keepSettings(folder, known, { ...MOTION_DEFAULTS, heightCm: 180, view: 'side' });
+    expect(await readMotionSettings(folder)).toEqual({ ...MOTION_DEFAULTS, heightCm: 180, view: 'side' });
+  });
+
+  it('A refused value leaves what was there before it was typed, and the others are kept', () => {
+    const before = { ...OWN, score: { 'bounce.to': 10, 'cadence.from': 175 } };
+    expect(usableSettings({ ...before, heightCm: 1.78, view: 'rear', score: { 'bounce.to': 95, 'cadence.from': 175, 'weight.Posture': 3 } }, before))
+      .toEqual({ ...before, view: 'rear', score: { 'bounce.to': 10, 'cadence.from': 175, 'weight.Posture': 3 } });
+    // The ends of a range go together
+    expect(usableSettings({ ...before, personSure: NaN, score: { 'cadence.from': 178, 'cadence.to': 1 } }, before)).toEqual({ ...before, score: { 'cadence.from': 175 } });
+  });
+
+  it('A range in the file with one end that cannot be used is not half kept', () => {
+    expect(parseMotionSettings({ score: { 'kneeStance.from': 150, 'kneeStance.to': 181 } }).score).toEqual({});
+  });
+
+  it('What was filled in for a video stays on top of settings changed meanwhile', () => {
+    const folder = open(), changed = { ...OWN, step: 3 };
+    keepFilled({ folder, from: OWN, to: { ...OWN, heightCm: 165, side: 'right' } });
+    expect(withFilled(folder, changed)).toEqual({ ...changed, heightCm: 165, side: 'right' });
+    expect(withFilled(open(), changed)).toEqual(changed);
+    keepFilled(null);
+    expect(withFilled(folder, changed)).toEqual(changed);
   });
 });
