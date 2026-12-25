@@ -7,4 +7,5 @@ consequences: "No skeleton to be turned, no lengths of the body to be given, and
 context: "With the runner's height a body of fixed bone lengths was fitted to the landmarks of every frame, for a view that can be turned and for the ruler. The runner saw that it differs a lot from the points in the video. Of 99 films, in the 64 from the side its knee was 7.7 cm from the point in the picture in the median and 13.2 cm in one of ten, the ankle 8.2 and 16.5 cm, the toes 11.8 and 23.4 cm, and the angle of the knee 14.9° off. Without it the score is the same in 98 of 99, and in one 94.2 for 95.4: there only the model gave how far ahead of the hips the foot lands. In another only it gave the length of the stride."
 decision: "Measure everything in the picture, and make no 3D model of the runner."
 status: "accepted"
+date: "2026-12-25"
 ---
