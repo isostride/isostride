@@ -253,6 +253,45 @@ test.describe('Motion on its screen', () => {
     await page.waitForURL(/\/motion\?id=one$/);
   });
 
+  test('A video is on its day in the calendar, with a run or without, until it is switched off', async ({ page }) => {
+    await openWithFolder(page, await fitFiles(3, '2026-10-01'));
+    await importAll(page);
+    const runs = [...JSON.parse(await readText(page, '.isostride/derived/runs-index.json')).runs].sort((a, b) => a.startTime.localeCompare(b.startTime));
+    const day = (at: string, days = 0) => { const d = new Date(Date.parse(at) + days * 86_400_000); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).toISOString(); };
+    await keep(page, made('one', 'morning run', { recordedAt: day(runs[0].startTime) }), true);
+    await keep(page, made('two', LONG, { recordedAt: day(runs[0].startTime, -20) }));
+    // The clock of this camera was never set
+    await keep(page, made('three', 'old clock', { recordedAt: '2000-01-01T12:00:00.000Z' }));
+    await page.goto('/');
+    const chips = page.locator('.calendar .video-chip'), of = (name: string) => page.locator('.cal-day').filter({ has: page.locator('.video-chip', { hasText: name }) });
+    await expect(chips).toHaveCount(2);
+    await expect(of('morning run').locator('.run-tile')).not.toHaveCount(0);
+    await expect(of(LONG).locator('.run-tile')).toHaveCount(0);
+    expect(await page.locator('.cal-week').count()).toBeLessThan(60);
+    // On a phone its mark alone, inside its day
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(chips.first().locator('span')).toBeHidden();
+    expect(await chips.evaluateAll(all => all.every(c => c.getBoundingClientRect().right <= c.parentElement!.getBoundingClientRect().right + 1))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole('link', { name: /^Video: morning run, \d+ of 100$/ }).click();
+    await page.waitForURL(/\/motion\?id=one$/);
+    // Deleted, it is gone from its day too
+    await page.locator('.motion').getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await page.waitForURL(/\/motion$/);
+    await nav(page, 'Log');
+    await expect(chips).toHaveCount(1);
+    await nav(page, 'Settings');
+    await page.getByRole('tab', { name: 'Screens', exact: true }).click();
+    await page.getByRole('radiogroup', { name: 'Screens' }).getByRole('radio', { name: 'Log' }).click();
+    await page.getByRole('checkbox', { name: /^Videos/ }).click();
+    await expect.poll(async () => JSON.parse((await readText(page, '.isostride/user/screens.json')) || '{}').log?.videos).toBe(false);
+    await nav(page, 'Log');
+    await page.locator('.calendar .run-tile').first().waitFor();
+    await expect(chips).toHaveCount(0);
+  });
+
   test('The run of a video fits the narrow screen of a phone', async ({ page }) => {
     await openWithFolder(page, await fitFiles(2, '2026-10-01'));
     await importAll(page);

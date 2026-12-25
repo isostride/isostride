@@ -1,4 +1,4 @@
-import { hiddenBySlowMotion, POSSIBLE_CADENCE, type Report, type RunMetrics } from '@isostride/core/motion';
+import { hiddenBySlowMotion, POSSIBLE_CADENCE, type Report, type RunMetrics, type Summary } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
 import { notify } from '@/components';
 import { language, technique, type Text } from './text';
@@ -82,6 +82,10 @@ export function slowMotion({ slow_motion: parts = [], cadence_spm: cadence, avg_
 }
 export const notARun = (run: Pick<RunMetrics, 'cadence_spm' | 'vertical_oscillation_cm' | 'avg_trunk_lean' | 'avg_overstride_cm'>) =>
   impossible.cadence(run.cadence_spm) || impossible.bounce(run.vertical_oscillation_cm) || impossible.lean(run.avg_trunk_lean) || impossible.ahead(run.avg_overstride_cm);
+
+/** A kept analysis whose score says nothing: no steps in it, or results no run has. */
+export const doubtful = (a: Summary) => (a.cadence === null && !a.slowMotion)
+  || notARun({ cadence_spm: a.cadence, vertical_oscillation_cm: a.bounceCm ?? null, avg_trunk_lean: a.leanDegrees ?? null, avg_overstride_cm: a.aheadCm ?? null });
 
 /** What is written on the exported video, which is seen without the page and its warnings. */
 export function captions({ run, evaluation }: Pick<Report, 'run' | 'evaluation'>): string[] {

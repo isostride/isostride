@@ -69,7 +69,7 @@ export const settingsTools = [
       run_figures: z.array(z.enum(FIGURES)).optional().describe('the figures under a run\'s chart, in their order'),
       bin_widths: z.record(z.string(), z.number().positive().nullable()).optional().describe('of a metric\'s histogram; null: the app\'s own'),
       heatmap: z.object({ low: z.string().regex(/^#[0-9a-f]{6}$/i), high: z.string().regex(/^#[0-9a-f]{6}$/i) }).strict().optional().describe(`two colours, as ${HEAT_SCALES.map((h) => `${h.name} ${h.scale.low} ${h.scale.high}`).join(', ')}`),
-      log_shows: z.object({ measurements: z.boolean().optional(), plan: z.boolean().optional() }).strict().optional(),
+      log_shows: z.object({ measurements: z.boolean().optional(), plan: z.boolean().optional(), videos: z.boolean().optional() }).strict().optional(),
     },
     run: (ws, a) => ws.change('change_settings', async (folder) => {
       const said: string[] = [];

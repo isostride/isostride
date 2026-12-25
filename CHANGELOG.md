@@ -9,6 +9,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - The video plays with the skeleton drawn on it and stops on the moments that matter; measure an angle, a distance or a time by hand, see the strobe picture and the depth map, and export the numbers as CSV.
 - An analysis is tied to the run it was filmed on, and its cadence, contact time and the rest stand beside what the watch wrote for that part of the run.
 - A run leads to the videos of it, from the head of its screen, and ⌘K finds an analysed video by its name.
+- The Log's calendar shows the analysed videos on the days they were recorded, with their scores, on days without a run too; *Videos* in Settings › Screens › Log hides them.
 - Everything is computed in the browser; the video and its analysis stay in the data folder (`.isostride/motion/`). Nothing is sent anywhere.
 
 ### Your AI agent on your data: a local MCP server

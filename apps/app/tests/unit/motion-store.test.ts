@@ -4,6 +4,7 @@ import {
   type AnalysisOptions, type AnalysisResult, attachVideo, countAnalyses, deleteAnalysis, findSummary, getAnalysis, getFile, getSummary, Gone, listAnalyses, momentOf,
   onChange, recordedAt, renameAnalysis, runOfVideo, saveAnalysis, tieToRun, videosOfRun,
 } from '@isostride/core/motion';
+import { videosByDay } from '@/app/motion/days';
 import { dirHandle, MemDir } from '../support/memFolder';
 
 const OPTIONS: AnalysisOptions = { heightCm: 178, segments: {}, side: 'auto', view: 'auto', step: 1, from: 0, to: null, depth: false, strobe: false };
@@ -248,15 +249,16 @@ describe('Video tied to its run', () => {
     expect(await runOfVideo(folder, '2026-11-20T07:05:20.000Z', 5)).toMatchObject({ runId: 'short', at: 20 });
   });
 
-  async function withRuns() {
-    const { place: { folder } } = open();
+  const withRuns = async () => (await runsAndPlace()).folder;
+  async function runsAndPlace() {
+    const { place } = open(), { folder } = place;
     // Two runs of an hour; the cadence is the minute, the watch writes 0 where the runner stands
     for (const [id, startTime] of [['a', '2026-11-20T07:00:00.000Z'], ['b', '2026-11-20T17:00:00.000Z']]) {
       const t = Array.from({ length: 3600 }, (_, i) => i);
       await writeJson(folder, PATHS.runFile(id), { id, startTime, elapsed: 3600, samples: { t, values: { cadence: t.map(s => s % 5 === 0 ? 0 : 160 + Math.floor(s / 60)), groundContactTime: t.map(() => null) } } });
     }
     await writeJson(folder, PATHS.runsIndex, { schemaVersion: 1, runs: [{ id: 'a', startTime: '2026-11-20T07:00:00.000Z', duration: 3500, distance: 9000 }, { id: 'b', startTime: '2026-11-20T17:00:00.000Z', duration: 3500, distance: 9000, title: 'Easy' }] });
-    return folder;
+    return { folder, place };
   }
 
   it('The run going on when the video was recorded is found, with what the watch measured then', async () => {
@@ -273,6 +275,27 @@ describe('Video tied to its run', () => {
     const folder = await withRuns();
     expect(await momentOf(folder, 'b', '2026-11-20T07:10:20.000Z', 5)).toMatchObject({ runId: 'b', title: 'Easy', at: null, cadence: null });
     expect(await momentOf(folder, 'gone', FILMED, 5)).toBeNull();
+  });
+
+  it('In the calendar a video is on the day of its recording, else of its run, and one with neither on none', async () => {
+    const { folder, place } = await runsAndPlace();
+    const add = async (name: string, recordedAt: string | null, runId?: string, over: Partial<AnalysisResult> = {}) => {
+      const { id } = await saveAnalysis(place, { ...film(name), recordedAt }, OPTIONS, result(over));
+      if (runId) await tieToRun(place, id, runId);
+    };
+    await add('later', '2026-11-22T12:30:00.000Z');
+    await add('earlier', '2026-11-22T12:10:00.000Z');
+    await add('of its run', null, 'a');
+    await add('its own day first', '2026-11-22T12:40:00.000Z', 'a');
+    await add('no day', null);
+    await add('run that is gone', null, 'gone');
+    const { report } = result();
+    await add('no steps', '2026-11-23T12:00:00.000Z', undefined, { report: { ...report, run: { ...report.run, cadence_spm: null } } });
+    expect((await folder.list(PATHS.motion)).length).toBe(7);
+    const days = [...await videosByDay(place)].map(([day, all]) => [day, all.map(v => [v.name, v.score])]);
+    expect(days).toEqual([
+      ['2026-11-20', [['of its run', 80]]], ['2026-11-22', [['earlier', 80], ['later', 80], ['its own day first', 80]]], ['2026-11-23', [['no steps', null]]],
+    ]);
   });
 
   it('The videos of a run are those recorded within it and those tied to it, but none tied elsewhere', async () => {

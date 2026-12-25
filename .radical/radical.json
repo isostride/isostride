@@ -1845,6 +1845,10 @@
     { "element": "4622f4cb-3c6c-5caf-98fd-809225526051", "name": "Folder changed meanwhile", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › An analysis ended after another folder was opened stays in its own, which is told"
     ] },
-    { "element": "20a9b8ca-2085-5530-96c4-7416806c2875", "name": "Demo left with a video", "tests": ["e2e/demo.spec.ts › Demo › Demo opened from its link, looked around and left"] }
+    { "element": "20a9b8ca-2085-5530-96c4-7416806c2875", "name": "Demo left with a video", "tests": ["e2e/demo.spec.ts › Demo › Demo opened from its link, looked around and left"] },
+    { "element": "e126310c-add6-53d7-8f4c-28f975c6684f", "name": "Video on its day", "tests": [
+      "tests/unit/motion-store.test.ts › Video tied to its run › In the calendar a video is on the day of its recording, else of its run, and one with neither on none",
+      "e2e/motion.spec.ts › Motion on its screen › A video is on its day in the calendar, with a run or without, until it is switched off"
+    ] }
   ]
 }

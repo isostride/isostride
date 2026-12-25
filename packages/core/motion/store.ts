@@ -3,7 +3,7 @@
  * folder"): summary.json (what the list shows), analysis.json (the report and the skeleton of each frame), thumbnail.webp,
  * and as files the video and the pictures made from it. Beside user/ and derived/: Recompute everything does not touch it.
  */
-import { PATHS, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
+import { MOTION_CHANGED, PATHS, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
 import type { Report } from './analyse';
 import { hiddenBySlowMotion } from './evaluator';
 import type { PoseFrame } from './gait';
@@ -100,8 +100,6 @@ export async function getFile(place: MotionPlace, id: string, kind: FileKind): P
 
 // ── What changed, told to the screens and the other tabs ───────────────────────
 
-/** Sent to the window when an analysis was kept, renamed or deleted: the side menu counts them again. */
-export const MOTION_CHANGED = 'isostride:motion';
 const listeners = new Set<() => void>();
 export const onChange = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 const channel = typeof BroadcastChannel === 'undefined' || typeof window === 'undefined' ? null : new BroadcastChannel('isostride-motion');

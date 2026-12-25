@@ -1615,6 +1615,12 @@
     "targetId": "964eadcd-50c1-40ea-a603-6d00a7f4ce53"
   },
   {
+    "id": "1d5c28d9-f784-58f2-9883-615b8272bc36",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "2ee74c50-9198-519a-8082-186eb6a0b6a0"
+  },
+  {
     "id": "1d77363e-be38-4e12-b5d7-0073114748be",
     "relationType": "verifies",
     "sourceId": "b123dc6d-e4bc-46b0-b2c2-af5f46cada59",
@@ -4876,6 +4882,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "5c681dc8-b4b0-558d-8a8c-12395a150031",
+    "relationType": "traces-to",
+    "sourceId": "2ee74c50-9198-519a-8082-186eb6a0b6a0",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
+  },
+  {
     "id": "5c6a7db3-c0bf-4250-a825-fb1c7048ecee",
     "quote": "The runner asked for the Performance screen to be reviewed and given the missing models that help judge their performance (fitness markers, weekly load, intensity distribution, aerobic efficiency), each implemented correctly, to be judged later and reviewed again in further rounds.",
     "relationType": "derives",
@@ -6951,6 +6963,12 @@
     "targetId": "5745b107-b2ee-4266-9c18-4e5286ed032c"
   },
   {
+    "id": "83ed88a1-e60d-5d7b-b7a3-b091aba1de92",
+    "relationType": "verifies",
+    "sourceId": "e126310c-add6-53d7-8f4c-28f975c6684f",
+    "targetId": "2ee74c50-9198-519a-8082-186eb6a0b6a0"
+  },
+  {
     "id": "83f3aed4-e868-51e1-b988-af11272edd3d",
     "relationType": "derives",
     "sourceId": "66a82f6e-d3e4-4ad1-87a5-6a0382e80b8a",
@@ -7644,6 +7662,12 @@
     "relationType": "derives",
     "sourceId": "df344893-f9d2-481f-92a0-657aa332c3f4",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
+  },
+  {
+    "id": "9223bfad-df0e-52ac-b8c5-826d85fda9b0",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "2ee74c50-9198-519a-8082-186eb6a0b6a0"
   },
   {
     "id": "92300234-94b3-450a-8703-4a272257357f",
@@ -8992,6 +9016,13 @@
     "relationType": "constrains",
     "sourceId": "9cfc48bd-cdf2-4149-8d34-802f3393de9c",
     "targetId": "ce42067b-80ea-40e1-a577-39607ab89630"
+  },
+  {
+    "id": "ae7266e8-fbc9-55c0-a8f0-20328858b48c",
+    "quote": "The runner answered: \"tak, dodaj nagrania Motion do kalendarza\"",
+    "relationType": "derives",
+    "sourceId": "2ee74c50-9198-519a-8082-186eb6a0b6a0",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
   },
   {
     "id": "aea1e741-9d85-4251-b916-ef9c3f4c37f9",
@@ -11813,6 +11844,12 @@
     "relationType": "verifies",
     "sourceId": "50b18f87-79cf-4172-8949-fc7204602c44",
     "targetId": "70862baf-3a94-4a8b-a51a-590bb1cfa605"
+  },
+  {
+    "id": "e62945de-5bad-52d6-b7fb-c26b67b3b055",
+    "relationType": "satisfies",
+    "sourceId": "49354ed3-2ed2-4462-b304-0688c5ddb16c",
+    "targetId": "2ee74c50-9198-519a-8082-186eb6a0b6a0"
   },
   {
     "id": "e62b0565-9c0f-4ef1-b9c3-94c12490d623",

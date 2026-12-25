@@ -23,6 +23,8 @@ export const MOTION: Dictionary = {
   'damaged': 'uszkodzona',
   'Videos': 'Nagrania',
   'Video: {name}': 'Nagranie: {name}',
+  'Video: {name}, {score} of 100': 'Nagranie: {name}, {score} na 100',
+  'The videos you analysed on the Motion screen, on the days they were recorded, with their scores.': 'Nagrania przeanalizowane na ekranie Motion, w dniach, w których powstały, z ich oceną.',
   'Your technique in a video of this run: {name}': 'Twoja technika na nagraniu z tego biegu: {name}',
   'Analysing {name}…': 'Analizowanie: {name}…',
   'The analysis of {name} did not work.': 'Analiza się nie udała: {name}.',

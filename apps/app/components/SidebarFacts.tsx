@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import type { BlockDefinitionsFile } from '@isostride/core/blocks';
 import type { SavedAnalysesFile } from '@isostride/core/compare';
-import { PATHS, readJson, type DataFolder } from '@isostride/core/fs';
+import { MOTION_CHANGED, PATHS, readJson, type DataFolder } from '@isostride/core/fs';
 import type { RunsIndex } from '@isostride/core/kernel';
 import { useLocale } from '@/lib/client';
 import { dateText, number, signOf, t, tn } from '@isostride/core/i18n';
 import { formSeries } from '@isostride/core/load';
-import { countAnalyses, MOTION_CHANGED } from '@isostride/core/motion';
+import { countAnalyses } from '@isostride/core/motion';
 import { anchorsOf, PLAN_CHANGED, planNow, readPlan, recentRuns, todayDay, usualPace } from '@isostride/core/plan';
 import { readSettings, today as localToday, valuesOn } from '@isostride/core/settings';
 import { useDataVersion } from './dataVersion';

@@ -106,6 +106,9 @@ export const PATHS = {
   cache: '.isostride/derived/cache',
 } as const;
 
+/** Sent to the window when an analysis of a video was kept, renamed or deleted (core/motion/store); here, so that a screen hears it without the code of Motion. */
+export const MOTION_CHANGED = 'isostride:motion';
+
 /**
  * Where the FIT files are: fit/ when the folder has one (the spec's layout),
  * otherwise the folder itself, so that a plain export folder of FIT files also works.

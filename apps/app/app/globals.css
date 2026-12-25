@@ -1637,6 +1637,9 @@ a.crumbs:hover b { color: var(--text); }
   .run-tile span { display: none; }
   /* A day is a finger wide: the note is its mark, opened with a tap. */
   .cal-day > .measure-chip.note-chip { align-self: center; margin: 0; padding: 5px; }
+  .cal-day > .measure-chip.video-chip { align-self: center; padding: 5px; }
+  .cal-day > .video-chip :is(span, b) { display: none; }
+  .cal-day > .video-chip svg { width: 14px; height: 14px; }
   .cal-day > .note-chip::before { display: none; }
   .cal-day > .note-chip svg { display: block; width: 14px; height: 14px; }
   .cal-day > .note-chip span { display: none; }
@@ -2803,6 +2806,8 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .cal-day > .measure-chip { align-self: flex-start; max-width: 100%; }
 /* A day's note: words in the margin of the day, not one more tile beside the runs: no box, a rule at their side. */
 .cal-day > .note-chip { align-self: stretch; position: relative; margin: 2px 0; padding: 1px 6px 1px 11px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font-size: 11.5px; line-height: 1.4; }
+.video-chip svg { flex: none; color: var(--series-2); }
+.video-chip:hover { color: var(--text); text-decoration: none; }
 .note-chip::before { content: ''; position: absolute; left: 2px; top: 2px; bottom: 2px; width: 2.5px; border-radius: 2px; background: color-mix(in srgb, var(--accent-2) 45%, transparent); transition: background 0.12s; }
 .note-chip:hover { color: var(--text); }
 .note-chip:hover::before { background: var(--accent-2); }

@@ -6,7 +6,7 @@ import { PageHead, To, usePlace } from './place';
 import { DropZone } from './DropZone';
 import { Icon } from './icons';
 import { useTask } from './task';
-import { notARun, viewName } from './words';
+import { doubtful, viewName } from './words';
 
 /** The address of a blob, for as long as it is shown. */
 export function useBlobUrl(blob: Blob | null | undefined): string | undefined {
@@ -67,7 +67,7 @@ function Entry({ a }: { a: Summary }) {
         <h2>{a.name}</h2>
         {a.damaged ? <p className="figure">⚠<small>{t('damaged')}</small></p>
           : a.cadence === null && !a.slowMotion ? <p className="figure">–<small>{t('no steps found')}</small></p>
-          : notARun({ cadence_spm: a.cadence, vertical_oscillation_cm: a.bounceCm ?? null, avg_trunk_lean: a.leanDegrees ?? null, avg_overstride_cm: a.aheadCm ?? null }) ? <p className="figure" title={t('These results cannot be right')}>⚠<small>{t('not reliable')}</small></p>
+          : doubtful(a) ? <p className="figure" title={t('These results cannot be right')}>⚠<small>{t('not reliable')}</small></p>
           : <p className="figure">{number(a.score, 0)}<small>/ 100 · {a.view === 'side' && !a.slowMotion ? a.grade : t('partial')}</small></p>}
         <dl>
           <div><dd>{a.cadence === null ? '–' : number(a.cadence, 0)}</dd><dt>{t('steps/min')}</dt></div>
