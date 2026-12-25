@@ -2,7 +2,7 @@
 import { plTechnique, plTemplates } from './words-pl';
 
 const templates = plTemplates.map(([from, to]) => ({
-  pattern: new RegExp(`^${from.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{}', '(.+?)')}$`), to,
+  pattern: new RegExp(`^${from.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replaceAll('{}', '(.+?)')}$`), to,
 }));
 
 export function technique(text: string, into: 'en' | 'pl'): string {
@@ -12,7 +12,7 @@ export function technique(text: string, into: 'en' | 'pl'): string {
   if (exact) return exact;
   for (const { pattern, to } of templates) {
     const found = text.match(pattern);
-    if (found) return to.replace('{}', found[1]);
+    if (found) return found.slice(1).reduce((said, part) => said.replace('{}', part), to);
   }
   return text;
 }

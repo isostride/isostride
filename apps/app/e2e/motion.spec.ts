@@ -94,20 +94,66 @@ test.describe('Motion on its screen', () => {
     }
   });
 
+  test('The ranges and weights of the score are set in Settings, and the analyses made are scored again by them', async ({ page }) => {
+    const read = async (file: string) => JSON.parse((await readText(page, file).catch(() => '')) || '{}');
+    const own = async () => (await read('.isostride/user/motion.json')).score as Record<string, number> | undefined;
+    await start(page);
+    const one = made('one', 'morning run');
+    await keep(page, one, true);
+    await page.goto('/settings?tab=motion');
+    const card = page.getByRole('region', { name: 'The score of the technique' });
+    await expect(card).toContainText(/all \d+ at their defaults/);
+    await expect(card.getByRole('button', { name: 'Defaults' })).toHaveCount(0);
+    await card.getByText('Show the ranges and weights').click();
+    const from = card.getByLabel('Cadence, from'), to = card.getByLabel('Cadence, to');
+    await expect(from).toHaveAttribute('placeholder', '170');
+    // A range that ends below its start is told, and not written
+    await from.fill('210');
+    await expect(card.getByRole('alert')).toContainText('Cadence (120–240 steps/min)');
+    await expect(from).toHaveAttribute('aria-invalid', 'true');
+    await expect(card.getByRole('button', { name: 'Score the analyses made again' })).toBeDisabled();
+    expect(await own()).toBeUndefined();
+    await to.fill('220');
+    await expect(card.getByRole('alert')).toHaveCount(0);
+    await card.getByRole('group', { name: 'Cadence' }).getByLabel(/weight$/).fill('10');
+    await expect(card).toContainText(/3 of \d+ set by you/);
+    await expect.poll(own).toEqual({ 'cadence.from': 210, 'cadence.to': 220, 'weight.Cadence': 10 });
+    // An analysis made keeps its score until asked
+    expect((await read('.isostride/motion/one/summary.json')).score).toBe(one.summary.score);
+    await card.getByRole('button', { name: 'Score the analyses made again' }).click();
+    await expect(card.getByRole('status')).toHaveText('1 analysis scored again');
+    const after = (await read('.isostride/motion/one/summary.json')).score as number;
+    expect(after).toBeLessThan(one.summary.score - 5);
+    await openOne(page);
+    await expect(page.locator('.motion .score')).toContainText(String(Math.round(after)));
+    const detail = page.locator('.motion section', { has: page.getByRole('heading', { name: 'The score in detail' }) }).last();
+    await expect(detail).toContainText('Scored by your own ranges and weights');
+    // Back at the defaults, it has the score it had
+    await detail.getByRole('link', { name: 'Settings › Motion' }).click();
+    await card.getByRole('button', { name: 'Defaults' }).click();
+    await expect.poll(async () => await own() ?? {}).toEqual({});
+    await card.getByRole('button', { name: 'Score the analyses made again' }).click();
+    await expect(card.getByRole('status')).toHaveText('1 analysis scored again');
+    expect((await read('.isostride/motion/one/summary.json')).score).toBe(one.summary.score);
+    await openOne(page);
+    await expect(detail).toBeVisible();
+    await expect(detail).not.toContainText('Scored by your own');
+  });
+
   test('Set in Settings, the height, the frames and the networks are what a new analysis starts from', async ({ page }) => {
     const file = '.isostride/user/motion.json', kept = async () => JSON.parse((await readText(page, file).catch(() => '')) || '{}') as Record<string, unknown>;
     await start(page);
     await page.goto('/settings');
     await page.getByRole('tab', { name: 'Motion', exact: true }).click();
-    const tab = page.getByRole('region', { name: 'Motion', exact: true }), height = tab.getByLabel('Height');
+    const tab = page.getByRole('region', { name: 'Motion', exact: true }), height = tab.getByLabel('Height'), saved = tab.locator('span[role=status]');
     // Out of its limits it is not written
     await height.fill('17');
-    await expect(tab.getByRole('status')).toHaveText('Not saved yet');
+    await expect(saved).toHaveText('Not saved yet');
     expect(await kept()).toEqual({});
     await height.fill('178');
     await tab.getByLabel('Certainty of the detector').fill('20');
     await tab.getByRole('group', { name: 'Frames' }).getByRole('button', { name: 'Every 2nd' }).click();
-    await expect(tab.getByRole('status')).toHaveText('Saved');
+    await expect(saved).toHaveText('Saved');
     await expect.poll(kept).toMatchObject({ heightCm: 178, side: 'auto', view: 'auto', step: 2, personSure: 0.2, depth: false, strobe: false });
     await expect(tab.getByRole('listitem')).toHaveCount(3);
     await expect(tab.getByRole('button', { name: 'Remove the networks' })).toBeDisabled();
@@ -772,6 +818,8 @@ test.describe('Motion on its screen', () => {
       left.push(...await english(page));
       await page.goto('/settings?tab=motion');
       await page.getByLabel('Pewność wykrywania').fill('5');
+      await page.getByText('Pokaż zakresy i wagi').click();
+      await page.getByLabel('Kadencja, od').fill('300');
       left.push(...await english(page));
       expect(left).toEqual([]);
       await openOne(page);

@@ -3,6 +3,7 @@ import { chartsData, type ChartsData } from './charts';
 import { framesCsv, runCsv } from './csv';
 import { evaluate, type TechniqueEvaluation } from './evaluator';
 import { analyseGait, type FrameMetrics, type PoseFrame, type RunMetrics, type Side, type View } from './gait';
+import type { ScoreOwn } from './score';
 import { calibrate, type Calibration } from './segments';
 
 export interface RunnerOptions {
@@ -32,14 +33,14 @@ export interface Report {
 
 /** What is shown and kept. */
 export function report(
-  poses: PoseFrame[], width: number, height: number, heightCm: number | null, measured: Measured,
+  poses: PoseFrame[], width: number, height: number, heightCm: number | null, measured: Measured, score?: ScoreOwn,
 ): Report {
   const { run, frames, zoom } = measured;
   // Without the height the shares are not used
   const calibration = heightCm ? measured.calibration : { ...measured.calibration, ratios: {} };
   return {
     run,
-    evaluation: evaluate(run, frames),
+    evaluation: evaluate(run, frames, score),
     charts: chartsData({ poses, frames, zoom, run, calibration, width, height, heightCm }),
     tables: {
       frames: framesCsv(frames, run.slow_motion),

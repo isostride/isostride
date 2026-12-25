@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { BrowserFolder, PATHS, writeJson } from '@isostride/core/fs';
-import { MOTION_DEFAULTS, type MotionSettings, parseMotionSettings, readMotionSettings, sameMotionSettings, writeMotionSettings } from '@isostride/core/motion';
+import { AREAS, MOTION_DEFAULTS, type MotionSettings, parseMotionSettings, readMotionSettings, sameMotionSettings, writeMotionSettings } from '@isostride/core/motion';
 import { readSettings, writeSettings } from '@isostride/core/settings';
 import { keepSettings } from '@/app/motion/settings';
 import { boxesOf } from '@/workers/motion/pixels';
 import { dirHandle, MemDir } from '../support/memFolder';
 
 const open = () => new BrowserFolder(dirHandle(new MemDir('data')));
-const OWN: MotionSettings = { heightCm: 178.5, side: 'left', view: 'side', step: 2, personSure: 0.2, depth: true, strobe: true };
+const OWN: MotionSettings = { heightCm: 178.5, side: 'left', view: 'side', step: 2, personSure: 0.2, depth: true, strobe: true, score: { 'cadence.from': 175, 'weight.Posture': 0 } };
 
 describe('Settings of Motion', () => {
   it('Kept in the data folder, and not lost when other settings are saved', async () => {
@@ -23,6 +23,14 @@ describe('Settings of Motion', () => {
     await writeJson(folder, PATHS.motionSettings, { ...OWN, heightCm: 1.78, view: 'above', step: 7, personSure: 30 });
     expect(await readMotionSettings(folder)).toEqual({ ...OWN, heightCm: null, view: 'auto', step: 1, personSure: 0.3 });
     for (const nothing of [null, 'text', 5, []]) expect(parseMotionSettings(nothing)).toEqual(MOTION_DEFAULTS);
+  });
+
+  it('A range or a weight that cannot be used is left out, and one that is the usual is not kept', () => {
+    const score = (v: object) => parseMotionSettings({ score: v }).score;
+    expect(score({ 'cadence.from': 172, 'cadence.to': 190, 'bounce.to': 9.5, 'strike.heel': 80 })).toEqual({ 'cadence.from': 172, 'cadence.to': 190, 'bounce.to': 9.5, 'strike.heel': 80 });
+    expect(score({ 'cadence.from': 170, 'weight.Posture': 1.5 })).toEqual({});
+    expect(score({ 'cadence.from': 190, 'bounce.to': '9', 'lean.to': 90, 'weight.Cadence': -1, nothing: 5 })).toEqual({});   // 190 is over the usual end of 185
+    expect(score(Object.fromEntries(Object.keys(AREAS).map(a => [`weight.${a}`, 0])))).toEqual({});
   });
 
   it('Who the detector is less sure of than set is nobody', () => {

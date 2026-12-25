@@ -1,13 +1,14 @@
 /** What an analysis starts from, as the runner set it in Settings › Motion: a file of the data folder beside the other settings. */
 import { type DataFolder, PATHS, readJson, writeJson } from '@isostride/core/fs';
 import type { AnalysisOptions } from './protocol';
+import { parseScore, type ScoreOwn } from './score';
 
 /** All of an analysis but the part of the video, which is of that video. */
-export type MotionSettings = Omit<AnalysisOptions, 'from' | 'to' | 'personSure'> & { personSure: number };
+export type MotionSettings = Omit<AnalysisOptions, 'from' | 'to' | 'personSure' | 'score'> & { personSure: number; score: ScoreOwn };
 
 /** How sure the detector has to be that it sees a person, as the network was published with. */
 export const PERSON_SURE = 0.3;
-export const MOTION_DEFAULTS: MotionSettings = { heightCm: null, side: 'auto', view: 'auto', step: 1, personSure: PERSON_SURE, depth: false, strobe: false };
+export const MOTION_DEFAULTS: MotionSettings = { heightCm: null, side: 'auto', view: 'auto', step: 1, personSure: PERSON_SURE, depth: false, strobe: false, score: {} };
 
 export type Limits = { least: number; most: number };
 /** Centimetres and a share of 1. */
@@ -24,7 +25,7 @@ export function parseMotionSettings(v: unknown): MotionSettings {
     heightCm: within(s.heightCm, HEIGHT) ? s.heightCm : null,
     side: one(SIDES_TO_CHOOSE, s.side, 'auto'), view: one(VIEWS_TO_CHOOSE, s.view, 'auto'), step: one<number>(STEPS, s.step, 1),
     personSure: within(s.personSure, SURE) ? s.personSure : PERSON_SURE,
-    depth: s.depth === true, strobe: s.strobe === true,
+    depth: s.depth === true, strobe: s.strobe === true, score: parseScore(s.score),
   };
 }
 

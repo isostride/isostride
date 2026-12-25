@@ -53,7 +53,8 @@ export type FrameMetrics = { frame_index: number; timestamp_ms: number } & Recor
 
 export type LandingTag = 'L' | 'R' | 'TL' | 'TR';   // landing and toe-off of a foot
 
-const emptyRun = () => ({
+/** Of nothing measured: an analysis of an older version lacks what is measured since. */
+export const emptyRun = () => ({
   cadence_spm: null as number | null,
   avg_ground_contact_ms: null as number | null,
   avg_flight_time_ms: null as number | null,

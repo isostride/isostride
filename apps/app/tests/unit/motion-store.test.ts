@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BrowserFolder, PATHS, readJson, writeJson } from '@isostride/core/fs';
 import {
-  type AnalysisOptions, type AnalysisResult, attachVideo, countAnalyses, deleteAnalysis, findSummary, getAnalysis, getFile, getSummary, Gone, listAnalyses, momentOf,
-  onChange, recordedAt, renameAnalysis, runOfVideo, saveAnalysis, setRecorded, tieToRun, videosOfRun, whenRecorded,
+  AREAS, type AnalysisOptions, type AnalysisResult, attachVideo, countAnalyses, deleteAnalysis, findSummary, getAnalysis, getFile, getSummary, Gone, listAnalyses, momentOf,
+  onChange, recordedAt, renameAnalysis, runOfVideo, saveAnalysis, scoreAgain, setRecorded, tieToRun, videosOfRun, whenRecorded,
 } from '@isostride/core/motion';
 import { videosByDay } from '@/app/motion/days';
 import { dirHandle, MemDir } from '../support/memFolder';
@@ -53,6 +53,30 @@ describe('Analyses kept in the folder', () => {
     };
     await saveAnalysis(place, slow, OPTIONS, result());
     expect(await getSummary(place, id)).toMatchObject({ name: 'Tempo on the track', runId: '20261120-0700', hasVideo: true });
+  });
+
+  it('Analyses made are scored again by the ranges set, with their measurements, names and runs as they were', async () => {
+    const { place } = open();
+    const made = result();
+    made.report.charts = { rows: Array.from({ length: 12 }, (_, f) => ({ f, t: f / 60, trk: 6 })) } as unknown as AnalysisResult['report']['charts'];
+    const { id } = await saveAnalysis(place, film(), OPTIONS, made), told = vi.fn();
+    await renameAnalysis(place, id, 'Tempo on the track');
+    const before = (await getSummary(place, id))!, stop = onChange(told);
+    const score = async (own: Record<string, number>) => { const n = await scoreAgain(place, own); return [n, (await getSummary(place, id))!.score] as const; };
+    // Everything but the rhythm out of the count, and then the cadence of 176 too low by all of the way to nothing
+    const only = Object.fromEntries(Object.keys(AREAS).filter(a => a !== 'Cadence').map(a => [`weight.${a}`, 0]));
+    expect(await score(only)).toEqual([1, 100]);
+    expect(await score({ ...only, 'cadence.from': 198, 'cadence.to': 205 })).toEqual([1, 0]);
+    expect(told).toHaveBeenCalledTimes(2);
+    expect(await score({ ...only, 'cadence.from': 198, 'cadence.to': 205 })).toEqual([0, 0]);
+    expect(told).toHaveBeenCalledTimes(2);
+    const { score: _, grade: __, measuredAt: ___, ...same } = before, after = (await getSummary(place, id))!, analysis = (await getAnalysis(place, id))!;
+    expect(after).toMatchObject(same);
+    expect(after.measuredAt).toBeGreaterThanOrEqual(before.measuredAt!);
+    expect(analysis.options.score).toMatchObject({ 'cadence.from': 198 });
+    expect(analysis.report.run).toEqual(made.report.run);
+    expect(analysis.report.evaluation.categories.filter(c => c.weight > 0).map(c => c.name_en)).toEqual(['Cadence']);
+    stop();
   });
 
   it('No room for the video: the results stay, and the video can be put back', async () => {

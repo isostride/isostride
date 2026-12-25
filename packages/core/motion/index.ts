@@ -13,6 +13,7 @@ export * from './protocol';
 export * from './recorded';
 export * from './run';
 export * from './runner';
+export * from './score';
 export * from './segments';
 export * from './sensor';
 export * from './settings';

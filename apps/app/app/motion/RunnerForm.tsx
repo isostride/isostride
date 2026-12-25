@@ -1,11 +1,11 @@
 /** What is known of the runner and the camera. Used for a new analysis and to measure an old one anew. */
 import { useId } from 'react';
-import { HEIGHT, type Limits, type MotionSettings, PERSON_SURE, type RunnerOptions, SURE, within } from '@isostride/core/motion';
+import { HEIGHT, type Limits, type MotionSettings, PERSON_SURE, type RunnerOptions, SURE, within, wrongScore } from '@isostride/core/motion';
 import { t } from '@isostride/core/i18n';
 
 const inside = (v: number | null | undefined, limits: Limits) => v === null || v === undefined || within(v, limits);
 export const validRunner = (options: RunnerOptions) => inside(options.heightCm, HEIGHT);
-export const validSettings = (settings: MotionSettings) => validRunner(settings) && within(settings.personSure, SURE);
+export const validSettings = (settings: MotionSettings) => validRunner(settings) && within(settings.personSure, SURE) && !wrongScore(settings.score).length;
 
 export function RunnerForm({ value, onChange }: { value: RunnerOptions; onChange: (v: RunnerOptions) => void }) {
   const { heightCm, side = 'auto', view = 'auto' } = value;

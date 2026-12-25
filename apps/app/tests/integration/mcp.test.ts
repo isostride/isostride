@@ -336,7 +336,13 @@ describe('Changes', () => {
     expect(shown.motion).toMatchObject({ height_cm: null, person_certainty_percent: 30 });
     await call('change_settings', { motion: { height_cm: 178, person_certainty_percent: 20 } });
     await call('change_settings', { motion: { every_nth_frame: 2 } });
-    expect((await call('get_settings')).motion).toEqual({ height_cm: 178, camera: 'auto', leg: 'auto', every_nth_frame: 2, person_certainty_percent: 20, whole_run_picture: false, depth_map: false });
+    await call('change_settings', { motion: { score: { 'cadence.from': 175, 'weight.Posture': 0, 'lean.to': 10 } } });
+    await call('change_settings', { motion: { score: { 'lean.to': null } } });
+    const { score, ...motion } = (await call('get_settings')).motion;
+    expect(score.filter((f: { own?: boolean }) => f.own).map((f: { key: string; value: number }) => [f.key, f.value])).toEqual([['weight.Posture', 0], ['cadence.from', 175]]);
+    expect(await refused('change_settings', { motion: { score: { 'cadence.from': 190 } } })).toContain('cannot be used');
+    expect(await refused('change_settings', { motion: { score: { speed: 1 } } })).toContain('speed');
+    expect(motion).toEqual({ height_cm: 178, camera: 'auto', leg: 'auto', every_nth_frame: 2, person_certainty_percent: 20, whole_run_picture: false, depth_map: false });
     expect(await refused('change_settings', { zones: { heartRate: [120] } })).toContain('set_measurement');
     expect(await refused('change_settings', {})).toContain('Name a setting');
     await call('delete_measurement', { day: todayDay(), kind: 'weight' });

@@ -1886,6 +1886,24 @@
       "e2e/motion.spec.ts › Motion on its screen › An analysis made with the 3D model of version 0.3 opens without it, and can be measured again",
       "tests/integration/motion/timeline.test.ts › distances are measured on the picture, or not at all",
       "tests/unit/motion-settings.test.ts › Settings of Motion › The lengths of the body, which version 0.3 kept, are left out"
+    ] },
+    { "element": "c0c941d0-0e42-5bd6-a257-3f57539bfdbd", "name": "Defaults score as before", "tests": [
+      "tests/integration/motion/score.test.ts › nothing set, the score, the words and the advice are as they always were"
+    ] },
+    { "element": "aebd37a1-86a5-5a50-900d-7db1c98dc42b", "name": "Own range gets the points", "tests": [
+      "tests/integration/motion/score.test.ts › with other ranges too the words agree with the points, and nothing is praised and blamed at once",
+      "tests/integration/motion/score.test.ts › a text names the range that was set",
+      "tests/integration/motion/score.test.ts › an area that counts nothing is out of the score and out of the advice",
+      "tests/integration/motion/score.test.ts › who counts a landing on the heel as good is not told to change it"
+    ] },
+    { "element": "a595cce7-4f18-56a1-902e-9c3b6c4d0c98", "name": "Score value that cannot be used", "tests": [
+      "tests/unit/motion-settings.test.ts › Settings of Motion › A range or a weight that cannot be used is left out, and one that is the usual is not kept",
+      "tests/integration/mcp.test.ts › Changes › The measurements and the model set the loads",
+      "e2e/motion.spec.ts › Motion on its screen › The ranges and weights of the score are set in Settings, and the analyses made are scored again by them"
+    ] },
+    { "element": "c4b62efd-bd08-5af6-b505-010054a9115b", "name": "Analyses scored again", "tests": [
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › Analyses made are scored again by the ranges set, with their measurements, names and runs as they were",
+      "e2e/motion.spec.ts › Motion on its screen › The ranges and weights of the score are set in Settings, and the analyses made are scored again by them"
     ] }
   ]
 }
