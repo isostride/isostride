@@ -400,7 +400,8 @@ jobs:
         if: env.DEPLOY == 'true'
         run: |
           aws s3 sync apps/app/.next-build/_next/static "s3://${{ vars.APP_BUCKET }}/_next/static" --cache-control "public,max-age=31536000,immutable"
-          aws s3 sync apps/app/.next-build "s3://${{ vars.APP_BUCKET }}" --delete --exclude "_next/static/*" --cache-control "no-cache"
+          # models/: the networks of the Motion screen, put there by hand once (they are not in the repo), so not deleted here.
+          aws s3 sync apps/app/.next-build "s3://${{ vars.APP_BUCKET }}" --delete --exclude "_next/static/*" --exclude "models/*" --cache-control "no-cache"
           aws cloudfront create-invalidation --distribution-id "${{ vars.APP_DISTRIBUTION_ID }}" --paths "/*"
 
       - name: Deploy the site

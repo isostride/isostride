@@ -27,7 +27,7 @@ interface Item {
 
 /** The order of the groups, and how many of each show before anything is typed. */
 const GROUPS: Group[] = [msg('Screens'), msg('Runs'), msg('Segments'), msg('Actions')];
-const UNTYPED: Record<Group, number> = { Screens: 9, Runs: 5, Segments: 4, Actions: 2 };
+const UNTYPED: Record<Group, number> = { Screens: 10, Runs: 5, Segments: 4, Actions: 2 };
 const TYPED = 40;
 
 /** The icons of the palette, 24-unit strokes; several paths are separated by "|". */
@@ -108,7 +108,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
     (async () => {
       const go = (href: string) => () => { setOpen(false); window.dispatchEvent(new Event(SCREEN_LEAVE)); router.push(href); };
       const fixed: (Item & { hint: string })[] = [
-        // The nine screens first: with nothing typed, only they show.
+        // The ten screens first: with nothing typed, only they show.
         { group: 'Screens', glyph: 'performance', label: msg('Dashboard'), hint: msg('What matters to you, at a glance'), run: go('/dashboard') },
         { group: 'Screens', glyph: 'runs', label: msg('Log'), hint: msg('Calendar and list of your runs and measurements'), run: go('/') },
         { group: 'Screens', glyph: 'plan', label: msg('Plan'), hint: msg('Plans of weeks, their load and the form ahead'), run: go('/plan') },
@@ -118,6 +118,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
         { group: 'Screens', glyph: 'block', label: msg('Segments'), hint: msg('Every segment, its efforts, new ones'), run: go('/segments') },
         { group: 'Screens', glyph: 'analysis', label: msg('Statistics'), hint: msg('Pivot of your training'), run: go('/statistics') },
         { group: 'Screens', glyph: 'performance', label: msg('Fitness'), hint: msg('The map of the models'), run: go('/performance') },
+        { group: 'Screens', glyph: 'run', label: msg('Motion'), hint: msg('Your technique, from a video'), run: go('/motion') },
         { group: 'Screens', glyph: 'settings', label: msg('Settings'), hint: msg('Zones, gear, tags, display'), run: go('/settings') },
         { group: 'Screens', glyph: 'import', label: msg('Data'), hint: msg('The folder, recompute, another folder, integrations'), run: go('/settings') },
         { group: 'Screens', glyph: 'ab', label: msg('A/B comparison'), hint: msg('Comparisons'), run: go('/compare') },

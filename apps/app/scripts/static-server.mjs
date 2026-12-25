@@ -8,7 +8,7 @@ const root = path.resolve(process.argv[2] ?? 'out');
 const port = Number(process.argv[3] ?? 4173);
 // The Content-Security-Policy CloudFront sends (infra/csp.json: app or site), so the tests run under it.
 const policy = process.argv[4] ? JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../../infra/csp.json'), 'utf8'))[process.argv[4]] : null;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
 
 http
   .createServer((req, res) => {

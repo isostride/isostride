@@ -21,7 +21,9 @@ const DIRS = [...['app', 'components', 'lib'].map((d) => path.join(ROOT, d)), CO
 const nameOf = (file: string): string => (file.startsWith(CORE + path.sep) ? path.join('core', path.relative(CORE, file)) : path.relative(ROOT, file)).split(path.sep).join('/');
 // core/demo: no text of a screen, but what the sample runner of the demo typed (titles, notes, the names of tags
 // and gear), written into the demo's folder in English or in Polish from its own list (core/demo/words.ts).
-const SKIP = [/^core\/i18n\//, /^core\/kernel\//, /^core\/demo\//, /\.d\.ts$/];
+// core/motion: the words of the evaluation of the technique, kept in English in the analysis and turned to Polish as
+// they are shown, by technique() with a dictionary of its own (core/motion/words-pl.ts); its check: motion/words.test.ts.
+const SKIP = [/^core\/i18n\//, /^core\/kernel\//, /^core\/demo\//, /^core\/motion\//, /\.d\.ts$/];
 
 /** Attributes of JSX elements that are read or shown. */
 const TEXT_ATTRS = new Set(['aria-label', 'aria-description', 'aria-roledescription', 'aria-valuetext', 'title', 'placeholder', 'alt', 'label', 'hint', 'name', 'detail', 'empty', 'caption', 'summary', 'heading', 'text', 'description', 'emptyText']);
@@ -97,7 +99,8 @@ function scan(file: string, found: Found): void {
       }
       if (args.length) {
         // The keys themselves are not texts left untranslated; their vars may hold texts.
-        n.arguments.forEach((a) => { if (!args.includes(a)) visit(a); });
+        // A key chosen on the spot, t(on ? msg('Pause') : msg('Play')), is read from within the call.
+        n.arguments.forEach((a) => { if (!args.includes(a) || textOf(a) === null) visit(a); });
         return;
       }
     }

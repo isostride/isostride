@@ -8,6 +8,7 @@ import type { RunsIndex } from '@isostride/core/kernel';
 import { useLocale } from '@/lib/client';
 import { dateText, number, signOf, t, tn } from '@isostride/core/i18n';
 import { formSeries } from '@isostride/core/load';
+import { countAnalyses, MOTION_CHANGED } from '@isostride/core/motion';
 import { anchorsOf, PLAN_CHANGED, planNow, readPlan, recentRuns, todayDay, usualPace } from '@isostride/core/plan';
 import { readSettings, today as localToday, valuesOn } from '@isostride/core/settings';
 import { useDataVersion } from './dataVersion';
@@ -27,23 +28,25 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
   const version = useDataVersion();
   // The facts are written in the language in use, again when it changes.
   const lang = useLocale();
-  // The planner's file written (a workout added, a day planned): the Plan's and the Workouts' facts read again.
+  // The planner's file written (a workout added, a day planned): the Plan's and the Workouts' facts read again; so a video analysed.
   const [planned, setPlanned] = useState(0);
   useEffect(() => {
     const again = () => setPlanned((n) => n + 1);
     window.addEventListener(PLAN_CHANGED, again);
-    return () => window.removeEventListener(PLAN_CHANGED, again);
+    window.addEventListener(MOTION_CHANGED, again);
+    return () => { window.removeEventListener(PLAN_CHANGED, again); window.removeEventListener(MOTION_CHANGED, again); };
   }, []);
   useEffect(() => {
     let live = true;
     (async () => {
-      const [index, defs, saved, settings, plan, pivots] = await Promise.all([
+      const [index, defs, saved, settings, plan, pivots, videos] = await Promise.all([
         readJson<RunsIndex>(folder, PATHS.runsIndex),
         readJson<BlockDefinitionsFile>(folder, PATHS.blockDefinitions),
         readJson<SavedAnalysesFile>(folder, PATHS.analyses),
         readSettings(folder),
         readPlan(folder),
         readJson<SavedAnalysesFile>(folder, PATHS.pivots),
+        countAnalyses(folder),
       ]);
       if (!live) return;
       const runs = [...(index?.runs ?? [])].sort((a, b) => a.startTime.localeCompare(b.startTime));
@@ -71,6 +74,8 @@ export function SidebarFacts({ folder, path, onFacts }: { folder: DataFolder; pa
         '/plan': planFact,
         '/workouts': plan.library.length ? tn(plan.library.length, '{n} workout in the library', '{n} workouts in the library') : t('No workout yet'),
         '/performance': form === null ? t('Load, capacity, models') : t('Form {form} today', { form: `${signOf(form)}${number(Math.abs(Math.round(form)))}` }),
+        // Only the names of the folders are read, not the analyses.
+        '/motion': videos ? tn(videos, '{n} video analysed', '{n} videos analysed') : t('Your technique, from a video'),
         '/settings': t('Data, models, zones'),
       });
     })().catch(() => undefined);

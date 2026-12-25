@@ -9,6 +9,7 @@
     "core/i18n",
     "core/kernel",
     "core/load",
+    "core/motion",
     "core/plan",
     "core/settings",
     "core/stats"
