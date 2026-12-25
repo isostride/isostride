@@ -10,11 +10,11 @@ import { contacts, distanceBetween, followRunner, landingFrom, type Playhead, ro
 import { clock } from './words';
 
 const LAYER_NAMES: Record<keyof Layers, Text> = {
-  skeleton: msg('Skeleton'), angles: msg('Joint angles'), trunk: msg('Lean of the trunk'), ankleLean: msg('Lean of the whole body'), projection3d: msg('3D model'),
+  skeleton: msg('Skeleton'), angles: msg('Joint angles'), trunk: msg('Lean of the trunk'), ankleLean: msg('Lean of the whole body'),
 };
 const LAYERS_KEY = 'motion.layers';
 function keptLayers(): Layers {
-  const usual: Layers = { skeleton: true, angles: true, trunk: false, ankleLean: false, projection3d: false };
+  const usual: Layers = { skeleton: true, angles: true, trunk: false, ankleLean: false };
   try { return { ...usual, ...JSON.parse(readPref(LAYERS_KEY) ?? '{}') as Partial<Layers> }; } catch { return usual; }
 }
 const REACH = 26;   // pixels from a joint that still count as on it
@@ -38,13 +38,10 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
   const [broken, setBroken] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [picture, setPicture] = useState<'video' | 'depth' | 'strobe'>('video');
-  const [turning, setTurning] = useState(false);
-  const [yaw, setYaw] = useState(0);
   const [measuring, setMeasuring] = useState(false);
   const [spots, setSpots] = useState<Spot[]>([]);
-  const in3d = useMemo(() => rows.some(r => r.lhp?.length === 6), [rows]), scaled = in3d || !!data.scaleX;
-  // Measured again without a height the run has no 3D and no centimetres, and a tool that needs them could not be put off
-  if (turning && !in3d) setTurning(false);
+  const scaled = !!data.scaleX;
+  // Measured again without a height the run has no centimetres, and the ruler, which needs them, could not be put off
   if (measuring && !scaled) setMeasuring(false);
   // Or without the picture that is shown
   if ((picture === 'strobe' && !strobe) || (picture === 'depth' && !depth)) setPicture('video');
@@ -53,7 +50,6 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
   const crops = useMemo(() => followRunner(rows, fps), [rows, fps]);
   // Where the runner is small in the picture, it starts close
   const [follow, setFollow] = useState(() => median(crops.map(c => c.size)) < 0.55);
-  const shownYaw = turning ? yaw : 0;
 
   // ── Drawing ──
   /** Close to the runner, except where a joint measured in another frame would be out of the picture. */
@@ -76,9 +72,9 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
     const row = rows[playhead.row], time = video.current?.currentTime ?? row.t;
     // Outside the analysed part, and where the runner is not seen, there is nothing to draw
     if (time >= rows[0].t - 0.02 && stillShown(row, time, fps))
-      drawOverlay(ctx, row, place, turning ? { ...layers, projection3d: true } : layers, data, shownYaw);
+      drawOverlay(ctx, row, place, layers);
     if (measuring) drawMeasures(ctx, data, spots, place);
-  }, [rows, fps, data, cropNow, layers, turning, shownYaw, measuring, spots, playhead]);
+  }, [rows, fps, data, cropNow, layers, measuring, spots, playhead]);
 
   useLayoutEffect(draw, [draw, picture]);
   useEffect(() => playhead.subscribe(draw), [playhead, draw]);
@@ -172,10 +168,9 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
     return () => removeEventListener('keydown', key);
   }, [toggle, land, step]);
 
-  // ── Measuring and turning ──
+  // ── Measuring ──
   /** A click, not a press: a finger that scrolls the page over the video presses it too. */
   const click = (e: React.MouseEvent) => {
-    if (turning) return;
     if (!measuring) return toggle();
     const box = stage.current!.getBoundingClientRect(), crop = cropNow();
     const x = e.clientX - box.left, y = e.clientY - box.top, row = rows[playhead.row];
@@ -187,9 +182,6 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
       if (away < least) { least = away; best = { row: playhead.row, joint }; }
     }
     if (best) setSpots([...spots, best]);
-  };
-  const drag = (e: React.PointerEvent) => {
-    if (turning && e.buttons) setYaw(v => Math.min(180, Math.max(-180, v + e.movementX * 0.5)));
   };
   const change = (next: Layers) => { setLayers(next); writePref(LAYERS_KEY, JSON.stringify(next)); };
 
@@ -203,22 +195,20 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
     <div className="player">
       <div className="toolbar">
         <Menu className="tool" title={<><Icon of="depth" size={16} />{t('Layers')}</>}>
-          {LAYERS.filter(l => l !== 'projection3d' || in3d).map(l => (
+          {LAYERS.map(l => (
             <label key={l} className="check"><input type="checkbox" checked={layers[l]} onChange={e => change({ ...layers, [l]: e.target.checked })} /><span>{t(LAYER_NAMES[l])}</span></label>
           ))}
         </Menu>
         <Tool icon="follow" text={t('Follow')} title={t('Keeps the runner in the middle, at one size')} on={follow} onClick={() => setFollow(!follow)} />
         <Tool icon="measure" text={t('Ruler')} on={measuring} disabled={!scaled}
           title={scaled ? t('Distance between two joints, also at different moments') : t('Needs the height of the runner')}
-          onClick={() => { video.current?.pause(); setMeasuring(!measuring); setSpots([]); setTurning(false); }} />
-        {in3d && <Tool icon="turn" text={t('Turn')} title={t('The skeleton from any side')} on={turning}
-          onClick={() => { setTurning(!turning); setYaw(turning ? 0 : 45); setMeasuring(false); }} />}
+          onClick={() => { video.current?.pause(); setMeasuring(!measuring); setSpots([]); }} />
         {depth && <Tool icon="depth" text={t('Depth')} on={picture === 'depth'} onClick={() => setPicture(picture === 'depth' ? 'video' : 'depth')} />}
         {strobe && <Tool icon="strobe" text={t('Whole run')} on={false} onClick={() => { setPlaying(false); setPicture('strobe'); }} />}
       </div>
 
-      <div ref={stage} className={`stage${measuring ? ' measuring' : turning ? ' turning' : ''}`} style={{ aspectRatio: data.aspect, '--aspect': data.aspect } as React.CSSProperties}
-        onClick={click} onPointerDown={e => { if (turning) e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={drag}>
+      <div ref={stage} className={`stage${measuring ? ' measuring' : ''}`} style={{ aspectRatio: data.aspect, '--aspect': data.aspect } as React.CSSProperties}
+        onClick={click}>
         <div ref={scene} className="scene">
           <video ref={video} src={videoUrl} playsInline muted preload="auto"
             onLoadedData={() => { seek(playhead.row); draw(); }} onSeeked={draw} onError={() => setBroken(true)}
@@ -232,12 +222,6 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
         {broken && <p className="stage-note">{t('This browser cannot play the video. The charts and the metrics work.')}</p>}
         {measuring && <p className="stage-note">{spots.length % 2 ? t('Now the second joint, here or in another frame') : t('Click a joint')}</p>}
       </div>
-      {turning && (
-        <label className="turn"><Icon of="turn" size={16} />
-          <input type="range" min={-180} max={180} value={yaw} aria-label={t('Turn')} onChange={e => setYaw(Number(e.target.value))} />
-          <output>{Math.round(yaw)}°</output>
-        </label>
-      )}
 
       <Scrubber data={data} playhead={playhead} range={range} onSeek={row => { video.current?.pause(); seek(row); }} />
       <div className="controls">
@@ -299,9 +283,8 @@ function drawMeasures(ctx: CanvasRenderingContext2D, data: ChartsData, spots: Sp
       ctx.setLineDash([]);
       if (found) {
         const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
-        const [along, up, aside] = found.parts.map(v => v === null ? '' : number(v, 1));
-        label(ctx, `${number(found.cm, 1)} cm${found.in3d ? ' · 3D' : ''}`, x, y - 12 * unit, MEASURE.line, unit * 1.15, true);
-        label(ctx, `${found.alongRun ? t('along') : '↔'} ${along}  ↕ ${up}${aside ? `  ${found.alongRun ? t('aside') : '⤢'} ${aside}` : ''}`, x, y + 10 * unit, MEASURE.parts, unit * 0.9, true);
+        label(ctx, `${number(found.cm, 1)} cm`, x, y - 12 * unit, MEASURE.line, unit * 1.15, true);
+        label(ctx, `↔ ${number(found.across, 1)}  ↕ ${number(found.up, 1)}`, x, y + 10 * unit, MEASURE.parts, unit * 0.9, true);
       }
       dot(ctx, b, 5 * unit, MEASURE.joint, MEASURE.line, 2 * unit);
     }

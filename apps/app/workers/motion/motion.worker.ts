@@ -194,13 +194,13 @@ async function render(file: Blob, charts: ChartsData, lines: string[]): Promise<
     const writer = await videoWriter(canvas);
     const { rows } = charts, first = rows[0].f, last = rows.at(-1)!.f, unit = unitOf(width, height);
     const place = { x: 0, y: 0, width, height, unit };
-    const layers = { skeleton: true, angles: true, trunk: false, ankleLean: false, projection3d: false };
+    const layers = { skeleton: true, angles: true, trunk: false, ankleLean: false };
     let at = 0;
     for await (const { index, sample } of video.frames(first, last + 1)) {
       while (at + 1 < rows.length && rows[at + 1].f <= index) at++;
       sample.draw(ctx, 0, 0, width, height);
       sample.close();
-      if (stillShown(rows[at], video.times[index], charts.fps)) drawOverlay(ctx, rows[at], place, layers, charts);
+      if (stillShown(rows[at], video.times[index], charts.fps)) drawOverlay(ctx, rows[at], place, layers);
       lines.forEach((line, i) => label(ctx, line, 10 * unit, (20 + i * 22) * unit, '#fff', unit));
       const start = video.times[index];
       await writer.add(start - video.times[first], (video.times[index + 1] ?? start + 1 / 30) - start);

@@ -111,41 +111,16 @@ function smooth(values: number[], reach: number): number[] {
 }
 
 export interface Spot { row: number; joint: JointName }
-export interface Distance {
-  cm: number;
-  /** Along the run or the picture, up, and to the side or in depth. */
-  parts: [along: number, up: number, aside: number | null];
-  /** Along the way of the hips, for feet of two moments. */
-  alongRun: boolean;
-  in3d: boolean;
-}
-const FOOT = /^.(an|hl|ft)$/;
+/** In the picture: across it and up. */
+export interface Distance { cm: number; across: number; up: number }
 
 /** Between two joints, also of different moments. Null without the runner's height. */
 export function distanceBetween(data: ChartsData, a: Spot, b: Spot): Distance | null {
   const from = data.rows[a.row][a.joint], to = data.rows[b.row][b.joint];
-  if (!from || !to) return null;
-  if (from.length === 6 && to.length === 6) {
-    const [x, y, z] = [3, 4, 5].map(k => ((to[k] ?? 0) - (from[k] ?? 0)) * 100);
-    const cm = Math.hypot(x, y, z);
-    const way = a.row !== b.row && FOOT.test(a.joint) && FOOT.test(b.joint) ? wayOfHips(data.rows[a.row], data.rows[b.row]) : null;
-    return way
-      ? { cm, parts: [Math.abs(x * way[0] + z * way[1]), Math.abs(y), Math.abs(z * way[0] - x * way[1])], alongRun: true, in3d: true }
-      : { cm, parts: [Math.abs(x), Math.abs(y), Math.abs(z)], alongRun: false, in3d: true };
-  }
-  if (!data.scaleX || !data.scaleY) return null;
+  if (!from || !to || !data.scaleX || !data.scaleY) return null;
   const zoom = ((data.rows[a.row].z ?? 1) + (data.rows[b.row].z ?? 1)) / 2;
-  const x = Math.abs(to[0] - from[0]) * zoom * data.scaleX, y = Math.abs(to[1] - from[1]) * zoom * data.scaleY;
-  return { cm: Math.hypot(x, y), parts: [x, y, null], alongRun: false, in3d: false };
-}
-
-function wayOfHips(a: Row, b: Row): [number, number] | null {
-  const hips = (row: Row) => row.lhp?.length === 6 && row.rhp?.length === 6
-    ? [(row.lhp[3] + row.rhp[3]) / 2, (row.lhp[5] + row.rhp[5]) / 2] : null;
-  const from = hips(a), to = hips(b);
-  if (!from || !to) return null;
-  const x = to[0] - from[0], z = to[1] - from[1], length = Math.hypot(x, z);
-  return length > 0.001 ? [x / length, z / length] : null;
+  const across = Math.abs(to[0] - from[0]) * zoom * data.scaleX, up = Math.abs(to[1] - from[1]) * zoom * data.scaleY;
+  return { cm: Math.hypot(across, up), across, up };
 }
 
 /** Round values for an axis, about as many as wished. */

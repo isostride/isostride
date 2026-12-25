@@ -4,6 +4,13 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### Motion
+- The 3D model is gone, with *Turn*, which showed it from any side, and the lengths of the body segments in Settings › Motion, which were only for it. One camera tells too little of the depth: in 64 videos from the side its knee was about 8 cm from the one in the video, in one of ten 13 cm or more. Next to nothing you read came from it: of 99 videos the score is the same in 98, and 1.2 points lower in one, where only the model gave how far ahead of the hips the foot lands. Such a value is now left out.
+- The ruler measures in the picture, where it took the 3D model before, so a distance may come out different than in version 0.3.
+- From the front and from behind the charts show no angles of the joints any more: only the 3D model gave them. No metric of the run and no score used them.
+- In the exported CSV the columns `measurement_method`, `focal_length_px` and `pnp_success_rate` are gone.
+- Your analyses and settings open as before. An analysis measured again leaves the 3D model out of its file.
+
 ## 0.3 — 2026-12-25
 
 ### Motion: your running technique from a video

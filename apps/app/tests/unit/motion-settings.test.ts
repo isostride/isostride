@@ -7,7 +7,7 @@ import { boxesOf } from '@/workers/motion/pixels';
 import { dirHandle, MemDir } from '../support/memFolder';
 
 const open = () => new BrowserFolder(dirHandle(new MemDir('data')));
-const OWN: MotionSettings = { heightCm: 178.5, segments: { shank: 43, forearm: 26.5 }, side: 'left', view: 'side', step: 2, personSure: 0.2, depth: true, strobe: true };
+const OWN: MotionSettings = { heightCm: 178.5, side: 'left', view: 'side', step: 2, personSure: 0.2, depth: true, strobe: true };
 
 describe('Settings of Motion', () => {
   it('Kept in the data folder, and not lost when other settings are saved', async () => {
@@ -20,8 +20,8 @@ describe('Settings of Motion', () => {
 
   it('A value that cannot be used is taken as not set, the others stay', async () => {
     const folder = open();
-    await writeJson(folder, PATHS.motionSettings, { ...OWN, heightCm: 1.78, segments: { shank: 43, thigh: '44', tail: 30, forearm: 500 }, view: 'above', step: 7, personSure: 30 });
-    expect(await readMotionSettings(folder)).toEqual({ ...OWN, heightCm: null, segments: { shank: 43 }, view: 'auto', step: 1, personSure: 0.3 });
+    await writeJson(folder, PATHS.motionSettings, { ...OWN, heightCm: 1.78, view: 'above', step: 7, personSure: 30 });
+    expect(await readMotionSettings(folder)).toEqual({ ...OWN, heightCm: null, view: 'auto', step: 1, personSure: 0.3 });
     for (const nothing of [null, 'text', 5, []]) expect(parseMotionSettings(nothing)).toEqual(MOTION_DEFAULTS);
   });
 
@@ -33,9 +33,12 @@ describe('Settings of Motion', () => {
     expect(found(0.9)).toEqual([]);
   });
 
-  it('A length emptied again is no change', () => {
-    expect(sameMotionSettings(MOTION_DEFAULTS, { ...MOTION_DEFAULTS, segments: { shank: undefined } })).toBe(true);
-    expect(sameMotionSettings(MOTION_DEFAULTS, { ...MOTION_DEFAULTS, heightCm: 178 })).toBe(false);
+  it('The lengths of the body, which version 0.3 kept, are left out', async () => {
+    const folder = open(), before = { ...OWN, segments: { shank: 43 } };
+    await writeJson(folder, PATHS.motionSettings, before);
+    expect(await readMotionSettings(folder)).toEqual(OWN);
+    expect(sameMotionSettings(OWN, before)).toBe(true);
+    expect(sameMotionSettings(OWN, { ...OWN, heightCm: 178 })).toBe(false);
   });
 
   it('Changed quickly, the file ends with the last change', async () => {

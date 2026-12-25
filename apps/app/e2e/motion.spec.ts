@@ -18,7 +18,7 @@ const FRAMES = 63, LONG = 'Screenrecorder_20261201_182233_stadium_lap_two.mp4';
 function made(id: string, name: string, over: { fileName?: string; goesOver?: boolean; recordedAt?: string; depth?: boolean; fps?: number; frames?: number } = {}) {
   const { fps = 30, frames = FRAMES } = over, width = 1920, height = 1080, heightCm = 178, poses = runner({ fps, seconds: frames / fps, bounce: 8 });
   if (over.goesOver) poses.forEach((p, i) => { if (i >= 32) p.x = p.x.map(x => x + 700); });
-  const options = { heightCm, segments: {}, side: 'auto', view: 'side', step: 1, depth: !!over.depth, strobe: false, from: 0, to: null } as const;
+  const options = { heightCm, side: 'auto', view: 'side', step: 1, depth: !!over.depth, strobe: false, from: 0, to: null } as const;
   const found = report(poses, width, height, heightCm, measure(poses, width, height, options)), { run, evaluation } = found;
   return {
     analysis: { id, fileName: over.fileName ?? 'motion.webm', options, report: found, poses, video: { width, height, codec: 'vp9', fps, seconds: FRAMES / 30 } },
@@ -94,7 +94,7 @@ test.describe('Motion on its screen', () => {
     }
   });
 
-  test('Set in Settings, the height, the lengths and the networks are what a new analysis starts from', async ({ page }) => {
+  test('Set in Settings, the height, the frames and the networks are what a new analysis starts from', async ({ page }) => {
     const file = '.isostride/user/motion.json', kept = async () => JSON.parse((await readText(page, file).catch(() => '')) || '{}') as Record<string, unknown>;
     await start(page);
     await page.goto('/settings');
@@ -105,11 +105,10 @@ test.describe('Motion on its screen', () => {
     await expect(tab.getByRole('status')).toHaveText('Not saved yet');
     expect(await kept()).toEqual({});
     await height.fill('178');
-    await tab.getByLabel('Shank').fill('43.5');
     await tab.getByLabel('Certainty of the detector').fill('20');
     await tab.getByRole('group', { name: 'Frames' }).getByRole('button', { name: 'Every 2nd' }).click();
     await expect(tab.getByRole('status')).toHaveText('Saved');
-    await expect.poll(kept).toMatchObject({ heightCm: 178, segments: { shank: 43.5 }, side: 'auto', view: 'auto', step: 2, personSure: 0.2, depth: false, strobe: false });
+    await expect.poll(kept).toMatchObject({ heightCm: 178, side: 'auto', view: 'auto', step: 2, personSure: 0.2, depth: false, strobe: false });
     await expect(tab.getByRole('listitem')).toHaveCount(3);
     await expect(tab.getByRole('button', { name: 'Remove the networks' })).toBeDisabled();
 
@@ -120,8 +119,6 @@ test.describe('Motion on its screen', () => {
     const form = page.locator('.motion form'), keepThese = form.getByRole('button', { name: 'Save in Settings' });
     await expect(form.getByLabel('Height')).toHaveValue('178');
     await expect(form.getByRole('button', { name: 'Every 2nd' })).toHaveAttribute('aria-pressed', 'true');
-    await form.getByText('Lengths of body segments').click();
-    await expect(form.getByLabel('Shank')).toHaveValue('43.5');
     // Another height is of this analysis alone, until it is kept
     await expect(keepThese).toBeDisabled();
     await form.getByLabel('Height').fill('165');
@@ -246,21 +243,45 @@ test.describe('Motion on its screen', () => {
     expect(wrong).toEqual([]);
   });
 
-  test('Measured again without the height, the tools that need it go off', async ({ page }) => {
+  test('Measured again without the height, the ruler, which needs it, goes off', async ({ page }) => {
     await start(page);
     await keep(page, made('one', 'morning run'), true);
     await openOne(page);
-    await page.getByRole('button', { name: 'Turn', exact: true }).click();
-    await expect(page.locator('.motion .turn')).toBeVisible();
+    await page.getByRole('button', { name: 'Ruler', exact: true }).click();
+    await expect(page.locator('.motion .stage.measuring')).toBeVisible();
     await page.getByRole('button', { name: 'Runner and camera' }).click();
     await page.getByRole('dialog').getByLabel('Height').fill('');
     await page.getByRole('dialog').getByRole('button', { name: 'Measure again' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 40_000 });
-    await expect(page.locator('.motion .turn')).toHaveCount(0);
+    await expect(page.locator('.motion .stage.measuring')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Ruler', exact: true })).toBeDisabled();
     expect(JSON.parse(await readText(page, '.isostride/motion/one/summary.json')).heightCm).toBeNull();
     // The policy of the app let the worker read the video of the folder: the picture for the list was made anew.
     await nav(page, 'Motion');
     await expect.poll(() => page.locator('.motion .entry img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  });
+
+  test('An analysis made with the 3D model of version 0.3 opens without it, and can be measured again', async ({ page }) => {
+    await start(page);
+    const { analysis, summary } = made('one', 'morning run'), { report } = analysis, file = '.isostride/motion/one/analysis.json';
+    const rows = report.charts.rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Array.isArray(v) ? [...v, 0.1, 0.2, 4] : v])));
+    await keep(page, { summary, analysis: { ...analysis, options: { ...analysis.options, segments: { shank: 43 } },
+      report: { ...report, run: { ...report.run, measurement_method: 'skeleton_3d' }, charts: { ...report.charts, rows, focalPx: 2304, runDir: [1, 0] } } } }, true);
+    await page.evaluate(() => localStorage.setItem('motion.layers', JSON.stringify({ skeleton: true, angles: false, projection3d: true })));
+    await openOne(page);
+    await page.locator('.motion .toolbar').getByText('Layers').click();
+    await expect(page.locator('.motion .toolbar').getByRole('checkbox')).toHaveCount(4);
+    await expect(page.locator('.motion .toolbar').getByRole('checkbox', { name: 'Joint angles' })).not.toBeChecked();
+    await expect(page.getByRole('button', { name: 'Turn', exact: true })).toHaveCount(0);
+    expect(await page.locator('.motion').innerText()).not.toMatch(/3D/);
+
+    await page.getByRole('button', { name: 'Runner and camera' }).click();
+    await page.getByRole('dialog').getByLabel('Height').fill('182');
+    await page.getByRole('dialog').getByRole('button', { name: 'Measure again' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 40_000 });
+    const text = await readText(page, file), after = JSON.parse(text) as typeof analysis;
+    expect(after.report.charts.rows[5].lhp).toHaveLength(3);
+    expect(text).not.toMatch(/skeleton_3d|focalPx|segments"/);
   });
 
   test('The run on the watch is found by the time of the video, and its figures stand beside the video', async ({ page }) => {

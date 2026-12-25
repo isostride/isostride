@@ -109,7 +109,7 @@ function Estimate({ options, seconds }: { options: MotionSettings; seconds: numb
   const perFrame = measured ? measured + (options.depth ? 100 : 0) : null;   // the depth map takes about 100 ms more
   return (
     <div className="estimate">
-      {!options.heightCm && <p className="warning">{t('Without the height there is no 3D skeleton and no centimetres.')}</p>}
+      {!options.heightCm && <p className="warning">{t('Without the height there are no centimetres.')}</p>}
       {slow && <p className="warning">{t('This browser gives no access to the graphics card (WebGPU). The analysis runs on the processor, several times slower.')}</p>}
       {missing > 0 && <p>{t('First it fetches the networks: {size}, once.', { size: size(missing) })}</p>}
       {/* Phones record 30 or 60 frames per second, and that is not known before reading the file */}
@@ -152,7 +152,7 @@ function Preview({ file, name, range, onRange, locked, onChange }: {
 }
 
 const STEPS: Record<Phase, Text> = {
-  models: msg('Loading the networks'), pose: msg('Finding the runner in each frame'), body: msg('3D skeleton and metrics'),
+  models: msg('Loading the networks'), pose: msg('Finding the runner in each frame'), body: msg('Metrics and score'),
   depth: msg('Depth map'), strobe: msg('Whole run in one picture'),
 };
 

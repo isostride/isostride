@@ -7,8 +7,6 @@ export * from './evaluator';
 export * from './frame-times';
 export * from './gait';
 export * from './ground';
-export * from './ik';
-export * from './least-squares';
 export * from './models';
 export * from './overlay';
 export * from './protocol';

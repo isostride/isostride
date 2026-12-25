@@ -1,25 +1,17 @@
 /** What is known of the runner and the camera. Used for a new analysis and to measure an old one anew. */
 import { useId } from 'react';
-import { AVERAGE, type GivenSegments, HEIGHT, LENGTH, type Limits, type MotionSettings, PERSON_SURE, type RunnerOptions, SURE, within } from '@isostride/core/motion';
-import { msg, number, t } from '@isostride/core/i18n';
-import type { Text } from './text';
+import { HEIGHT, type Limits, type MotionSettings, PERSON_SURE, type RunnerOptions, SURE, within } from '@isostride/core/motion';
+import { t } from '@isostride/core/i18n';
 
-const SEGMENTS: [keyof GivenSegments, Text, Text][] = [
-  ['shank', msg('Shank'), msg('knee to ankle')], ['thigh', msg('Thigh'), msg('hip to knee')], ['hip_width', msg('Hips'), msg('left to right hip')],
-  ['upper_arm', msg('Upper arm'), msg('shoulder to elbow')], ['forearm', msg('Forearm'), msg('elbow to wrist')],
-];
 const inside = (v: number | null | undefined, limits: Limits) => v === null || v === undefined || within(v, limits);
-/** Without a height the lengths are not used. */
-const wrongLengths = ({ heightCm, segments = {} }: RunnerOptions) => heightCm ? SEGMENTS.filter(([name]) => !inside(segments[name], LENGTH)) : [];
-export const validRunner = (options: RunnerOptions) => inside(options.heightCm, HEIGHT) && !wrongLengths(options).length;
+export const validRunner = (options: RunnerOptions) => inside(options.heightCm, HEIGHT);
 export const validSettings = (settings: MotionSettings) => validRunner(settings) && within(settings.personSure, SURE);
 
-/** @param unfolded the lengths of the body in sight from the start */
-export function RunnerForm({ value, onChange, unfolded = false }: { value: RunnerOptions; onChange: (v: RunnerOptions) => void; unfolded?: boolean }) {
-  const { heightCm, segments = {}, side = 'auto', view = 'auto' } = value;
+export function RunnerForm({ value, onChange }: { value: RunnerOptions; onChange: (v: RunnerOptions) => void }) {
+  const { heightCm, side = 'auto', view = 'auto' } = value;
   const set = (change: Partial<RunnerOptions>) => onChange({ ...value, ...change });
   const numeric = (text: string) => text === '' ? null : Number(text);
-  const tall = inside(heightCm, HEIGHT), wrong = wrongLengths(value), id = useId();
+  const tall = inside(heightCm, HEIGHT), id = useId();
   return (
     <>
       <label className="field">
@@ -29,7 +21,7 @@ export function RunnerForm({ value, onChange, unfolded = false }: { value: Runne
             value={heightCm ?? ''} aria-invalid={!tall} aria-describedby={id} onChange={e => set({ heightCm: numeric(e.target.value) })} />
           <i>cm</i>
         </span>
-        <small id={id} className={tall ? undefined : 'warning'}>{tall ? t('Needed for the 3D skeleton and for centimetres.')
+        <small id={id} className={tall ? undefined : 'warning'}>{tall ? t('Needed for centimetres.')
           : t('Height in centimetres, from {least} to {most}.', HEIGHT)}</small>
       </label>
       <div className="field">
@@ -42,25 +34,6 @@ export function RunnerForm({ value, onChange, unfolded = false }: { value: Runne
         <Choice label={t('Leg measured')} value={side} onChange={s => set({ side: s })}
           options={[['auto', t('Better seen')], ['left', t('Left')], ['right', t('Right')]]} />
       </div>
-      <details className="more" open={unfolded}>
-        <summary>{t('Lengths of body segments')}</summary>
-        <p className="note">{t('Left empty, they are measured in the video.')}</p>
-        <div className="segments">
-          {SEGMENTS.map(([name, label, hint]) => (
-            <label className="field" key={name}>
-              <span title={t(hint)}>{t(label)}</span>
-              <span className="with-unit">
-                <input type="number" inputMode="decimal" min={LENGTH.least} max={LENGTH.most} step="any" disabled={!heightCm} aria-invalid={wrong.some(([n]) => n === name)}
-                  placeholder={heightCm ? number(heightCm * AVERAGE[name], 1) : ''} value={segments[name] ?? ''}
-                  onChange={e => set({ segments: { ...segments, [name]: numeric(e.target.value) ?? undefined } })} />
-                <i>cm</i>
-              </span>
-            </label>
-          ))}
-        </div>
-      </details>
-      {/* Outside, as the lengths may be folded away */}
-      {wrong.length > 0 && <p className="warning">{t('Lengths of body segments')}: {wrong.map(([, label]) => t(label)).join(', ')}. {t('In centimetres, from {least} to {most}.', LENGTH)}</p>}
     </>
   );
 }

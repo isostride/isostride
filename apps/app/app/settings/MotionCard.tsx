@@ -14,7 +14,7 @@ const NETWORKS: [ModelName, string][] = [['detector', msg('Finds people in the p
 
 /**
  * Settings, Motion: what every new analysis of a video starts from (requirement "Motion set in Settings"): the runner's
- * height and the lengths of the body, the camera, and the networks. Saved at once, as long as all of it can be used.
+ * height, the camera, and the networks. Saved at once, as long as all of it can be used.
  */
 export function MotionCard() {
   const { folder } = useOpenFolder();
@@ -41,7 +41,7 @@ export function MotionCard() {
       <div className="motion-settings">
         <section className="card pad">
           <h2>{t('The runner')}</h2>
-          <RunnerForm value={settings} onChange={o => change({ ...settings, ...o })} unfolded />
+          <RunnerForm value={settings} onChange={o => change({ ...settings, ...o })} />
         </section>
         <section className="card pad">
           <h2>{t('The analysis')}</h2>

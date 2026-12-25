@@ -112,7 +112,7 @@ function Welcome() {
           <h1>{t('Motion')}</h1>
           <p>{t('See your running technique: joint angles, ground contact, cadence and what to work on, from an ordinary phone video.')}</p>
           <ul>
-            <li>{t('Skeleton in 3D from a single camera')}</li>
+            <li>{t('Skeleton and joint angles in every frame')}</li>
             <li>{t('Metrics and score of the technique, with advice')}</li>
             <li>{t('Charts in step with the video')}</li>
           </ul>

@@ -9,4 +9,4 @@ scope: "atomic"
 trigger: "pull-request"
 ---
 
-A test reads the imports: only what makes the videos uses the depth network, never what computes the metrics or the 3D skeleton.
+A test reads the imports: only what makes the videos uses the depth network, never what computes the metrics.

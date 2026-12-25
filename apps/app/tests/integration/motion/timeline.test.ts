@@ -49,20 +49,13 @@ test('the picture follows the runner and never cuts off a joint', () => {
   assert.deepEqual(followRunner([{ f: 0, t: 0 } as Row], FPS), [{ x: 0, y: 0, size: 1 }]);
 });
 
-test('distances are measured in 3D, on the picture, or not at all', () => {
-  const at = (row: Row, joints: Partial<Record<JointName, [number, number, number]>>) =>
-    ({ ...row, ...Object.fromEntries(Object.entries(joints).map(([k, p]) => [k, [0.5, 0.5, 0.9, ...p] as Joint])) }) as Row;
-  const placed = [
-    at(rows[0], { lhp: [0, 0, 4], rhp: [0, 0, 4], ran: [0.3, 0.9, 4], rkn: [0.3, 0.5, 4] }),
-    at(rows[1], { lhp: [3, 0, 8], rhp: [3, 0, 8], ran: [3.3, 0.9, 8] }),
-  ];
-  const same = distanceBetween(data({ rows: placed }), { row: 0, joint: 'ran' }, { row: 0, joint: 'rkn' })!;
-  assert.ok(Math.abs(same.cm - 40) < 1e-6 && same.in3d && !same.alongRun);
-  // 3 m aside and 4 m away is 5 m along the way of the hips
-  const stride = distanceBetween(data({ rows: placed }), { row: 0, joint: 'ran' }, { row: 1, joint: 'ran' })!;
-  assert.ok(stride.alongRun && Math.abs(stride.parts[0] - 500) < 1e-6 && stride.parts[2]! < 1e-6);
+test('distances are measured on the picture, or not at all', () => {
   const flat = distanceBetween(data({ scaleX: 400, scaleY: 225 }), { row: 0, joint: 'lhp' }, { row: 10, joint: 'lhp' })!;
-  assert.ok(Math.abs(flat.cm - 56) < 1e-6 && !flat.in3d);
+  assert.ok(Math.abs(flat.cm - 56) < 1e-6 && Math.abs(Math.hypot(flat.across, flat.up) - flat.cm) < 1e-9);
+  // Up to version 0.3 a joint had its place in a 3D model too, which was up to 24 cm away from the one in the picture
+  const before = rows.map(r => ({ ...r, ...(r.lhp && { lhp: [...r.lhp, r.f, 0.9, 4] as Joint }) }));
+  assert.deepEqual(distanceBetween(data({ scaleX: 400, scaleY: 225, rows: before }), { row: 0, joint: 'lhp' }, { row: 10, joint: 'lhp' }), flat);
+  assert.equal(distanceBetween(data({ rows: before }), { row: 0, joint: 'lhp' }, { row: 10, joint: 'lhp' }), null);
   // A runner far away is made larger before the scale is taken
   const far = distanceBetween(data({ scaleX: 400, scaleY: 225, rows: rows.map(r => ({ ...r, z: 2 })) }), { row: 0, joint: 'lhp' }, { row: 10, joint: 'lhp' })!;
   assert.ok(Math.abs(far.cm - 112) < 1e-6);

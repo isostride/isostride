@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type Analysis, attachVideo, deleteAnalysis, type FileKind, findSummary, getAnalysis, getFile, goesOver, hiddenBySlowMotion, onChange, renameAnalysis, type RunnerOptions, type Summary } from '@isostride/core/motion';
+import { type Analysis, type AnalysisOptions, attachVideo, deleteAnalysis, type FileKind, findSummary, getAnalysis, getFile, goesOver, hiddenBySlowMotion, onChange, parseMotionSettings, renameAnalysis, type RunnerOptions, type Summary } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
 import { notify } from '@/components';
 import { date, size, type Text } from './text';
@@ -101,7 +101,6 @@ function Shown({ run }: { run: Loaded }) {
     viewName(report.run.camera_view), `${number(report.run.analysis_duration_s, 1)} s`,
     `${width}×${height} · ${number(fps, 0)} fps${codec ? ` · ${codec.toUpperCase()}` : ''}`,
     ...(summary.heightCm ? [`${number(summary.heightCm, 0)} cm`] : []),
-    t(report.run.measurement_method === 'skeleton_3d' ? msg('measured in 3D') : msg('measured in the picture')),
     t('analysed {date}', { date: date(summary.createdAt) }),
   ];
   return (
@@ -246,7 +245,8 @@ function Actions({ run }: { run: Loaded }) {
 /** The poses are kept, so that all of the rest can be measured anew in a moment. */
 function RunnerDialog({ run: { summary, analysis, video, depth }, onClose }: { run: Loaded; onClose: () => void }) {
   const place = usePlace(), task = useTask(), busy = useBusy();
-  const [options, setOptions] = useState(analysis.options);
+  // Read as settings are, which leaves out what an older version kept
+  const [options, setOptions] = useState<AnalysisOptions>(() => ({ ...parseMotionSettings(analysis.options), from: analysis.options.from, to: analysis.options.to }));
   const change = (o: RunnerOptions) => setOptions({ ...options, ...o });
   const start = async () => {
     const again = { id: summary.id, poses: analysis.poses, hasDepth: !!depth };

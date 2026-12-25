@@ -1,11 +1,11 @@
 /** What the metrics have to mean, on runners made of numbers whose steps are known. */
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { type GaitOptions, type PoseFrame, type WorldFrame, analyseGait, evaluate, onlyTheRunner, parabolaAt } from '@isostride/core/motion';
-import { CADENCE, poses, SIZE, STANCE, STRIDE_S, world } from './run';
+import { type GaitOptions, type PoseFrame, analyseGait, evaluate, onlyTheRunner, parabolaAt } from '@isostride/core/motion';
+import { CADENCE, poses, SIZE, STANCE, STRIDE_S } from './run';
 
-const analyse = (run: PoseFrame[], options: Partial<GaitOptions> = {}, placed?: WorldFrame[]) =>
-  analyseGait(run, { heightCm: 178, view: 'side', ...SIZE, ...options }, placed).run;
+const analyse = (run: PoseFrame[], options: Partial<GaitOptions> = {}) =>
+  analyseGait(run, { heightCm: 178, view: 'side', ...SIZE, ...options }).run;
 const near = (actual: number | null, wanted: number, by: number) =>
   assert.ok(actual !== null && Math.abs(actual - wanted) <= by, `${actual}, wanted ${wanted} ± ${by}`);
 
@@ -32,26 +32,10 @@ for (const crossesFrame of [false, true]) {
     assert.ok(right! > 0);
     near(analyse(poses({ facing: -1, crossesFrame })).avg_overstride_cm, right!, 0.2);
   });
-  for (const facing of [1, -1]) {
-    test(`3D overstride without height is measured at landing, ${where}, facing ${facing}`, () => {
-      const run = poses({ facing, crossesFrame });
-      assert.ok(analyse(run, { heightCm: null }, world(run, 0.07)).avg_overstride_cm! > 5);
-    });
-  }
 }
 
-test('3D does not replace the overstride seen in the image', () => {
-  const run = poses();
-  const flattened = world(run).map(w => {
-    const ankle = { ...w.midHip!, x: w.midHip!.x - 0.4 };
-    return { ...w, leftAnkle: ankle, rightAnkle: ankle };
-  });
-  assert.equal(analyse(run, {}, flattened).avg_overstride_cm, analyse(run).avg_overstride_cm);
-});
-
 test('no overstride from the front', () => {
-  const run = poses();
-  assert.equal(analyse(run, { view: 'front' }, world(run)).avg_overstride_cm, null);
+  assert.equal(analyse(poses(), { view: 'front' }).avg_overstride_cm, null);
 });
 
 test('a foot behind the hip gets the full score, one far ahead is penalised', () => {
@@ -209,22 +193,23 @@ test('a contact cut off by the end of the video is not measured', () => {
   }
 });
 
-test('angles from the side come from the picture, with a height or without', () => {
-  const run = poses(), depth = world(run).map((w, i) => ({
-    ...w, landmarks: run[i].x.map((x, k) => ({ x: x / 500, y: run[i].y[k] / 500, z: 3 + (k % 3) * 0.3 })),
-  }));
-  const flat = analyse(run, { heightCm: null }), placed = analyse(run, {}, depth);
-  for (const angle of ['avg_landing_knee_angle', 'avg_knee_angle_at_contact', 'avg_landing_ankle_angle', 'avg_thigh_separation', 'symmetry_step_length'] as const)
-    assert.equal(placed[angle], flat[angle]);
+test('the height changes no angle and no share, only what is in centimetres', () => {
+  const run = poses(), without = analyse(run, { heightCm: null }), tall = analyse(run);
+  for (const metric of ['avg_landing_knee_angle', 'avg_knee_angle_at_contact', 'avg_landing_ankle_angle', 'avg_thigh_separation', 'symmetry_step_length', 'cadence_spm'] as const)
+    assert.equal(tall[metric], without[metric]);
+  assert.deepEqual([without.avg_overstride_cm, without.leg_length_cm, tall.leg_length_cm], [null, null, 83.7]);
 });
 
 test('even steps are even', () => near(analyse(poses({ seconds: 8 })).symmetry_step_length, 0, 2));
 
 test('each view gives only what it shows', () => {
-  const run = poses(), side = analyse(run), front = analyse(run, { view: 'front' }, world(run));
+  const run = poses(), side = analyse(run), front = analyse(run, { view: 'front' });
   assert.deepEqual([side.avg_trunk_rotation_range, side.avg_hip_rotation_range, side.avg_pelvic_drop], [null, null, null]);
   assert.deepEqual([front.avg_knee_angle_at_contact, front.avg_landing_ankle_angle, front.avg_ground_contact_ms, front.symmetry_knee, front.avg_arm_swing], [null, null, null, null, null]);
   assert.ok(front.cadence_spm !== null && front.avg_pelvic_drop !== null);
+  // A knee bent towards the camera looks straight, so no frame has an angle of a joint
+  const { frames } = analyseGait(run, { ...SIZE, heightCm: 178, view: 'front' });
+  assert.ok(frames.every(f => [f.knee_angle_left, f.hip_angle_right, f.ankle_angle_left, f.arm_angle_right, f.arm_swing_left, f.thigh_separation].every(v => v === null)));
 });
 
 test('what was not measured is neither praised nor blamed', () => {
