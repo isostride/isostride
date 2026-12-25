@@ -622,6 +622,12 @@
     "targetId": "d837be07-b0cb-4165-b9ef-cfc333d165af"
   },
   {
+    "id": "0d82f682-4dce-5846-bfec-b7ee4d63114a",
+    "relationType": "constrains",
+    "sourceId": "95af057d-179b-50e1-86c4-5d7c26f50f06",
+    "targetId": "ae98bcc0-d501-45fc-b39d-c304e5a7b242"
+  },
+  {
     "id": "0d8f2c61-3b08-4e72-bd85-5dd2b943081c",
     "relationType": "satisfies",
     "sourceId": "340e82f0-6223-4f6f-85eb-5418fff8ddec",
@@ -1930,6 +1936,12 @@
     "targetId": "eff2c210-ee36-48cb-9180-f0233ddf82b9"
   },
   {
+    "id": "2557f23f-5349-5b5c-864b-a619f650db7b",
+    "relationType": "traces-to",
+    "sourceId": "fb8e9ca1-06d5-55f7-be83-d1297b29efc6",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
+  },
+  {
     "id": "25664572-9d0e-48f1-a995-111547539a2e",
     "relationType": "satisfies",
     "sourceId": "31df2b33-7d61-4128-bd2a-a8fd73481b33",
@@ -2158,6 +2170,12 @@
     "relationType": "satisfies",
     "sourceId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9",
     "targetId": "31ec5c9f-dc19-4487-a84b-67fbd381ead5"
+  },
+  {
+    "id": "2acb0fb3-ff61-52d5-abb8-b3f257e8e285",
+    "relationType": "traces-to",
+    "sourceId": "7d0e4864-3854-5db3-886a-b5cd0d9692fb",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
   },
   {
     "id": "2ad5eda7-e77b-4df9-919c-7c97bfca57c5",
@@ -4227,6 +4245,13 @@
     "targetId": "85e732dd-d65f-453b-9f7d-4194c453c166"
   },
   {
+    "id": "580de643-268c-559a-b0a7-2408390f5f09",
+    "quote": "Asked whether Motion should become a screen of IsoStride with the calculations in the shared code, its results in the data folder and each video tied to its run",
+    "relationType": "derives",
+    "sourceId": "7d0e4864-3854-5db3-886a-b5cd0d9692fb",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
+  },
+  {
     "id": "58187a37-632a-492b-8e24-db7675a90e28",
     "relationType": "illustrates",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
@@ -5923,6 +5948,12 @@
     "targetId": "0cc6539e-3293-4327-970f-e394a053c69a"
   },
   {
+    "id": "7edfeccb-76fa-54d9-b917-f9898addb9f1",
+    "relationType": "satisfies",
+    "sourceId": "ae98bcc0-d501-45fc-b39d-c304e5a7b242",
+    "targetId": "7d0e4864-3854-5db3-886a-b5cd0d9692fb"
+  },
+  {
     "id": "7ee52b78-0c97-471a-85ff-f4658b2569a6",
     "relationType": "verifies",
     "sourceId": "be43cd67-2712-4a69-9a60-727e4945f27d",
@@ -6052,6 +6083,12 @@
     "relationType": "navigates-to",
     "sourceId": "22c09ac4-050d-4fe3-b0e2-eedd9b8a51a3",
     "targetId": "8b8003c2-e262-4787-95d6-4576f080cdf3"
+  },
+  {
+    "id": "8143e775-a877-5146-b581-28a98db66785",
+    "relationType": "constrains",
+    "sourceId": "95af057d-179b-50e1-86c4-5d7c26f50f06",
+    "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f"
   },
   {
     "description": "the run and day layers of an instance's context",
@@ -8214,6 +8251,12 @@
     "targetId": "3aee3ee7-96da-4702-b24b-017e723dd1cf"
   },
   {
+    "id": "b112d183-26bb-5bc1-896b-f5023bb878a9",
+    "relationType": "satisfies",
+    "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
+    "targetId": "fb8e9ca1-06d5-55f7-be83-d1297b29efc6"
+  },
+  {
     "id": "b11f2123-ba4d-4089-864b-c2a58ecc4c68",
     "label": "Uses matching rules (shared lib/compare)",
     "relationType": "interacts",
@@ -8345,6 +8388,12 @@
     "relationType": "traces-to",
     "sourceId": "fd4d31ab-6d98-4756-914f-954876020b2c",
     "targetId": "f1caed16-5140-4c23-8191-35d22546562a"
+  },
+  {
+    "id": "b4036e4e-d07e-5b40-8a6c-49589367dc07",
+    "relationType": "satisfies",
+    "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
+    "targetId": "ecaf19bf-b3cb-5960-8f58-14c3f05db639"
   },
   {
     "event": "2d616620-c32d-4865-9ec3-35cd2941687a",
@@ -9077,6 +9126,13 @@
     "relationType": "verifies",
     "sourceId": "4a1607a0-b771-48c7-b03d-ff993ef2d079",
     "targetId": "b903f42a-a33a-4230-9017-ada3c5470d24"
+  },
+  {
+    "id": "c4a60a7f-321e-5493-8f21-7c7a5312a174",
+    "quote": "The runner wants isoStride Motion, their app that measures running technique from a video, to be part of IsoStride.",
+    "relationType": "derives",
+    "sourceId": "fb8e9ca1-06d5-55f7-be83-d1297b29efc6",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
   },
   {
     "id": "c4a7b80e-81a0-4422-82a9-a5b86645f7ac",
@@ -10241,6 +10297,12 @@
     "targetId": "dfa7465c-ebda-482a-a4d9-ef5a4e2dca48"
   },
   {
+    "id": "dfdc1eae-d583-5667-9ccd-fc81afb160ac",
+    "relationType": "traces-to",
+    "sourceId": "ecaf19bf-b3cb-5960-8f58-14c3f05db639",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
+  },
+  {
     "id": "dfe5f0b3-b258-439c-8b23-e713dcc8c2ba",
     "relationType": "performed-by",
     "sourceId": "251f09a6-a96a-4d9a-9fc0-a41bc921c027",
@@ -10806,6 +10868,12 @@
     "targetId": "74eb8cec-c2b7-46ed-8ef3-e07251b49407"
   },
   {
+    "id": "eb3e0726-0640-57c8-a36d-c4944118e89e",
+    "relationType": "satisfies",
+    "sourceId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
+    "targetId": "7d0e4864-3854-5db3-886a-b5cd0d9692fb"
+  },
+  {
     "id": "eb5cd0b0-6f89-4246-88b1-125b4ed83f0d",
     "relationType": "satisfies",
     "sourceId": "0e952c97-92a0-4037-846e-9154619a2261",
@@ -10974,6 +11042,13 @@
     "relationType": "realises",
     "sourceId": "ce42067b-80ea-40e1-a577-39607ab89630",
     "targetId": "2f223517-a575-43e4-bac5-c331d15faa41"
+  },
+  {
+    "id": "eee2b346-4707-53ed-ace3-2e96c5f5adbb",
+    "quote": "Asked whether Motion should become a screen of IsoStride with the calculations in the shared code, its results in the data folder and each video tied to its run",
+    "relationType": "derives",
+    "sourceId": "ecaf19bf-b3cb-5960-8f58-14c3f05db639",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
   },
   {
     "id": "ef1588eb-e086-444b-8004-97775f9844d5",
