@@ -1,0 +1,207 @@
+/**
+ * The analyses of videos, kept in the runner's folder under .isostride/motion/<id>/ (requirement "Analyses kept in the
+ * folder"): summary.json (what the list shows), analysis.json (the report and the skeleton of each frame), thumbnail.webp,
+ * and as files the video and the pictures made from it. Beside user/ and derived/: Recompute everything does not touch it.
+ */
+import { PATHS, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
+import type { Report } from './analyse';
+import { hiddenBySlowMotion } from './evaluator';
+import type { PoseFrame } from './gait';
+import type { AnalysisOptions, AnalysisResult } from './protocol';
+
+/** The folder open in the app: its texts through the DataFolder, the videos straight through its handle, never read whole. */
+export interface MotionPlace { folder: DataFolder; handle: FileSystemDirectoryHandle }
+
+/** What the list shows, small enough to read all of. */
+export interface Summary {
+  id: string;
+  name: string;
+  createdAt: number;
+  /** When the camera recorded it, by the file; null when the file does not say. */
+  recordedAt: string | null;
+  /** The run of the folder it belongs to: chosen by the runner, or null for none; not there while nothing was chosen by hand. */
+  runId?: string | null;
+  seconds: number;            // analysed
+  score: number;
+  grade: string;
+  cadence: number | null;
+  contactMs: number | null;
+  bounceCm: number | null;
+  leanDegrees: number | null;
+  aheadCm: number | null;
+  /** Slow motion hides the cadence or the time of contact, so that the score is of the rest. */
+  slowMotion: boolean;
+  view: Report['run']['camera_view'];
+  heightCm: number | null;
+  hasVideo: boolean;
+  /** The name of the video in the analysis's folder. */
+  video: string | null;
+  bytes: number;
+}
+
+export interface Analysis {
+  id: string;
+  fileName: string;
+  options: AnalysisOptions;
+  report: Report;
+  poses: PoseFrame[];
+  video: AnalysisResult['video'];
+}
+
+export type FileKind = 'video' | 'strobe' | 'depth' | 'thumbnail';
+const NAMES: Record<Exclude<FileKind, 'video'>, string> = { strobe: 'strobe.png', depth: 'depth.mp4', thumbnail: 'thumbnail.webp' };
+const dirOf = (id: string) => `${PATHS.motion}/${id}`;
+
+// ── Files, as streams ──────────────────────────────────────────────────────────
+
+const missing = (e: unknown) => e instanceof DOMException && (e.name === 'NotFoundError' || e.name === 'TypeMismatchError');
+
+async function directory(place: MotionPlace, id: string, create: boolean): Promise<FileSystemDirectoryHandle> {
+  let at = place.handle;
+  for (const part of dirOf(id).split('/')) at = await at.getDirectoryHandle(part, { create });
+  return at;
+}
+
+async function writeBlob(place: MotionPlace, id: string, name: string, blob: Blob): Promise<void> {
+  const file = await (await directory(place, id, true)).getFileHandle(name, { create: true });
+  const writable = await file.createWritable();
+  try {
+    await writable.write(blob);
+    await writable.close();
+  } catch (e) {
+    // No room, or the disk went away: nothing half written is left
+    await place.folder.remove(`${dirOf(id)}/${name}`).catch(() => undefined);
+    throw e;
+  }
+}
+
+/** A file of an analysis, read from the disk only as it is played; undefined when it is not there. */
+export async function getFile(place: MotionPlace, id: string, kind: FileKind): Promise<File | undefined> {
+  const name = kind === 'video' ? (await getSummary(place, id))?.video : NAMES[kind];
+  if (!name) return undefined;
+  try {
+    return await (await (await directory(place, id, false)).getFileHandle(name)).getFile();
+  } catch (e) {
+    if (missing(e)) return undefined;
+    throw e;
+  }
+}
+
+// ── What changed, told to the screens and the other tabs ───────────────────────
+
+/** Sent to the window when an analysis was kept, renamed or deleted: the side menu counts them again. */
+export const MOTION_CHANGED = 'isostride:motion';
+const listeners = new Set<() => void>();
+export const onChange = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+const channel = typeof BroadcastChannel === 'undefined' || typeof window === 'undefined' ? null : new BroadcastChannel('isostride-motion');
+channel?.addEventListener('message', () => told());
+function told() {
+  listeners.forEach(l => l());
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(MOTION_CHANGED));
+}
+function changed() {
+  told();
+  channel?.postMessage('changed');
+}
+
+// ── The analyses ───────────────────────────────────────────────────────────────
+
+export const getSummary = (place: MotionPlace, id: string) => readJson<Summary>(place.folder, `${dirOf(id)}/summary.json`);
+export const getAnalysis = (place: MotionPlace, id: string) => readJson<Analysis>(place.folder, `${dirOf(id)}/analysis.json`);
+
+/** How many there are, without reading them. */
+export const countAnalyses = async (folder: DataFolder) => (await folder.list(PATHS.motion)).filter(e => e.kind === 'directory').length;
+
+/** The analyses of the folder, the newest first. One whose summary cannot be read leaves the others shown. */
+export async function listAnalyses(place: MotionPlace): Promise<Summary[]> {
+  const dirs = (await place.folder.list(PATHS.motion)).filter(e => e.kind === 'directory');
+  const found = await Promise.all(dirs.map(d => getSummary(place, d.name).catch(() => null)));
+  return found.filter(s => s !== null).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/** Deleted while it was measured anew. */
+export class Gone extends Error {}
+
+export interface Saved { id: string; videoKept: boolean }
+
+/** Read in a list of folders: the day and time it was made, and a few letters for two in one second. */
+const newId = (now = new Date()) =>
+  `${now.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${Math.random().toString(36).slice(2, 6).padEnd(4, '0')}`;
+
+const extension = (name: string) => /\.(\w{2,4})$/.exec(name)?.[1].toLowerCase() ?? 'mp4';
+
+/**
+ * A new analysis, or with an id the same one measured anew; a depth map it has stays, since it does not depend on the
+ * runner. The results are written before the video: where there is no room for the video, or the tab is closed
+ * meanwhile, the analysis is kept without it, and the page asks for the file when it is opened.
+ */
+export async function saveAnalysis(
+  place: MotionPlace, file: { name: string; blob: Blob; recordedAt: string | null } | null, options: AnalysisOptions, result: AnalysisResult, again?: string,
+): Promise<Saved> {
+  const [before, known] = again ? await Promise.all([getSummary(place, again), getAnalysis(place, again)]) : [null, null];
+  if (again && !before) throw new Gone('This analysis was deleted'); // i18n-ignore: never shown
+  const id = again ?? newId();
+  const { report, poses, video, thumbnail, strobe, depth } = result;
+  const { run, evaluation } = report;
+  const fileName = known?.fileName ?? file?.name ?? '';
+  const oldDepth = again && options.depth && !depth ? await getFile(place, id, 'depth') : undefined;
+  const oldVideo = again ? await getFile(place, id, 'video') : undefined;
+  const summary: Summary = {
+    id, name: before?.name ?? fileName.replace(/\.[^.]+$/, ''),
+    createdAt: before?.createdAt ?? Date.now(),
+    recordedAt: before?.recordedAt ?? file?.recordedAt ?? null,
+    ...(before?.runId !== undefined && { runId: before.runId }),
+    seconds: run.analysis_duration_s, score: evaluation.overall_score, grade: evaluation.grade,
+    cadence: run.cadence_spm, contactMs: run.avg_ground_contact_ms, bounceCm: run.vertical_oscillation_cm,
+    leanDegrees: run.avg_trunk_lean, aheadCm: run.avg_overstride_cm, slowMotion: hiddenBySlowMotion(run),
+    view: run.camera_view, heightCm: options.heightCm,
+    hasVideo: !!oldVideo, video: before?.video ?? null,
+    bytes: (oldVideo?.size ?? 0) + (strobe?.size ?? 0) + (depth?.size ?? oldDepth?.size ?? 0),
+  };
+  try {
+    await writeJson(place.folder, `${dirOf(id)}/analysis.json`, { id, fileName, options, report, poses, video } satisfies Analysis);
+    await writeBlob(place, id, NAMES.thumbnail, thumbnail);
+    for (const [kind, blob, keep] of [['strobe', strobe, false], ['depth', depth, !!oldDepth]] as const) {
+      if (blob) await writeBlob(place, id, NAMES[kind], blob);
+      else if (again && !keep) await place.folder.remove(`${dirOf(id)}/${NAMES[kind]}`);
+    }
+    await writeJson(place.folder, `${dirOf(id)}/summary.json`, summary);
+  } catch (e) {
+    // A new one that could not be written whole would never be shown
+    if (!again) await place.folder.remove(dirOf(id)).catch(() => undefined);
+    throw e;
+  }
+  let videoKept = true;
+  if (file) {
+    const name = `video.${extension(file.name)}`;
+    videoKept = await writeBlob(place, id, name, file.blob).then(() => true, () => false);
+    // Read again: a long video takes a while to write, and the analysis may have been renamed meanwhile
+    if (videoKept) await change(place, id, s => ({ hasVideo: true, video: name, bytes: s.bytes + file.blob.size }));
+  }
+  changed();
+  return { id, videoKept };
+}
+
+async function change(place: MotionPlace, id: string, by: (s: Summary) => Partial<Summary>): Promise<void> {
+  const summary = await getSummary(place, id);
+  if (!summary) return;
+  await writeJson(place.folder, `${dirOf(id)}/summary.json`, { ...summary, ...by(summary) });
+  changed();
+}
+
+export const renameAnalysis = (place: MotionPlace, id: string, name: string) => change(place, id, () => ({ name }));
+
+/** The run it belongs to, by the runner's choice; null: none. */
+export const tieToRun = (place: MotionPlace, id: string, runId: string | null) => change(place, id, () => ({ runId }));
+
+/** Puts back a video that did not fit. */
+export async function attachVideo(place: MotionPlace, id: string, file: File): Promise<void> {
+  const name = `video.${extension(file.name)}`;
+  await writeBlob(place, id, name, file);
+  await change(place, id, s => ({ hasVideo: true, video: name, bytes: s.bytes + (s.hasVideo ? 0 : file.size) }));
+}
+
+export async function deleteAnalysis(place: MotionPlace, id: string): Promise<void> {
+  await place.folder.remove(dirOf(id));
+  changed();
+}

@@ -83,6 +83,8 @@ export const PATHS = {
   lock: '.isostride/lock.json',
   /** written by the MCP server after each of its changes: the app open on the folder reads its data again (core/fs/shared) */
   outside: '.isostride/outside.json',
+  /** the analyses of videos of runs, a folder each with its video (core/motion/store); neither typed in nor computed from the FIT files */
+  motion: '.isostride/motion',
   derived: '.isostride/derived',
   runs: '.isostride/derived/runs',
   runFile: (id: string) => `.isostride/derived/runs/${id}.json`,
