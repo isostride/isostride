@@ -1899,7 +1899,10 @@
     { "element": "a595cce7-4f18-56a1-902e-9c3b6c4d0c98", "name": "Score value that cannot be used", "tests": [
       "tests/unit/motion-settings.test.ts › Settings of Motion › A range or a weight that cannot be used is left out, and one that is the usual is not kept",
       "tests/integration/mcp.test.ts › Changes › The measurements and the model set the loads",
-      "e2e/motion.spec.ts › Motion on its screen › The ranges and weights of the score are set in Settings, and the analyses made are scored again by them"
+      "e2e/motion.spec.ts › Motion on its screen › The ranges and weights of the score are set in Settings, and the analyses made are scored again by them",
+      "tests/unit/motion-settings.test.ts › Settings of Motion › A refused value leaves what was there before it was typed, and the others are kept",
+      "tests/unit/motion-settings.test.ts › Settings of Motion › A range in the file with one end that cannot be used is not half kept",
+      "e2e/motion.spec.ts › Motion on its screen › A refused value in Settings changes nothing, and what is set in two tabs is all kept"
     ] },
     { "element": "c4b62efd-bd08-5af6-b505-010054a9115b", "name": "Analyses scored again", "tests": [
       "tests/unit/motion-store.test.ts › Analyses kept in the folder › Analyses made are scored again by the ranges set, with their measurements, names and runs as they were",
@@ -1907,6 +1910,24 @@
     ] },
     { "element": "21594a92-0768-5729-93ef-8754dd8ad9d1", "name": "Motion named in Polish", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › in Polish › An analysis is wholly in Polish, its evaluation too"
+    ] },
+    { "element": "7a102838-f4ee-50a1-a232-caa241cca8e4", "name": "Settings changed from two sides", "tests": [
+      "tests/unit/motion-settings.test.ts › Settings of Motion › A change is made to the file as it is now: what another tab or the MCP server set stays",
+      "tests/unit/motion-settings.test.ts › Settings of Motion › What the folder did not take is written with the next change",
+      "e2e/motion.spec.ts › Motion on its screen › A refused value in Settings changes nothing, and what is set in two tabs is all kept",
+      "e2e/outside.spec.ts › Changed outside the app › A Motion setting changed from outside while another is typed stays, and so does the other"
+    ] },
+    { "element": "1cd8ebdc-3295-5c48-94f6-b11d7a34d1f7", "name": "Form of a new analysis kept", "tests": [
+      "tests/unit/motion-settings.test.ts › Settings of Motion › What was filled in for a video stays on top of settings changed meanwhile",
+      "e2e/outside.spec.ts › Changed outside the app › The form of a new analysis stays as filled in when something is changed from outside"
+    ] },
+    { "element": "384c21da-cace-571c-b0c8-43652a536143", "name": "Nothing that counts measured", "tests": [
+      "tests/integration/motion/evaluator.test.ts › nothing measured that counts gives no score",
+      "tests/integration/motion/score.test.ts › an area that counts nothing is out of the score and out of the advice",
+      "e2e/motion.spec.ts › Motion on its screen › A video of which nothing that counts was measured has no score"
+    ] },
+    { "element": "e4ee656e-27d9-5dc7-8c0a-acf129b690f0", "name": "Full points not faulted", "tests": [
+      "tests/integration/motion/evaluator.test.ts › what lies in the range of all the points is not faulted, and what is outside it is not said to be within"
     ] }
   ]
 }

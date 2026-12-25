@@ -4,6 +4,6 @@ type: "requirement"
 label: "Blocks on the run chart on demand"
 action: "draw the segments of all the run's kept blocks, or of that one block, on the chart, and draw none otherwise"
 ears_type: "event-driven"
-rationale: "The runner said: \"widze ze odrazu na wykresie zaznaczaja sie bloki .... jest to nieczytelne\". The model's choices: the blocks are off by default; a toggle \"Blocks\" in the chart's toolbar draws them all and is remembered in the browser; pointing at a block in the list draws it alone for as long as the pointer stays."
+rationale: "The runner found the chart hard to read with the blocks marked on it from the start. The model's choices: the blocks are off by default; a toggle \"Blocks\" in the chart's toolbar draws them all and is remembered in the browser; pointing at a block in the list draws it alone for as long as the pointer stays."
 trigger: "the runner switches the blocks of the run chart on, or points at a block in the list of the run's blocks"
 ---

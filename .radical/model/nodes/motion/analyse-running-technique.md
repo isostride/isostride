@@ -6,4 +6,4 @@ kind: "brief"
 source: "README.md"
 ---
 
-System do analizy techniki biegu z nagrań wideo. Nakłada siatkę punktów (szkielet) na film i oblicza biomechaniczne parametry biegu.
+A system that analyses running technique from video recordings. It lays a grid of points (a skeleton) over the film and calculates the biomechanical parameters of the run.

@@ -5,6 +5,4 @@ label: "Landing ahead is no fault"
 kind: "brief"
 ---
 
-Question, 2026-12-24: „Czy złagodzić progi oceny? Dziś 44 z 47 filmów zawodowców dostają 0 punktów za stopę przed biodrami."
-
-Answer: „stopa przed biodrami ? czyli ladowanie przed biodrami ? to nie blad"
+By the first limits of the score, 44 of 47 films of professional runners got 0 points for the foot landing ahead of the hips. The runner decided on 24 Dec 2026 that landing ahead of the hips is no fault, so the usual reach must not cost points.
