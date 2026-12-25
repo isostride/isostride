@@ -1,5 +1,5 @@
 /** A runner made of numbers: a side view of a run with known steps. */
-import { type PoseFrame, type WorldFrame } from '@isostride/core/motion';
+import { type PoseFrame } from '@isostride/core/motion';
 
 export const CADENCE = 180;          // steps per minute, both feet
 export const SIZE = { width: 1000, height: 1000 };
@@ -45,16 +45,4 @@ export function poses({ fps = 30, seconds = 5, step = 1, facing = 1, crossesFram
     frames.push(frame);
   }
   return frames;
-}
-
-/** The same run as a 3D engine gives it; driftZ: hips' slow drift in depth, metres. */
-export function world(run: PoseFrame[], driftZ = 0): WorldFrame[] {
-  const metres = 2 / SIZE.width;
-  return run.map((f, i) => {
-    const point = (k: number) => ({ x: f.x[k] * metres, y: f.y[k] * metres, z: 3 + driftZ * i / run.length });
-    return {
-      index: f.index, midHip: point(11), landmarks: null,
-      leftFoot: point(19), rightFoot: point(22), leftAnkle: point(15), rightAnkle: point(16),
-    };
-  });
 }

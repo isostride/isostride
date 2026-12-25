@@ -1417,8 +1417,7 @@
       "tests/integration/motion/gait.test.ts › cadence holds when one foot is not seen from 3 s on"
     ] },
     { "element": "caa8be9d-211b-4bc7-90d3-de29dfc5bb69", "name": "Random and real runs", "tests": [
-      "tests/integration/motion/reference.test.ts",
-      "tests/integration/motion/ik.test.ts › a given length of a segment counts before the measured one"
+      "tests/integration/motion/reference.test.ts"
     ] },
     { "element": "56551429-326d-49ff-a6ff-3bf61d6b953d", "name": "Front view skipped", "tests": [
       "tests/integration/motion/strike.test.ts › nothing is told from the front, nor with too few frames per second to see the foot turn"
@@ -1471,7 +1470,7 @@
     ] },
     { "element": "e2af2061-1ffe-494c-9f0a-271d34f7f68a", "name": "Wide and tall picture", "tests": [
       "tests/integration/motion/gait.test.ts › the shape of the picture does not change what is measured",
-      "tests/integration/motion/gait.test.ts › angles from the side come from the picture, with a height or without",
+      "tests/integration/motion/gait.test.ts › the height changes no angle and no share, only what is in centimetres",
       "tests/integration/motion/gait.test.ts › lean is forward in both directions, and backward is below 0"
     ] },
     { "element": "a760ceba-67e2-49e5-b27b-6351457e122c", "name": "Runner slips back", "tests": [
@@ -1870,18 +1869,23 @@
       "tests/unit/motion-settings.test.ts › Settings of Motion › Kept in the data folder, and not lost when other settings are saved",
       "tests/unit/motion-settings.test.ts › Settings of Motion › Changed quickly, the file ends with the last change",
       "tests/unit/motion-settings.test.ts › Settings of Motion › Who the detector is less sure of than set is nobody",
-      "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the lengths and the networks are what a new analysis starts from",
+      "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the frames and the networks are what a new analysis starts from",
       "e2e/motion.spec.ts › Motion on its screen › The first height given is kept for the next analyses, a later one is of its analysis"
     ] },
     { "element": "423d258c-b3fd-52a7-b907-e60dee54d9aa", "name": "Setting that cannot be used", "tests": [
       "tests/unit/motion-settings.test.ts › Settings of Motion › A value that cannot be used is taken as not set, the others stay",
-      "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the lengths and the networks are what a new analysis starts from"
+      "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the frames and the networks are what a new analysis starts from"
     ] },
     { "element": "1289274c-4d2e-5d2b-a723-14729fca8cde", "name": "Site shows the running technique", "tests": [
       "tests/unit/site.test.ts › Site in plain statements › Site shows the running technique"
     ] },
     { "element": "afbffbca-a0e2-5149-a334-b35024a8eda0", "name": "Site menu fits beside the logo", "tests": [
       "e2e/site.spec.ts › Site without layout shift › Site menu fits beside the logo"
+    ] },
+    { "element": "78151412-6696-515a-bd3f-4a9ea0e0fc5a", "name": "Analysis made with the 3D model", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › An analysis made with the 3D model of version 0.3 opens without it, and can be measured again",
+      "tests/integration/motion/timeline.test.ts › distances are measured on the picture, or not at all",
+      "tests/unit/motion-settings.test.ts › Settings of Motion › The lengths of the body, which version 0.3 kept, are left out"
     ] }
   ]
 }

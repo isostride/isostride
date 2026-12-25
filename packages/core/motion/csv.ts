@@ -22,17 +22,9 @@ export const framesCsv = (frames: FrameMetrics[], slow: RunMetrics['slow_motion'
   return { ...f, slow_motion: slow.some(([from, to]) => at >= from && at <= to) };
 }));
 
-export interface RunExtras {
-  focal: number | null;
-  solvedPercent: number | null;   // frames with a 3D skeleton
-  calibration: Calibration;
-}
-
-export function runCsv(run: RunMetrics, { focal, solvedPercent, calibration }: RunExtras): string {
+export function runCsv(run: RunMetrics, calibration: Calibration): string {
   return csv([{
     ...run,
-    focal_length_px: focal,
-    pnp_success_rate: solvedPercent,
     calibration_frontal_frame: calibration.frontalFrame,
     calibration_side_frame: calibration.sideFrame,
     calibration_segments: Object.keys(calibration.ratios).length,

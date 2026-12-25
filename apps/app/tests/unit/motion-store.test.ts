@@ -7,7 +7,7 @@ import {
 import { videosByDay } from '@/app/motion/days';
 import { dirHandle, MemDir } from '../support/memFolder';
 
-const OPTIONS: AnalysisOptions = { heightCm: 178, segments: {}, side: 'auto', view: 'auto', step: 1, from: 0, to: null, depth: false, strobe: false };
+const OPTIONS: AnalysisOptions = { heightCm: 178, side: 'auto', view: 'auto', step: 1, from: 0, to: null, depth: false, strobe: false };
 /** What an analysis gives, as small as the store needs it. */
 const result = (over: Partial<AnalysisResult> = {}, score = 80): AnalysisResult => ({
   report: {

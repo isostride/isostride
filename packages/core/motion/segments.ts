@@ -1,12 +1,9 @@
-/**
- * Lengths of the runner's bones: of an average body of the given height, corrected by
- * what the video shows.
- */
+/** Lengths of the runner's limbs, measured where the video shows them best. */
 import { JOINTS, type PoseFrame, runnerSeen, SIDES } from './gait';
 import { mean, percentile, round } from './signal';
 
-/** Shares of the height (Winter 2009). */
-export const AVERAGE = {
+/** Shares of the height in an average body (Winter 2009): a measured length far from them is not taken. */
+const AVERAGE = {
   shank: 0.247, thigh: 0.245, hip_width: 0.174, upper_arm: 0.186, forearm: 0.146, shoulder_width: 0.259,
 };
 type Measured = keyof typeof AVERAGE;
@@ -16,31 +13,6 @@ export interface Calibration {
   sideFrame: number | null;      // where the limbs were measured
   /** Shares of the height. */
   ratios: Partial<Record<Measured, number>>;
-}
-
-/** Metres. */
-export interface Segments {
-  height: number;
-  shank: number;
-  thigh: number;
-  hipWidth: number;
-  upperArm: number;
-  forearm: number;
-  shoulderWidth: number;
-}
-
-/** Lengths the runner gave, in centimetres. */
-export type GivenSegments = Partial<Record<Exclude<Measured, 'shoulder_width'>, number>>;
-
-/** Given lengths count first, then measured shares, then average ones. The width of the shoulders stays average. */
-export function segmentsOf(heightCm: number, ratios: Calibration['ratios'] = {}, given: GivenSegments = {}): Segments {
-  const height = heightCm / 100;
-  const length = (name: keyof GivenSegments) =>
-    given[name] ? given[name] / 100 : height * (ratios[name] ?? AVERAGE[name]);
-  return {
-    height, shank: length('shank'), thigh: length('thigh'), hipWidth: length('hip_width'),
-    upperArm: length('upper_arm'), forearm: length('forearm'), shoulderWidth: height * AVERAGE.shoulder_width,
-  };
 }
 
 const NOSE_TO_ANKLE = 0.887;   // of the height

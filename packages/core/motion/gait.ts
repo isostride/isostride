@@ -19,18 +19,6 @@ export interface PoseFrame {
 
 export interface Point3 { x: number; y: number; z: number }
 
-/** The same frame as a 3D engine places it, in metres. */
-export interface WorldFrame {
-  index: number;
-  midHip: Point3 | null;
-  leftFoot: Point3 | null;
-  rightFoot: Point3 | null;
-  leftAnkle: Point3 | null;
-  rightAnkle: Point3 | null;
-  /** By landmark number; null where the engine gives none. */
-  landmarks: (Point3 | null)[] | null;
-}
-
 export interface GaitOptions {
   width: number;
   height: number;
@@ -101,7 +89,6 @@ const emptyRun = () => ({
   cadence_unreliable: false,
   camera_view: 'side' as View,
   scene_type: 'overground' as 'overground' | 'stationary',
-  measurement_method: 'proportional' as 'proportional' | 'skeleton_3d',
   step_count: 0,
   landing_events: [] as [number, LandingTag][],   // places in the list of frame metrics
   /** Parts of the film in slow motion, in its seconds. No cadence and no times are taken from them. */
@@ -141,9 +128,9 @@ interface Gait { frames: FrameMetrics[]; run: RunMetrics; zoom?: number[] }
  * with another start of it, would choose between two frames that are as good as each other. Where the film is in slow motion
  * it is the time of the runner that counts, and what is given back has the time of the film again.
  */
-export function analyseGait(poses: PoseFrame[], options: GaitOptions, world: WorldFrame[] = []): Gait {
+export function analyseGait(poses: PoseFrame[], options: GaitOptions): Gait {
   const start = poses[0]?.timestampMs ?? 0, clock = new Map(poses.map(p => [p.index, p.timestampMs]));
-  const found = analyseFromZero(poses.map(p => ({ ...p, timestampMs: round(p.timestampMs - start, 6) })), options, world);
+  const found = analyseFromZero(poses.map(p => ({ ...p, timestampMs: round(p.timestampMs - start, 6) })), options);
   const frames = found.frames.map(f => ({ ...f, timestamp_ms: clock.get(f.frame_index)! }));
   const seconds = (place: number) => round(frames[place].timestamp_ms / 1000, 3);
   const run = { ...found.run, slow_motion: stretches(found.slow).map(([from, to]): [number, number] => [seconds(from), seconds(to)]) };
@@ -171,7 +158,7 @@ function stretches(list: boolean[]): [from: number, to: number][] {
 const EDGE = 0.002;
 
 /** `slow`: of each frame, whether the film is in slow motion there. */
-function analyseFromZero(poses: PoseFrame[], options: GaitOptions, world: WorldFrame[]): Gait & { slow: boolean[] } {
+function analyseFromZero(poses: PoseFrame[], options: GaitOptions): Gait & { slow: boolean[] } {
   const { width, height } = options, aspect = width / height;
   const film: Landmarks[] = poses.filter(p => runnerSeen(p.score)).map(p => ({
     index: p.index, timestampMs: p.timestampMs, score: p.score,
@@ -188,12 +175,11 @@ function analyseFromZero(poses: PoseFrame[], options: GaitOptions, world: WorldF
   const seen = tempo ? pictures.map((l, i) => ({ ...l, timestampMs: tempo.clock[i] })) : pictures, slow = tempo?.slow ?? pictures.map(() => false);
   run.scene_type = detectScene(seen);
   const facing = facings(seen, run.scene_type, aspect);
-  const byIndex = new Map(world.map(w => [w.index, w]));
   const steady = steadied(seen, aspect), shown = steady?.seen ?? seen;
   const slope = steady && run.camera_view === 'side' ? slopes(shown.map(l => l.timestampMs), feetOf(shown, aspect)) : [];
-  const frames = shown.map((l, i) => frameMetrics(l, run.camera_view, facing[i], aspect, slope[i] ?? 0, byIndex.get(l.index)));
+  const frames = shown.map((l, i) => frameMetrics(l, run.camera_view, facing[i], aspect, slope[i] ?? 0));
   run.effective_fps = frameRate(poses.filter(p => !again.has(p.index)));
-  measureRun(run, frames, options, { seen: shown, facing, slow, steady: !!steady, world: byIndex });
+  measureRun(run, frames, options, { seen: shown, facing, slow, steady: !!steady });
   return { frames, run, zoom: steady?.zoom, slow };
 }
 
@@ -479,7 +465,7 @@ function trend(times: number[], values: (number | null)[]): number[] {
 // ── One frame ────────────────────────────────────────────────────────────────
 
 /** `slope`: how much further down the ground is for each step to the right. */
-function frameMetrics(l: Landmarks, view: View, facing: number, aspect: number, slope: number, world?: WorldFrame): FrameMetrics {
+function frameMetrics(l: Landmarks, view: View, facing: number, aspect: number, slope: number): FrameMetrics {
   const m = Object.fromEntries(FRAME_FIELDS.map(f => [f, null])) as Record<FrameField, number | null>;
   const { at, score, cut } = l;
   const visible = (...ids: number[]) => ids.every(k => score[k] > 0.4), whole = (...ids: number[]) => visible(...ids) && !ids.some(cut);
@@ -489,17 +475,14 @@ function frameMetrics(l: Landmarks, view: View, facing: number, aspect: number, 
   const side = view === 'side';
   /** What is ahead and what behind can be told. */
   const ahead = side && facing !== 0;
-  // From the side the picture shows how a joint bends, and the depth is only a guess. From the
-  // front it is the other way round: a bent knee looks straight, so only the 3D skeleton tells
-  const at3 = (k: number) => side ? flat(k) : world?.landmarks?.[k] ?? flat(k);
-  const shown = side || !!world?.landmarks;
   /** Of the upper arm from the trunk, forward above 0. */
   const armSwing = ({ shoulder, elbow, hip }: typeof JOINTS.left) => {
     if (!visible(shoulder, elbow, hip)) return null;
     const swing = lean(flat(hip), flat(shoulder)) - lean(flat(elbow), flat(shoulder));
     return swing > 180 ? swing - 360 : swing < -180 ? swing + 360 : swing;
   };
-  const angle = (a: number, b: number, c: number) => shown && whole(a, b, c) ? angleBetween(at3(a), at3(b), at3(c)) : null;
+  /** Only from the side: from the front a bent knee looks straight. */
+  const angle = (a: number, b: number, c: number) => side && whole(a, b, c) ? angleBetween(flat(a), flat(b), flat(c)) : null;
 
   const { left: L, right: R } = JOINTS, hipsX = (at(L.hip).x + at(R.hip).x) / 2;
   for (const s of SIDES) {
@@ -508,7 +491,7 @@ function frameMetrics(l: Landmarks, view: View, facing: number, aspect: number, 
     m[`hip_angle_${s}`] = angle(j.shoulder, j.hip, j.knee);
     m[`ankle_angle_${s}`] = angle(j.knee, j.ankle, j.toe);
     m[`arm_angle_${s}`] = angle(j.shoulder, j.elbow, j.wrist);
-    m[`arm_swing_${s}`] = side ? armSwing(j) : angle(j.elbow, j.shoulder, j.hip);
+    if (side) m[`arm_swing_${s}`] = armSwing(j);
     if (visible(j.heel, j.toe)) {
       // As if the ground were level, about the place under the hips
       const down = (k: number) => at(k).y - slope * (at(k).x - hipsX) * aspect;
@@ -536,8 +519,8 @@ function frameMetrics(l: Landmarks, view: View, facing: number, aspect: number, 
     // From the side the shoulders are one behind the other, where their depth is mostly noise
     if (!side) m.hip_rotation = degrees(Math.atan2(at(R.hip).z - at(L.hip).z, 0.32));
     m.pelvic_drop = at(R.hip).y - at(L.hip).y;
-    if (shown && visible(L.knee, R.knee))
-      m.thigh_separation = angleBetween(at3(L.knee), middle(at3(L.hip), at3(R.hip)), at3(R.knee));
+    if (side && visible(L.knee, R.knee))
+      m.thigh_separation = angleBetween(flat(L.knee), middle(flat(L.hip), flat(R.hip)), flat(R.knee));
   }
   if (visible(NOSE)) m.nose_y = at(NOSE).y;
 
@@ -551,13 +534,12 @@ interface Contacts {
   side: Side;
   peaks: Record<Side, number[]>;   // foot at its lowest, anywhere in the contact
   stances: Record<Side, (number | null)[]>;   // the middle of the stance of each, between two frames
-  landings: number[];              // initial contacts of the main side
 }
 
 /** What is known of each frame besides its metrics, and whether the runner is steadied in them. */
-interface Film { seen: Landmarks[]; facing: number[]; slow: boolean[]; steady: boolean; world: Map<number, WorldFrame> }
+interface Film { seen: Landmarks[]; facing: number[]; slow: boolean[]; steady: boolean }
 
-function measureRun(run: RunMetrics, frames: FrameMetrics[], options: GaitOptions, { seen, facing, slow, steady, world }: Film) {
+function measureRun(run: RunMetrics, frames: FrameMetrics[], options: GaitOptions, { seen, facing, slow, steady }: Film) {
   const { heightCm } = options;
   const fps = run.effective_fps;
   const side = run.camera_view === 'side';
@@ -605,11 +587,12 @@ function measureRun(run: RunMetrics, frames: FrameMetrics[], options: GaitOption
   const stances = (s: Side) => whole[s].map(p => prominenceOf(foot[s], p).prominence < CLEAR || !lasts(frames, ground(s, p)) ? null : stanceOf(frames, fps, facing, s, ground(s, p)));
   const under = { left: stances('left'), right: stances('right') };
   const main = options.side === 'left' || options.side === 'right' ? options.side : betterSeen(whole, under, facing);
-  const contacts: Contacts = { side: main, peaks: whole, stances: under, landings: [] };
+  const contacts: Contacts = { side: main, peaks: whole, stances: under };
   measureCadence(run, frames, stepsOf(frames, contacts.peaks, ground, fps), slow);
   run.step_count = stepsOf(frames, peaks, ground, fps).length;
   const overstride = measureContacts(run, frames, foot[main], contacts, slow, ground);
 
+  if (heightCm) run.leg_length_cm = round(heightCm * 0.47, 1);
   // Centimetres, from the runner's height: the nose is at about 92.5% of it
   const noses = values('nose_y');
   const feet = [...values('left_foot_y'), ...values('right_foot_y')];
@@ -617,7 +600,6 @@ function measureRun(run: RunMetrics, frames: FrameMetrics[], options: GaitOption
     const body = percentile(feet, 90) - percentile(noses, 10);
     if (body > 0.01) {
       run.scale_norm_to_cm = heightCm * 0.925 / body;
-      run.leg_length_cm = round(heightCm * 0.47, 1);
       run.scale_x_norm_to_cm = run.scale_norm_to_cm * (options.width / options.height);
     }
   }
@@ -656,13 +638,12 @@ function measureRun(run: RunMetrics, frames: FrameMetrics[], options: GaitOption
     run.avg_pelvic_drop = averageOrNull(tilts.map(t => Math.abs(t - usual)));
   }
 
-  if (world.size) measureWorld(run, frames, world, contacts, facing, heightCm);
   if (!side) for (const metric of ONLY_FROM_THE_SIDE) run[metric] = null;
 }
 
 /**
  * From the front or the rear legs and arms move along the depth, which one camera only guesses:
- * a knee bent by 40° in mid-stance came out straight in every video, in 3D too. And a foot that
+ * a knee bent by 40° in mid-stance came out straight in every video. And a foot that
  * goes along the depth rises and sinks in the picture while it is on the ground.
  */
 const ONLY_FROM_THE_SIDE = [
@@ -894,7 +875,6 @@ function measureContacts(
   const { side, peaks, stances } = contacts, main = peaks[side], fps = run.effective_fps;
   if (!main.length) return null;
   const edges = main.map(p => ground(side, p));
-  contacts.landings = edges.map(e => Math.max(0, Math.min(round(e.left), frames.length - 1)));
   /** Whether a foot is seen in the two frames before and the two after a moment: beside a gap its speed is not known, and it seems to land elsewhere. */
   const seen = (s: Side, before: number) => [-1, 0, 1].every(i => seenAt(frames, fps, before + i, `heel_toe_diff_${s}`));
   /** Of the contacts at the speed of the run. */
@@ -1027,64 +1007,4 @@ function measureSymmetry(run: RunMetrics, frames: FrameMetrics[], contacts: Cont
   if (!left.length || !right.length) return;
   const l = median(left), r = median(right), size = (Math.abs(l) + Math.abs(r)) / 2;
   if (size > 1e-4) run.symmetry_step_length = round(Math.abs(l - r) / size * 100, 1);
-}
-
-// ── With a 3D skeleton: metres instead of shares of the image ────────────────
-
-function measureWorld(
-  run: RunMetrics, frames: FrameMetrics[], world: Map<number, WorldFrame>,
-  { side, peaks, landings }: Contacts, facing: number[], heightCm: number | null,
-) {
-  const placed = frames.map(f => world.get(f.frame_index)).map(w => w?.midHip ? { ...w, midHip: w.midHip } : null);
-  const hips = placed.filter(present).map(w => w.midHip), times = frames.map(f => f.timestamp_ms);
-
-  /** Range of a foot relative to the hips along a direction on the ground, for each stride. */
-  const strideRanges = (s: Side, direction: (from: number, to: number) => [number, number] | null) => {
-    const ranges: number[] = [];
-    for (let i = 0; i + 1 < peaks[s].length; i++) {
-      const from = peaks[s][i], to = peaks[s][i + 1];
-      const way = direction(from, to);
-      if (!way || !unbroken(times, from, to)) continue;
-      const along = placed.slice(from, to + 1).flatMap(w => {
-        const foot = w?.[`${s}Foot`];
-        return w && foot ? [(foot.x - w.midHip.x) * way[0] + (foot.z - w.midHip.z) * way[1]] : [];
-      });
-      const range = Math.max(...along) - Math.min(...along);
-      if (along.length > 2 && range > 0.3 && range < 3) ranges.push(range);
-    }
-    return ranges;
-  };
-  const wayOf = (a: Point3, b: Point3, least: number): [number, number] | null => {
-    const dx = b.x - a.x, dz = b.z - a.z, length = Math.sqrt(dx * dx + dz * dz);
-    return length > least ? [dx / length, dz / length] : null;
-  };
-
-  const strides = strideRanges(side, (from, to) => {
-    const a = placed[from], b = placed[to];
-    return a && b ? wayOf(a.midHip, b.midHip, 0.01) : null;
-  });
-  // The depth is a guess, so in 3D the bounce is not measured at all (1 to 600 cm in real runs) and the reach is measured only where the picture does not show it
-  if (strides.length && run.stride_length_cm === null) {
-    run.stride_length_cm = round(median(strides) * 100, 1);
-    run.step_length_cm = round(run.stride_length_cm / 2, 1);
-  }
-
-  // The image shows overstride directly; the 3D value only stands in when there is
-  // no height to scale the image with. Along image X: the depth is a guess.
-  if (run.camera_view === 'side' && run.avg_overstride_cm === null) {
-    run.avg_overstride_cm = averageOrNull(landings.flatMap(i => {
-      const w = placed[i], ankle = w?.[`${side}Ankle`];
-      return w && ankle && facing[i] ? [(ankle.x - w.midHip.x) * facing[i]] : [];
-    }).map(m => m * 100));
-  }
-
-  const way = (hips.length >= 2 && wayOf(hips[0], hips.at(-1)!, 0.05)) || [1, 0] as [number, number];
-  const left = strideRanges('left', () => way), right = strideRanges('right', () => way);
-  if (left.length && right.length && run.symmetry_step_length === null) {
-    const l = median(left), r = median(right), size = (l + r) / 2;
-    if (size > 0.01) run.symmetry_step_length = round(Math.abs(l - r) / size * 100, 1);
-  }
-
-  if (heightCm) run.leg_length_cm = round(heightCm * 0.47, 1);
-  run.measurement_method = 'skeleton_3d';
 }

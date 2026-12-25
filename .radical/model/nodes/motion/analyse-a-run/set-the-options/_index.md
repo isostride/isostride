@@ -7,4 +7,4 @@ order: 2
 repeat: "1"
 ---
 
-Part of the video, height and segments, side and camera view, frame step, depth map, picture of the whole run.
+Part of the video, height, side and camera view, frame step, depth map, picture of the whole run.

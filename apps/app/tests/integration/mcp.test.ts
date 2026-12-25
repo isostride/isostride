@@ -334,9 +334,9 @@ describe('Changes', () => {
     const shown = await call('get_settings');
     expect(shown.screens).toMatchObject({ run_figures: ['distance', 'pace'], bin_widths: { heartRate: 2 }, log_shows: { plan: false } });
     expect(shown.motion).toMatchObject({ height_cm: null, person_certainty_percent: 30 });
-    await call('change_settings', { motion: { height_cm: 178, segments_cm: { shank: 43 }, person_certainty_percent: 20 } });
-    await call('change_settings', { motion: { segments_cm: { shank: null, thigh: 44 }, every_nth_frame: 2 } });
-    expect((await call('get_settings')).motion).toEqual({ height_cm: 178, segments_cm: { thigh: 44 }, camera: 'auto', leg: 'auto', every_nth_frame: 2, person_certainty_percent: 20, whole_run_picture: false, depth_map: false });
+    await call('change_settings', { motion: { height_cm: 178, person_certainty_percent: 20 } });
+    await call('change_settings', { motion: { every_nth_frame: 2 } });
+    expect((await call('get_settings')).motion).toEqual({ height_cm: 178, camera: 'auto', leg: 'auto', every_nth_frame: 2, person_certainty_percent: 20, whole_run_picture: false, depth_map: false });
     expect(await refused('change_settings', { zones: { heartRate: [120] } })).toContain('set_measurement');
     expect(await refused('change_settings', {})).toContain('Name a setting');
     await call('delete_measurement', { day: todayDay(), kind: 'weight' });

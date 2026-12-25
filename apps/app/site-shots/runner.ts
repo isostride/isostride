@@ -28,7 +28,7 @@ function still(): Promise<Buffer> {
 }
 
 export async function filmed(): Promise<{ video: Buffer; analysis: object; summary: object }> {
-  const options = { heightCm: TALL, segments: {}, side: 'auto', view: 'side', step: 1, depth: false, strobe: false, from: 0, to: null } as const;
+  const options = { heightCm: TALL, side: 'auto', view: 'side', step: 1, depth: false, strobe: false, from: 0, to: null } as const;
   const of = (poses: ReturnType<typeof runner>) => report(poses, WIDTH, HEIGHT, TALL, measure(poses, WIDTH, HEIGHT, options));
   const steps = runner({ fps: FPS, seconds: SECONDS, spm: 178, stance: 0.31, ahead: 22, behind: -42, bounce: 7, dip: 1, lift: 50, lean: 8, loss: 0.03, arm: (phase) => 5 - 38 * Math.cos(2 * Math.PI * phase) });
   const poses = steps.map(({ index, timestampMs }) => ({ index, timestampMs, ...FOUND }));

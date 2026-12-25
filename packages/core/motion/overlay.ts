@@ -1,5 +1,5 @@
 /** What is drawn over the video: in the player, in the exported video and in the picture of the whole run. */
-import { type ChartsData, JOINT_NAMES, type JointName, type Row } from './charts';
+import { JOINT_NAMES, type JointName, type Row } from './charts';
 
 export type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 /** Where the picture lies on the canvas, and how thick a line of one unit is. */
@@ -8,13 +8,13 @@ export interface Place { x: number; y: number; width: number; height: number; un
   comma?: boolean;
 }
 
-export const LAYERS = ['skeleton', 'angles', 'trunk', 'ankleLean', 'projection3d'] as const;
+export const LAYERS = ['skeleton', 'angles', 'trunk', 'ankleLean'] as const;
 export type Layer = typeof LAYERS[number];
 export type Layers = Record<Layer, boolean>;
 
 /** The left side is blue and the right side orange, here as in the charts. */
 export const LEFT = '#5aa9ff', RIGHT = '#ff8f52', MIDDLE = '#f1f4fa';
-const MODEL = '#d58bff', GOOD = '#4ade80', FAIR = '#f5a524', POOR = '#f87171';
+const GOOD = '#4ade80', FAIR = '#f5a524', POOR = '#f87171';
 const INK = 'rgba(12, 15, 22, .72)';
 const FONT = '"Geist Variable", system-ui, sans-serif';
 
@@ -32,7 +32,7 @@ type Spots = Partial<Record<JointName, Spot>>;
 /** Whether a row still holds at a time. Where the runner is not seen there are no rows, and the last skeleton must not stay. */
 export const stillShown = (row: Row, time: number, fps: number) => time - row.t < Math.max(0.25, 1.5 / fps);
 
-export function drawOverlay(ctx: Context, row: Row, place: Place, layers: Layers, data: ChartsData, yaw = 0) {
+export function drawOverlay(ctx: Context, row: Row, place: Place, layers: Layers) {
   const spots: Spots = {};
   for (const name of JOINT_NAMES) {
     const joint = row[name];
@@ -41,16 +41,11 @@ export function drawOverlay(ctx: Context, row: Row, place: Place, layers: Layers
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  // Turned, the scene is a drawing of its own: the video under it would not fit
-  if (yaw && layers.projection3d) drawModel(ctx, row, spots, place, data, yaw);
-  else {
-    if (layers.projection3d) drawModel(ctx, row, spots, place, data, 0);
-    if (layers.skeleton) drawSkeleton(ctx, spots, place.unit);
-    const shoulders = middle(spots.lsh, spots.rsh);
-    if (layers.trunk) drawLean(ctx, middle(spots.lhp, spots.rhp), shoulders, row.trk, 10, place);
-    if (layers.ankleLean) drawLean(ctx, middle(spots.lan, spots.ran), shoulders, row.ankLean, 12, place);
-    if (layers.angles) drawAngles(ctx, row, spots, place.unit);
-  }
+  if (layers.skeleton) drawSkeleton(ctx, spots, place.unit);
+  const shoulders = middle(spots.lsh, spots.rsh);
+  if (layers.trunk) drawLean(ctx, middle(spots.lhp, spots.rhp), shoulders, row.trk, 10, place);
+  if (layers.ankleLean) drawLean(ctx, middle(spots.lan, spots.ran), shoulders, row.ankLean, 12, place);
+  if (layers.angles) drawAngles(ctx, row, spots, place.unit);
   ctx.restore();
 }
 
@@ -131,116 +126,6 @@ function drawLean(ctx: Context, at: Spot | null, shoulders: Spot | null, lean: n
 }
 
 const middle = (a?: Spot, b?: Spot): Spot | null => a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : null;
-
-// ── The 3D skeleton ──────────────────────────────────────────────────────────
-
-type Space = [x: number, y: number, z: number];
-
-/** Degrees around the vertical through the hips. */
-function drawModel(ctx: Context, row: Row, spots: Spots, place: Place, data: ChartsData, yaw: number) {
-  let points: Partial<Record<JointName, Space>> = {};
-  for (const name of JOINT_NAMES) {
-    const joint = row[name];
-    if (joint?.length === 6) points[name] = [joint[3], joint[4], joint[5]];
-  }
-  if (yaw) points = turned(points, yaw);
-  const shown = (!yaw && inCamera(points, spots, place, data)) || flat(points, spots);
-  if (!shown) return;
-
-  const { unit } = place;
-  if (yaw) {
-    ctx.fillStyle = '#14171d';
-    ctx.fillRect(place.x, place.y, place.width, place.height);
-    drawGround(ctx, shown, place);
-    drawSkeleton(ctx, shown, unit);
-    label(ctx, `${Math.round(yaw)}°`, place.x + 14 * unit, place.y + 20 * unit, MODEL, unit);
-    return;
-  }
-  ctx.lineWidth = 2.6 * unit;
-  ctx.strokeStyle = MODEL;
-  ctx.setLineDash([6 * unit, 5 * unit]);
-  for (const [a, b] of BONES) {
-    const from = shown[a], to = shown[b];
-    if (!from || !to) continue;
-    ctx.beginPath();
-    ctx.moveTo(...from);
-    ctx.lineTo(...to);
-    ctx.stroke();
-  }
-  ctx.setLineDash([]);
-  for (const spot of Object.values(shown)) dot(ctx, spot, 3 * unit, MODEL);
-}
-
-function turned(points: Partial<Record<JointName, Space>>, yaw: number): typeof points {
-  const { lhp, rhp } = points;
-  if (!lhp || !rhp) return points;
-  const x = (lhp[0] + rhp[0]) / 2, z = (lhp[2] + rhp[2]) / 2;
-  // Depth from one camera comes out too shallow; stretched, the turned body keeps its proportions
-  const range = (k: number) => {
-    const all = Object.values(points).map(p => p[k]);
-    return Math.max(...all) - Math.min(...all);
-  };
-  const wide = range(0), deep = range(2);
-  const stretch = deep > 0.01 && wide > 0.01 ? Math.max(1, wide / deep * 0.7) : 1;
-  const cos = Math.cos(yaw * Math.PI / 180), sin = Math.sin(yaw * Math.PI / 180);
-  return Object.fromEntries(Object.entries(points).map(([name, p]) => {
-    const dx = p[0] - x, dz = (p[2] - z) * stretch;
-    return [name, [x + dx * cos + dz * sin, p[1], z + (dz * cos - dx * sin) / stretch]];
-  }));
-}
-
-/** Through the lens, the hips laid on those in the picture. Only for a skeleton placed in front of the camera. */
-function inCamera(points: Partial<Record<JointName, Space>>, spots: Spots, place: Place, data: ChartsData): Spots | null {
-  const depths = Object.values(points).map(p => p[2]).sort((a, b) => a - b);
-  if (!depths.length || depths[depths.length >> 1] <= 1) return null;
-  const focal = data.focalPx ?? Math.max(data.imgW, data.imgH) * 1.2;
-  const seen: Spots = {};
-  for (const [name, [x, y, z]] of Object.entries(points) as [JointName, Space][]) if (z > 0.1) seen[name] = [
-    place.x + (focal * x / z + data.imgW / 2) / data.imgW * place.width,
-    place.y + (focal * y / z + data.imgH / 2) / data.imgH * place.height,
-  ];
-  const from = middle(seen.lhp, seen.rhp), to = middle(spots.lhp, spots.rhp);
-  if (from && to) for (const spot of Object.values(seen)) { spot[0] += to[0] - from[0]; spot[1] += to[1] - from[1]; }
-  return seen;
-}
-
-/** Without perspective, as large as the trunk in the picture. */
-function flat(points: Partial<Record<JointName, Space>>, spots: Spots): Spots | null {
-  const hips = middle(spots.lhp, spots.rhp), shoulders = middle(spots.lsh, spots.rsh);
-  const { lhp, rhp, lsh, rsh } = points;
-  if (!hips || !shoulders || !lhp || !rhp || !lsh || !rsh) return null;
-  const x = (lhp[0] + rhp[0]) / 2, y = (lhp[1] + rhp[1]) / 2;
-  const trunk = Math.hypot((lsh[0] + rsh[0]) / 2 - x, (lsh[1] + rsh[1]) / 2 - y);
-  if (trunk < 0.001) return null;
-  const scale = Math.hypot(shoulders[0] - hips[0], shoulders[1] - hips[1]) / trunk;
-  return Object.fromEntries(Object.entries(points).map(([name, p]) =>
-    [name, [hips[0] + scale * (p[0] - x), hips[1] + scale * (p[1] - y)]]));
-}
-
-function drawGround(ctx: Context, spots: Spots, { x, y, width, height, unit }: Place) {
-  const feet = Object.entries(spots).filter(([name]) => /^.(an|hl|ft)$/.test(name)).map(([, s]) => s[1]);
-  const ground = Math.max(...feet, y + height * 0.6) + 2 * unit, bottom = y + height;
-  const centre = middle(spots.lhp, spots.rhp)?.[0] ?? x + width / 2;
-  if (ground >= bottom) return;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x, ground, width, bottom - ground);
-  ctx.clip();
-  ctx.strokeStyle = 'rgba(154, 165, 255, .22)';
-  ctx.lineWidth = unit;
-  ctx.beginPath();
-  for (let i = 0; i <= 10; i++) {
-    const at = ground + (bottom - ground) * (i / 10) ** 2;
-    ctx.moveTo(x, at);
-    ctx.lineTo(x + width, at);
-  }
-  for (let i = -10; i <= 10; i++) {
-    ctx.moveTo(centre + i * width * 0.03, ground);
-    ctx.lineTo(centre + i * width * 0.2, bottom);
-  }
-  ctx.stroke();
-  ctx.restore();
-}
 
 /** The colours of a distance measured over the video, the same in both themes as the video is. */
 export const MEASURE = { line: '#fff', parts: '#cfd6e4', joint: '#4f5fe6' };
