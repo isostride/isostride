@@ -5,6 +5,9 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 ## Unreleased
 
 ### Motion
+- What the score of the technique is given by can be set in Settings › Motion: for each metric the range that gets 100 points, what a landing on the heel or a mixed one is worth, and how much each area counts. Empty means the default, which is what it was, so nothing changes until you set something. The words and the advice follow the same ranges.
+- An analysis already made keeps its score. *Score the analyses made again* gives all of them the score of the values you set, without looking at the videos again. An analysis scored by your own values says so.
+- An agent on the MCP server reads and changes these values too.
 - The 3D model is gone, with *Turn*, which showed it from any side, and the lengths of the body segments in Settings › Motion, which were only for it. One camera tells too little of the depth: in 64 videos from the side its knee was about 8 cm from the one in the video, in one of ten 13 cm or more. Next to nothing you read came from it: of 99 videos the score is the same in 98, and 1.2 points lower in one, where only the model gave how far ahead of the hips the foot lands. Such a value is now left out.
 - The ruler measures in the picture, where it took the 3D model before, so a distance may come out different than in version 0.3.
 - From the front and from behind the charts show no angles of the joints any more: only the 3D model gave them. No metric of the run and no score used them.

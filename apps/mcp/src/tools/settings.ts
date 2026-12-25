@@ -4,7 +4,7 @@ import { changeCheckThresholds, changeGear, changeModel, changePodCorrection, ch
 import { PATHS, readJson } from '@isostride/core/fs';
 import { shoeSummary, type FootpodFile } from '@isostride/core/footpod';
 import { addKind, newGearId, newKindId, readGear, readRunTags, renameKind, tagKindsOf, withKindValues, type Gear, type RunTagsFile } from '@isostride/core/gear';
-import { HEIGHT, MOTION_DEFAULTS, readMotionSettings, SIDES_TO_CHOOSE, STEPS, SURE, VIEWS_TO_CHOOSE, writeMotionSettings, type MotionSettings } from '@isostride/core/motion';
+import { HEIGHT, MOTION_DEFAULTS, parseScore, readMotionSettings, SCORE_FIELDS, SIDES_TO_CHOOSE, STEPS, SURE, VIEWS_TO_CHOOSE, writeMotionSettings, wrongScore, type MotionSettings } from '@isostride/core/motion';
 import { THRESHOLD_FIELDS, thresholdValue, thresholdsOf } from '@isostride/core/load';
 import {
   CURVE_MODELS, HEAT_SCALES, LOAD_MODELS, PERFORMANCE_RANGES, RUN_FIGURES, isLogZone, readScreens, sortBoundaries, writeScreens, zoneMetricsOf, type CurveModel, type LoadModel, type RunFigure,
@@ -17,8 +17,10 @@ import { measurementRow } from './log';
 const LOADS = LOAD_MODELS.map((m) => m.key) as LoadModel[];
 const CURVES = CURVE_MODELS.map((m) => m.key) as CurveModel[];
 const FIGURES = RUN_FIGURES.map((f) => f.key) as RunFigure[];
+const WHAT = { from: '100 points from', to: '100 points up to', points: 'points of that landing', weight: 'how much the area counts' };
 /** The settings of Motion in the words and units of the tools. */
-const motionRow = (m: MotionSettings) => ({ height_cm: m.heightCm, camera: m.view, leg: m.side, every_nth_frame: m.step, person_certainty_percent: round(m.personSure * 100, 1), whole_run_picture: m.strobe, depth_map: m.depth });
+const motionRow = (m: MotionSettings) => ({ height_cm: m.heightCm, camera: m.view, leg: m.side, every_nth_frame: m.step, person_certainty_percent: round(m.personSure * 100, 1), whole_run_picture: m.strobe, depth_map: m.depth,
+  score: SCORE_FIELDS.map((f) => kept({ key: f.key, area: f.area, what: `${f.label}: ${WHAT[f.part]}`, value: m.score[f.key] ?? f.usual, unit: f.unit || null, from: f.least, to: f.most, own: f.key in m.score || null })) });
 /** A kind of tag by its id or its name. */
 function kindOf(file: RunTagsFile, name: string) {
   const kinds = tagKindsOf(file.dictionary);
@@ -78,6 +80,7 @@ export const settingsTools = [
         height_cm: z.number().min(HEIGHT.least).max(HEIGHT.most).nullable().optional(),
         camera: z.enum(VIEWS_TO_CHOOSE).optional(), leg: z.enum(SIDES_TO_CHOOSE).optional().describe('the leg measured; auto: the one better seen'), every_nth_frame: z.number().int().min(STEPS[0]).max(STEPS[STEPS.length - 1]).optional(),
         person_certainty_percent: z.number().min(SURE.least * 100).max(SURE.most * 100).optional().describe('how sure the detector has to be that it sees a person'), whole_run_picture: z.boolean().optional(), depth_map: z.boolean().optional(),
+        score: z.record(z.string(), z.number().nullable()).optional().describe('what the score of the technique is given by, by the key get_settings gives; null: the default again. Analyses made keep their score until "Score the analyses made again" in Settings › Motion'),
       }).strict().optional().describe('what the next analyses of a video start from; those made keep their own'),
     },
     run: (ws, a) => ws.change('change_settings', async (folder) => {
@@ -119,9 +122,13 @@ export const settingsTools = [
       }
       if (a.motion && Object.keys(a.motion).length) {
         const m = a.motion, s = (await readMotionSettings(folder)) ?? MOTION_DEFAULTS;
+        const score = Object.fromEntries(Object.entries({ ...s.score, ...m.score }).filter((e): e is [string, number] => e[1] !== null));
+        const unknown = Object.keys(score).filter((k) => !SCORE_FIELDS.some((f) => f.key === k)), wrong = wrongScore(score);
+        if (unknown.length) throw new ToolError(`Nothing of the score is called ${unknown.join(', ')}: get_settings gives the keys.`);
+        if (wrong.length) throw new ToolError(`These cannot be used: ${wrong.join(', ')}. A range ends above its start, within its limits, and some area has to count.`);
         await writeMotionSettings(folder, {
           heightCm: m.height_cm === undefined ? s.heightCm : m.height_cm, view: m.camera ?? s.view, side: m.leg ?? s.side, step: m.every_nth_frame ?? s.step,
-          personSure: m.person_certainty_percent === undefined ? s.personSure : m.person_certainty_percent / 100, strobe: m.whole_run_picture ?? s.strobe, depth: m.depth_map ?? s.depth,
+          personSure: m.person_certainty_percent === undefined ? s.personSure : m.person_certainty_percent / 100, strobe: m.whole_run_picture ?? s.strobe, depth: m.depth_map ?? s.depth, score: parseScore(score),
         });
         said.push(`Motion ${Object.keys(m).join(', ')}`);
       }

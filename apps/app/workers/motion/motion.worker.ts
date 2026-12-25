@@ -57,7 +57,7 @@ async function analyse(file: Blob, options: AnalysisOptions, known?: PoseFrame[]
     progress('body', 0, 1);
     const measured = measure(poses, width, height, options);
     const videoFps = 1 / median(times.slice(1).map((t, i) => t - times[i]));
-    const found = report(poses, width, height, heightCm, measured);
+    const found = report(poses, width, height, heightCm, measured, options.score);
 
     return {
       report: found, poses, backend,

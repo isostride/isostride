@@ -277,6 +277,8 @@
   .motion-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; align-items: start; }
   .motion-settings > .card { display: grid; gap: 16px; }
   .motion-settings > .card > .btn { justify-self: start; }
+  .score-range { min-width: 0; }
+  .score-range .input { width: 84px; }
   .network-list { display: grid; gap: 10px; font-size: 13px; }
   .network-list small { display: block; }
   .networks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

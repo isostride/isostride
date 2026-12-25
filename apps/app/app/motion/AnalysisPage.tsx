@@ -11,6 +11,7 @@ import { Menu } from './Menu';
 import { addressOf, StorageProblem, useBlobUrl } from './Library';
 import { Metrics, Tiles } from './Metrics';
 import { Making, Steps } from './NewAnalysis';
+import { keptSettings } from './settings';
 import { Player } from './Player';
 import { RecordedDialog } from './RecordedDialog';
 import { Check, RunnerForm, validRunner } from './RunnerForm';
@@ -136,7 +137,7 @@ function Shown({ run }: { run: Loaded }) {
       <Tiles run={report.run} />
       <TiedRun summary={summary} run={report.run} from={analysis.options.from} />
       <Charts data={report.charts} view={report.run.camera_view} playhead={playhead} range={range} onRange={setRange} />
-      <Technique evaluation={report.evaluation} />
+      <Technique evaluation={report.evaluation} own={!!Object.keys(analysis.options.score ?? {}).length} />
       <Metrics report={report} />
     </>
   );
@@ -249,8 +250,10 @@ function RunnerDialog({ run: { summary, analysis, video, depth }, onClose }: { r
   const [options, setOptions] = useState<AnalysisOptions>(() => ({ ...parseMotionSettings(analysis.options), from: analysis.options.from, to: analysis.options.to }));
   const change = (o: RunnerOptions) => setOptions({ ...options, ...o });
   const start = async () => {
+    // Scored as all are scored now
+    const { score } = await keptSettings(place.folder);
     const again = { id: summary.id, poses: analysis.poses, hasDepth: !!depth };
-    if (video && await runTask(place, summary.name, video, options, again)) onClose();
+    if (video && await runTask(place, summary.name, video, { ...options, score }, again)) onClose();
   };
   return (
     <Dialog title={t('Runner and camera')} onClose={onClose}>

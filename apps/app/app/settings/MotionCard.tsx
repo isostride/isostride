@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useOpenFolder } from '@/lib/client';
 import { msg, t } from '@isostride/core/i18n';
 import { forgetModels, keptModels, type ModelName, MODELS, type MotionSettings } from '@isostride/core/motion';
 import { AnalysisForm, RunnerForm, SureForm, validSettings } from '../motion/RunnerForm';
 import { keepSettings, keptSettings } from '../motion/settings';
+import { usePlace } from '../motion/place';
 import { size } from '../motion/text';
+import { ScoreCard } from './ScoreCard';
 import '../motion/motion.css';
 
 /** What each network is for, in the order they are used. */
@@ -14,10 +15,10 @@ const NETWORKS: [ModelName, string][] = [['detector', msg('Finds people in the p
 
 /**
  * Settings, Motion: what every new analysis of a video starts from (requirement "Motion set in Settings"): the runner's
- * height, the camera, and the networks. Saved at once, as long as all of it can be used.
+ * height, the camera, the networks and the ranges and weights of the score. Saved at once, as long as all of it can be used.
  */
 export function MotionCard() {
-  const { folder } = useOpenFolder();
+  const place = usePlace(), { folder } = place;
   const [settings, setSettings] = useState<MotionSettings | null>(null), [kept, setKept] = useState<ModelName[] | null>(null);
   const [written, setWritten] = useState<boolean | null>(null);
   useEffect(() => {
@@ -58,6 +59,7 @@ export function MotionCard() {
           <button type="button" className="btn sm" disabled={!kept.length} onClick={() => void forgetModels().then(() => setKept([]))}>{t('Remove the networks')}</button>
         </section>
       </div>
+      <ScoreCard value={settings.score} onChange={score => change({ ...settings, score })} place={place} />
     </section>
   );
 }

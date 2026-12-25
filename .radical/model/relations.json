@@ -3440,6 +3440,12 @@
     "targetId": "a694fdc9-58ad-462b-a996-c49812b6da79"
   },
   {
+    "id": "3e5540c0-c1bc-58b4-877b-85875b996eb0",
+    "relationType": "verifies",
+    "sourceId": "a595cce7-4f18-56a1-902e-9c3b6c4d0c98",
+    "targetId": "124128ae-6745-509f-bb4e-6c6422ea2664"
+  },
+  {
     "id": "3e61ca0d-5f59-428f-a600-0cd03831bce2",
     "relationType": "traces-to",
     "sourceId": "45572cbe-87cb-4089-ae6d-83edb67bb724",
@@ -3850,6 +3856,12 @@
     "relationType": "constrains",
     "sourceId": "27bfbb75-0d7b-42a4-abeb-12bbcbb68e50",
     "targetId": "e6d75f58-bc3e-4c9c-b845-c6282fc4848d"
+  },
+  {
+    "id": "46716c19-7e76-502c-b647-3f007e42dbb4",
+    "relationType": "verifies",
+    "sourceId": "c4b62efd-bd08-5af6-b505-010054a9115b",
+    "targetId": "124128ae-6745-509f-bb4e-6c6422ea2664"
   },
   {
     "description": "trends and comparisons are computed from block instances",
@@ -5935,6 +5947,12 @@
     "targetId": "35cf3a74-f6aa-4e4e-9d29-09e491acb525"
   },
   {
+    "id": "709160f2-578c-5ba2-9f86-8eebcf432fa2",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "124128ae-6745-509f-bb4e-6c6422ea2664"
+  },
+  {
     "id": "70bfb88b-d696-4344-b4de-a260aeea0fbf",
     "relationType": "illustrates",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
@@ -6090,6 +6108,12 @@
     "relationType": "traces-to",
     "sourceId": "f255b943-a25d-4573-bade-2c89f8619615",
     "targetId": "dffd54a0-dfde-45e6-8287-ba84321014ae"
+  },
+  {
+    "id": "72f250f3-1588-513b-a578-abdc44cbee27",
+    "relationType": "verifies",
+    "sourceId": "aebd37a1-86a5-5a50-900d-7db1c98dc42b",
+    "targetId": "124128ae-6745-509f-bb4e-6c6422ea2664"
   },
   {
     "id": "72f3b91a-9c07-44e5-8934-49b94669866a",
@@ -8667,6 +8691,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "a555c388-86d8-5d10-a3d4-c1afa7038965",
+    "quote": "paramrtry oceny ruchu daj do settings ... zostaw default",
+    "relationType": "derives",
+    "sourceId": "124128ae-6745-509f-bb4e-6c6422ea2664",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
+  },
+  {
     "id": "a58dce78-752a-43f4-8fc4-0303ec1f316f",
     "relationType": "verifies",
     "sourceId": "2608a7b3-6601-4b84-8987-cace8a69d9db",
@@ -8851,6 +8882,12 @@
     "relationType": "derives",
     "sourceId": "993f5e93-1328-41e0-bd41-40d71f889daf",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "a9b7456c-3d58-574a-9ea0-0ce9417c974f",
+    "relationType": "verifies",
+    "sourceId": "c0c941d0-0e42-5bd6-a257-3f57539bfdbd",
+    "targetId": "124128ae-6745-509f-bb4e-6c6422ea2664"
   },
   {
     "id": "a9b8ed52-b7d9-427d-887e-6f315ec073b3",
@@ -11545,6 +11582,12 @@
     "relationType": "verifies",
     "sourceId": "97556b6c-130a-47a1-b848-fb5e6e5182e0",
     "targetId": "800a3a3a-1858-4275-a525-3e0ec3dc3476"
+  },
+  {
+    "id": "dd4dc6b1-c96d-5994-9a6f-72407275165a",
+    "relationType": "traces-to",
+    "sourceId": "124128ae-6745-509f-bb4e-6c6422ea2664",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
   },
   {
     "id": "dd5f4bc7-b7cd-4487-b5ba-babd4362db32",

@@ -5,9 +5,10 @@
  */
 import { MOTION_CHANGED, PATHS, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
 import type { Report } from './analyse';
-import { hiddenBySlowMotion } from './evaluator';
-import type { PoseFrame } from './gait';
+import { evaluate, hiddenBySlowMotion } from './evaluator';
+import { emptyRun, type PoseFrame } from './gait';
 import type { AnalysisOptions, AnalysisResult } from './protocol';
+import type { ScoreOwn } from './score';
 
 /** The folder open in the app: its texts through the DataFolder, the videos straight through its handle, never read whole. */
 export interface MotionPlace { folder: DataFolder; handle: FileSystemDirectoryHandle }
@@ -247,6 +248,34 @@ async function change(place: MotionPlace, id: string, by: (s: Summary) => Partia
     if (summary && !summary.damaged) await writeJson(place.folder, `${dirOf(id)}/summary.json`, { ...summary, ...by(summary) });
   });
   changed();
+}
+
+/**
+ * Gives the analyses already made the score of the ranges and weights set now, from what was measured then; the measurements
+ * stay. One that cannot be read is passed over. How many were scored by other ones.
+ */
+export async function scoreAgain(place: MotionPlace, own: ScoreOwn, done?: (share: number) => void): Promise<number> {
+  const all = (await listAnalyses(place)).filter(s => !s.damaged);
+  let scored = 0;
+  try {
+    for (const [i, { id }] of all.entries()) {
+      await inTurn(id, async () => {
+        // Read here: either may have been measured anew or deleted since
+        const [summary, analysis] = await Promise.all([findSummary(place, id), getAnalysis(place, id).catch((e: unknown) => { if (e instanceof SyntaxError) return null; throw e; })]);
+        if (!summary || !analysis) return;
+        const { report } = analysis, evaluation = evaluate({ ...emptyRun(), ...report.run }, report.charts.rows.map(r => ({ trunk_lean_angle: r.trk })), own);
+        if (JSON.stringify(analysis.options.score ?? {}) === JSON.stringify(own)) return;
+        const options = { ...analysis.options, score: own };
+        await writeJson(place.folder, `${dirOf(id)}/analysis.json`, { ...analysis, options, report: { ...report, evaluation } } satisfies Analysis);
+        await writeJson(place.folder, `${dirOf(id)}/summary.json`, { ...summary, measuredAt: Date.now(), score: evaluation.overall_score, grade: evaluation.grade } satisfies Summary);
+        scored++;
+      });
+      done?.((i + 1) / all.length);
+    }
+  } finally {
+    if (scored) changed();
+  }
+  return scored;
 }
 
 export const renameAnalysis = (place: MotionPlace, id: string, name: string) => change(place, id, () => ({ name }));

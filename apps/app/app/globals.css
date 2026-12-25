@@ -2191,6 +2191,7 @@ table.data tr.reference > td { background: color-mix(in srgb, var(--accent) 9%, 
 .form-section .perf-model { padding: 12px 14px; gap: 5px; }
 .form-section .perf-model b { font-size: 14px; }
 .models-card .models-status, .models-card .models-bad { margin: 12px 22px 0; }
+.models-card .models-status:empty { margin: 0; }
 @media (max-width: 700px) {
   .form-row { grid-template-columns: 1fr; gap: 8px; }
   .form-section .load-models { grid-template-columns: 1fr; }

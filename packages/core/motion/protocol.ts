@@ -2,6 +2,7 @@
 import type { ChartsData } from './charts';
 import type { Report, RunnerOptions } from './analyse';
 import type { PoseFrame } from './gait';
+import type { ScoreOwn } from './score';
 
 export interface AnalysisOptions extends RunnerOptions {
   /** Every n-th frame. */
@@ -11,6 +12,8 @@ export interface AnalysisOptions extends RunnerOptions {
   /** Seconds; to the end of the video when `to` is null. */
   from: number;
   to: number | null;
+  /** What the runner set of the score (score.ts); the usual where not given. */
+  score?: ScoreOwn;
   depth: boolean;
   strobe: boolean;
 }

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { RunMetrics, TechniqueEvaluation } from '@isostride/core/motion';
 import { number, t } from '@isostride/core/i18n';
 import { language } from './text';
@@ -48,7 +49,8 @@ const Meter = ({ score }: { score: number }) => (
   <span className={`meter ${level(score)}`}><i style={{ width: `${Math.max(2, score)}%` }} /></span>
 );
 
-export function Technique({ evaluation: e }: { evaluation: TechniqueEvaluation }) {
+/** @param own scored by ranges or weights the runner set */
+export function Technique({ evaluation: e, own }: { evaluation: TechniqueEvaluation; own: boolean }) {
   return (
     <>
       <div className="two">
@@ -73,6 +75,7 @@ export function Technique({ evaluation: e }: { evaluation: TechniqueEvaluation }
             ))}
           </table>
         </div>
+        {own && <p className="note">{t('Scored by your own ranges and weights:')} <Link href="/settings?tab=motion">{t('Settings')} › {t('Motion')}</Link></p>}
       </section>
     </>
   );
