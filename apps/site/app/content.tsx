@@ -245,7 +245,7 @@ export const CONTENT: Record<Lang, Content> = {
       lead: 'Biegi to dane o zdrowiu, a przy okazji mapa miejsc, w których mieszkasz i trenujesz. Dlatego IsoStride nigdzie ich nie wysyła.',
       qa: [
         ['Gdzie są moje dane?', 'W Chrome, Edge i Operze: w folderze, który sam wskażesz na dysku. IsoStride czyta z niego pliki FIT, a wyniki zapisuje obok, w podfolderze .isostride/, jako zwykłe pliki JSON. Możesz je otworzyć, skopiować albo usunąć. Safari i Firefox nie otwierają folderów, więc tam dodane pliki FIT są kopiowane do magazynu przeglądarki na tym komputerze: wyczyszczenie danych witryny w przeglądarce je usuwa. Aplikacja zawsze pokazuje, gdzie są Twoje dane.'],
-        ['Czy coś trafia na serwer?', 'Nie. Nie ma serwera ani kont. Aplikacja to statyczna strona, a pliki czyta Twoja przeglądarka i nigdzie ich nie wysyła. Internetu potrzebuje tylko podkład mapy, domyślnie wyłączony, ekran Motion, który przed pierwszą analizą nagrania raz pobiera sieci neuronowe z adresu aplikacji (około 470 MB), i COROS, jeśli go połączysz. Wtedy przeglądarka łączy się bezpośrednio z COROS i pobiera z niego Twoje biegi.'],
+        ['Czy coś trafia na serwer?', 'Nie. Nie ma serwera ani kont. Aplikacja to statyczna strona, a pliki czyta Twoja przeglądarka i nigdzie ich nie wysyła. Internetu potrzebuje tylko podkład mapy, domyślnie wyłączony, ekran Ruch, który przed pierwszą analizą nagrania raz pobiera sieci neuronowe z adresu aplikacji (około 470 MB), i COROS, jeśli go połączysz. Wtedy przeglądarka łączy się bezpośrednio z COROS i pobiera z niego Twoje biegi.'],
         ['Jak mogę to sprawdzić?', 'Cały kod, razem z testami, jest na GitHubie. Możesz go przejrzeć, zbudować i uruchomić u siebie.'],
         ['Jakie zegarki są obsługiwane?', 'Każdy, który eksportuje pliki FIT. Aplikację testujemy na plikach z COROS i Garmina; pliki z Suunto, Wahoo czy Polara też powinny się wczytać. Jeśli któryś nie zadziała, zgłoś to na GitHubie i dołącz plik.'],
         ['Czy biegi mogą przyjść prosto z COROS?', 'Tak. Na ekranie Dane, w sekcji Integracje, połącz swoje konto COROS. Logujesz się na stronie samego COROS, a IsoStride pobiera pliki FIT Twoich biegów do folderu: najpierw z ostatnich 30 dni, potem przy każdym pobraniu to, co nowe. Logowanie zostaje w przeglądarce, a pliki trafiają z COROS prosto na Twój dysk. COROS daje 50 plików dziennie, więc dłuższa historia spłynie w kilka dni. Kalendarz, treningi i plany z COROS możesz też zaimportować do planera, a to, co zaplanujesz tutaj, wysłać z powrotem do COROS i na zegarek.'],
@@ -278,7 +278,7 @@ export const CONTENT: Record<Lang, Content> = {
     },
     motion: {
       h2: 'Technika biegu',
-      lead: 'Nagraj się z boku telefonem, a ekran Motion zmierzy, jak biegniesz. Sieci neuronowe znajdują Twoje ciało w każdej klatce na Twoim komputerze: nagranie nie jest nigdzie wysyłane.',
+      lead: 'Nagraj się z boku telefonem, a ekran Ruch zmierzy, jak biegniesz. Sieci neuronowe znajdują Twoje ciało w każdej klatce na Twoim komputerze: nagranie nie jest nigdzie wysyłane.',
       rows: [
         ['Co mierzy', 'Kadencję, czas kontaktu i lotu, oscylację pionową, pochylenie tułowia, kąty w kolanie, biodrze i kostce, miejsce lądowania stopy i to, którą częścią ląduje, oraz to, jak mocno miednica zwalnia przy każdym lądowaniu.'],
         ['Klatka po klatce', 'Nagranie odtwarza się ze szkieletem i przeskakuje od lądowania do lądowania. Miarką zmierzysz ręcznie dowolny kąt, odległość albo czas, a metryki wyeksportujesz do CSV.'],
@@ -286,7 +286,7 @@ export const CONTENT: Record<Lang, Content> = {
         ['Czujnik Twojego biegu', 'Przypisane do biegu nagranie to jeszcze jeden czujnik obok zegarka: jego kadencja, czas kontaktu, pochylenie tułowia i reszta są na wykresie biegu w sekundach nagrania i można je porównywać między biegami.'],
       ],
       shots: [
-        ['motion', 'Ekran Motion: nagranie przykładowego biegacza zatrzymane przy lądowaniu, na nim szkielet i kąty w stawach, lądowania każdej stopy na osi czasu, ocena techniki według obszarów, a niżej kadencja, czas kontaktu i lotu.', 'Motion: nagranie zatrzymane przy lądowaniu, ze szkieletem, kątami i oceną. Biegacz to obraz wygenerowany przez AI, nie prawdziwa osoba: szkielet i kąty znalazła na nim aplikacja, pozostałe liczby to dane przykładowe.'],
+        ['motion', 'Ekran Ruch: nagranie przykładowego biegacza zatrzymane przy lądowaniu, na nim szkielet i kąty w stawach, lądowania każdej stopy na osi czasu, ocena techniki według obszarów, a niżej kadencja, czas kontaktu i lotu.', 'Motion: nagranie zatrzymane przy lądowaniu, ze szkieletem, kątami i oceną. Biegacz to obraz wygenerowany przez AI, nie prawdziwa osoba: szkielet i kąty znalazła na nim aplikacja, pozostałe liczby to dane przykładowe.'],
       ],
     },
     models: {

@@ -1904,6 +1904,9 @@
     { "element": "c4b62efd-bd08-5af6-b505-010054a9115b", "name": "Analyses scored again", "tests": [
       "tests/unit/motion-store.test.ts › Analyses kept in the folder › Analyses made are scored again by the ranges set, with their measurements, names and runs as they were",
       "e2e/motion.spec.ts › Motion on its screen › The ranges and weights of the score are set in Settings, and the analyses made are scored again by them"
+    ] },
+    { "element": "21594a92-0768-5729-93ef-8754dd8ad9d1", "name": "Motion named in Polish", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › in Polish › An analysis is wholly in Polish, its evaluation too"
     ] }
   ]
 }

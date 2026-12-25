@@ -91,7 +91,7 @@ test('the exported video has a partial score marked, and no cadence that comes f
     captions({ run: { ...analyseGait([], { ...PICTURE, heightCm: null }).run, foot_strike_pattern: 'Midfoot', ...run }, evaluation: { overall_score } } as Parameters<typeof captions>[0]);
   assert.deepEqual(written({ ...SLOW, ...RHYTHM }), ['isoStride Motion · 87/100', '179 steps/min', 'Midfoot']);
   assert.deepEqual(written({ ...SLOW, ...NONE }), ['isoStride Motion · 87/100 · partial', 'Midfoot']);
-  assert.deepEqual(inPolish(() => written({ ...SLOW, ...NONE })), ['isoStride Motion · 87/100 · częściowa', 'Śródstopie']);
+  assert.deepEqual(inPolish(() => written({ ...SLOW, ...NONE })), ['isoStride Ruch · 87/100 · częściowa', 'Śródstopie']);
   assert.deepEqual(written({ cadence_spm: 36 }), ['isoStride Motion', 'Midfoot']);   // measured by an older version
   assert.deepEqual(written(NONE), ['isoStride Motion', 'Midfoot']);
 });
