@@ -20,3 +20,4 @@ The runner wants isoStride Motion, their app that measures running technique fro
 - The runner: "A może daj screenshot z jakiegoś filmu z zawodowym biegaczem, Kipczogę albo Almgrenem, tylko czy się podpisz, co jest źródłem tego filmu." (a picture from a film of a professional, with its source named). No film of either was found that is free to use without a permission.
 - The runner, of the lead of the site, which named the FIT files, the metrics, the segments, the models and the log: "to nci nie mowi o analize video" (it says nothing of the analysis of video)
 - The runner, of the picture: "jesli chodzi o screenshot zledz elevelabs aby wygenerowal obraz" (have ElevenLabs generate it)
+- Shown the picture, with an offer to make a film of it for the app to measure, the runner answered: "uzyt tego zdjecia wygenerowanie w elevelbals" (use this picture, generated in ElevenLabs)

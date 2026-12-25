@@ -73,11 +73,11 @@ async function analysis(page: Page) {
 const DEMO = 'IsoStride demo';
 
 /**
- * Motion: a run of the demo with a video of it, a figure drawn from numbers and the measures of it
- * (./runner), at a landing, the skeleton on it.
+ * Motion: a run of the demo with a video of it, a generated picture of a runner with its skeleton and sample measures
+ * (./runner), at a landing.
  */
 async function motion(page: Page) {
-  const { video, analysis, summary } = await filmed(page);
+  const { video, analysis, summary } = await filmed();
   const runs = JSON.parse(await readText(page, '.isostride/derived/runs-index.json', DEMO)).runs as { id: string; startTime: string; title?: string }[];
   const run = runs.filter((r) => /[4-9] × 1 km/.test(r.title ?? '')).at(-1)!, recordedAt = new Date(Date.parse(run.startTime) + 1_140_000).toISOString();
   await page.evaluate(async ({ DEMO, files }) => {
@@ -92,7 +92,10 @@ async function motion(page: Page) {
   await page.goto('/motion?id=demo');
   const atLanding = async () => {
     await expect.poll(() => page.evaluate(() => (document.querySelector('.scene video') as HTMLVideoElement | null)?.readyState ?? 0)).toBeGreaterThanOrEqual(2);
-    for (let i = 0; i < 3; i++) await page.locator('.motion').getByRole('button', { name: /^(Next landing|Następne lądowanie)/ }).click();
+    // The 4th landing is of the right foot, as in the picture
+    await page.locator('.scene video').evaluate((v: HTMLVideoElement) => { v.currentTime = 0; });
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 4; i++) await page.locator('.motion').getByRole('button', { name: /^(Next landing|Następne lądowanie)/ }).click();
     await page.waitForTimeout(800);
   };
   await atLanding();
