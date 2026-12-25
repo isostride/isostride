@@ -59,6 +59,8 @@ describe('Site in plain statements', () => {
   it('Site shows the running technique', () => {
     // Said at the top of the page already, and in its description.
     for (const [c, video] of [[en, /technique from a video/], [CONTENT.pl, /technikę .*z nagrania/]] as const) for (const s of [c.hero.lead, c.description]) expect(s).toMatch(video);
+    // In Polish the screen is Ruch, in the captions of the pictures too.
+    expect(JSON.stringify(CONTENT.pl)).not.toMatch(/\bMotion\b/);
     // Motion: from a video that is not uploaded; what the app does fetch for it is said where the network is.
     for (const [c, stays, fetched] of [[en, /the video is not uploaded\./, /neural networks of Motion.*downloaded once/], [CONTENT.pl, /nagranie nie jest nigdzie wysyłane\./, /ekran Ruch.*raz pobiera sieci neuronowe/]] as const) {
       expect(c.motion.lead).toMatch(stays);
