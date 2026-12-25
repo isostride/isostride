@@ -3859,6 +3859,12 @@
     "targetId": "964eadcd-50c1-40ea-a603-6d00a7f4ce53"
   },
   {
+    "id": "46abeba3-3682-54a8-97d9-430f09a4522e",
+    "relationType": "satisfies",
+    "sourceId": "c72b5772-c80f-4e76-95de-c7ed8a022f88",
+    "targetId": "98ba2768-7a96-555b-9ddc-221d6eb38b3a"
+  },
+  {
     "id": "46b7f344-c7be-46ef-87a8-69af2b49a168",
     "relationType": "verifies",
     "sourceId": "3ada0e31-9a55-47b5-bb5c-e160ba2e68ed",
@@ -4386,6 +4392,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "50188399-2a2f-533a-8ace-15e2a7a04128",
+    "relationType": "verifies",
+    "sourceId": "afbffbca-a0e2-5149-a334-b35024a8eda0",
+    "targetId": "98ba2768-7a96-555b-9ddc-221d6eb38b3a"
+  },
+  {
     "id": "508437e4-89c3-46c9-ade8-a5ee4c3244db",
     "relationType": "verifies",
     "sourceId": "97c35bfa-4c9f-4a90-a704-08731fd60cdf",
@@ -4628,6 +4640,13 @@
     "relationType": "derives",
     "sourceId": "cbed4aea-601a-491c-b4a3-735482d5b55e",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "56359769-4560-5ff7-adcc-8332925f04f4",
+    "quote": "tak, dopisz Motion do strony i dołóż do PR",
+    "relationType": "derives",
+    "sourceId": "98ba2768-7a96-555b-9ddc-221d6eb38b3a",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
   },
   {
     "id": "563c7ebb-01d5-43b1-adad-396d600a57af",
@@ -5945,6 +5964,12 @@
     "relationType": "satisfies",
     "sourceId": "d0291cd1-bdf1-4c49-8333-4b658a02f95d",
     "targetId": "9fa1f01b-3bbb-482f-82b5-b5262fff4029"
+  },
+  {
+    "id": "7111db0a-39f6-56c7-8a0c-66e85d6822f7",
+    "relationType": "traces-to",
+    "sourceId": "98ba2768-7a96-555b-9ddc-221d6eb38b3a",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
   },
   {
     "id": "7130ecc2-f8b0-4981-b622-5fd504fe8ebf",
@@ -8671,6 +8696,12 @@
     "relationType": "satisfies",
     "sourceId": "624bea3f-d208-4cb2-85f0-c8944b066326",
     "targetId": "c856d0e7-6862-44a3-ac21-0b68000d4ae3"
+  },
+  {
+    "id": "a5e41c0b-6e27-554f-8b38-4c9bb06ebef7",
+    "relationType": "verifies",
+    "sourceId": "1289274c-4d2e-5d2b-a723-14729fca8cde",
+    "targetId": "98ba2768-7a96-555b-9ddc-221d6eb38b3a"
   },
   {
     "id": "a5f0f292-c453-4789-9213-fbaac62a0e66",

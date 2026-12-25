@@ -13,6 +13,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - The Log's calendar shows the analysed videos on the days they were recorded, with their scores, on days without a run too; *Videos* in Settings › Screens › Log hides them.
 - Settings has a tab *Motion*: your height, the lengths of your body segments, the camera, how many frames are looked at, how sure the network has to be that it sees a person, and the networks this browser keeps. Kept in the data folder; every new analysis starts from them, and those already made keep their own.
 - The day and time of a recording can be changed at the head of its analysis; the time is optional, and that of the file can be taken back.
+- The site has a section on it, *Running technique*, in English and Polish.
 - Everything is computed in the browser; the video and its analysis stay in the data folder (`.isostride/motion/`). Nothing is sent anywhere.
 
 ### Your AI agent on your data: a local MCP server

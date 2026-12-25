@@ -1876,6 +1876,12 @@
     { "element": "423d258c-b3fd-52a7-b907-e60dee54d9aa", "name": "Setting that cannot be used", "tests": [
       "tests/unit/motion-settings.test.ts › Settings of Motion › A value that cannot be used is taken as not set, the others stay",
       "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the lengths and the networks are what a new analysis starts from"
+    ] },
+    { "element": "1289274c-4d2e-5d2b-a723-14729fca8cde", "name": "Site shows the running technique", "tests": [
+      "tests/unit/site.test.ts › Site in plain statements › Site shows the running technique"
+    ] },
+    { "element": "afbffbca-a0e2-5149-a334-b35024a8eda0", "name": "Site menu fits beside the logo", "tests": [
+      "e2e/site.spec.ts › Site without layout shift › Site menu fits beside the logo"
     ] }
   ]
 }

@@ -41,6 +41,8 @@ export interface Content {
     reads: string; writes: string; browser: string; runsHere: string; nothing: string; noServer: string;
   };
   metrics: { h2: string; lead: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
+  /** the Motion screen: the technique of running measured from a video */
+  motion: { h2: string; lead: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
   models: { h2: string; lead: string; what: string; method: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
   /** the training log beside the analysis (IsoStride is not only for analysis: it is partly a log too, though the weight stays on the analysis) */
   log: { h2: string; lead: string; rows: [string, string][]; shots: [name: string, alt: string, caption: string][] };
@@ -68,11 +70,11 @@ const MODEL_ROWS_EN: [string, string][] = [
 export const CONTENT: Record<Lang, Content> = {
   en: {
     title: 'IsoStride · an open platform for analysing your running training',
-    description: 'IsoStride analyses your running: every metric in the FIT files from your watch, performance models from the literature, and a log of your runs and measurements. Open source, in your browser, with no account and no cloud: your data stays on your computer.',
+    description: 'IsoStride analyses your running: every metric in the FIT files from your watch, your technique from a video, performance models from the literature, and a log of your runs and measurements. Open source, in your browser, with no account and no cloud: your data stays on your computer.',
     ogAlt: 'The Dashboard of IsoStride, on demo data',
     home: 'IsoStride, home',
     sections: 'Sections',
-    nav: [['why', 'Why'], ['local', 'Local and open source'], ['metrics', 'Metrics'], ['models', 'Models'], ['log', 'Training log'], ['open', 'Open platform']],
+    nav: [['why', 'Why'], ['local', 'Your data'], ['metrics', 'Metrics'], ['motion', 'Technique'], ['models', 'Models'], ['log', 'Training log'], ['open', 'Open platform']],
     openApp: 'Open the app',
     demo: {
       cta: 'Try the demo',
@@ -105,7 +107,7 @@ export const CONTENT: Record<Lang, Content> = {
       lead: 'Runs are health data, with the places where you live and train. IsoStride is built so that they never leave your computer.',
       qa: [
         ['Where is my data?', 'In Chrome, Edge or Opera: in a folder you choose on your disk. IsoStride reads the FIT files there and writes what it computes next to them, in .isostride/, as JSON files you can open, copy or delete. Safari and Firefox cannot open a folder, so there the FIT files you add are copied into the browser’s own storage on this computer: clearing the site’s data in the browser removes them. The app always shows where your data are.'],
-        ['What is sent to a server?', 'Nothing. There is no server and no account. The app is a static web page; your files are read by your browser and never uploaded. The network is used only for the map background, off until you switch it on, and for COROS if you connect it: then your browser talks to COROS directly and downloads your runs from it.'],
+        ['What is sent to a server?', 'Nothing. There is no server and no account. The app is a static web page; your files are read by your browser and never uploaded. The network is used only for the map background, off until you switch it on; for the neural networks of Motion, some 470 MB downloaded once from this app’s address before your first video is analysed; and for COROS if you connect it: then your browser talks to COROS directly and downloads your runs from it.'],
         ['Can I check that?', 'Yes. The code is on GitHub, with its tests. You can read it, build it and run it yourself.'],
         ['Which watches?', 'Any watch that exports FIT files. It is tested on files from COROS and Garmin; files from Suunto, Wahoo or Polar should read too, and if one does not, an issue with the file helps.'],
         ['Can it fetch my runs from COROS?', 'Yes. On the Data screen, under Integrations, connect your COROS account: you sign in on COROS’s own page, and IsoStride downloads the FIT files of your runs into your folder, the last 30 days first, then what is new each time you fetch. The sign-in stays in your browser, and the files go straight from COROS to your disk. COROS allows 50 files a day, so a long history comes in over a few days. Your COROS calendar, workouts and plans can be imported into the planner too, and what you plan here sent back to COROS and your watch.'],
@@ -134,6 +136,19 @@ export const CONTENT: Record<Lang, Content> = {
         ['trend', 'The Comparisons screen, Over time: the pace, heart rate and ground contact time of every 1 km repetition over two years, with the trend lines and the variation about them.', 'A segment over time: every 1 km repetition over two years, with its trend.'],
         ['ab', 'The Distribution view of Comparisons: the ground contact time of the 1 km repetitions in three pairs of shoes, their histograms side by side with their means.', 'Distribution: the same repetitions in three pairs of shoes, side by side.'],
         ['analysis', 'The Statistics screen: a pivot of the training by year and month, with the distance, load and pace of each month beside its critical pace, critical power and VDOT, each year a subtotal that folds, and the critical pace and critical power charted together month by month above, each on its own scale.', 'Statistics: your training as a pivot, by year and month, beside the critical pace and power.'],
+      ],
+    },
+    motion: {
+      h2: 'Running technique',
+      lead: 'Film yourself from the side with a phone, and the Motion screen measures how you run. Neural networks find your body in every frame, on your own computer: the video is not uploaded.',
+      rows: [
+        ['What it measures', 'Cadence, contact and flight time, vertical oscillation, the lean of the trunk, the angles of knee, hip and ankle, where the foot lands and with which part, and how much the pelvis slows down at each landing.'],
+        ['Frame by frame', 'The video plays with the skeleton on it and steps from landing to landing. A ruler measures any angle, distance or time by hand, and the metrics export as CSV.'],
+        ['Score and advice', 'Each area of the technique is scored against set ranges, with what works and what to work on. Where the video does not show enough, such as from the front or in slow motion, the score is partial and says so.'],
+        ['A sensor of your run', 'Tied to the run it was filmed on, a video is one more sensor beside your watch: its cadence, contact time, trunk lean and the rest stand on the run’s chart at the seconds of the recording, and can be compared across runs.'],
+      ],
+      shots: [
+        ['motion', 'The Motion screen: a video of a sample runner stopped at a landing, the skeleton and the angles of the joints drawn on it, the landings of each foot on the timeline, a score of the technique by its areas, and below cadence, contact and flight time.', 'Motion: a video stopped at a landing, with the skeleton, the angles and the score. The runner is a drawn figure, not a real person.'],
       ],
     },
     models: {
@@ -193,11 +208,11 @@ export const CONTENT: Record<Lang, Content> = {
 
   pl: {
     title: 'IsoStride · otwarta platforma do analizy treningu biegowego',
-    description: 'IsoStride analizuje Twoje bieganie: każdą metrykę z plików FIT z zegarka, modele wydolności z literatury, a do tego prowadzi dziennik biegów i pomiarów. Otwarty kod, działa w przeglądarce, bez konta i bez chmury: dane zostają na Twoim komputerze.',
+    description: 'IsoStride analizuje Twoje bieganie: każdą metrykę z plików FIT z zegarka, technikę z nagrania, modele wydolności z literatury, a do tego prowadzi dziennik biegów i pomiarów. Otwarty kod, działa w przeglądarce, bez konta i bez chmury: dane zostają na Twoim komputerze.',
     ogAlt: 'Pulpit IsoStride na danych demonstracyjnych',
     home: 'IsoStride, strona główna',
     sections: 'Sekcje',
-    nav: [['why', 'Dlaczego'], ['local', 'Dane u Ciebie'], ['metrics', 'Metryki'], ['models', 'Modele'], ['log', 'Dziennik'], ['open', 'Otwarty kod']],
+    nav: [['why', 'Dlaczego'], ['local', 'Dane u Ciebie'], ['metrics', 'Metryki'], ['motion', 'Technika'], ['models', 'Modele'], ['log', 'Dziennik'], ['open', 'Otwarty kod']],
     openApp: 'Otwórz aplikację',
     demo: {
       cta: 'Wypróbuj demo',
@@ -230,7 +245,7 @@ export const CONTENT: Record<Lang, Content> = {
       lead: 'Biegi to dane o zdrowiu, a przy okazji mapa miejsc, w których mieszkasz i trenujesz. Dlatego IsoStride nigdzie ich nie wysyła.',
       qa: [
         ['Gdzie są moje dane?', 'W Chrome, Edge i Operze: w folderze, który sam wskażesz na dysku. IsoStride czyta z niego pliki FIT, a wyniki zapisuje obok, w podfolderze .isostride/, jako zwykłe pliki JSON. Możesz je otworzyć, skopiować albo usunąć. Safari i Firefox nie otwierają folderów, więc tam dodane pliki FIT są kopiowane do magazynu przeglądarki na tym komputerze: wyczyszczenie danych witryny w przeglądarce je usuwa. Aplikacja zawsze pokazuje, gdzie są Twoje dane.'],
-        ['Czy coś trafia na serwer?', 'Nie. Nie ma serwera ani kont. Aplikacja to statyczna strona, a pliki czyta Twoja przeglądarka i nigdzie ich nie wysyła. Internetu potrzebuje tylko podkład mapy, domyślnie wyłączony, i COROS, jeśli go połączysz. Wtedy przeglądarka łączy się bezpośrednio z COROS i pobiera z niego Twoje biegi.'],
+        ['Czy coś trafia na serwer?', 'Nie. Nie ma serwera ani kont. Aplikacja to statyczna strona, a pliki czyta Twoja przeglądarka i nigdzie ich nie wysyła. Internetu potrzebuje tylko podkład mapy, domyślnie wyłączony, ekran Motion, który przed pierwszą analizą nagrania raz pobiera sieci neuronowe z adresu aplikacji (około 470 MB), i COROS, jeśli go połączysz. Wtedy przeglądarka łączy się bezpośrednio z COROS i pobiera z niego Twoje biegi.'],
         ['Jak mogę to sprawdzić?', 'Cały kod, razem z testami, jest na GitHubie. Możesz go przejrzeć, zbudować i uruchomić u siebie.'],
         ['Jakie zegarki są obsługiwane?', 'Każdy, który eksportuje pliki FIT. Aplikację testujemy na plikach z COROS i Garmina; pliki z Suunto, Wahoo czy Polara też powinny się wczytać. Jeśli któryś nie zadziała, zgłoś to na GitHubie i dołącz plik.'],
         ['Czy biegi mogą przyjść prosto z COROS?', 'Tak. Na ekranie Dane, w sekcji Integracje, połącz swoje konto COROS. Logujesz się na stronie samego COROS, a IsoStride pobiera pliki FIT Twoich biegów do folderu: najpierw z ostatnich 30 dni, potem przy każdym pobraniu to, co nowe. Logowanie zostaje w przeglądarce, a pliki trafiają z COROS prosto na Twój dysk. COROS daje 50 plików dziennie, więc dłuższa historia spłynie w kilka dni. Kalendarz, treningi i plany z COROS możesz też zaimportować do planera, a to, co zaplanujesz tutaj, wysłać z powrotem do COROS i na zegarek.'],
@@ -259,6 +274,19 @@ export const CONTENT: Record<Lang, Content> = {
         ['trend', 'Ekran Porównania, widok W czasie: tempo, tętno i czas kontaktu z podłożem we wszystkich powtórzeniach 1 km z dwóch lat, z liniami trendu i rozrzutem wokół nich.', 'Segment w czasie: wszystkie powtórzenia 1 km z dwóch lat, z trendem.'],
         ['ab', 'Widok Rozkład w Porównaniach: czas kontaktu z podłożem w powtórzeniach 1 km w trzech parach butów, ich histogramy obok siebie ze średnimi.', 'Rozkład: te same powtórzenia w trzech parach butów, obok siebie.'],
         ['analysis', 'Ekran Statystyki: tabela przestawna treningu według roku i miesiąca, z dystansem, obciążeniem i tempem każdego miesiąca obok tempa krytycznego, mocy krytycznej i VDOT, każdy rok jako zwijana suma częściowa, a nad nią tempo i moc krytyczna razem, miesiąc po miesiącu, każda we własnej skali.', 'Statystyki: trening jako tabela przestawna, według roku i miesiąca, obok tempa i mocy krytycznej.'],
+      ],
+    },
+    motion: {
+      h2: 'Technika biegu',
+      lead: 'Nagraj się z boku telefonem, a ekran Motion zmierzy, jak biegniesz. Sieci neuronowe znajdują Twoje ciało w każdej klatce na Twoim komputerze: nagranie nie jest nigdzie wysyłane.',
+      rows: [
+        ['Co mierzy', 'Kadencję, czas kontaktu i lotu, oscylację pionową, pochylenie tułowia, kąty w kolanie, biodrze i kostce, miejsce lądowania stopy i to, którą częścią ląduje, oraz to, jak mocno miednica zwalnia przy każdym lądowaniu.'],
+        ['Klatka po klatce', 'Nagranie odtwarza się ze szkieletem i przeskakuje od lądowania do lądowania. Miarką zmierzysz ręcznie dowolny kąt, odległość albo czas, a metryki wyeksportujesz do CSV.'],
+        ['Ocena i wskazówki', 'Każdy obszar techniki jest oceniany według ustalonych zakresów: co działa i nad czym pracować. Gdy nagranie pokazuje za mało, na przykład z przodu albo w zwolnionym tempie, ocena jest częściowa i aplikacja o tym mówi.'],
+        ['Czujnik Twojego biegu', 'Przypisane do biegu nagranie to jeszcze jeden czujnik obok zegarka: jego kadencja, czas kontaktu, pochylenie tułowia i reszta są na wykresie biegu w sekundach nagrania i można je porównywać między biegami.'],
+      ],
+      shots: [
+        ['motion', 'Ekran Motion: nagranie przykładowego biegacza zatrzymane przy lądowaniu, na nim szkielet i kąty w stawach, lądowania każdej stopy na osi czasu, ocena techniki według obszarów, a niżej kadencja, czas kontaktu i lotu.', 'Motion: nagranie zatrzymane przy lądowaniu, ze szkieletem, kątami i oceną. Biegacz to narysowana postać, nie prawdziwa osoba.'],
       ],
     },
     models: {
