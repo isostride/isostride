@@ -1,0 +1,286 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { measure, report } from '../../../packages/core/motion';
+import { runner } from '../tests/integration/motion/runner';
+import { english, fakeFolderPicker, fitFiles, importAll, nav, openWithFolder, putText, readText } from './support';
+
+/**
+ * The Motion screen on analyses put into the folder: a runner made of numbers over a test picture, so that neither the
+ * networks nor a graphics card is needed. An analysis from the video on is in motion-networks.spec.ts.
+ */
+const HERE = path.dirname(fileURLToPath(import.meta.url)), VIDEO = path.join(HERE, '../tests/fixtures/motion.webm');
+const FRAMES = 63, LONG = 'Screenrecorder_20261201_182233_stadium_lap_two.mp4';
+
+/** An analysis as the app keeps it. */
+function made(id: string, name: string, over: { fileName?: string; goesOver?: boolean; recordedAt?: string } = {}) {
+  const width = 1920, height = 1080, heightCm = 178, poses = runner({ fps: 30, seconds: FRAMES / 30, bounce: 8 });
+  if (over.goesOver) poses.forEach((p, i) => { if (i >= 32) p.x = p.x.map(x => x + 700); });
+  const options = { heightCm, segments: {}, side: 'auto', view: 'side', step: 1, depth: false, strobe: false, from: 0, to: null } as const;
+  const found = report(poses, width, height, heightCm, measure(poses, width, height, options)), { run, evaluation } = found;
+  return {
+    analysis: { id, fileName: over.fileName ?? 'motion.webm', options, report: found, poses, video: { width, height, codec: 'vp9', fps: 30, seconds: FRAMES / 30 } },
+    summary: {
+      id, name, createdAt: Date.UTC(2026, 10, 1, 8), recordedAt: over.recordedAt ?? null, seconds: run.analysis_duration_s, score: evaluation.overall_score, grade: evaluation.grade,
+      cadence: run.cadence_spm, contactMs: run.avg_ground_contact_ms, bounceCm: run.vertical_oscillation_cm, leanDegrees: run.avg_trunk_lean, aheadCm: run.avg_overstride_cm,
+      slowMotion: false, view: run.camera_view, heightCm, hasVideo: false, video: null as string | null, bytes: 0,
+    },
+  };
+}
+
+async function keep(page: Page, kept: { summary: ReturnType<typeof made>['summary']; analysis?: object }, video = false): Promise<void> {
+  const dir = `.isostride/motion/${kept.summary.id}`;
+  if (kept.analysis) await putText(page, `${dir}/analysis.json`, JSON.stringify(kept.analysis));
+  if (video) {
+    await page.evaluate(async ({ dir, b64 }) => {
+      let at = await (await navigator.storage.getDirectory()).getDirectoryHandle('data', { create: true });
+      for (const p of dir.split('/')) at = await at.getDirectoryHandle(p, { create: true });
+      const w = await (await at.getFileHandle('video.webm', { create: true })).createWritable();
+      await w.write(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+      await w.close();
+    }, { dir, b64: (await fs.readFile(VIDEO)).toString('base64') });
+  }
+  await putText(page, `${dir}/summary.json`, JSON.stringify({ ...kept.summary, ...(video && { hasVideo: true, video: 'video.webm' }) }));
+}
+
+const frame = async (page: Page) => Number((await page.locator('.motion .time').innerText()).match(/(?:frame|klatka) (\d+)/)![1]);
+async function openOne(page: Page, id = 'one'): Promise<void> {
+  await page.goto(`/motion?id=${id}`);
+  await expect.poll(() => page.evaluate(() => (document.querySelector('.scene video') as HTMLVideoElement | null)?.readyState ?? 0)).toBeGreaterThanOrEqual(2);
+  await page.locator('.plot path').first().waitFor();
+}
+async function start(page: Page): Promise<void> {
+  await openWithFolder(page, await fitFiles(1));
+}
+const problems: string[] = [];
+test.beforeEach(({ page }) => { problems.length = 0; page.on('pageerror', e => problems.push(e.message)); });
+test.afterEach(() => { expect(problems).toEqual([]); });
+
+test.describe('Motion on its screen', () => {
+  test('Motion is a screen of the app, by its menu and its palette', async ({ page }) => {
+    await start(page);
+    await nav(page, 'Motion');
+    await page.waitForURL(/\/motion$/);
+    await expect(page.getByRole('heading', { name: 'Choose a video of a run' })).toBeVisible();
+    await expect(page.locator('.sidebar a[href="/motion"]')).toContainText('Your technique, from a video');
+    await keep(page, made('one', 'morning run'), true);
+    await keep(page, made('two', 'evening run'));
+    await page.reload();
+    await expect(page.locator('.motion .entry')).toHaveCount(2);
+    await expect(page.locator('.sidebar a[href="/motion"]')).toContainText('2 videos analysed');
+    await nav(page, 'Log');
+    await page.getByRole('heading', { level: 1, name: 'Log' }).waitFor();
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.locator('.cmdk input').fill('Motion');
+    await page.getByRole('option', { name: /^Motion/ }).first().click();
+    await page.waitForURL(/\/motion$/);
+    await page.locator('.motion .entry', { hasText: 'morning run' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('morning run');
+    await page.goBack();
+    await expect(page.locator('.motion .entry')).toHaveCount(2);
+  });
+
+  test('A height or a length out of its limits is told, and why nothing can be started', async ({ page }) => {
+    await start(page);
+    await page.goto('/motion?view=new');
+    await page.locator('.motion input[type=file]').setInputFiles(VIDEO);
+    const analyse = page.getByRole('button', { name: 'Analyse', exact: true }), height = page.getByLabel('Height');
+    for (const [value, wrong] of [['1.78', true], ['99', true], ['231', true], ['178', false]] as const) {
+      await height.fill(value);
+      await expect(analyse).toBeEnabled({ enabled: !wrong });
+      await expect(page.locator('.motion form').getByText('from 100 to 230')).toHaveCount(wrong ? 1 : 0);
+    }
+  });
+
+  test('A file that is no video is explained, and the next one can be analysed', async ({ page }) => {
+    await start(page);
+    await page.goto('/motion?view=new');
+    await page.locator('.motion input[type=file]').setInputFiles({ name: 'broken.mp4', mimeType: 'video/mp4', buffer: Buffer.from('this is not a video') });
+    await page.getByRole('button', { name: 'Analyse', exact: true }).click();
+    await expect(page.locator('.motion .failed')).toContainText('This file is not a video that can be read', { timeout: 30_000 });
+    await nav(page, 'Motion');
+    await page.getByRole('heading', { name: 'Choose a video of a run' }).waitFor();
+    await page.locator('.motion input[type=file]').setInputFiles(VIDEO);
+    await expect(page.locator('.motion .video-preview')).toBeVisible();
+    await expect(page.locator('.motion .failed')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Analyse', exact: true })).toBeEnabled();
+  });
+
+  test('An analysis whose data are lost says so and can be deleted', async ({ page }) => {
+    await start(page);
+    await keep(page, { summary: made('lost', 'lost run').summary });
+    await page.goto('/motion?id=lost');
+    await expect(page.getByRole('heading', { name: 'This analysis is damaged' })).toBeVisible();
+    await page.locator('.motion').getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await page.waitForURL(/\/motion$/);
+    await expect(page.locator('.motion .entry')).toHaveCount(0);
+    await page.goto('/motion?id=none');
+    await expect(page.getByRole('heading', { name: 'This analysis is not in your folder' })).toBeVisible();
+  });
+
+  test('A skeleton that goes over to somebody else is told, with the time', async ({ page }) => {
+    await start(page);
+    await keep(page, made('two', 'two runners', { goesOver: true }), true);
+    await openOne(page, 'two');
+    await expect(page.locator('.motion')).toContainText('From 0:01.1 on the skeleton is on another person or in another shot');
+  });
+
+  test('Renamed, it keeps the name in the folder', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    await page.locator('.motion').getByRole('button', { name: 'Rename' }).click();
+    await page.getByRole('textbox', { name: 'Name' }).fill('Track, lap 3');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Track, lap 3');
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/motion/one/summary.json')).name).toBe('Track, lap 3');
+  });
+
+  test('A dialog stays when the text of a field is marked beyond its edge, and closes at a click outside', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    await page.getByRole('button', { name: 'Runner and camera' }).click();
+    const height = page.getByRole('dialog').getByLabel('Height');
+    await height.fill('182');
+    const at = (await height.boundingBox())!, y = at.y + at.height / 2;
+    await page.mouse.move(at.x + 20, y); await page.mouse.down(); await page.mouse.move(5, y); await page.mouse.up();
+    await expect(height).toHaveValue('182');
+    await page.mouse.click(5, y);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('Frames, landings and a part of the run from the keyboard', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    const first = await frame(page);
+    await page.keyboard.press('Shift+ArrowRight');
+    const landing = await frame(page);
+    expect(landing).toBeGreaterThan(first + 5);
+    await page.keyboard.press('ArrowRight');
+    expect(await frame(page)).toBe(landing + 1);
+    await page.getByRole('button', { name: 'From here' }).press('Enter');
+    for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
+    await page.getByRole('button', { name: 'Up to here' }).press('Enter');
+    await expect(page.locator('.motion .selection thead')).toContainText(/0\.267 s/i);
+    await page.getByRole('button', { name: 'Clear the selection' }).press('Enter');
+    await expect(page.locator('.motion .selection')).toHaveCount(0);
+  });
+
+  test('After a pause the number is of the frame that is seen', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    await page.evaluate(() => {
+      const v = document.querySelector('.scene video') as HTMLVideoElement;
+      const seen = (_: number, m: VideoFrameCallbackMetadata) => { (window as never as { seen: number }).seen = Math.round(m.mediaTime * 30); v.requestVideoFrameCallback(seen); };
+      v.requestVideoFrameCallback(seen);
+    });
+    const wrong: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press(' ');
+      await page.waitForTimeout(60 + (i * 37) % 90);
+      await page.keyboard.press(' ');
+      await page.waitForTimeout(150);
+      const [seen, paused] = await page.evaluate(() => [(window as never as { seen: number }).seen, (document.querySelector('.scene video') as HTMLVideoElement).paused] as const), told = await frame(page);
+      if (paused && seen !== told) wrong.push(`frame ${seen} seen, ${told} told`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  test('Measured again without the height, the tools that need it go off', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    await page.getByRole('button', { name: 'Turn', exact: true }).click();
+    await expect(page.locator('.motion .turn')).toBeVisible();
+    await page.getByRole('button', { name: 'Runner and camera' }).click();
+    await page.getByRole('dialog').getByLabel('Height').fill('');
+    await page.getByRole('dialog').getByRole('button', { name: 'Measure again' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 40_000 });
+    await expect(page.locator('.motion .turn')).toHaveCount(0);
+    expect(JSON.parse(await readText(page, '.isostride/motion/one/summary.json')).heightCm).toBeNull();
+    // The policy of the app let the worker read the video of the folder: the picture for the list was made anew.
+    await nav(page, 'Motion');
+    await expect.poll(() => page.locator('.motion .entry img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  });
+
+  test('The run on the watch is found by the time of the video, and its figures stand beside the video', async ({ page }) => {
+    await openWithFolder(page, await fitFiles(3, '2026-10-01'));
+    await importAll(page);
+    const index = JSON.parse(await readText(page, '.isostride/derived/runs-index.json'));
+    const run = [...index.runs].sort((a, b) => a.startTime.localeCompare(b.startTime)).at(-1);
+    await keep(page, made('one', 'morning run', { recordedAt: new Date(Date.parse(run.startTime) + 600_000).toISOString() }), true);
+    await openOne(page);
+    const tied = page.locator('.motion .tied');
+    await expect(tied.getByRole('combobox')).toHaveValue(run.id);
+    await expect(tied.locator('tbody tr').first()).toContainText('Cadence');
+    await tied.getByRole('combobox').selectOption('');
+    await expect(tied.locator('tbody')).toHaveCount(0);
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/motion/one/summary.json')).runId).toBeNull();
+    await tied.getByRole('combobox').selectOption(run.id);
+    await tied.getByRole('link', { name: 'Open the run' }).click();
+    await page.waitForURL(/\/run\?id=/);
+  });
+
+  test('Without its video an analysis is shown, on a narrow screen too, and takes the video back', async ({ page }) => {
+    await start(page);
+    await keep(page, made('bare', 'without its video', { fileName: LONG }));
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/motion?id=bare');
+    await expect(page.locator('.motion .missing')).toContainText('stadium_lap_two');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await page.locator('.motion .missing input[type=file]').setInputFiles(VIDEO);
+    await expect(page.locator('.motion .scene video')).toBeVisible();
+    expect(JSON.parse(await readText(page, '.isostride/motion/bare/summary.json'))).toMatchObject({ hasVideo: true, video: 'video.webm' });
+  });
+
+  test('Deleting an analysis stops the making of its video and leaves nothing in the folder', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    await page.locator('.motion').getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await page.waitForURL(/\/motion$/);
+    await expect(page.getByRole('heading', { name: 'Choose a video of a run' })).toBeVisible();
+    await expect(readText(page, '.isostride/motion/one/summary.json')).rejects.toThrow();
+  });
+
+  test.describe('in Polish', () => {
+    test.use({ locale: 'pl-PL' });
+    test('An analysis is wholly in Polish, its evaluation too', async ({ page }) => {
+      await fakeFolderPicker(page);
+      await page.goto('/');
+      await page.locator('.welcome-step .btn').first().click();
+      await page.waitForURL(/\/setup$/);
+      await keep(page, made('one', 'bieg poranny', { goesOver: true }), true);
+      await openOne(page);
+      const left = await english(page);
+      await page.getByRole('button', { name: 'Biegacz i kamera' }).click();
+      left.push(...await english(page));
+      expect(left).toEqual([]);
+      await expect(page.locator('.motion')).toContainText('Nad czym pracować');
+      expect(await page.locator('.motion .detail, .motion .technique, .motion .score').allInnerTexts().then(all => all.join(' ').match(/\b(the|good|and|with|of|short|high|ideal|weight)\b/gi) ?? [])).toEqual([]);
+    });
+  });
+
+  test('The screen passes the accessibility checks, light and dark', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    const found: string[] = [];
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const url of ['/motion', '/motion?view=new', '/motion?id=one']) {
+        if (url.endsWith('one')) await openOne(page); else { await page.goto(url); await page.locator('.motion h1').waitFor(); }
+        await page.waitForTimeout(300);
+        const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        found.push(...violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${url} (${scheme}): ${v.id} ${v.nodes.length}× ${v.nodes[0].target.join(' ')} ${v.nodes[0].failureSummary?.slice(0, 200)}`));
+      }
+    }
+    expect(found).toEqual([]);
+  });
+});

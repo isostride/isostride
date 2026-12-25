@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, type Locator, type Page } from '@playwright/test';
+import { PL } from '../../../packages/core/i18n/pl';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -340,4 +341,23 @@ export async function addField(scope: Locator, kind: 'filter' | 'condition', nam
 /** In the segment editor: saves it (Save at its foot, with the count and the name). */
 export async function saveSegment(scope: Locator): Promise<void> {
   await scope.getByRole('button', { name: 'Save', exact: true }).click();
+}
+
+/** The English texts on the screen the Polish dictionary translates: a text that went round t(). */
+export async function english(page: Page): Promise<string[]> {
+  const shown = await page.evaluate(() => {
+    const out: string[] = [];
+    const seen = (e: Element) => e.checkVisibility() && !e.closest('nextjs-portal, .sr-only');
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const text = (n.textContent ?? '').trim();
+      if (text && n.parentElement && seen(n.parentElement)) out.push(text);
+    }
+    for (const e of document.querySelectorAll('[aria-label], [title], [placeholder]')) {
+      if (!seen(e)) continue;
+      for (const a of ['aria-label', 'title', 'placeholder']) { const v = e.getAttribute(a)?.trim(); if (v) out.push(v); }
+    }
+    return out;
+  });
+  return [...new Set(shown.filter((s) => { const pl = PL[s]; return pl !== undefined && (typeof pl === 'string' ? pl : pl.other) !== s; }))];
 }

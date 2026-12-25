@@ -1,31 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
-import { PL } from '../../../packages/core/i18n/pl';
-import { fakeFolderPicker, fitFiles, putFitFiles } from './support';
+import { expect, test } from '@playwright/test';
+import { english, fakeFolderPicker, fitFiles, putFitFiles } from './support';
 
 // A browser set to Polish (requirements "App in English and Polish", "Language chosen", "Numbers and dates in the language").
 test.use({ locale: 'pl-PL' });
 
 /** The site, served as the static host serves it (playwright.config.ts). */
 const SITE = 'http://localhost:4174/';
-/** The English texts on the screen the Polish dictionary translates: a text that went round t(). */
-async function english(page: Page): Promise<string[]> {
-  const shown = await page.evaluate(() => {
-    const out: string[] = [];
-    const seen = (e: Element) => e.checkVisibility() && !e.closest('nextjs-portal, .sr-only');
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const text = (n.textContent ?? '').trim();
-      if (text && n.parentElement && seen(n.parentElement)) out.push(text);
-    }
-    for (const e of document.querySelectorAll('[aria-label], [title], [placeholder]')) {
-      if (!seen(e)) continue;
-      for (const a of ['aria-label', 'title', 'placeholder']) { const v = e.getAttribute(a)?.trim(); if (v) out.push(v); }
-    }
-    return out;
-  });
-  return [...new Set(shown.filter((s) => { const pl = PL[s]; return pl !== undefined && (typeof pl === 'string' ? pl : pl.other) !== s; }))];
-}
-
 test.describe('App in English and Polish', () => {
   test('App in Polish from the browser', async ({ page }) => {
     // The site first (requirement "Site in English and Polish"): a Polish browser lands on /pl; EN and PL
@@ -112,7 +92,7 @@ test.describe('App in English and Polish', () => {
     await page.locator('.sel-figures').waitFor();
     await expect(page.locator('.sel-figures [data-figure="distance"] dd')).toHaveText(/^\d+,\d{2} km$/);
     await check('Run');
-    for (const [href, screen] of [['/segments', 'Segments'], ['/compare', 'Comparisons'], ['/performance', 'Fitness'], ['/settings', 'Data']] as const) {
+    for (const [href, screen] of [['/segments', 'Segments'], ['/compare', 'Comparisons'], ['/performance', 'Fitness'], ['/motion', 'Motion'], ['/motion?view=new', 'Motion · new'], ['/settings', 'Data']] as const) {
       await page.goto(href);
       await page.waitForTimeout(1500);
       await check(screen);
