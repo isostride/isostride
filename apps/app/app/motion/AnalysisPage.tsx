@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type Analysis, attachVideo, deleteAnalysis, type FileKind, getAnalysis, getFile, getSummary, goesOver, hiddenBySlowMotion, onChange, renameAnalysis, type RunnerOptions, type Summary } from '@isostride/core/motion';
+import { type Analysis, attachVideo, deleteAnalysis, type FileKind, findSummary, getAnalysis, getFile, goesOver, hiddenBySlowMotion, onChange, renameAnalysis, type RunnerOptions, type Summary } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
+import { notify } from '@/components';
 import { date, size, type Text } from './text';
 import { go, To, usePlace } from './place';
 import { Charts } from './Charts';
@@ -16,23 +17,24 @@ import { clearTask, runRendering, runTask, stopTask, useBusy, useRendering, useT
 import { Score, Technique } from './Technique';
 import { TiedRun } from './TiedRun';
 import { createPlayhead, startOf } from './timeline';
-import { captions, clock, impossible, notARun, problemText, slowMotion, viewName } from './words';
+import { captions, clock, impossible, notARun, notKept, problemText, slowMotion, viewName } from './words';
 
-interface Loaded { summary: Summary; analysis: Analysis; video?: Blob; depth?: Blob; strobe?: Blob }
+interface Loaded { summary: Summary; analysis: Analysis; video?: File; depth?: File; strobe?: File }
 
 export function AnalysisPage({ id }: { id: string }) {
   const place = usePlace();
   const [run, setRun] = useState<Loaded | null | 'gone' | 'unreadable' | { damaged: Summary }>(null);
   const load = useCallback(async () => {
-    const summary = await getSummary(place, id);
+    const summary = await findSummary(place, id);
     if (!summary) return setRun('gone');
+    if (summary.damaged) return setRun({ damaged: summary });
     // One file cut off or removed by hand leaves the rest of the analysis shown
     const unlessLost = <T,>(read: Promise<T>) => read.catch((error: unknown) => { console.error(error); return undefined; });
     const file = (kind: FileKind) => unlessLost(getFile(place, id, kind));
     const [analysis, video, depth, strobe] = await Promise.all([unlessLost(getAnalysis(place, id)), file('video'), file('depth'), file('strobe')]);
     if (!analysis) return setRun({ damaged: summary });
-    // The same file read again would be another blob, and the player would start anew
-    const same = (kept: Blob | undefined, read: Blob | undefined) => kept?.size === read?.size ? kept : read;
+    // The same file read again would be another blob, and the player would start anew; one written anew is no longer read by its old blob
+    const same = (kept: File | undefined, read: File | undefined) => kept?.size === read?.size && kept?.lastModified === read?.lastModified ? kept : read;
     setRun(b => b && typeof b === 'object' && 'analysis' in b ? { summary, analysis, video: same(b.video, video), depth: same(b.depth, depth), strobe: same(b.strobe, strobe) }
       : { summary, analysis, video, depth, strobe });
   }, [id, place]);
@@ -67,19 +69,20 @@ function Damaged({ summary }: { summary: Summary }) {
 }
 
 function DeleteDialog({ summary, onClose }: { summary: Summary; onClose: () => void }) {
-  const place = usePlace(), rendering = useRendering();
+  const place = usePlace(), rendering = useRendering(), copied = useTask()?.saving?.id === summary.id;
   const remove = async () => {
     // Its video would go on being made, and be downloaded in the end
     if (rendering?.id === summary.id && !rendering.problem) stopTask();
-    await deleteAnalysis(place, summary.id);
+    try { await deleteAnalysis(place, summary.id); } catch { return notify({ text: t('The analysis could not be deleted. See that your data folder is where it was, and try again.') }); }
     go('list');
   };
   return (
     <Dialog title={t('Delete this analysis?')} onClose={onClose}>
       <p>{t('{name} and the copy of its video ({size}) will be removed from your data folder. The file you chose stays where it is.', { name: summary.name, size: size(summary.bytes) })}</p>
+      {copied && <p className="note">{t('The video is being copied into your folder. It can be deleted after that.')}</p>}
       <div className="dialog-foot">
         <button type="button" className="btn" onClick={onClose}>{t('Keep')}</button>
-        <button type="button" className="btn danger" onClick={() => void remove()}>{t('Delete')}</button>
+        <button type="button" className="btn danger" disabled={copied} onClick={() => void remove()}>{t('Delete')}</button>
       </div>
     </Dialog>
   );
@@ -138,12 +141,13 @@ function Shown({ run }: { run: Loaded }) {
 
 /** The analysis stands without its video, but only that video fits its skeleton. */
 function Missing({ run: { summary, analysis } }: { run: Loaded }) {
-  const place = usePlace(), [problem, setProblem] = useState<string | null>(null);
+  const place = usePlace(), copied = useTask()?.saving?.id === summary.id, [problem, setProblem] = useState<string | null>(null);
   const give = async (file: File) => {
     setProblem(null);
     if (!await isVideoOf(analysis, file)) return setProblem(t('This is another video: its length or size does not match the analysis.'));
     await attachVideo(place, summary.id, file).catch(() => setProblem(t('The video could not be written into your folder. See that the disk has room and try again.')));
   };
+  if (copied) return <div className="missing"><p role="status">{t('The video is being copied into your folder…')}</p></div>;
   return (
     <div className="missing">
       <p>{t('The video is not in your folder. Choose the file {name} to see it here again.', { name: analysis.fileName })}</p>
@@ -172,7 +176,7 @@ function Name({ summary }: { summary: Summary }) {
     <button type="button" className="rename" aria-label={t('Rename')} title={t('Rename')} onClick={() => setEditing(true)}><Icon of="edit" size={15} /></button></h1>;
   const keep = (name: string) => {
     setEditing(false);
-    if (name.trim() && name.trim() !== summary.name) void renameAnalysis(place, summary.id, name.trim());
+    if (name.trim() && name.trim() !== summary.name) renameAnalysis(place, summary.id, name.trim()).catch(notKept);
   };
   return <input className="name" defaultValue={summary.name} autoFocus aria-label={t('Name')} onFocus={e => e.target.select()} onBlur={e => keep(e.target.value)}
     onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') setEditing(false); }} />;
@@ -188,7 +192,7 @@ function save(blob: Blob, name: string) {
 
 function Actions({ run }: { run: Loaded }) {
   const { summary, analysis, video, strobe, depth } = run, { report } = analysis;
-  const busy = useBusy(), rendering = useRendering(), mine = rendering?.id === summary.id ? rendering : null;
+  const task = useTask(), busy = useBusy(), rendering = useRendering(), mine = rendering?.id === summary.id ? rendering : null;
   const [open, setOpen] = useState<'runner' | 'delete' | null>(null);
   const file = summary.name.replace(/[\\/:*?"<>|]+/g, '-');
 
@@ -205,7 +209,7 @@ function Actions({ run }: { run: Loaded }) {
   ];
   return (
     <div className="actions">
-      <button type="button" className="btn" onClick={() => { clearTask(); setOpen('runner'); }}><Icon of="runner" size={15} />{t('Runner and camera')}</button>
+      <button type="button" className="btn" onClick={() => { if (task?.id !== summary.id) clearTask(); setOpen('runner'); }}><Icon of="runner" size={15} />{t('Runner and camera')}</button>
       <Menu className="btn" title={<><Icon of="download" size={15} />{t('Export')}</>}>
         {items.map(([text, kind, action, off]) => <button key={text} type="button" disabled={off} onClick={action}>{t(text)}<small>{kind}</small></button>)}
       </Menu>
@@ -213,6 +217,9 @@ function Actions({ run }: { run: Loaded }) {
       {mine && !mine.problem && <p className="making" role="status">{t('Making the video: {share} %', { share: number(mine.share * 100, 0) })}
         <button type="button" className="btn sm" onClick={stopTask}>{t('Stop')}</button></p>}
       {mine?.problem && <p className="warning" role="alert">{problemText(mine.problem)}</p>}
+      {/* Its dialog may have been closed meanwhile */}
+      {task?.id === summary.id && open !== 'runner' && (task.state === 'running' ? <p className="making" role="status">{t('Measuring again…')}</p>
+        : <p className="warning" role="alert">{t('It could not be measured again: these are the results from before.')} <button type="button" className="btn sm" onClick={() => setOpen('runner')}>{t('See why')}</button></p>)}
       {open === 'runner' && <RunnerDialog run={run} onClose={() => setOpen(null)} />}
       {open === 'delete' && <DeleteDialog summary={summary} onClose={() => setOpen(null)} />}
     </div>
@@ -230,7 +237,7 @@ function RunnerDialog({ run: { summary, analysis, video, depth }, onClose }: { r
   };
   return (
     <Dialog title={t('Runner and camera')} onClose={onClose}>
-      {task ? <Steps task={task} onBack={clearTask} /> : (
+      {task ? <Steps task={task} onBack={clearTask} onSaved={saved => { if (saved) onClose(); }} /> : (
         <form onSubmit={e => { e.preventDefault(); void start(); }}>
           <RunnerForm value={options} onChange={change} />
           <Check checked={options.strobe} onChange={strobe => setOptions({ ...options, strobe })} text={t('Whole run in one picture')} note={t('For a camera that stands still')} />
@@ -252,7 +259,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
   const dialog = useRef<HTMLDialogElement>(null), outside = useRef(false);
   useEffect(() => { if (!dialog.current!.open) dialog.current!.showModal(); }, []);
   return (
-    <dialog ref={dialog} aria-label={title} onClose={onClose}
+    <dialog ref={dialog} role="dialog" aria-label={title} onClose={onClose}
       // Not when a press that began inside, as to mark the text of a field, ends out there
       onPointerDown={e => { outside.current = e.target === e.currentTarget; }} onClick={e => { if (outside.current && e.target === e.currentTarget) onClose(); }}>
       <div className="dialog-body">

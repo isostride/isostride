@@ -27,7 +27,7 @@ function fileHandle(dir: MemDir, name: string) {
       count('createWritable');
       if (!dir.entriesMap.has(name)) throw notFound();
       let data: string | Uint8Array = '';
-      return { write: async (d: string | Uint8Array | Blob) => { data = d instanceof Blob ? new Uint8Array(await d.arrayBuffer()) : d; }, close: async () => { const f = dir.entriesMap.get(name); if (f instanceof MemFile) f.data = data; else throw notFound(); } };
+      return { write: async (d: string | Uint8Array | Blob) => { data = d instanceof Blob ? new Uint8Array(await d.arrayBuffer()) : d; }, close: async () => { const f = dir.entriesMap.get(name); if (f instanceof MemFile) f.data = data; else throw notFound(); }, abort: async () => {} };
     },
   };
 }
@@ -54,10 +54,11 @@ export function dirHandle(dir: MemDir, alive: () => boolean = () => true): FileS
     },
     async removeEntry(name: string) {
       count('removeEntry');
-      if (!dir.entriesMap.delete(name)) throw notFound();
+      if (!alive() || !dir.entriesMap.delete(name)) throw notFound();
     },
     async *entries() {
       count('entries');
+      if (!alive()) throw notFound();
       for (const [name, e] of dir.entriesMap) yield [name, { kind: e instanceof MemDir ? 'directory' : 'file' }];
     },
   };

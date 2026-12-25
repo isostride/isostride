@@ -52,7 +52,8 @@ function Entry({ a }: { a: Summary }) {
       <div>
         <p className="eyebrow">{date(a.recordedAt ?? a.createdAt)} · {viewName(a.view)}{a.slowMotion && <> · <span style={{ whiteSpace: 'nowrap' }}>{t('slow motion')}</span></>}</p>
         <h2>{a.name}</h2>
-        {a.cadence === null && !a.slowMotion ? <p className="figure">–<small>{t('no steps found')}</small></p>
+        {a.damaged ? <p className="figure">⚠<small>{t('damaged')}</small></p>
+          : a.cadence === null && !a.slowMotion ? <p className="figure">–<small>{t('no steps found')}</small></p>
           : notARun({ cadence_spm: a.cadence, vertical_oscillation_cm: a.bounceCm ?? null, avg_trunk_lean: a.leanDegrees ?? null, avg_overstride_cm: a.aheadCm ?? null }) ? <p className="figure" title={t('These results cannot be right')}>⚠<small>{t('not reliable')}</small></p>
           : <p className="figure">{number(a.score, 0)}<small>/ 100 · {a.view === 'side' && !a.slowMotion ? a.grade : t('partial')}</small></p>}
         <dl>

@@ -22,6 +22,9 @@ test('the row of a time is the frame shown then', () => {
   assert.equal(rowAt(rows, 0.0601), 1);
   assert.equal(rowAt(rows, 99), 59);
   for (const [i, row] of rows.entries()) assert.equal(rowAt(rows, row.t + 0.002), i);   // where a jump goes
+  // 240 frames a second: 5 ms are more than a frame
+  const fast = Array.from({ length: 480 }, (_, i) => ({ ...rows[0], f: i, t: Number((i / 240).toFixed(6)) }));
+  for (const [i, row] of fast.entries()) for (const off of [-0.0005, 0, 0.0015]) assert.equal(rowAt(fast, row.t + off), i);
 });
 
 test('landings are found in both directions, toe-offs are not landings', () => {

@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { distanceText, number, t } from '@isostride/core/i18n';
 import { type Moment, momentOf, runOfVideo, runsOf, type RunMetrics, type Summary, tieToRun } from '@isostride/core/motion';
+import { useDataVersion } from '@/components';
 import { usePlace } from './place';
 import { date } from './text';
+import { notKept } from './words';
 
 type Run = Awaited<ReturnType<typeof runsOf>>[number];
 const CLOSEST = 40;   // runs to choose from, those nearest in time first
@@ -12,17 +14,19 @@ const nameOf = (r: Pick<Run, 'title' | 'startTime' | 'distance'>) =>
 
 /** The run the video was recorded in: found by the time, or chosen; what the watch says of that moment beside what the video says. */
 export function TiedRun({ summary, run, from }: { summary: Summary; run: RunMetrics; from: number }) {
-  const place = usePlace(), { id, recordedAt, runId, createdAt } = summary;
+  const place = usePlace(), version = useDataVersion(), { id, recordedAt, runId, createdAt } = summary;
   const [moment, setMoment] = useState<Moment | null>(null), [runs, setRuns] = useState<Run[] | null>(null);
   useEffect(() => {
     let now = true;
+    const byTime = () => runOfVideo(place.folder, recordedAt, run.analysis_duration_s, from);
+    // A run chosen by hand may have been taken out of the folder since
     const found = runId === null ? Promise.resolve(null)
-      : runId ? momentOf(place.folder, runId, recordedAt, run.analysis_duration_s, from) : runOfVideo(place.folder, recordedAt, run.analysis_duration_s, from);
+      : runId ? momentOf(place.folder, runId, recordedAt, run.analysis_duration_s, from).then(m => m ?? byTime()) : byTime();
     void found.then(m => { if (now) setMoment(m); }, () => undefined);
     const near = Date.parse(recordedAt ?? new Date(createdAt).toISOString()), away = (r: Run) => Math.abs(Date.parse(r.startTime) - near);
     void runsOf(place.folder).then(all => { if (now) setRuns([...all].sort((a, b) => away(a) - away(b)).slice(0, CLOSEST)); }, () => undefined);
     return () => { now = false; };
-  }, [place, runId, recordedAt, createdAt, run.analysis_duration_s, from]);
+  }, [place, version, runId, recordedAt, createdAt, run.analysis_duration_s, from]);
   if (!runs?.length) return null;
   const shown = moment && !runs.some(r => r.id === moment.runId) ? [moment, ...runs].map(r => 'runId' in r ? { ...r, id: r.runId } : r) : runs;
   const rows = moment ? [
@@ -34,7 +38,7 @@ export function TiedRun({ summary, run, from }: { summary: Summary; run: RunMetr
       <header className="card-head">
         <h2>{t('The run on your watch')}</h2>
         <span className="spacer" />
-        <select aria-label={t('The run this video is from')} value={moment?.runId ?? ''} onChange={e => void tieToRun(place, id, e.target.value || null)}>
+        <select aria-label={t('The run this video is from')} value={moment?.runId ?? ''} onChange={e => { tieToRun(place, id, e.target.value || null).catch(notKept); }}>
           <option value="">{t('No run')}</option>
           {shown.map(r => <option key={r.id} value={r.id}>{nameOf({ ...r, title: r.title ?? null })}</option>)}
         </select>
@@ -48,6 +52,7 @@ export function TiedRun({ summary, run, from }: { summary: Summary; run: RunMetr
           ))}</tbody>
         </table>
       ) : <p className="note">{!moment ? t('No run of your folder was going on when this video was recorded, or the file does not say when that was. Choose the run yourself.')
+        : !recordedAt ? t('The file does not say when the video was recorded, so the watch cannot be set beside it.')
         : moment.at === null ? t('The time of the video is not within this run, so the watch cannot be set beside it.')
         : t('The watch measured neither the cadence nor the ground contact then.')}</p>}
       {rows.length > 0 && <p className="note">{t('The watch is averaged from 10 s before the video to 10 s after it. A large difference says that one of the two is off, not which.')}</p>}

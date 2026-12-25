@@ -1,4 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+
+/** The networks of the Motion screen and a video of a runner: on the author's computer, not in the pipeline (README, Development). */
+const MOTION = path.join(import.meta.dirname, 'test_data/motion');
+const networks = fs.existsSync(path.join(MOTION, 'films/test_scenario_1.mp4')) && fs.existsSync(path.join(MOTION, 'models')) && fs.readdirSync(path.join(MOTION, 'models')).length >= 2;
 
 /**
  * End-to-end tests run against the static export, served like any static host.
@@ -32,7 +38,12 @@ export default defineConfig({
     },
   ],
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /unsupported/ },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /unsupported|motion-networks/ },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /unsupported/ },
+    // An analysis with the networks and the graphics card, in the installed Chrome
+    ...(networks ? [{
+      name: 'networks', testMatch: /motion-networks/,
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', launchOptions: { args: ['--enable-unsafe-webgpu'], ignoreDefaultArgs: ['--disable-gpu'] } },
+    }] : []),
   ],
 });

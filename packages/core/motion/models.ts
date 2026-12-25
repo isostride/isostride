@@ -49,11 +49,11 @@ export async function loadModel(name: ModelName, onProgress: (done: number, tota
   const model = MODELS[name];
   // Private windows of some browsers have no cache: the network then comes anew each time
   const cache = await caches.open(CACHE).catch(() => null);
-  const kept = await cache?.match(keyOf(model));
+  // A kept one that cannot be read, or was damaged, is fetched again: with it no analysis would ever start
+  const kept = await cache?.match(keyOf(model)).then(async found => found && new Uint8Array(await found.arrayBuffer())).catch(() => new Uint8Array());
   if (kept) {
-    const bytes = new Uint8Array(await kept.arrayBuffer());
-    if (bytes.length === model.bytes) { onProgress(model.bytes, model.bytes); return bytes; }
-    await cache!.delete(keyOf(model));
+    if (kept.length === model.bytes && await sha256(kept) === model.sha256) { onProgress(model.bytes, model.bytes); return kept; }
+    await cache!.delete(keyOf(model)).catch(() => false);
   }
   const problems: string[] = [];
   for (const url of addresses(model)) {

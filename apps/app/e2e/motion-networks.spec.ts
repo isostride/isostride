@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -7,12 +6,9 @@ import { fitFiles, nav, openWithFolder } from './support';
 /**
  * An analysis from the video on, with the networks and the graphics card: in the installed Chrome, since the browser of the
  * tests has neither the decoder of a phone's videos nor WebGPU. The networks (470 MB) and the video of a runner are test
- * data of this computer (test_data/motion); where they are not, as in the pipeline, it is left out.
+ * data of this computer (test_data/motion): the project "networks" of playwright.config.ts, there only where they are.
  */
-const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '../test_data/motion'), VIDEO = path.join(DATA, 'films/test_scenario_1.mp4');
-const here = fs.existsSync(VIDEO) && fs.existsSync(path.join(DATA, 'models')) && fs.readdirSync(path.join(DATA, 'models')).length >= 2;
-test.skip(!here, 'the networks and the video are not on this computer');
-test.use({ channel: 'chrome', launchOptions: { args: ['--enable-unsafe-webgpu'], ignoreDefaultArgs: ['--disable-gpu'] } });
+const VIDEO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../test_data/motion/films/test_scenario_1.mp4');
 
 test('A video is analysed in the browser and opens with its charts, metrics and score', async ({ page }) => {
   test.setTimeout(150_000);

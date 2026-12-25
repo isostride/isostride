@@ -2,7 +2,7 @@ import type { AnalysisOptions, AnalysisResult, Answer, ChartsData, PoseFrame, Pr
 import { msg } from '@isostride/core/i18n';
 
 export class PipelineError extends Error {
-  code: 'no-runner' | 'codec' | 'cancelled' | 'other';
+  code: 'no-runner' | 'codec' | 'cancelled' | 'storage' | 'other';
   constructor(code: PipelineError['code'], message: string) {
     super(message);
     this.code = code;
@@ -39,7 +39,12 @@ function ask<T extends Answer['type']>(request: Request, wanted: T, onProgress: 
 
 export const analyseVideo = async (
   file: Blob, options: AnalysisOptions, onProgress: (p: Progress) => void, poses?: PoseFrame[],
-): Promise<AnalysisResult> => (await ask({ type: 'analyse', file, options, poses }, 'analysed', onProgress)).result;
+): Promise<AnalysisResult> => {
+  const { result } = await ask({ type: 'analyse', file, options, poses }, 'analysed', onProgress);
+  // A depth map that failed may have taken the graphics card along: the next task starts afresh
+  if (options.depth && !result.depth) { worker?.terminate(); worker = null; }
+  return result;
+};
 
 export const renderOverlay = async (file: Blob, charts: ChartsData, label: string[], onProgress: (p: Progress) => void) =>
   (await ask({ type: 'overlay', file, charts, label }, 'rendered', onProgress)).video;

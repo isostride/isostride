@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { msg, number, t } from '@isostride/core/i18n';
-import { type AnalysisOptions, keptModels, MODELS, type Phase, PHASES } from '@isostride/core/motion';
+import { type AnalysisOptions, keptModels, MODELS, type MotionPlace, type Phase, PHASES, type Saved } from '@isostride/core/motion';
+import { notify } from '@/components';
 import { size, type Text } from './text';
 import { go, hrefOf, PageHead, usePlace } from './place';
-import { DropZone, takeChosen } from './DropZone';
+import { type Draft, DropZone, keepDraft, keptDraft } from './DropZone';
 import { Icon } from './icons';
 import { useBlobUrl } from './Library';
 import { readPref, writePref } from './prefs';
 import { Choice, RunnerForm, validRunner } from './RunnerForm';
-import { clearTask, FRAME_MS, runTask, stopTask, type Task, useBusy, useTask } from './task';
+import { clearTask, FRAME_MS, runTask, saveAgain, stopTask, type Task, useBusy, useTask } from './task';
 import { clock, problemText } from './words';
 
 const LAST = 'motion.options';
@@ -21,21 +22,27 @@ function lastOptions(): Kept {
 
 export function NewAnalysis() {
   const place = usePlace(), task = useTask(), busy = useBusy();
-  const [file, setFile] = useState<File | null>(null);
+  const [draft, setDraft] = useState(keptDraft), file = draft?.file ?? null, range = draft?.range ?? null;
   const [options, setOptions] = useState(lastOptions);
-  const [range, setRange] = useState<{ from: number; to: number; length: number } | null>(null);
+  const open = useRef(place);
+  useEffect(() => { open.current = place; }, [place]);
   const running = task?.state === 'running';
   // An analysis that failed was of another video
-  const choose = (next: File) => { clearTask(); setRange(null); setFile(next); };
-  useEffect(() => { const given = takeChosen(); if (given) choose(given); }, []);
+  const change = (next: Draft | null) => { keepDraft(next); setDraft(next); };
+  const choose = (next: File) => { clearTask(); change({ file: next, range: null }); };
+  const done = (saved: Saved | null, into: MotionPlace) => {
+    if (!saved) return;
+    change(null);
+    if (into.handle !== open.current.handle) notify({ text: t('The analysis is in the folder {name}, where it was begun.', { name: into.folder.name }) });
+    else if (location.pathname + location.search === hrefOf('new')) go({ id: saved.id });
+  };
   const start = async () => {
     if (!file) return;
     writePref(LAST, JSON.stringify(options));
     // Asks that the browser does not clear the analyses when the disk gets full
     void navigator.storage?.persist?.();
     const whole = !range || range.to >= range.length - 0.02;
-    const saved = await runTask(place, file.name, file, { ...options, from: range?.from ?? 0, to: whole ? null : range.to });
-    if (saved && location.pathname + location.search === hrefOf('new')) go({ id: saved.id });
+    done(await runTask(place, file.name, file, { ...options, from: range?.from ?? 0, to: whole ? null : range.to }), place);
   };
 
   return (
@@ -44,11 +51,11 @@ export function NewAnalysis() {
       <div className="new">
         <section className="card pad">
           {running ? <Preview file={task.video} name={task.name} range={null} onRange={() => {}} locked onChange={choose} />
-            : file ? <Preview file={file} name={file.name} range={range} onRange={setRange} locked={false} onChange={choose} />
+            : file ? <Preview file={file} name={file.name} range={range} onRange={range => change({ file, range })} locked={false} onChange={choose} />
             : <DropZone onFile={choose} />}
         </section>
         <section className="card pad">
-          {task ? <Steps task={task} onBack={clearTask} /> : (
+          {task ? <Steps task={task} onBack={clearTask} onSaved={saved => done(saved, task.place)} /> : (
             <form onSubmit={e => { e.preventDefault(); void start(); }}>
               <h2>{t('The runner')}</h2>
               <RunnerForm value={options} onChange={o => setOptions({ ...options, ...o })} />
@@ -128,12 +135,12 @@ function Preview({ file, name, range, onRange, locked, onChange }: {
         <input ref={input} type="file" accept="video/*,.mov,.mkv" hidden onChange={e => { const f = e.target.files?.[0]; if (f) onChange(f); e.target.value = ''; }} />
       </header>
       <video ref={video} src={url} controls playsInline muted
-        onLoadedMetadata={e => { const length = e.currentTarget.duration; if (Number.isFinite(length)) onRange({ from: 0, to: length, length }); }} />
+        onLoadedMetadata={e => { const length = e.currentTarget.duration; if (Number.isFinite(length) && range?.length !== length) onRange({ from: 0, to: length, length }); }} />
       {range && range.length > 1 && (
         <fieldset className="range" disabled={locked}>
           <legend>{t('Part to analyse')}<b>{clock(range.from, 1)} – {clock(range.to, 1)}</b></legend>
           <div style={{ '--from': range.from / range.length, '--to': range.to / range.length } as React.CSSProperties}>
-            <input type="range" min={0} max={range.length} step={0.01} value={range.from} aria-label={t('Start')} onChange={e => move('from', Number(e.target.value))} />
+            <input type="range" min={0} max={range.length} step={0.01} value={range.from} aria-label={t('Start')} style={{ zIndex: range.from > range.length / 2 ? 1 : undefined }} onChange={e => move('from', Number(e.target.value))} />
             <input type="range" min={0} max={range.length} step={0.01} value={range.to} aria-label={t('End')} onChange={e => move('to', Number(e.target.value))} />
           </div>
         </fieldset>
@@ -147,9 +154,19 @@ const STEPS: Record<Phase, Text> = {
   depth: msg('Depth map'), strobe: msg('Whole run in one picture'),
 };
 
-export function Steps({ task, onBack }: { task: Task; onBack: () => void }) {
+export function Steps({ task, onBack, onSaved }: { task: Task; onBack: () => void; onSaved: (saved: Saved | null) => void }) {
   const { progress, reached, options } = task;
   const phases = PHASES.filter(p => (p !== 'depth' || options.depth) && (p !== 'strobe' || options.strobe));
+  if (task.state === 'failed' && task.error?.code === 'storage') return (
+    <div className="failed" role="alert">
+      <h2>{t('The analysis could not be saved')}</h2>
+      <p>{t('Your data folder {name} did not take it. See that the folder is where it was and that the disk has room, then save it again: nothing has to be analysed anew while this tab is open.', { name: task.place.folder.name })}</p>
+      <div className="actions">
+        <button type="button" className="btn primary" onClick={() => void saveAgain().then(onSaved)}>{t('Save again')}</button>
+        <button type="button" className="btn" onClick={onBack}>{t('Discard')}</button>
+      </div>
+    </div>
+  );
   if (task.state === 'failed') return (
     <div className="failed" role="alert">
       <h2>{t(task.error?.code === 'no-runner' ? msg('No runner found') : msg('The analysis did not work'))}</h2>
@@ -183,7 +200,8 @@ export function Steps({ task, onBack }: { task: Task; onBack: () => void }) {
           );
         })}
       </ol>
-      <button type="button" className="btn wide" onClick={stopTask}>{t('Stop')}</button>
+      {task.saving ? <p className="note" role="status">{t('Writing it into your data folder…')}</p>
+        : <button type="button" className="btn wide" onClick={stopTask}>{t('Stop')}</button>}
       <p className="note">{t('You can look at other pages in the meantime. Keep this tab open.')}</p>
     </div>
   );

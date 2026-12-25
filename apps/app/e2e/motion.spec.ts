@@ -15,13 +15,13 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), VIDEO = path.join(HER
 const FRAMES = 63, LONG = 'Screenrecorder_20261201_182233_stadium_lap_two.mp4';
 
 /** An analysis as the app keeps it. */
-function made(id: string, name: string, over: { fileName?: string; goesOver?: boolean; recordedAt?: string; depth?: boolean } = {}) {
-  const width = 1920, height = 1080, heightCm = 178, poses = runner({ fps: 30, seconds: FRAMES / 30, bounce: 8 });
+function made(id: string, name: string, over: { fileName?: string; goesOver?: boolean; recordedAt?: string; depth?: boolean; fps?: number; frames?: number } = {}) {
+  const { fps = 30, frames = FRAMES } = over, width = 1920, height = 1080, heightCm = 178, poses = runner({ fps, seconds: frames / fps, bounce: 8 });
   if (over.goesOver) poses.forEach((p, i) => { if (i >= 32) p.x = p.x.map(x => x + 700); });
   const options = { heightCm, segments: {}, side: 'auto', view: 'side', step: 1, depth: !!over.depth, strobe: false, from: 0, to: null } as const;
   const found = report(poses, width, height, heightCm, measure(poses, width, height, options)), { run, evaluation } = found;
   return {
-    analysis: { id, fileName: over.fileName ?? 'motion.webm', options, report: found, poses, video: { width, height, codec: 'vp9', fps: 30, seconds: FRAMES / 30 } },
+    analysis: { id, fileName: over.fileName ?? 'motion.webm', options, report: found, poses, video: { width, height, codec: 'vp9', fps, seconds: FRAMES / 30 } },
     summary: {
       id, name, createdAt: Date.UTC(2026, 10, 1, 8), recordedAt: over.recordedAt ?? null, seconds: run.analysis_duration_s, score: evaluation.overall_score, grade: evaluation.grade,
       cadence: run.cadence_spm, contactMs: run.avg_ground_contact_ms, bounceCm: run.vertical_oscillation_cm, leanDegrees: run.avg_trunk_lean, aheadCm: run.avg_overstride_cm,
@@ -308,6 +308,115 @@ test.describe('Motion on its screen', () => {
     await page.keyboard.press(' ');
     await expect.poll(() => page.evaluate(() => (window as never as { back: number }).back), { timeout: 8000 }).toBeGreaterThanOrEqual(2);
     expect(await page.evaluate(() => (document.querySelector('.scene video') as HTMLVideoElement).paused)).toBe(false);
+  });
+
+  test('Played to its end, the last frame is shown, and playing starts anew from the first', async ({ page }) => {
+    await start(page);
+    // Rows between the pictures of the video, as of a video faster than the screen: the last one is never shown while it plays
+    await keep(page, made('one', 'morning run', { fps: 120, frames: 150 }), true);
+    await openOne(page);
+    const paused = () => page.evaluate(() => (document.querySelector('.scene video') as HTMLVideoElement).paused);
+    await page.keyboard.press(' ');
+    await expect.poll(paused, { intervals: [50] }).toBe(false);
+    await expect.poll(paused, { timeout: 8000 }).toBe(true);
+    await expect.poll(() => frame(page)).toBe(149);
+    await page.keyboard.press(' ');
+    await expect.poll(() => frame(page), { intervals: [30] }).toBeLessThan(100);
+  });
+
+  test('Measured again, the picture of the whole run is seen as it is now, or no more', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    const again = async (whole: boolean) => {
+      await page.getByRole('button', { name: 'Runner and camera' }).click();
+      await page.getByRole('dialog').getByRole('checkbox', { name: /^Whole run in one picture/ }).setChecked(whole);
+      await page.getByRole('dialog').getByRole('button', { name: 'Measure again' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 40_000 });
+    };
+    await again(true);
+    await again(true);
+    await page.getByRole('button', { name: 'Whole run', exact: true }).click();
+    await expect.poll(() => page.locator('.motion img.stage').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    await again(false);
+    await expect(page.locator('.motion .scene video')).toBeVisible();
+    const before = await frame(page);
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect.poll(() => frame(page)).not.toBe(before);
+  });
+
+  test('The start of the part can be taken back from the very end', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'));
+    await page.goto('/motion?view=new');
+    await page.locator('.motion input[type=file]').setInputFiles(VIDEO);
+    const from = page.getByRole('slider', { name: 'Start' });
+    await from.fill('2.1');
+    const box = (await from.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.905, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2, { steps: 5 });
+    await page.mouse.up();
+    expect(Number(await from.inputValue())).toBeLessThan(1);
+    // Another screen meanwhile: the video and its part are still chosen
+    const part = await page.locator('.motion .range legend').textContent() as string;
+    await nav(page, 'Log');
+    await nav(page, 'Motion');
+    await page.locator('.motion').getByRole('link', { name: 'New analysis' }).click();
+    await expect(page.locator('.motion .range legend')).toHaveText(part);
+  });
+
+  test('What the folder does not take is told, and measured results are written once it does', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    const full = (on: boolean) => page.evaluate(on => {
+      const proto = FileSystemFileHandle.prototype as never as { createWritable: unknown; usual?: unknown };
+      proto.usual ??= proto.createWritable;
+      proto.createWritable = on ? () => Promise.reject(new DOMException('No room', 'QuotaExceededError')) : proto.usual;
+    }, on);
+    await full(true);
+    await page.getByRole('button', { name: 'Rename' }).click();
+    await page.locator('.motion input.name').fill('Tempo');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('The change could not be saved')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('morning run');
+    await page.getByRole('button', { name: 'Runner and camera' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Height').fill('185');
+    await dialog.getByRole('button', { name: 'Measure again' }).click();
+    await expect(dialog.getByRole('alert')).toContainText('The analysis could not be saved', { timeout: 40_000 });
+    // Said on the page too once the dialog is closed
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('.motion .actions').getByRole('alert')).toContainText('results from before');
+    expect(JSON.parse(await readText(page, '.isostride/motion/one/summary.json')).heightCm).toBe(178);
+    await full(false);
+    await page.getByRole('button', { name: 'See why' }).click();
+    await dialog.getByRole('button', { name: 'Save again' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('.motion .facts')).toContainText('185 cm');
+  });
+
+  test('An analysis cut off while it was written is shown as damaged and can be deleted', async ({ page }) => {
+    await start(page);
+    await putText(page, '.isostride/motion/20261201-081500-abcd/analysis.json', '{"id":');
+    await page.goto('/motion');
+    await expect(page.locator('.motion .entry')).toContainText('damaged');
+    await page.locator('.motion .entry').click();
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('heading', { name: 'Choose a video of a run' })).toBeVisible();
+  });
+
+  test('On the narrowest screen the exports are all in sight', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openOne(page);
+    await page.locator('.motion .actions summary').click();
+    const { x, width } = (await page.locator('.motion .actions .menu-list').boundingBox())!;
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x + width).toBeLessThanOrEqual(320);
   });
 
   test('In a narrow window the arrows scroll the table that has the focus', async ({ page }) => {

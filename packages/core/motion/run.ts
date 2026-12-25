@@ -7,15 +7,21 @@ export interface Moment { runId: string; title: string | null; startTime: string
 
 /** Seconds before and after the video taken along: the clocks of a phone and a watch differ by a few, and a watch smooths its values. */
 const AROUND = 10;
+const DAY = 86_400_000;   // ms; no run is longer
 
 /** The run going on when the video was recorded, its pauses included; null: none, or the video does not say when. `from`: where in the video the analysed part starts, seconds. */
 export async function runOfVideo(folder: DataFolder, recordedAt: string | null, seconds: number, from = 0): Promise<Moment | null> {
   if (!recordedAt) return null;
   const at = Date.parse(recordedAt) + from * 1000;
-  const before = (await runsOf(folder)).filter(r => Date.parse(r.startTime) <= at);
-  if (!before.length) return null;
-  const run = await momentOf(folder, before[0].id, recordedAt, seconds, from);
-  return run?.at != null ? run : null;
+  // Not the last one only: a watch started a second time by mistake lies within the run
+  for (const r of await runsOf(folder)) {
+    const since = at - Date.parse(r.startTime);
+    if (since < 0) continue;
+    if (since > DAY) break;
+    const run = await momentOf(folder, r.id, recordedAt, seconds, from);
+    if (run?.at != null) return run;
+  }
+  return null;
 }
 
 /** The runs of the folder, the newest first. */

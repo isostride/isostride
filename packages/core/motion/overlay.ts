@@ -3,7 +3,10 @@ import { type ChartsData, JOINT_NAMES, type JointName, type Row } from './charts
 
 export type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 /** Where the picture lies on the canvas, and how thick a line of one unit is. */
-export interface Place { x: number; y: number; width: number; height: number; unit: number }
+export interface Place { x: number; y: number; width: number; height: number; unit: number;
+  /** Decimals with a comma, as Polish has them. */
+  comma?: boolean;
+}
 
 export const LAYERS = ['skeleton', 'angles', 'trunk', 'ankleLean', 'projection3d'] as const;
 export type Layer = typeof LAYERS[number];
@@ -44,8 +47,8 @@ export function drawOverlay(ctx: Context, row: Row, place: Place, layers: Layers
     if (layers.projection3d) drawModel(ctx, row, spots, place, data, 0);
     if (layers.skeleton) drawSkeleton(ctx, spots, place.unit);
     const shoulders = middle(spots.lsh, spots.rsh);
-    if (layers.trunk) drawLean(ctx, middle(spots.lhp, spots.rhp), shoulders, row.trk, 10, place.unit);
-    if (layers.ankleLean) drawLean(ctx, middle(spots.lan, spots.ran), shoulders, row.ankLean, 12, place.unit);
+    if (layers.trunk) drawLean(ctx, middle(spots.lhp, spots.rhp), shoulders, row.trk, 10, place);
+    if (layers.ankleLean) drawLean(ctx, middle(spots.lan, spots.ran), shoulders, row.ankLean, 12, place);
     if (layers.angles) drawAngles(ctx, row, spots, place.unit);
   }
   ctx.restore();
@@ -107,7 +110,7 @@ function drawAngles(ctx: Context, row: Row, spots: Spots, unit: number) {
 }
 
 /** A needle from the hips or the ankles, turned from the vertical as far as the body is. */
-function drawLean(ctx: Context, at: Spot | null, shoulders: Spot | null, lean: number | null, most: number, unit: number) {
+function drawLean(ctx: Context, at: Spot | null, shoulders: Spot | null, lean: number | null, most: number, { unit, comma }: Place) {
   if (!at || !shoulders || lean === null) return;
   // Above 0 is ahead on the way of the run, which may go to either side of the picture
   const [x, y] = at, length = 34 * unit, angle = Math.sign(shoulders[0] - x) * Math.abs(lean) * Math.PI / 180;
@@ -124,7 +127,7 @@ function drawLean(ctx: Context, at: Spot | null, shoulders: Spot | null, lean: n
   ctx.lineTo(x + length * Math.sin(angle), y - length * Math.cos(angle));
   ctx.stroke();
   dot(ctx, at, 3.5 * unit, colour);
-  label(ctx, `${lean.toFixed(1)}°`, x, y - length - 12 * unit, colour, unit, true);
+  label(ctx, `${lean.toFixed(1).replace('.', comma ? ',' : '.')}°`, x, y - length - 12 * unit, colour, unit, true);
 }
 
 const middle = (a?: Spot, b?: Spot): Spot | null => a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : null;

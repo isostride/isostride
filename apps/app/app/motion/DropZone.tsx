@@ -2,10 +2,16 @@ import { useRef, useState } from 'react';
 import { t } from '@isostride/core/i18n';
 import { go } from './place';
 import { Icon } from './icons';
+import { clearTask } from './task';
 
-/** The video chosen on the first page is taken over by the page of the new analysis. */
-let chosen: File | null = null;
-export const takeChosen = () => { const file = chosen; chosen = null; return file; };
+/**
+ * The video chosen for a new analysis and the part of it to analyse: chosen on the first page, taken over by the page of
+ * the new analysis, and still there when another screen was looked at meanwhile or this one was drawn anew.
+ */
+export interface Draft { file: File; range: { from: number; to: number; length: number } | null }
+let draft: Draft | null = null;
+export const keptDraft = () => draft;
+export const keepDraft = (next: Draft | null) => { draft = next; };
 
 export function DropZone({ onFile, text }: { onFile?: (file: File) => void; text?: string }) {
   const input = useRef<HTMLInputElement>(null);
@@ -13,7 +19,7 @@ export function DropZone({ onFile, text }: { onFile?: (file: File) => void; text
   const give = (file: File | undefined) => {
     if (!file) return;
     if (onFile) onFile(file);
-    else { chosen = file; go('new'); }
+    else { clearTask(); keepDraft({ file, range: null }); go('new'); }
   };
   return (
     <div className={`drop${over ? ' over' : ''}`}

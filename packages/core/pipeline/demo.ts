@@ -61,9 +61,9 @@ async function keptDemo(folder: DataFolder, today: number): Promise<DemoFile | n
   return isOutdated(await readManifest(folder)) ? null : marker;
 }
 
-/** A new demo folder: everything in it removed, the runner's own files written. */
+/** A new demo folder: everything in it removed but the visitor's own videos, the runner's own files written. */
 async function startDemo(folder: DataFolder, today: number, lang: DemoLang, now: Date): Promise<DemoFile> {
-  await folder.remove(PATHS.root);
+  for (const { name } of await folder.list(PATHS.root)) if (`${PATHS.root}/${name}` !== PATHS.motion) await folder.remove(`${PATHS.root}/${name}`);
   await folder.remove(PATHS.fit);
   forgetRunFiles();
   const files = demoUserFiles(today, lang, now);

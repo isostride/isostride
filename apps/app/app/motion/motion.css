@@ -295,5 +295,10 @@
     .detail td:last-child { min-width: 210px; }
     .actions .menu-list { left: auto; right: 0; }
   }
+  @media (max-width: 350px) {
+    .actions { position: relative; }
+    .actions .menu { position: static; }
+    .actions .menu-list { left: 0; right: auto; }
+  }
   @media (forced-colors: active) { .meter i, .step-mark, .chip.on::after { forced-color-adjust: none; } }
 }

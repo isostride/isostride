@@ -4,6 +4,7 @@ export * from './braking';
 export * from './charts';
 export * from './csv';
 export * from './evaluator';
+export * from './frame-times';
 export * from './gait';
 export * from './ground';
 export * from './ik';

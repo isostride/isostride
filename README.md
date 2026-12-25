@@ -108,7 +108,7 @@ The first `npm run e2e` needs the browsers: `npx playwright install chromium web
 
 Most tests read real FIT files from `apps/app/test_data/coros_fit_2026/`. That folder holds personal health data, so it is not in the repository. Without it, the tests that need it fail.
 
-The tests of Motion read what was computed from real videos, in `apps/app/test_data/motion/`: personal data too, and not in the repository. The networks (about 520 MB) are not in it either: the app reads them from `/models/` on its own host, where they are put once by hand; `apps/app/scripts/static-server.mjs` serves them from `test_data/motion/models/`. Without them the screen opens, but a video cannot be analysed, and the test that runs the networks is skipped.
+The tests of Motion read what was computed from real videos, in `apps/app/test_data/motion/`: personal data too, and not in the repository. The networks (about 520 MB) are not in it either: the app reads them from `/models/` on its own host, where they are put once by hand; `apps/app/scripts/static-server.mjs` serves them from `test_data/motion/models/`. Without them the screen opens, but a video cannot be analysed, and the test that runs the networks is not among the tests.
 
 ### Static analysis
 

@@ -115,7 +115,7 @@ export function Charts({ data, view, playhead, range, onRange }: {
 
   const steps = useMemo(() => contacts(data), [data]);
   const timeTicks = ticks(t0, t1, Math.max(2, Math.floor(wide / 90)));
-  const digits = timeTicks.length > 1 && timeTicks[1] - timeTicks[0] < 1 ? (timeTicks[1] - timeTicks[0] < 0.1 ? 2 : 1) : 0;
+  const digits = timeTicks.length > 1 && timeTicks[1] - timeTicks[0] < 1 ? (timeTicks[1] - timeTicks[0] < 0.0099 ? 3 : timeTicks[1] - timeTicks[0] < 0.099 ? 2 : 1) : 0;
   const hovered = hover && bands.find(b => b.id === hover.band);
   const step = hover && !hovered ? steps.find(c => hover.row >= c.from && hover.row <= c.to && (c.side === 'left') === (hover.y < LANE / 2)) : undefined;
 

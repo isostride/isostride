@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type ChartsData, dot, drawOverlay, JOINT_NAMES, label, type Layers, LAYERS, MEASURE, median, type Place, stillShown } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
-import type { Text } from './text';
+import { language, type Text } from './text';
 import { Icon, type IconName } from './icons';
 import { Menu } from './Menu';
 import { readPref, writePref } from './prefs';
@@ -46,6 +46,8 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
   // Measured again without a height the run has no 3D and no centimetres, and a tool that needs them could not be put off
   if (turning && !in3d) setTurning(false);
   if (measuring && !scaled) setMeasuring(false);
+  // Or without the picture that is shown
+  if ((picture === 'strobe' && !strobe) || (picture === 'depth' && !depth)) setPicture('video');
   /** The video has played since the last jump to a row, so that a frame may still come after a pause. */
   const played = useRef(false);
   const crops = useMemo(() => followRunner(rows, fps), [rows, fps]);
@@ -67,7 +69,7 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
     }
     const crop = cropNow(), zoom = 1 / crop.size;
     scene.current.style.transform = crop !== WHOLE ? `scale(${zoom}) translate(${-crop.x * 100}%, ${-crop.y * 100}%)` : '';
-    const place: Place = { x: -crop.x * zoom * width, y: -crop.y * zoom * height, width: width * zoom, height: height * zoom, unit: Math.min(1.15, Math.max(0.7, width / 800)) };
+    const place: Place = { x: -crop.x * zoom * width, y: -crop.y * zoom * height, width: width * zoom, height: height * zoom, unit: Math.min(1.15, Math.max(0.7, width / 800)), comma: language() === 'pl' };
     const ctx = at.getContext('2d')!;
     ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -117,7 +119,8 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
       played.current = true;
       if (row > last || meta.mediaTime > rows[last].t + 0.5 / fps) {
         if (range) at.currentTime = rows[first].t + 0.002;
-        else at.pause();
+        // A screen may skip the last frames of a fast video: the last one is shown, and playing starts anew from the first
+        else { at.pause(); seek(last); }
         return;
       }
       playhead.set(Math.max(row, 0));
@@ -126,13 +129,13 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
     };
     request = at.requestVideoFrameCallback(frame);
     return () => at.cancelVideoFrameCallback(request);
-  }, [rows, fps, first, last, range, playhead, draw, picture]);   // after the picture of the whole run the video is a new element
+  }, [rows, fps, first, last, range, playhead, draw, seek, picture]);   // after the picture of the whole run the video is a new element
 
   useEffect(() => { if (video.current) video.current.playbackRate = speed; if (depthVideo.current) depthVideo.current.playbackRate = speed; }, [speed, picture]);
 
   /** A part up to the end of the video has no frame after it that would tell to go back. */
   const ended = () => {
-    if (!range) return;
+    if (!range) return seek(last);
     seek(first);
     void video.current?.play().catch(() => setPlaying(false));
   };

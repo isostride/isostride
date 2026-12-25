@@ -1,12 +1,16 @@
 /** What the player and the charts work out from the rows, apart from any page. */
 import { type ChartsData, JOINT_NAMES, type JointName, type Row } from '@isostride/core/motion';
 
-/** The last row that has begun at this time, or -1 before the first. Video times are rounded, hence the 5 ms. */
+/**
+ * The last row that has begun at this time, or -1 before the first. Video times are rounded, hence the 5 ms, but less than
+ * half of a frame, or of 240 in a second each would be taken for the next.
+ */
 export function rowAt(rows: Row[], time: number): number {
   let low = 0, high = rows.length;
   while (low < high) {
     const middle = (low + high) >> 1;
-    if (rows[middle].t <= time + 0.005) low = middle + 1;
+    const rounding = middle ? Math.min(0.005, (rows[middle].t - rows[middle - 1].t) * 0.4) : 0.005;
+    if (rows[middle].t <= time + rounding) low = middle + 1;
     else high = middle;
   }
   return low - 1;

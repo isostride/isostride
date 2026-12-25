@@ -1,6 +1,10 @@
 import { hiddenBySlowMotion, POSSIBLE_CADENCE, type Report, type RunMetrics } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
+import { notify } from '@/components';
 import { language, technique, type Text } from './text';
+
+/** A change the folder did not take: the screen shows what it was before. */
+export const notKept = () => notify({ text: t('The change could not be saved. See that your data folder is where it was, and try again.') });
 
 export const viewName = (view: RunMetrics['camera_view']) =>
   t(view === 'side' ? msg('from the side') : view === 'front' ? msg('from the front') : msg('from behind'));

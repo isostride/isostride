@@ -2,18 +2,23 @@
 import { useSyncExternalStore } from 'react';
 import { type AnalysisOptions, recordedAt, Gone, type MotionPlace, saveAnalysis, type Saved, type ChartsData, type Phase, PHASES, type PoseFrame, type Progress } from '@isostride/core/motion';
 import { analyseVideo, cancel, PipelineError, renderOverlay } from './client';
+import { t } from '@isostride/core/i18n';
+import { notify } from '@/components';
 import { writePref } from './prefs';
 
 export interface Task {
   /** Of an analysis that is measured anew. */
   id?: string;
   name: string;
+  place: MotionPlace;
   video: Blob;
   options: AnalysisOptions;
   progress: Progress | null;
   /** The furthest step begun; loading a network for a later step does not go back. */
   reached: Phase;
   state: 'running' | 'failed';
+  /** Being written into the folder, where nothing can stop it; the id once the results are there and only the video is copied. */
+  saving?: { id: string | null };
   error?: { code: PipelineError['code']; message: string };
 }
 
@@ -32,7 +37,10 @@ export const useRendering = () => useSyncExternalStore(subscribe, () => renderin
 const busy = () => task?.state === 'running' || (rendering !== null && !rendering.problem);
 export const useBusy = () => useSyncExternalStore(subscribe, busy);
 if (typeof window !== 'undefined') addEventListener('beforeunload', e => { if (busy()) e.preventDefault(); });
-export const clearTask = () => { if (task?.state === 'failed') set(null); };
+export const clearTask = () => { if (task?.state === 'failed') { unsaved = null; set(null); } };
+/** The writing of results that the folder did not take: minutes of work, kept until the writing is tried again or given up. */
+let unsaved: (() => Promise<Saved | null>) | null = null;
+export const saveAgain = () => unsaved?.() ?? Promise.resolve(null);
 export const stopTask = () => cancel();
 
 const failureOf = (error: unknown) => error instanceof PipelineError ? error
@@ -64,7 +72,7 @@ export async function runTask(
   place: MotionPlace, name: string, blob: Blob, options: AnalysisOptions, again?: { id: string; poses: PoseFrame[]; hasDepth: boolean },
 ): Promise<Saved | null> {
   if (busy()) return null;
-  set({ id: again?.id, name, video: blob, options, progress: null, reached: 'models', state: 'running' });
+  set({ id: again?.id, name, place, video: blob, options, progress: null, reached: 'models', state: 'running' });
   try {
     const result = await analyseVideo(blob, again?.hasDepth ? { ...options, depth: false } : options, progress => {
       if (!task) return;
@@ -72,13 +80,27 @@ export async function runTask(
       if (progress.phase === 'pose' && progress.perFrameMs) writePref(FRAME_MS, String(Math.round(progress.perFrameMs)));
       set({ ...task, progress, reached });
     }, again?.poses);
-    const saved = await saveAnalysis(place, again ? null : { name, blob, recordedAt: await recordedAt(blob).catch(() => null) }, options, result, again?.id);
-    set(null);
-    return saved;
+    const file = again ? null : { name, blob, recordedAt: await recordedAt(blob).catch(() => null) };
+    unsaved = async () => {
+      set({ ...task!, state: 'running', error: undefined, saving: { id: null } });
+      try {
+        const saved = await saveAnalysis(place, file, options, result, again?.id, id => set({ ...task!, saving: { id } }));
+        unsaved = null;
+        set(null);
+        if (!saved.videoKept) notify({ text: t('The video could not be written into your folder. See that the disk has room and try again.') });
+        return saved;
+      } catch (error) {
+        const gone = error instanceof Gone;
+        if (gone) unsaved = null;
+        // i18n-ignore: a code
+        set(gone ? null : { ...task!, state: 'failed', saving: undefined, error: { code: 'storage', message: failureOf(error).message } });
+        return null;
+      }
+    };
   } catch (error) {
     const failure = failureOf(error);
-    set(failure.code === 'cancelled' || error instanceof Gone ? null
-      : { ...task!, state: 'failed', error: { code: failure.code, message: failure.message } });
+    set(failure.code === 'cancelled' ? null : { ...task!, state: 'failed', error: { code: failure.code, message: failure.message } });
     return null;
   }
+  return saveAgain();
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BrowserFolder, PATHS, readJson, writeJson } from '@isostride/core/fs';
 import {
-  type AnalysisOptions, type AnalysisResult, attachVideo, countAnalyses, deleteAnalysis, getAnalysis, getFile, getSummary, Gone, listAnalyses, momentOf,
+  type AnalysisOptions, type AnalysisResult, attachVideo, countAnalyses, deleteAnalysis, findSummary, getAnalysis, getFile, getSummary, Gone, listAnalyses, momentOf,
   onChange, recordedAt, renameAnalysis, runOfVideo, saveAnalysis, tieToRun,
 } from '@isostride/core/motion';
 import { dirHandle, MemDir } from '../support/memFolder';
@@ -95,14 +95,91 @@ describe('Analyses kept in the folder', () => {
     const told = vi.fn(), stop = onChange(told);
     const { id } = await saveAnalysis(place, film(), OPTIONS, result());
     expect(told).toHaveBeenCalled();
-    await place.folder.writeText(`${PATHS.motion}/broken/summary.json`, '{"id":');
+    const list = place.folder.readText.bind(place.folder);
+    await place.folder.writeText(`${PATHS.motion}/away/summary.json`, '{}');
+    place.folder.readText = async path => { if (path.includes('away')) throw new DOMException('away', 'NotReadableError'); return list(path); };
     expect((await listAnalyses(place)).map(a => a.id)).toEqual([id]);
     stop();
   });
+
+  it('One cut off while it was written is shown from what there is of it, and can be deleted', async () => {
+    const { place } = open();
+    const { id } = await saveAnalysis(place, film(), OPTIONS, result());
+    await place.folder.remove(`${PATHS.motion}/${id}/summary.json`);
+    expect(await listAnalyses(place)).toMatchObject([{ id, name: 'run', score: 80, hasVideo: true, video: 'video.mov' }]);
+    expect((await findSummary(place, id))!.damaged).toBeUndefined();
+    // Named, it is whole again
+    await renameAnalysis(place, id, 'Mine');
+    expect(await getSummary(place, id)).toMatchObject({ name: 'Mine', score: 80, video: 'video.mov' });
+    // Neither of its files can be read
+    for (const file of ['summary', 'analysis']) await place.folder.writeText(`${PATHS.motion}/${id}/${file}.json`, '{"id":');
+    expect(await listAnalyses(place)).toMatchObject([{ id, damaged: true, createdAt: expect.closeTo(Date.now(), -5) }]);
+    await deleteAnalysis(place, id);
+    expect(await listAnalyses(place)).toEqual([]);
+    expect(await findSummary(place, id)).toBeNull();
+  });
+
+  it('A folder that went away is not an empty one', async () => {
+    let there = true;
+    const handle = dirHandle(new MemDir('data'), () => there), place = { folder: new BrowserFolder(handle), handle };
+    const { id } = await saveAnalysis(place, film(), OPTIONS, result());
+    there = false;
+    place.folder.forgetAll();
+    await expect(listAnalyses(place)).rejects.toThrow();
+    await expect(findSummary(place, id)).rejects.toThrow();
+  });
+
+  it('Two changes at once are both kept, also while it is measured anew', async () => {
+    const { place } = open();
+    const { id } = await saveAnalysis(place, film(), OPTIONS, result());
+    await Promise.all([tieToRun(place, id, '20261120-0700'), renameAnalysis(place, id, 'Mine')]);
+    expect(await getSummary(place, id)).toMatchObject({ name: 'Mine', runId: '20261120-0700' });
+    const thumbnail = new Blob(['small']), bytes = thumbnail.arrayBuffer.bind(thumbnail);
+    thumbnail.arrayBuffer = async () => { await renameAnalysis(place, id, 'Meanwhile'); return bytes(); };
+    await saveAnalysis(place, null, OPTIONS, result({ thumbnail }, 91), id);
+    expect(await getSummary(place, id)).toMatchObject({ name: 'Meanwhile', runId: '20261120-0700', score: 91 });
+  });
+
+  it('Measured anew without room for it, it stays as it was', async () => {
+    const { place } = open();
+    const { id } = await saveAnalysis(place, film(), OPTIONS, result({ strobe: new Blob(['before']) }));
+    const strobe = new Blob(['after']);
+    strobe.arrayBuffer = async () => { throw new DOMException('full', 'QuotaExceededError'); };
+    await expect(saveAnalysis(place, null, OPTIONS, result({ strobe }, 91), id)).rejects.toThrow('full');
+    expect(await getSummary(place, id)).toMatchObject({ score: 80 });
+    expect((await getAnalysis(place, id))!.report.evaluation.overall_score).toBe(80);
+    expect(await (await getFile(place, id, 'strobe'))!.text()).toBe('before');
+  });
+
+  it('One deleted in another tab is not brought back by its video or by new pictures', async () => {
+    const { place } = open();
+    const { id } = await saveAnalysis(place, film(), OPTIONS, result());
+    await deleteAnalysis(place, id);
+    await expect(attachVideo(place, id, new File(['a video'], 'run.mov'))).rejects.toThrow();
+    expect(await countAnalyses(place.folder)).toBe(0);
+    const again = await saveAnalysis(place, film(), OPTIONS, result()), thumbnail = new Blob(['small']);
+    const bytes = thumbnail.arrayBuffer.bind(thumbnail);
+    thumbnail.arrayBuffer = async () => { await deleteAnalysis(place, again.id); return bytes(); };
+    await expect(saveAnalysis(place, null, OPTIONS, result({ thumbnail }), again.id)).rejects.toBeInstanceOf(Gone);
+    expect(await countAnalyses(place.folder)).toBe(0);
+  });
 });
 
+/** The metadata of a movie: the names of its maker's choice, and their values. */
+function metadata(values: Record<string, string>, before: number[] = []): number[] {
+  const box = (name: string | number, body: number[]) => {
+    const head = new DataView(new ArrayBuffer(8));
+    head.setUint32(0, 8 + body.length);
+    if (typeof name === 'number') head.setUint32(4, name); else [...name].forEach((c, i) => head.setUint8(4 + i, c.charCodeAt(0)));
+    return [...new Uint8Array(head.buffer), ...body];
+  };
+  const text = (t: string) => [...new TextEncoder().encode(t)], names = Object.keys(values);
+  return [...before, ...box('hdlr', Array(24).fill(0)), ...box('keys', [0, 0, 0, 0, 0, 0, 0, names.length, ...names.flatMap(n => box('mdta', text(n)))]),
+    ...box('ilst', names.flatMap((n, i) => box(i + 1, box('data', [0, 0, 0, 1, 0, 0, 0, 0, ...text(values[n])]))))];
+}
+
 /** A movie file: a head, other boxes and the movie header with its time. */
-function movie(seconds: number, { long = false, version = 0 } = {}): Blob {
+function movie(seconds: number, { long = false, version = 0, lasts = 0, meta = metadata({ 'com.apple.quicktime.make': 'Apple' }) } = {}): Blob {
   const box = (name: string, body: Uint8Array) => {
     const head = new DataView(new ArrayBuffer(long && name === 'mdat' ? 16 : 8));
     head.setUint32(0, head.byteLength === 16 ? 1 : 8 + body.length);
@@ -113,7 +190,10 @@ function movie(seconds: number, { long = false, version = 0 } = {}): Blob {
   const time = new DataView(new ArrayBuffer(100));
   time.setUint8(0, version);
   if (version) time.setBigUint64(4, BigInt(seconds)); else time.setUint32(4, seconds);
-  return new Blob([box('ftyp', new Uint8Array(12)), box('mdat', new Uint8Array(500)), box('moov', new Uint8Array([...box('free', new Uint8Array(4)), ...box('mvhd', new Uint8Array(time.buffer))]))]);
+  time.setUint32(version ? 20 : 12, 1000);
+  if (version) time.setBigUint64(24, BigInt(lasts * 1000)); else time.setUint32(16, lasts * 1000);
+  return new Blob([box('ftyp', new Uint8Array(12)), box('mdat', new Uint8Array(500)), box('moov', new Uint8Array([...box('free', new Uint8Array(4)), ...box('mvhd', new Uint8Array(time.buffer)),
+    ...box('meta', new Uint8Array(meta))]))]);
 }
 const SINCE_1904 = 2_082_844_800, FILMED = '2026-11-20T07:10:00.000Z', stamp = Date.parse(FILMED) / 1000 + SINCE_1904;
 
@@ -122,6 +202,28 @@ describe('Video tied to its run', () => {
     for (const kind of [{}, { long: true }, { version: 1 }]) expect(await recordedAt(movie(stamp, kind))).toBe(FILMED);
     // Nothing written, the start of the clock, a day to come, no movie at all
     for (const none of [movie(0), movie(SINCE_1904), movie(4_294_967_295), new Blob([]), new Blob(['no movie at all, only text'])]) expect(await recordedAt(none)).toBeNull();
+  });
+
+  it('Android writes when the recording ended: the length of the video is taken off', async () => {
+    for (const version of [0, 1]) {
+      expect(await recordedAt(movie(stamp + 120, { version, lasts: 120, meta: metadata({ 'com.android.version': '16' }) }))).toBe(FILMED);
+      expect(await recordedAt(movie(stamp, { version, lasts: 120 }))).toBe(FILMED);
+    }
+  });
+
+  it('An iPhone names the time of the recording, which stays when the video is trimmed or exported', async () => {
+    const file = (value: string, before: number[]) => movie(stamp + 200_000, { meta: metadata({ 'com.apple.quicktime.make': 'Apple', 'com.apple.quicktime.creationdate': value }, before) });
+    // A MOV, and an MP4 with the version before the boxes
+    for (const before of [[], [0, 0, 0, 0]]) expect(await recordedAt(file('2026-11-20T08:10:00+0100', before))).toBe(FILMED);
+    expect(await recordedAt(file('yesterday', []))).toBe('2026-11-22T14:43:20.000Z');
+  });
+
+  it('A second recording begun within the run by mistake does not hide it', async () => {
+    const folder = await withRuns(), index = (await readJson<{ runs: object[] }>(folder, PATHS.runsIndex))!;
+    await writeJson(folder, PATHS.runFile('short'), { id: 'short', startTime: '2026-11-20T07:05:00.000Z', elapsed: 60, samples: { t: [0, 60], values: {} } });
+    await writeJson(folder, PATHS.runsIndex, { ...index, runs: [...index.runs, { id: 'short', startTime: '2026-11-20T07:05:00.000Z', duration: 60, distance: 100 }] });
+    expect(await runOfVideo(folder, '2026-11-20T07:10:20.000Z', 5)).toMatchObject({ runId: 'a', at: 620 });
+    expect(await runOfVideo(folder, '2026-11-20T07:05:20.000Z', 5)).toMatchObject({ runId: 'short', at: 20 });
   });
 
   async function withRuns() {
