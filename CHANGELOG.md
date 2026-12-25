@@ -4,6 +4,8 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+## 0.3 — 2026-12-25
+
 ### Motion: your running technique from a video
 - A new screen, Motion (Ruch): choose a video of you running, filmed from the side, and see how you run: cadence, contact and flight time, the angles of knee, hip, trunk and foot, where the foot lands, how the pelvis slows down, and an evaluation in words with advice.
 - The video plays with the skeleton drawn on it and stops on the moments that matter; measure an angle, a distance or a time by hand, see the strobe picture and the depth map, and export the numbers as CSV.
@@ -14,7 +16,8 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - Settings has a tab *Motion*: your height, the lengths of your body segments, the camera, how many frames are looked at, how sure the network has to be that it sees a person, and the networks this browser keeps. Kept in the data folder; every new analysis starts from them, and those already made keep their own.
 - The day and time of a recording can be changed at the head of its analysis; the time is optional, and that of the file can be taken back.
 - The site has a section on it, *Running technique*, in English and Polish.
-- Everything is computed in the browser; the video and its analysis stay in the data folder (`.isostride/motion/`). Nothing is sent anywhere.
+- Film yourself from the side, the whole body in the picture, at the speed of the run and for a few strides at least. From the front or in slow motion part of it cannot be measured: the score is partial then, or left out, and the screen says why.
+- Everything is computed in the browser; the video and its analysis stay in the data folder (`.isostride/motion/`). Nothing is sent anywhere. The neural networks, about 470 MB, are downloaded once, before the first analysis; the depth map's, 50 MB more, only if you ask for it.
 
 ### Your AI agent on your data: a local MCP server
 - A server for the Model Context Protocol (`apps/mcp`) that an agent on your computer, such as Claude Code or Claude Desktop, starts on your data folder. Its tools do what the app does: search and read runs, import, write in the Log, plan, make segments, compare, build pivots, arrange the Dashboard, change settings. How to connect it: `apps/mcp/README.md`.
@@ -23,11 +26,6 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - The app shows what was changed outside it without a reload, with a notice. Not while you type or have a window open: then once you are done.
 - COROS through the server too, with a sign-in of its own kept outside the data folder.
 - The logic the app and the server share is one package, `packages/core`.
-
-### Fixed
-- Switching the foot pod correction in Settings put your zones and load model back to the defaults.
-- A planned workout sent to COROS and then moved here is listed among those to send, as the screen says.
-- When the network fails in the middle of sending workouts to COROS, those already sent are remembered, not sent a second time.
 
 ### This week and today in the Log
 - The calendar's current week is a tinted row in a frame, named This week; today's column is filled, its date a pill that says Today.
@@ -90,6 +88,11 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - Over each rest after a rep, how far the heart rate fell in its first minute.
 - A whole lap's distance, moving time and pace are the watch's, as in the list of laps (they differed by up to 4 s/km).
 - The HR drift of a stretch whose pace varies by more than 15 % (intervals, a warm-up and a tempo) is greyed out with why.
+
+### Fixed
+- Switching the foot pod correction in Settings put your zones and load model back to the defaults.
+- A planned workout sent to COROS and then moved here is listed among those to send, as the screen says.
+- When the network fails in the middle of sending workouts to COROS, those already sent are remembered, not sent a second time.
 
 ## 0.2 — 2026-11-27
 

@@ -1,6 +1,6 @@
 {
   "name": "isostride",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "description": "IsoStride: the app (apps/app), the site (apps/site), the MCP server (apps/mcp) and their infrastructure on AWS (infra)",

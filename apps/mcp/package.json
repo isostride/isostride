@@ -1,6 +1,6 @@
 {
   "name": "@isostride/mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "description": "IsoStride's MCP server: an AI agent on your computer reads and changes your training data folder as the app does",
@@ -21,7 +21,7 @@
     "lint": "eslint ."
   },
   "devDependencies": {
-    "@isostride/core": "0.2.0",
+    "@isostride/core": "0.3.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^26.6.6",
     "esbuild": "^0.28.2",

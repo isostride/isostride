@@ -1,6 +1,6 @@
 {
   "name": "@isostride/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "description": "IsoStride's logic and its access to the data folder, the same for the app (apps/app) and the MCP server (apps/mcp)",
