@@ -646,6 +646,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "0d452151-0e00-5e14-9da3-6fd08f37f533",
+    "relationType": "traces-to",
+    "sourceId": "aff0e40d-b882-5967-96fb-02aa6d98fac8",
+    "targetId": "95af057d-179b-50e1-86c4-5d7c26f50f06"
+  },
+  {
     "id": "0d64a871-1092-53d0-8508-193487674858",
     "relationType": "verifies",
     "sourceId": "9611f061-2aa3-54d2-a2cc-63c85ed7d526",
@@ -5079,6 +5085,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "60fb6d0a-91e3-5c55-a9f9-e46bc84a74f9",
+    "quote": "the runner answered: \"Traktuj te dane jak z każdego innego sensora. Nazwa sensora - video\"",
+    "relationType": "derives",
+    "sourceId": "aff0e40d-b882-5967-96fb-02aa6d98fac8",
+    "targetId": "20ec265f-c8d7-594f-8f14-e0f8154d49df"
+  },
+  {
     "id": "61062bca-318c-4325-b706-7cc0ac36c5ae",
     "quote": "the min, max and avg of each metric in a selected stretch",
     "relationType": "derives",
@@ -6534,6 +6547,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "7ce2c189-9c13-5fcf-96f7-11465bc4d64e",
+    "relationType": "verifies",
+    "sourceId": "e6dbafa6-b253-5f23-8bba-58287a1945c8",
+    "targetId": "aff0e40d-b882-5967-96fb-02aa6d98fac8"
+  },
+  {
     "id": "7cf91e17-6ec0-4a8e-9d79-31b5f1e5f8e2",
     "relationType": "satisfies",
     "sourceId": "c8fb6f34-4a5f-4f86-99e2-77f6e6d27d54",
@@ -7030,6 +7049,12 @@
     "relationType": "constrains",
     "sourceId": "f887a415-078c-4b2b-a508-463ef2387383",
     "targetId": "ca29b4d4-2e21-4bd0-8a7d-dedef3dab8b4"
+  },
+  {
+    "id": "84893b1a-f4da-5ef6-a08e-03a74238ee70",
+    "relationType": "verifies",
+    "sourceId": "8d13d05b-46fe-5e09-a276-6c895a9bb5c2",
+    "targetId": "aff0e40d-b882-5967-96fb-02aa6d98fac8"
   },
   {
     "id": "84a82447-823d-5203-903e-2fbeb59e6aad",
@@ -8315,6 +8340,12 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "b77c2579-a694-46f3-b57d-9896de47072a"
+  },
+  {
+    "id": "9f0165e9-e2c3-5110-9b3d-79645b56a35f",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "aff0e40d-b882-5967-96fb-02aa6d98fac8"
   },
   {
     "id": "9fadb1f9-ba05-4eb6-bfa9-98b410a1e251",

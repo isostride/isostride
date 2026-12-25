@@ -4,12 +4,12 @@ import { openDataFolder } from '@/lib/copy';
 import type { BlockDefinition, BlockInstance } from '@isostride/core/blocks';
 import { curvesOf, type CurvePoint, type CurveSource } from '@isostride/core/curve';
 import { figuresOf, instancesOf, similarOf, type EffortFigures, type SimilarQuery, type SimilarResult } from '@isostride/core/detection';
-import { addedRuns, cached, dataStamp, importFolder, podStretchesOf, recomputeEverything, refreshBlocks, refreshContext, seedDemo } from '@isostride/core/pipeline';
+import { addedRuns, cached, dataStamp, importFolder, podStretchesOf, recomputeEverything, refreshBlocks, refreshContext, refreshVideos, seedDemo } from '@isostride/core/pipeline';
 import type { PodStretch } from '@isostride/core/footpod';
 
 /** Messages between the Web App and the Processing Worker. */
-/** podStretches: a run's straight GPS stretches as recorded, for its foot pod's chart; context: gear or tags changed; blocks: block definitions changed; instances: blocks not kept, computed now; curve: pace curves of stretches; similar: stretches like a selected one; figures: the curves of stretches by distance; demo: the next part of the demo folder made. */
-export type WorkerJob = 'import' | 'recompute' | 'context' | 'blocks' | 'instances' | 'curve' | 'similar' | 'figures' | 'podStretches' | 'demo';
+/** podStretches: a run's straight GPS stretches as recorded, for its foot pod's chart; context: gear or tags changed; blocks: block definitions changed; videos: an analysis of a video made, tied, given another time or deleted; instances: blocks not kept, computed now; curve: pace curves of stretches; similar: stretches like a selected one; figures: the curves of stretches by distance; demo: the next part of the demo folder made. */
+export type WorkerJob = 'import' | 'recompute' | 'context' | 'blocks' | 'videos' | 'instances' | 'curve' | 'similar' | 'figures' | 'podStretches' | 'demo';
 /** id: the request's number, its events carry it (the worker that stays answers several requests). */
 /** copy: the id of the folder's copy in the browser, when the page keeps one (ADR "A copy in the browser on phones"). */
 /**
@@ -127,6 +127,11 @@ self.onmessage = async (msg: MessageEvent<WorkerRequest | CancelRequest>) => {
     if (e.data.type === 'context' || e.data.type === 'blocks') {
       await alone<unknown>(() => (e.data.type === 'context' ? refreshContext : refreshBlocks)(folder));
       post({ type: 'done', imported: 0, duplicates: 0, errors: 0 });
+      return;
+    }
+    if (e.data.type === 'videos') {
+      const runIds = await alone(() => refreshVideos(folder));
+      post({ type: 'done', imported: 0, duplicates: 0, errors: 0, runIds });
       return;
     }
     // The app's own rebuild is decided on the page, before its turn: two tabs opened after an update each

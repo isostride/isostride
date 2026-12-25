@@ -24,7 +24,8 @@ test('A video is analysed in the browser and opens with its charts, metrics and 
   await page.locator('.motion .task-steps').getByRole('button', { name: 'Stop' }).click();
   await expect(page.locator('.motion form')).toBeVisible();
   await expect(page.locator('.motion .failed')).toHaveCount(0);
-  // The depth network is not here: the rest of the analysis stands without it
+  // The depth network cannot be fetched: the rest of the analysis stands without it
+  await page.context().route(/\/models\/depth_/, r => r.fulfill({ status: 404 }));
   await page.getByRole('checkbox', { name: /^Depth map/ }).check();
   await page.getByRole('button', { name: 'Analyse', exact: true }).click();
   // Another screen meanwhile does not stop it

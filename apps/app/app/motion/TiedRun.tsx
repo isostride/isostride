@@ -56,6 +56,7 @@ export function TiedRun({ summary, run, from }: { summary: Summary; run: RunMetr
         : moment.at === null ? t('The time of the video is not within this run, so the watch cannot be set beside it.')
         : t('The watch measured neither the cadence nor the ground contact then.')}</p>}
       {rows.length > 0 && <p className="note">{t('The watch is averaged from 10 s before the video to 10 s after it. A large difference says that one of the two is off, not which.')}</p>}
+      {moment?.at != null && <p className="note">{t('The run holds these results as metrics of the sensor “video”, at the seconds of the recording: on its chart, in its segments and in Comparisons.')}</p>}
     </section>
   );
 }

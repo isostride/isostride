@@ -17,8 +17,8 @@ export interface MetricInfo {
   short: string;
   /** as the file names it, or the app's own for the known ones ("" for none) */
   unit: string;
-  /** a field of the FIT profile, a developer field, or computed by the app */
-  origin: 'standard' | 'developer' | 'derived';
+  /** a field of the FIT profile, a developer field, computed by the app, or measured in a video of the run (core/motion/sensor) */
+  origin: 'standard' | 'developer' | 'derived' | 'video';
   direction: Direction;
   /** pace: a speed in m/s shown as min/km */
   display: 'value' | 'pace';
@@ -30,6 +30,13 @@ export interface MetricInfo {
 
 const known = (key: string, name: string, short: string, unit: string, direction: Direction, decimals: number, minSpan: number, extra: Partial<MetricInfo> = {}): MetricInfo =>
   ({ key, name, short, unit, origin: 'standard', direction, display: 'value', decimals, minSpan, ...extra });
+
+/** The sensor a video of a run is (requirement "A video is a sensor of its run"): its metrics' source, and what their keys begin with. */
+export const VIDEO_SENSOR = 'video';
+export const isVideoMetric = (key: string): boolean => key.startsWith(`${VIDEO_SENSOR}.`);
+// Beside the watch's own, never in their place: what a camera and a wrist say of one stride differ.
+const video = (key: string, name: string, short: string, unit: string, direction: Direction, decimals: number, minSpan: number): MetricInfo =>
+  known(`${VIDEO_SENSOR}.${key}`, name, short, unit, direction, decimals, minSpan, { origin: 'video' });
 
 /** The metrics the app knows, under the keys of before, so saved zones, analyses and links stay valid. */
 export const KNOWN_METRICS: Record<string, MetricInfo> = Object.fromEntries([
@@ -48,6 +55,17 @@ export const KNOWN_METRICS: Record<string, MetricInfo> = Object.fromEntries([
   known('hrDrift', 'HR drift', 'HR drift', '%', 'lower', 1, 4, { origin: 'derived' }),
   known('effortPace', 'Effort pace', 'Effort pace', 'min/km', 'lower', 0, 20, { origin: 'developer', display: 'pace' }),
   known('legSpringStiffness', 'Leg spring stiffness', 'Leg stiffness', 'kN/m', 'higher', 1, 1, { origin: 'developer' }),
+  video('cadence', 'Cadence (video)', 'Cadence (video)', 'spm', 'higher', 0, 6),
+  video('groundContactTime', 'Ground contact time (video)', 'Contact (video)', 'ms', 'lower', 0, 20),
+  video('flightTime', 'Flight time (video)', 'Flight (video)', 'ms', 'neutral', 0, 20),
+  video('verticalOscillation', 'Vertical oscillation (video)', 'Osc. (video)', 'mm', 'lower', 0, 10),
+  video('trunkLean', 'Trunk lean (video)', 'Lean (video)', '°', 'neutral', 1, 4),
+  video('footAhead', 'Foot ahead of the hips (video)', 'Foot (video)', 'cm', 'neutral', 1, 5),
+  video('shinAngle', 'Shin at landing (video)', 'Shin (video)', '°', 'neutral', 1, 4),
+  video('kneeAtLanding', 'Knee at landing (video)', 'Knee (video)', '°', 'neutral', 1, 6),
+  video('kneeBend', 'Bending of the knee (video)', 'Bend (video)', '°', 'neutral', 1, 6),
+  video('pelvisBraking', 'Braking of the pelvis (video)', 'Braking (video)', '%', 'lower', 1, 2),
+  video('score', 'Technique score (video)', 'Score (video)', '', 'higher', 0, 5),
 ].map((m) => [m.key, m]));
 
 /** Round steps of a pace axis, s/km: 0:05 up to 5:00. */

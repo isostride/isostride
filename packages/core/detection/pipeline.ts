@@ -62,7 +62,7 @@ function fingerprint(text: string): string {
 const asRead = (r: Pick<IndexedRun, 'id' | 'distance'>) => `${r.id}@${Math.round(r.distance * 10) / 10}`;
 /** The usual speed as a key holds it (an effort is judged against it: a run's efforts change with the runs around it). */
 const usualKey = (u: number | null | undefined) => (u === null || u === undefined ? null : Math.round(u * 1000) / 1000);
-const runKey = (r: IndexedRun, usual: number | null | undefined) => fingerprint(JSON.stringify([asRead(r), usualKey(usual), r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps, ...(r.tags ? [r.tags] : []), ...(r.measured ? [r.measured] : [])]));
+const runKey = (r: IndexedRun, usual: number | null | undefined) => fingerprint(JSON.stringify([asRead(r), usualKey(usual), r.startTime, r.title ?? null, r.workoutType ?? null, r.techniqueCue ?? null, r.shoes ?? null, r.heartRateSource ?? null, r.device, r.laps, ...(r.tags ? [r.tags] : []), ...(r.measured ? [r.measured] : []), ...(r.videos ? [r.videos] : [])]));
 /**
  * A run as one block reads it: its id (its figures do not change) and the values of the dimensions the
  * block's filter checks, only those (core/blocks/dimensions; a suggestion filters by none but a workout

@@ -93,6 +93,8 @@ export interface RunIndexRow {
   device: string;
   distance: number;
   duration: number;
+  /** s from its start to its end, pauses included; not there in an index written before it was kept */
+  elapsed?: number;
   /** m/s over timer time */
   avgSpeed: number;
   avgHeartRate: number | null;
@@ -101,6 +103,8 @@ export interface RunIndexRow {
   laps: number;
   /** the keys of the metrics the run holds */
   metrics: string[];
+  /** which videos its file holds the values of, as they were then (core/motion/sensor); left out with none */
+  videos?: string;
   algorithmVersion: number;
 }
 
@@ -133,6 +137,7 @@ export interface RunFile {
   duration: number;
   elapsed: number;
   temperature: number | null;
+  /** by metric: what measured it, a device or the sensor "video" */
   sources: Record<string, string>;
   /** the run's metrics, with their names and units as its file gives them */
   metrics: MetricInfo[];

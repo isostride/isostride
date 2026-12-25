@@ -24,6 +24,9 @@ export interface Summary {
   /** The run of the folder it belongs to: chosen by the runner, or null for none; not there while nothing was chosen by hand. */
   runId?: string | null;
   seconds: number;            // analysed
+  /** Where in the video the analysed part starts, seconds, and when it was measured; not there in one made before they were kept. */
+  from?: number;
+  measuredAt?: number;
   score: number;
   grade: string;
   cadence: number | null;
@@ -154,7 +157,7 @@ export async function findSummary(place: MotionPlace, id: string): Promise<Summa
 
 const withoutExtension = (name: string) => name.replace(/\.[^.]+$/, '');
 const figures = ({ run, evaluation }: Report, options: AnalysisOptions) => ({
-  seconds: run.analysis_duration_s, score: evaluation.overall_score, grade: evaluation.grade,
+  from: options.from, seconds: run.analysis_duration_s, score: evaluation.overall_score, grade: evaluation.grade,
   cadence: run.cadence_spm, contactMs: run.avg_ground_contact_ms, bounceCm: run.vertical_oscillation_cm,
   leanDegrees: run.avg_trunk_lean, aheadCm: run.avg_overstride_cm, slowMotion: hiddenBySlowMotion(run),
   view: run.camera_view, heightCm: options.heightCm,
@@ -209,7 +212,7 @@ export async function saveAnalysis(
       await writeJson(place.folder, `${dirOf(id)}/analysis.json`, { id, fileName, options, report, poses, video } satisfies Analysis);
       await writeJson(place.folder, `${dirOf(id)}/summary.json`, {
         id, name: now?.name ?? withoutExtension(fileName),
-        createdAt: now?.createdAt ?? Date.now(),
+        createdAt: now?.createdAt ?? Date.now(), measuredAt: Date.now(),
         recordedAt: now?.recordedAt ?? file?.recordedAt ?? null,
         ...(now?.recordedDay && { recordedDay: now.recordedDay }),
         ...(now?.runId !== undefined && { runId: now.runId }),

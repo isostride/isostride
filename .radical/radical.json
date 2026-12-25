@@ -1853,6 +1853,18 @@
     { "element": "e23b4ecd-17ef-58e4-87eb-7853342e36ec", "name": "Day given without a time", "tests": [
       "tests/unit/motion-store.test.ts › Video tied to its run › The runner says when it was recorded: a time, a day alone or not known, which stays when it is measured again",
       "e2e/motion.spec.ts › Motion on its screen › The day of the recording is changed: the calendar and the run follow, and the time of the file can be taken back"
+    ] },
+    { "element": "8d13d05b-46fe-5e09-a276-6c895a9bb5c2", "name": "Values at the seconds of the video", "tests": [
+      "tests/integration/motion/sensor.test.ts › A video is a sensor of its run › Its values are in the samples of the seconds it shows, named and with its source",
+      "tests/integration/motion/sensor.test.ts › A video is a sensor of its run › The segments of the run have them, and those without the video do not",
+      "tests/integration/motion/sensor.test.ts › A video is a sensor of its run › A watch that writes every few seconds: the sample nearest to the video, none in a pause",
+      "e2e/motion.spec.ts › Motion on its screen › What a video measured is a metric of its run, of the sensor video, as long as it is tied to it"
+    ] },
+    { "element": "e6dbafa6-b253-5f23-8bba-58287a1945c8", "name": "Values follow the video", "tests": [
+      "tests/integration/motion/sensor.test.ts › A video is a sensor of its run › Given another time, another run or measured anew, the values follow it",
+      "tests/integration/motion/sensor.test.ts › A video is a sensor of its run › Everything recomputed, or a run written again by its foot pod: the values are there",
+      "tests/integration/motion/sensor.test.ts › A video is a sensor of its run › Nothing changed: nothing is written",
+      "e2e/motion.spec.ts › Motion on its screen › What a video measured is a metric of its run, of the sensor video, as long as it is tied to it"
     ] }
   ]
 }

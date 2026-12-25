@@ -235,7 +235,7 @@ function MetricsCard() {
               <option value="lower">{t(WORDS.lower)}</option>
             </select>
           );
-          const name = <>{t(info.name)}{info.unit ? <span className="muted"> · {t(info.unit)}</span> : null}{info.origin === 'developer' ? <span className="chip small">{t('app field')}</span> : null}</>;
+          const name = <>{t(info.name)}{info.unit ? <span className="muted"> · {t(info.unit)}</span> : null}{info.origin === 'developer' ? <span className="chip small">{t('app field')}</span> : info.origin === 'video' ? <span className="chip small">{t('video')}</span> : null}</>;
           if (!m) return (
             <div key={key} className="zone-row">
               <span className="zone-name">{name}</span>

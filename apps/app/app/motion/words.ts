@@ -1,4 +1,4 @@
-import { hiddenBySlowMotion, POSSIBLE_CADENCE, type Report, type RunMetrics, type Summary } from '@isostride/core/motion';
+import { hiddenBySlowMotion, impossible, type KeptRun, noSteps, notARun, type Report, type RunMetrics, type Summary } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
 import { notify } from '@/components';
 import { language, technique, type Text } from './text';
@@ -45,21 +45,10 @@ export function problemText(message: string): string {
   return t('Something went wrong that this page does not know. The browser says: {message}', { message });
 }
 
-/** What no run looks like: then the steps were not followed, and the score means nothing. */
-export const impossible = {
-  cadence: (spm: number | null) => spm !== null && (spm < POSSIBLE_CADENCE[0] || spm > POSSIBLE_CADENCE[1]),
-  bounce: (cm: number | null) => cm !== null && cm > 20,
-  /** As in a video that lies on its side. */
-  lean: (degrees: number | null) => degrees !== null && Math.abs(degrees) > 45,
-  ahead: (cm: number | null) => cm !== null && Math.abs(cm) > 70,   // the leg is some 85 cm long
-};
-/** Analyses made by an older version lack what is measured since. */
-type Kept = Pick<RunMetrics, 'cadence_spm'> & Partial<RunMetrics>;
-/** Without two landings there is no step to judge; what is left would still give a score. In slow motion there are steps, only no cadence. */
-export const noSteps = (run: Kept) => run.cadence_spm === null && !hiddenBySlowMotion(run);
+export { impossible, noSteps, notARun };
 
 /** Why the score is of a part of the technique only; nothing where it is of all that is seen from the side. */
-export function whyPartial(run: Kept): Text[] {
+export function whyPartial(run: KeptRun): Text[] {
   const why: Text[] = [];
   if (run.camera_view !== 'side') why.push(msg('From the front and from behind only some of the technique can be seen. Do not compare this score with one from the side.'));
   if (hiddenBySlowMotion(run)) why.push(msg('This score leaves out what slow motion does not show. Do not compare it with one from a video at the speed of the run.'));
@@ -67,7 +56,7 @@ export function whyPartial(run: Kept): Text[] {
 }
 
 /** Where the video is in slow motion, and which results that leaves. Null for one at the speed of the run. */
-export function slowMotion({ slow_motion: parts = [], cadence_spm: cadence, avg_ground_contact_ms: contact, avg_flight_time_ms: flight, analysis_duration_s: seconds = 0 }: Kept): string | null {
+export function slowMotion({ slow_motion: parts = [], cadence_spm: cadence, avg_ground_contact_ms: contact, avg_flight_time_ms: flight, analysis_duration_s: seconds = 0 }: KeptRun): string | null {
   if (!parts.length) return null;
   const all = parts[0][1] - parts[0][0] > seconds - 0.01;   // both are rounded
   const where = new Intl.ListFormat(language()).format(parts.map(([from, to]) => t('from {from} to {to}', { from: clock(from, 1), to: clock(to, 1) })));
@@ -80,9 +69,6 @@ export function slowMotion({ slow_motion: parts = [], cadence_spm: cadence, avg_
       : t('The angles can be told from it, but not the cadence or the times of contact and flight. For those, choose a video that plays at the speed of the run.'),
   ].join(' ');
 }
-export const notARun = (run: Pick<RunMetrics, 'cadence_spm' | 'vertical_oscillation_cm' | 'avg_trunk_lean' | 'avg_overstride_cm'>) =>
-  impossible.cadence(run.cadence_spm) || impossible.bounce(run.vertical_oscillation_cm) || impossible.lean(run.avg_trunk_lean) || impossible.ahead(run.avg_overstride_cm);
-
 /** A kept analysis whose score says nothing: no steps in it, or results no run has. */
 export const doubtful = (a: Summary) => (a.cadence === null && !a.slowMotion)
   || notARun({ cadence_spm: a.cadence, vertical_oscillation_cm: a.bounceCm ?? null, avg_trunk_lean: a.leanDegrees ?? null, avg_overstride_cm: a.aheadCm ?? null });

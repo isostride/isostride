@@ -227,6 +227,32 @@ test.describe('Motion on its screen', () => {
     await page.waitForURL(/\/run\?id=/);
   });
 
+  test('What a video measured is a metric of its run, of the sensor video, as long as it is tied to it', async ({ page }) => {
+    await openWithFolder(page, await fitFiles(2, '2026-10-01'));
+    await importAll(page);
+    const [run] = JSON.parse(await readText(page, '.isostride/derived/runs-index.json')).runs;
+    const metrics = async () => (JSON.parse(await readText(page, '.isostride/derived/runs-index.json')).runs[0].metrics as string[]).filter(k => k.startsWith('video.'));
+    expect(await metrics()).toEqual([]);
+    await keep(page, made('one', 'morning run', { recordedAt: new Date(Date.parse(run.startTime) + 600_000).toISOString() }), true);
+    // An analysis made before there was such a sensor: the app puts it into the run as it opens
+    await page.goto(`/run?id=${run.id}`);
+    const picker = page.getByRole('group', { name: 'Metrics shown' });
+    await picker.getByRole('button', { name: 'Ground contact time', exact: true }).click();
+    await picker.getByRole('button', { name: 'Cadence (video)' }).click();
+    await expect(page.locator('.run-dot[data-metric="video.cadence"]')).toHaveCount(1);
+    await expect(page.locator('.stat-cell[data-metric="video.cadence"][data-stat="avg"]')).toHaveText(/^1\d\d spm$/);
+    await page.goto('/settings?tab=metrics');
+    await expect(page.locator('.zone-row', { hasText: 'Trunk lean (video)' }).locator('.chip', { hasText: 'video' })).toBeVisible();
+    // Tied to no run, and to it again, on the page of the analysis: the run follows at once
+    await openOne(page);
+    const tied = page.locator('.motion .tied');
+    await expect(tied).toContainText('metrics of the sensor “video”');
+    await tied.getByRole('combobox').selectOption('');
+    await expect.poll(metrics).toEqual([]);
+    await tied.getByRole('combobox').selectOption(run.id);
+    await expect.poll(metrics).toContain('video.cadence');
+  });
+
   test('A run leads to the video of it, and a video is found by its name in the palette', async ({ page }) => {
     await openWithFolder(page, await fitFiles(2, '2026-10-01'));
     await importAll(page);

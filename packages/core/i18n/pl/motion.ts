@@ -2,6 +2,30 @@ import type { Dictionary } from '../i18n';
 
 /** Polish of the Motion screen. The words of the evaluation have their own: core/motion/words-pl.ts. */
 export const MOTION: Dictionary = {
+  // The metrics of the sensor "video" (core/kernel/metrics)
+  'video': 'video',
+  'Cadence (video)': 'Kadencja (video)',
+  'Ground contact time (video)': 'Czas kontaktu z podłożem (video)',
+  'Contact (video)': 'Kontakt (video)',
+  'Flight time (video)': 'Czas lotu (video)',
+  'Flight (video)': 'Lot (video)',
+  'Vertical oscillation (video)': 'Oscylacja pionowa (video)',
+  'Osc. (video)': 'Osc. (video)',
+  'Trunk lean (video)': 'Pochylenie tułowia (video)',
+  'Lean (video)': 'Tułów (video)',
+  'Foot ahead of the hips (video)': 'Stopa przed biodrami (video)',
+  'Foot (video)': 'Stopa (video)',
+  'Shin at landing (video)': 'Goleń przy lądowaniu (video)',
+  'Shin (video)': 'Goleń (video)',
+  'Knee at landing (video)': 'Kolano przy lądowaniu (video)',
+  'Knee (video)': 'Kolano (video)',
+  'Bending of the knee (video)': 'Ugięcie kolana (video)',
+  'Bend (video)': 'Ugięcie (video)',
+  'Braking of the pelvis (video)': 'Wyhamowanie miednicy (video)',
+  'Braking (video)': 'Wyhamow. (video)',
+  'Technique score (video)': 'Ocena techniki (video)',
+  'Score (video)': 'Ocena (video)',
+  'The run holds these results as metrics of the sensor “video”, at the seconds of the recording: on its chart, in its segments and in Comparisons.': 'Bieg ma te wyniki jako metryki czujnika „video”, w sekundach nagrania: na wykresie, w segmentach i w Porównaniach.',
   // AnalysisPage
   'This analysis is not in your folder': 'Tej analizy nie ma w Twoim folderze',
   'It was deleted, or made in another folder.': 'Została usunięta albo powstała w innym folderze.',

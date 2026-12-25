@@ -16,6 +16,7 @@ IsoStride answers one question above all: am I getting better, with like compare
 
 **Segments and comparisons: the same stretch of running, time after time.**
 - A run is one FIT file, second by second, with its laps and its context: shoes, watch, heart-rate source, temperature, workout type, tags, the form that morning, and what the Log says of its day.
+- A video of a run analysed on the Motion screen is a sensor of the run, "video": its metrics (video.cadence, video.trunkLean, video.score…) stand beside the watch's own, for the few seconds it shows. An effort holds them where the video lies inside it; compare videos taken from the same side, at a like pace.
 - A segment is a rule that finds the same kind of stretch in every run: a route, the fastest 5 km, every 1 km rep, easy runs whole. Conditions narrow it: only these runs, a heart rate of 140-150, after the first 20 minutes.
 - An effort is one stretch the rule found in one run, with its metrics. Some are left out, with the reason.
 - A comparison puts efforts side by side: up to ${MAX_ITEMS} segments and runs, or one segment split by a field (shoes, temperature, weight, a tag).

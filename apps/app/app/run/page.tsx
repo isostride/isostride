@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunLaps, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunView, backTarget, previousPage, runStartOf, eager } from '@/components';
+import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunLaps, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunView, backTarget, previousPage, runStartOf, eager, useDataVersion } from '@/components';
 import { readChartSettings, runInWorker, useChartSettings, useLocale, useOpenFolder } from '@/lib/client';
 import { distanceUnit, elevationText, msg, number, paceUnit, signOf, t, tn, toElevation } from '@isostride/core/i18n';
 import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@isostride/core/gear';
@@ -375,6 +375,8 @@ function RunPage() {
 
   // The planned workout the run was done as, its laps named by its steps (app/run/planned: its script apart, as the budget wants).
   const [planned, setPlanned] = useState<PlannedRun | null>(null);
+  /** Raised when the run may hold more than it did: the values of its video just written into it. */
+  const version = useDataVersion();
   /** Its videos analysed on the Motion screen, the way there. */
   const [videos, setVideos] = useState<{ id: string; name: string }[]>([]);
   useEffect(() => {
@@ -413,7 +415,7 @@ function RunPage() {
       }).sort((a, b) => a.start - b.start));
     })();
     return () => { live = false; };
-  }, [folder, handle, id, tagsSaved]);
+  }, [folder, handle, id, tagsSaved, version]);
   // The run's tags edited here as on the Runs list: saved, the context recomputed, the screen read again.
   const editTags = async () => setTagEdit({ file: await readRunTags(folder), gear: await readGear(folder) });
   const saveTags = async (tag: RunTag) => {
