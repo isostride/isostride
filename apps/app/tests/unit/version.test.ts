@@ -27,6 +27,8 @@ describe('App version shown', () => {
     expect(APP_VERSION).toBe(version);
     for (const f of ['apps/app/package.json', 'apps/site/package.json', 'apps/mcp/package.json', 'packages/core/package.json']) expect(JSON.parse(read(f)).version).toBe(version);
     const lock = JSON.parse(read('package-lock.json'));
+    // The packages that need the shared one need this version of it: the one here, not one looked for in the registry.
+    for (const p of [JSON.parse(read('apps/app/package.json')), JSON.parse(read('apps/mcp/package.json')), lock.packages['apps/app'], lock.packages['apps/mcp']]) expect({ ...p.dependencies, ...p.devDependencies }['@isostride/core']).toBe(version);
     for (const k of ['', 'apps/app', 'apps/site', 'packages/core']) expect(lock.packages[k].version).toBe(version);
     // The changelog has the notes of the version.
     expect(notesOf(read('CHANGELOG.md'), version)).toBeTruthy();

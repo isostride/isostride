@@ -23,10 +23,17 @@ export const versionLabel = (v) => v.replace(/^(\d+\.\d+)\.0$/, '$1');
 /** A text as a regular expression reads it literally. */
 const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** A package with the version set, its own and that of the repository's packages it needs (else npm looks for the old one in the registry). */
+function raised(pkg, version) {
+  const out = { ...pkg, version };
+  for (const kind of ['dependencies', 'devDependencies']) if (pkg[kind]) out[kind] = Object.fromEntries(Object.entries(pkg[kind]).map(([name, v]) => [name, name.startsWith('@isostride/') ? version : v]));
+  return out;
+}
+
 /** package-lock.json with the version of the root and of the workspaces set. */
 export function lockWithVersion(lock, version) {
   const out = { ...lock, version, packages: { ...lock.packages } };
-  for (const key of ['', 'apps/app', 'apps/site', 'apps/mcp', 'packages/core']) if (out.packages[key]) out.packages[key] = { ...out.packages[key], version };
+  for (const key of ['', 'apps/app', 'apps/site', 'apps/mcp', 'packages/core']) if (out.packages[key]) out.packages[key] = raised(out.packages[key], version);
   return out;
 }
 
@@ -63,7 +70,7 @@ function main(args) {
   const version = fullVersion(args[0]);
   if (!version) { console.error('Usage: npm run release -- <version>, e.g. 0.2'); process.exit(1); }
   const changelog = changelogReleased(read('CHANGELOG.md'), version, new Date().toISOString().slice(0, 10));
-  for (const f of PACKAGES) write(f, JSON.stringify({ ...JSON.parse(read(f)), version }, null, 2) + '\n');
+  for (const f of PACKAGES) write(f, JSON.stringify(raised(JSON.parse(read(f)), version), null, 2) + '\n');
   write('package-lock.json', JSON.stringify(lockWithVersion(JSON.parse(read('package-lock.json')), version), null, 2) + '\n');
   write('CHANGELOG.md', changelog);
   console.log(`Version ${version}: package files and CHANGELOG.md updated; commit, open a pull request, and after the merge the deploy tags v${versionLabel(version)}.`);
