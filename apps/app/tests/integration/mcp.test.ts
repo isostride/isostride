@@ -317,6 +317,20 @@ describe('Changes', () => {
     expect(await refused('tag_runs', { ids: ['nope'], note: 'x' })).toContain('nope');
   }));
 
+  it('A slip in the settings of Motion, made by hand, does not refuse the others: they are as not set, as in the app', async () => {
+    const file = path.join(folder.root, PATHS.motionSettings);
+    fs.writeFileSync(file, '{ "heightCm": 170,, }');
+    try {
+      await andBack(async () => {
+        const shown = await call('get_settings');
+        expect(shown.motion).toMatchObject({ height_cm: null, person_certainty_percent: 30 });
+        expect(shown.gear.length).toBeGreaterThan(0);
+        await call('change_settings', { motion: { height_cm: 180 } });
+        expect((await call('get_settings')).motion.height_cm).toBe(180);
+      });
+    } finally { fs.rmSync(file); }
+  });
+
   it('The measurements and the model set the loads', () => andBack(async () => {
     const loads = async () => (await index()).reduce((n, r) => n + (r.load ?? 0), 0);
     const before = await loads();

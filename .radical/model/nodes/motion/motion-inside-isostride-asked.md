@@ -16,5 +16,6 @@ The runner wants isoStride Motion, their app that measures running technique fro
 - The runner wants the parameters of the score in Settings too, with the present ones as the defaults.
 - The runner found that the 3D model differs a lot from the points in the picture and doubted that it makes sense. Told what was measured in 99 films, they chose to remove it, with its view and the lengths of the bones in the settings.
 - The runner had this version tested again, and chose to have the faults found in the settings and in the score corrected: settings that were lost, and scores that did not agree with their words.
+- The runner then asked that the other faults found by the testing be corrected too.
 - The site must show Motion, in both languages, and its lead must name the analysis of video. The runner first wished for a picture from a film of a professional with its source named; no such film was found that is free to use without a permission, so they chose a picture generated in ElevenLabs.
 - The screen is named Motion in English and Ruch in Polish. The runner considered one name for technique in both languages and decided against it.

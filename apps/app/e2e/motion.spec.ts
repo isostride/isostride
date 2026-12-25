@@ -384,8 +384,15 @@ test.describe('Motion on its screen', () => {
     await expect(tied.locator('tbody tr').first()).toContainText('Cadence');
     await tied.getByRole('combobox').selectOption('');
     await expect(tied.locator('tbody')).toHaveCount(0);
-    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/motion/one/summary.json')).runId).toBeNull();
-    await tied.getByRole('combobox').selectOption(run.id);
+    const runId = async () => JSON.parse(await readText(page, '.isostride/motion/one/summary.json')).runId;
+    await expect.poll(runId).toBeNull();
+    // By choice, and not for want of a run at that time: the way back is there, after a reload too
+    await expect(tied).toContainText('You chose no run for this video.');
+    await expect(tied).not.toContainText('was going on');
+    await page.reload();
+    await tied.getByRole('button', { name: 'Tie it to that run' }).click();
+    await expect(tied.getByRole('combobox')).toHaveValue(run.id);
+    await expect.poll(runId).toBeUndefined();
     await tied.getByRole('link', { name: 'Open the run' }).click();
     await page.waitForURL(/\/run\?id=/);
   });
@@ -440,6 +447,79 @@ test.describe('Motion on its screen', () => {
     await page.locator('.cmdk input').fill('morning');
     await page.locator('.cmdk-item.group-videos', { hasText: 'morning run' }).click();
     await page.waitForURL(/\/motion\?id=one$/);
+    // Filmed more often than its actions have room for, the rest is at a click
+    for (const n of [3, 4, 5]) await keep(page, made(`rep${n}`, `rep ${n}`, { recordedAt: new Date(Date.parse(run.startTime) + n * 200_000).toISOString() }));
+    await page.goto(`/run?id=${run.id}`);
+    await expect(page.locator('.run-video')).toHaveCount(3);
+    await page.getByRole('button', { name: '2 more videos' }).click();
+    await expect(page.locator('.run-video')).toHaveCount(5);
+    await expect(page.getByRole('button', { name: /more video/ })).toHaveCount(0);
+  });
+
+  test('A run without a video shows its own metrics after one whose video alone was looked at', async ({ page }) => {
+    await openWithFolder(page, await fitFiles(2, '2026-10-01'));
+    await importAll(page);
+    const [run, other] = JSON.parse(await readText(page, '.isostride/derived/runs-index.json')).runs;
+    await keep(page, made('one', 'morning run', { recordedAt: new Date(Date.parse(run.startTime) + 600_000).toISOString() }));
+    await page.goto(`/run?id=${run.id}`);
+    const picker = page.getByRole('group', { name: 'Metrics shown' }), on = picker.locator('button[aria-pressed="true"]');
+    await picker.getByRole('button', { name: 'Ground contact time', exact: true }).click();
+    await picker.getByRole('button', { name: 'Cadence (video)' }).click();
+    for (const name of ['Pace', 'Heart rate', 'Cadence']) await picker.getByRole('button', { name, exact: true }).click();
+    await expect(on).toHaveText(['Cadence (video)']);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('strideprism.runChart'))).toBe('[null,null,null,"video.cadence"]');
+    await page.goto(`/run?id=${other.id}`);
+    await expect(on).toHaveText(['Pace', 'Heart rate', 'Cadence', 'Ground contact time']);
+    await expect(page.locator('.stat-cell[data-metric="speed"][data-stat="avg"]')).not.toBeEmpty();
+  });
+
+  test('Comparisons left open follow a video that is untied from its run', async ({ page, context }) => {
+    await openWithFolder(page, await fitFiles(2, '2026-10-01'));
+    await importAll(page);
+    const [run, other] = JSON.parse(await readText(page, '.isostride/derived/runs-index.json')).runs;
+    await keep(page, made('one', 'morning run', { recordedAt: new Date(Date.parse(run.startTime) + 600_000).toISOString() }), true);
+    // Another one filmed, so that the metric is still there to compare
+    await keep(page, made('two', 'evening run', { recordedAt: new Date(Date.parse(other.startTime) + 600_000).toISOString() }));
+    await openOne(page);
+    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/derived/runs-index.json')).runs[0].metrics).toContain('video.cadence');
+    const compare = await context.newPage(), point = compare.locator('.stacked svg circle[fill*="series-1"]');
+    // As the browser slows the clock of a tab in the background: by then the other tab has written the run, and nothing is left to do
+    await compare.addInitScript(() => { const usual = window.setTimeout; window.setTimeout = ((f: TimerHandler, ms = 0, ...more: unknown[]) => usual(f, ms === 300 ? 2500 : ms, ...more)) as typeof window.setTimeout; });
+    await compare.goto(`/compare?items=r:${run.id}:0,r:${other.id}:1&m=video.cadence`);
+    await expect(point).toHaveCount(1);
+    await page.locator('.motion .tied').getByRole('combobox').selectOption('');
+    await expect(point).toHaveCount(0);
+    await expect(compare.locator('.stacked svg circle[fill*="series-2"], .stacked svg rect[fill*="series-2"], .stacked svg path[fill*="series-2"]')).toHaveCount(1);
+    await compare.close();
+  });
+
+  test('Without its video an analysis is moved through by the arrows, and a part of it chosen', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'));
+    await page.goto('/motion?id=one');
+    await page.locator('.plot path').first().waitFor();
+    const cursor = () => page.locator('.motion .cursor').first().evaluate(c => c.getBoundingClientRect().x);
+    const first = await cursor();
+    await page.keyboard.press('ArrowRight');
+    const next = await cursor();
+    expect(next).toBeGreaterThan(first);
+    await page.keyboard.press('Shift+ArrowRight');
+    expect(await cursor()).toBeGreaterThan(next);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Shift+ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    expect(await cursor()).toBeLessThan(first);
+  });
+
+  test('The list goes by the day of the recording, and says where it is that of the analysis', async ({ page }) => {
+    await start(page);
+    for (const [id, recordedAt, analysed] of [['May', '2026-05-10T10:00:00.000Z', 20], ['unknown', undefined, 15], ['November', '2026-11-18T10:00:00.000Z', 19]] as const) {
+      const one = made(id, id, { recordedAt });
+      await keep(page, { ...one, summary: { ...one.summary, createdAt: Date.UTC(2026, 10, analysed, 8) } });
+    }
+    await page.goto('/motion');
+    await expect(page.locator('.motion .entry h2')).toHaveText(['November', 'unknown', 'May']);
+    await expect(page.locator('.motion .entry .eyebrow')).toContainText([/^(?!analysed)/, /^analysed .*15/, /^(?!analysed)/]);
   });
 
   test('A video is on its day in the calendar, with a run or without, until it is switched off', async ({ page }) => {
@@ -548,8 +628,12 @@ test.describe('Motion on its screen', () => {
     await openOne(page);
     await expect(page.locator('.motion .tied').getByRole('combobox')).toHaveValue(run.id);
     await page.locator('.motion .tied tbody tr').first().waitFor();
-    expect(await page.locator('.motion .tied').evaluate(t => [...t.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > t.getBoundingClientRect().right + 1).map(e => e.outerHTML.slice(0, 200)))).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    // Where the table is wider than its card, it scrolls inside it
+    for (const width of [390, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      expect(await page.locator('.motion .tied').evaluate(t => [...t.querySelectorAll('*:not(.table-wrap *)')].filter(e => e.getBoundingClientRect().right > t.getBoundingClientRect().right + 1).map(e => e.outerHTML.slice(0, 200)))).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
   });
 
   test('A finger that scrolls the page over the charts marks nothing', async ({ page }) => {

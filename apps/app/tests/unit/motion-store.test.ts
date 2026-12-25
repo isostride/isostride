@@ -6,6 +6,7 @@ import {
 } from '@isostride/core/motion';
 import { videosByDay } from '@/app/motion/days';
 import { dirHandle, MemDir } from '../support/memFolder';
+import { rowFor, syntheticRun } from '../support/synthetic';
 
 const OPTIONS: AnalysisOptions = { heightCm: 178, side: 'auto', view: 'auto', step: 1, from: 0, to: null, depth: false, strobe: false };
 /** What an analysis gives, as small as the store needs it. */
@@ -22,6 +23,17 @@ const film = (name = 'run.MOV', text = 'a video') => ({ name, blob: new Blob([te
 function open() {
   const root = new MemDir('data'), handle = dirHandle(root);
   return { root, place: { folder: new BrowserFolder(handle), handle } };
+}
+/** The index of runs with an hour of running each, by id and start. */
+const keepRuns = (place: { folder: BrowserFolder }, runs: Record<string, string>, seconds = 3600) => writeJson(place.folder, PATHS.runsIndex, {
+  schemaVersion: 1, algorithmVersion: 1, runs: Object.entries(runs).map(([id, startTime]) => ({ ...rowFor(syntheticRun(10, () => ({ speed: 3 }))), id, startTime, duration: seconds, elapsed: seconds })),
+});
+/** From now on the folder takes so many texts more, and then is full. */
+function room(folder: BrowserFolder, writes: number) {
+  const write = folder.writeText.bind(folder);
+  let left = writes;
+  folder.writeText = async (path, text) => { if (left-- <= 0) throw new DOMException('full', 'QuotaExceededError'); return write(path, text); };
+  return () => { folder.writeText = write; };
 }
 const inside = (root: MemDir, id: string) => [...((root.entriesMap.get('.isostride') as MemDir).entriesMap.get('motion') as MemDir).entriesMap.get(id) instanceof MemDir
   ? (((root.entriesMap.get('.isostride') as MemDir).entriesMap.get('motion') as MemDir).entriesMap.get(id) as MemDir).entriesMap.keys() : []].sort();
@@ -89,6 +101,49 @@ describe('Analyses kept in the folder', () => {
     expect(inside(root, id)).not.toContain('video.mov');
     await attachVideo(place, id, new File(['a video'], 'run.mov'));
     expect(await getSummary(place, id)).toMatchObject({ hasVideo: true, video: 'video.mov', bytes: 7 });
+  });
+
+  it('A video the list could not be told of is not left in the folder', async () => {
+    const { root, place } = open(), done = room(place.folder, 2);   // the analysis and its summary
+    const { id, videoKept } = await saveAnalysis(place, film(), OPTIONS, result());
+    done();
+    expect(videoKept).toBe(false);
+    expect(inside(root, id)).not.toContain('video.mov');
+    expect(await getSummary(place, id)).toMatchObject({ hasVideo: false, bytes: 0 });
+    const full = room(place.folder, 0);
+    await expect(attachVideo(place, id, new File(['a video'], 'run.mov'))).rejects.toThrow('full');
+    full();
+    expect(inside(root, id)).not.toContain('video.mov');
+  });
+
+  it('Wherever the disk gets full while it is measured or scored again, the list and the page tell the same', async () => {
+    for (const writes of [0, 1, 2]) for (const by of ['measured', 'scored']) {
+      const { place } = open(), { id } = await saveAnalysis(place, film(), OPTIONS, result());
+      const page = (await getAnalysis(place, id))!;
+      if (by === 'scored') await writeJson(place.folder, `${PATHS.motion}/${id}/analysis.json`, { ...page, report: { ...page.report, charts: { rows: [] } } });
+      const done = room(place.folder, writes);
+      await expect(by === 'measured' ? saveAnalysis(place, null, { ...OPTIONS, heightCm: 180 }, result({}, 91), id) : scoreAgain(place, { 'cadence.from': 178 })).rejects.toThrow('full');
+      done();
+      const { report, options } = (await getAnalysis(place, id))!;
+      for (const s of [(await listAnalyses(place))[0], await findSummary(place, id)]) {
+        expect([s!.score, s!.heightCm]).toEqual([report.evaluation.overall_score, options.heightCm]);
+        expect(s).toMatchObject({ name: 'run', hasVideo: true });
+        expect(s).not.toHaveProperty('unsettled');
+      }
+      // Once there is room it is whole again
+      await renameAnalysis(place, id, 'Mine');
+      expect(await getSummary(place, id)).toMatchObject({ name: 'Mine', score: report.evaluation.overall_score });
+      expect(await getSummary(place, id)).not.toHaveProperty('unsettled');
+    }
+  });
+
+  it('The list goes by the day of the recording, and by that of the analysis where it is not known', async () => {
+    const { place } = open();
+    for (const [name, recordedAt, createdAt] of [['May', '2026-05-10T10:00:00.000Z', '2026-11-20'], ['none', null, '2026-11-15'], ['November', '2026-11-18T10:00:00.000Z', '2026-11-19']] as const) {
+      const { id } = await saveAnalysis(place, { ...film(name), recordedAt }, OPTIONS, result());
+      await writeJson(place.folder, `${PATHS.motion}/${id}/summary.json`, { ...await getSummary(place, id), createdAt: Date.parse(createdAt) });
+    }
+    expect((await listAnalyses(place)).map(a => a.name)).toEqual(['November', 'none', 'May']);
   });
 
   it('Results that cannot be written leave nothing behind', async () => {
@@ -323,7 +378,8 @@ describe('Video tied to its run', () => {
   });
 
   it('The runner says when it was recorded: a time, a day alone or not known, which stays when it is measured again', async () => {
-    const { place } = open(), run = { id: 'a', startTime: '2026-11-20T07:00:00.000Z', length: 3600 };
+    const { place } = open(), run = 'a';
+    await keepRuns(place, { a: '2026-11-20T07:00:00.000Z' });
     const { id } = await saveAnalysis(place, { ...film(), recordedAt: null }, OPTIONS, result()), days = async () => [...(await videosByDay(place)).keys()];
     expect(await days()).toEqual([]);
     // A day alone places it, and claims no moment of a run
@@ -341,7 +397,8 @@ describe('Video tied to its run', () => {
   });
 
   it('The videos of a run are those recorded within it and those tied to it, but none tied elsewhere', async () => {
-    const { place } = open(), run = { id: 'a', startTime: '2026-11-20T07:00:00.000Z', length: 3600 };
+    const { place } = open();
+    await keepRuns(place, { a: '2026-11-20T07:00:00.000Z', b: '2026-11-22T07:00:00.000Z' });
     const add = async (name: string, recordedAt: string | null, runId?: string | null) => {
       const { id } = await saveAnalysis(place, { ...film(name), recordedAt }, OPTIONS, result());
       if (runId !== undefined) await tieToRun(place, id, runId);
@@ -353,6 +410,20 @@ describe('Video tied to its run', () => {
     await add('tied by hand', null, 'a');
     await add('tied to another', '2026-11-20T07:20:00.000Z', 'b');
     await add('tied to none', '2026-11-20T07:20:00.000Z', null);
-    expect((await videosOfRun(place, run)).map(v => v.name).sort()).toEqual(['at its end', 'tied by hand', 'within']);
+    expect((await videosOfRun(place, 'a')).map(v => v.name).sort()).toEqual(['at its end', 'tied by hand', 'within']);
+  });
+
+  it('A video leads from the run that holds its values: by where its analysed part begins, and of two at once the one begun later', async () => {
+    const { place } = open(), names = async (run: string) => (await videosOfRun(place, run)).map(v => v.name).sort();
+    await keepRuns(place, { long: '2026-11-20T07:00:00.000Z', late: '2026-11-20T07:30:00.000Z' });
+    const { id } = await saveAnalysis(place, { ...film('begun before it'), recordedAt: '2026-11-20T06:59:58.000Z' }, { ...OPTIONS, from: 5 }, result());
+    await saveAnalysis(place, { ...film('in both'), recordedAt: '2026-11-20T07:40:00.000Z' }, OPTIONS, result());
+    expect([await names('long'), await names('late')]).toEqual([['begun before it'], ['in both']]);
+    // Tied to none, and then to the one of its time again
+    await tieToRun(place, id, null);
+    expect(await names('long')).toEqual([]);
+    await tieToRun(place, id, undefined);
+    expect(await names('long')).toEqual(['begun before it']);
+    expect(await getSummary(place, id)).not.toHaveProperty('runId');
   });
 });

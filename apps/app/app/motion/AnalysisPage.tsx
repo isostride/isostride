@@ -7,6 +7,7 @@ import { go, To, usePlace } from './place';
 import { Charts } from './Charts';
 import { DropZone } from './DropZone';
 import { Icon } from './icons';
+import { KeysAlone } from './keys';
 import { Menu } from './Menu';
 import { addressOf, StorageProblem, useBlobUrl } from './Library';
 import { Metrics, Tiles } from './Metrics';
@@ -130,7 +131,7 @@ function Shown({ run }: { run: Loaded }) {
       <div className="run-top">
         <section className="card pad">
           {video ? <Player data={report.charts} video={video} depth={depth} strobe={strobe} playhead={playhead} range={range} />
-            : !run.video && <Missing run={run} />}
+            : !run.video && <><KeysAlone data={report.charts} playhead={playhead} /><Missing run={run} /></>}
         </section>
         <Score evaluation={report.evaluation} run={report.run} />
       </div>

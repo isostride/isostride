@@ -3,6 +3,7 @@ import { type ChartsData, dot, drawOverlay, JOINT_NAMES, label, type Layers, LAY
 import { msg, number, t } from '@isostride/core/i18n';
 import { language, type Text } from './text';
 import { Icon, type IconName } from './icons';
+import { useKeys } from './keys';
 import { Menu } from './Menu';
 import { readPref, writePref } from './prefs';
 import { Choice } from './RunnerForm';
@@ -150,23 +151,7 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
   }, [data, playhead, seek]);
   const step = useCallback((by: number) => { video.current?.pause(); seek(playhead.row + by); }, [playhead, seek]);
 
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      const on = e.target as HTMLElement;
-      if (e.metaKey || e.ctrlKey || e.altKey || on.closest('input:not([type=range]), select, textarea, dialog, [contenteditable]')) return;
-      // They have their own use for the key; the timeline has none for Shift
-      if (e.key === ' ' ? on.closest('button, a, summary') : on.closest('input') && !(e.shiftKey && on.closest('.scrubber'))) return;
-      const table = on.closest('.table-wrap');
-      if (table && table.scrollWidth > table.clientWidth) return;   // the arrows scroll it
-      if (e.key === ' ') toggle();
-      else if (e.key === 'ArrowRight') { if (e.shiftKey) land(1); else step(1); }
-      else if (e.key === 'ArrowLeft') { if (e.shiftKey) land(-1); else step(-1); }
-      else return;
-      e.preventDefault();
-    };
-    addEventListener('keydown', key);
-    return () => removeEventListener('keydown', key);
-  }, [toggle, land, step]);
+  useKeys({ step, land, toggle });
 
   // ── Measuring ──
   /** A click, not a press: a finger that scrolls the page over the video presses it too. */

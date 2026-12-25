@@ -29,9 +29,9 @@ export function parseMotionSettings(v: unknown): MotionSettings {
   };
 }
 
-/** Null when nothing was set yet. */
+/** Null when nothing was set yet, or the file, edited by hand or cut off, cannot be read: that is no reason to refuse the other settings. */
 export async function readMotionSettings(folder: DataFolder): Promise<MotionSettings | null> {
-  const file = await readJson<unknown>(folder, PATHS.motionSettings);
+  const file = await readJson<unknown>(folder, PATHS.motionSettings).catch((e: unknown) => { if (e instanceof SyntaxError) return null; throw e; });
   return file ? parseMotionSettings(file) : null;
 }
 
@@ -53,8 +53,7 @@ export function rebaseSettings(now: MotionSettings, from: MotionSettings, to: Mo
 
 /** Writes only what differs between the two, on top of the file as it is now: another tab or the MCP server may have changed the rest. */
 export async function changeMotionSettings(folder: DataFolder, from: MotionSettings, to: MotionSettings): Promise<void> {
-  const now = await readMotionSettings(folder).catch((e: unknown) => { if (e instanceof SyntaxError) return null; throw e; });
-  await writeMotionSettings(folder, rebaseSettings(now ?? MOTION_DEFAULTS, from, to));
+  await writeMotionSettings(folder, rebaseSettings(await readMotionSettings(folder) ?? MOTION_DEFAULTS, from, to));
 }
 
 export const sameMotionSettings = (a: MotionSettings, b: MotionSettings) => JSON.stringify(parseMotionSettings(a)) === JSON.stringify(parseMotionSettings(b));

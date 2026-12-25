@@ -1788,7 +1788,8 @@
     ] },
     { "element": "27ff2d1f-e1bb-56da-918f-45bf1fe15b78", "name": "No room for the video", "tests": [
       "tests/unit/motion-store.test.ts › Analyses kept in the folder › No room for the video: the results stay, and the video can be put back",
-      "e2e/motion.spec.ts › Motion on its screen › Without its video an analysis is shown, on a narrow screen too, and takes the video back"
+      "e2e/motion.spec.ts › Motion on its screen › Without its video an analysis is shown, on a narrow screen too, and takes the video back",
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › A video the list could not be told of is not left in the folder"
     ] },
     { "element": "4b7f7ddf-90e2-5e59-a782-92921ba57bdb", "name": "Networks asked of the app's host", "tests": [
       "tests/unit/motion-boundaries.test.ts › Networks from the app's host › Only the networks are fetched, from the host of the app, and nothing is sent",
@@ -1839,7 +1840,8 @@
     ] },
     { "element": "891a8f3b-53d0-5db2-b49f-7c21746a870d", "name": "Run leads to its video", "tests": [
       "tests/unit/motion-store.test.ts › Video tied to its run › The videos of a run are those recorded within it and those tied to it, but none tied elsewhere",
-      "e2e/motion.spec.ts › Motion on its screen › A run leads to the video of it, and a video is found by its name in the palette"
+      "e2e/motion.spec.ts › Motion on its screen › A run leads to the video of it, and a video is found by its name in the palette",
+      "tests/unit/motion-store.test.ts › Video tied to its run › A video leads from the run that holds its values: by where its analysed part begins, and of two at once the one begun later"
     ] },
     { "element": "4622f4cb-3c6c-5caf-98fd-809225526051", "name": "Folder changed meanwhile", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › An analysis ended after another folder was opened stays in its own, which is told"
@@ -1874,7 +1876,8 @@
     ] },
     { "element": "423d258c-b3fd-52a7-b907-e60dee54d9aa", "name": "Setting that cannot be used", "tests": [
       "tests/unit/motion-settings.test.ts › Settings of Motion › A value that cannot be used is taken as not set, the others stay",
-      "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the frames and the networks are what a new analysis starts from"
+      "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the frames and the networks are what a new analysis starts from",
+      "tests/integration/mcp.test.ts › Changes › A slip in the settings of Motion, made by hand, does not refuse the others: they are as not set, as in the app"
     ] },
     { "element": "1289274c-4d2e-5d2b-a723-14729fca8cde", "name": "Site shows the running technique", "tests": [
       "tests/unit/site.test.ts › Site in plain statements › Site shows the running technique"
@@ -1928,6 +1931,35 @@
     ] },
     { "element": "e4ee656e-27d9-5dc7-8c0a-acf129b690f0", "name": "Full points not faulted", "tests": [
       "tests/integration/motion/evaluator.test.ts › what lies in the range of all the points is not faulted, and what is outside it is not said to be within"
+    ] },
+    { "element": "eef6c506-0c60-5a0a-8e7c-64018ea03a37", "name": "No run chosen", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › The run on the watch is found by the time of the video, and its figures stand beside the video"
+    ] },
+    { "element": "7da00572-8d57-504a-bdd5-a11f87fc152f", "name": "Moved through without its video", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Without its video an analysis is moved through by the arrows, and a part of it chosen"
+    ] },
+    { "element": "a9ea3570-8d36-574d-9033-19c87e825950", "name": "List by the day of the recording", "tests": [
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › The list goes by the day of the recording, and by that of the analysis where it is not known",
+      "e2e/motion.spec.ts › Motion on its screen › The list goes by the day of the recording, and says where it is that of the analysis"
+    ] },
+    { "element": "ff159bda-88a6-5269-a489-4abdc122412b", "name": "List and page agree on a full disk", "tests": [
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › Wherever the disk gets full while it is measured or scored again, the list and the page tell the same"
+    ] },
+    { "element": "6b5b334f-611c-57a9-b09a-aee2d45fae82", "name": "Video begun after a stop", "tests": [
+      "tests/unit/matching.test.ts › Strict condition matching › A video begun just after a stop is in its segment, and the seconds stopped are not"
+    ] },
+    { "element": "8b7fecdf-25a5-5acc-b322-fdfb99627588", "name": "One average of a video metric", "tests": [
+      "tests/unit/range.test.ts › Statistics of a selection › A metric of a video has one average on the screen of the run and in Comparisons"
+    ] },
+    { "element": "7a4bff0b-c3e4-5e30-940c-2fd8c0278fc7", "name": "Comparisons follow the video", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Comparisons left open follow a video that is untied from its run"
+    ] },
+    { "element": "78c674e1-881a-5ea6-ac2c-deaba8115aa1", "name": "Run without the metrics chosen", "tests": [
+      "tests/unit/range.test.ts › Metrics drawn of a run › A run with none of the metrics chosen on another shows its usual ones, or its first",
+      "e2e/motion.spec.ts › Motion on its screen › A run without a video shows its own metrics after one whose video alone was looked at"
+    ] },
+    { "element": "32905ae9-8e65-5483-a3a0-7b42f925157a", "name": "Run of a video fits a phone", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › The run of a video fits the narrow screen of a phone"
     ] }
   ]
 }

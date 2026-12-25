@@ -15,14 +15,14 @@ const nameOf = (r: Pick<Run, 'title' | 'startTime' | 'distance'>) =>
 /** The run the video was recorded in: found by the time, or chosen; what the watch says of that moment beside what the video says. */
 export function TiedRun({ summary, run, from }: { summary: Summary; run: RunMetrics; from: number }) {
   const place = usePlace(), version = useDataVersion(), { id, recordedAt, runId, createdAt } = summary, when = whenRecorded(summary);
-  const [moment, setMoment] = useState<Moment | null>(null), [runs, setRuns] = useState<Run[] | null>(null);
+  /** `byTime`: the run found by the time, where the runner chose none. */
+  const [{ moment, byTime }, setFound] = useState<{ moment: Moment | null; byTime: Moment | null }>({ moment: null, byTime: null }), [runs, setRuns] = useState<Run[] | null>(null);
   useEffect(() => {
     let now = true;
-    const byTime = () => runOfVideo(place.folder, recordedAt, run.analysis_duration_s, from);
+    const search = () => runOfVideo(place.folder, recordedAt, run.analysis_duration_s, from);
     // A run chosen by hand may have been taken out of the folder since
-    const found = runId === null ? Promise.resolve(null)
-      : runId ? momentOf(place.folder, runId, recordedAt, run.analysis_duration_s, from).then(m => m ?? byTime()) : byTime();
-    void found.then(m => { if (now) setMoment(m); }, () => undefined);
+    const found = runId ? momentOf(place.folder, runId, recordedAt, run.analysis_duration_s, from).then(m => m ?? search()) : search();
+    void found.then(m => { if (now) setFound(runId === null ? { moment: null, byTime: m } : { moment: m, byTime: null }); }, () => undefined);
     const near = when ? Date.parse(when) : createdAt, away = (r: Run) => Math.abs(Date.parse(r.startTime) - near);
     void runsOf(place.folder).then(all => { if (now) setRuns([...all].sort((a, b) => away(a) - away(b)).slice(0, CLOSEST)); }, () => undefined);
     return () => { now = false; };
@@ -45,13 +45,15 @@ export function TiedRun({ summary, run, from }: { summary: Summary; run: RunMetr
         {moment && <Link className="btn" href={`/run?id=${encodeURIComponent(moment.runId)}`}>{t('Open the run')}</Link>}
       </header>
       {rows.length > 0 ? (
-        <table className="detail">
+        <div className="table-wrap"><table className="detail">
           <thead><tr><th>{t('Metric')}</th><th>{t('Video')}</th><th>{t('Watch')}</th><th>{t('Difference')}</th></tr></thead>
           <tbody>{rows.map(([name, video, watch, unit]) => (
             <tr key={name}><td>{name}</td><td><b>{number(video!, 0)}</b> {unit}</td><td><b>{number(watch!, 0)}</b> {unit}</td><td>{number(Math.round(video!) - Math.round(watch!), 0, { signDisplay: 'exceptZero' })} {unit}</td></tr>
           ))}</tbody>
-        </table>
-      ) : <p className="note">{!moment ? t('No run of your folder was going on when this video was recorded, or the time of it is not known. Choose the run yourself, or give the time at the top of the page.')
+        </table></div>
+      ) : runId === null ? <p className="note">{t('You chose no run for this video.')}{byTime && <>{' '}{t('By its time it was recorded in the run of {run}.', { run: nameOf(byTime) })}{' '}
+        <button type="button" className="btn sm" onClick={() => { tieToRun(place, id, undefined).catch(notKept); }}>{t('Tie it to that run')}</button></>}</p>
+      : <p className="note">{!moment ? t('No run of your folder was going on when this video was recorded, or the time of it is not known. Choose the run yourself, or give the time at the top of the page.')
         : !recordedAt ? t('The time of the recording is not known, so the watch cannot be set beside the video. Give it at the top of the page.')
         : moment.at === null ? t('The time of the video is not within this run, so the watch cannot be set beside it.')
         : t('The watch measured neither the cadence nor the ground contact then.')}</p>}

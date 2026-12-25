@@ -42,6 +42,15 @@ describe('Strict condition matching', () => {
     expect([l.status, l.metrics.heartRate]).toEqual(['accepted', 150]);
   });
 
+  it('A video begun just after a stop is in its segment, and the seconds stopped are not', () => {
+    const run = syntheticRun(1500, (t) => ({ speed: t >= 900 && t < 960 ? 0 : PACE_5_00, heartRate: t >= 960 && t < 970 ? 110 : 150, 'video.cadence': t >= 963 && t < 967 ? 175 : t >= 958 && t < 960 ? 90 : null }));
+    const inst = buildInstance(steadyDef(), run, rowFor(run), 720, 1020);
+    expect(inst.metrics['video.cadence']).toBe(175);
+    expect(inst.profile['video.cadence']).toEqual([null, null, null, null, 175]);
+    // The watch's own, smoothed over the stop, still leave out the seconds around it
+    expect(inst.metrics.heartRate).toBe(150);
+  });
+
   it('Effort before differs', () => {
     // 20% faster in the 2 minutes before the block.
     const run = syntheticRun(1500, (t) => ({ speed: t < 720 ? PACE_5_00 * 1.2 : PACE_5_00 }));

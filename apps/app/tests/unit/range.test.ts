@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { UNEVEN_PACE, endOf, hrRecovery, levelledRun, rangeStats, speedLevel, trendPer10Min, zoneShares } from '@isostride/core/blocks';
+import { runMean } from '@isostride/core/compare';
+import { slotsFor } from '@/app/run/metrics';
 import { syntheticRun } from '../support/synthetic';
 
 const PACE = (s: number) => 1000 / s;
 
 describe('Statistics of a selection', () => {
+  it('A metric of a video has one average on the screen of the run and in Comparisons', () => {
+    // 8 s of 165 in one window, 4 s of 185 over the edge of two
+    const run = syntheticRun(600, (t) => ({ speed: 3, 'video.cadence': t >= 121 && t < 129 ? 165 : t >= 308 && t < 312 ? 185 : null }));
+    const of = rangeStats(run, 0, 600).metrics['video.cadence']!;
+    expect(of.avg).toBeCloseTo((8 * 165 + 4 * 185) / 12, 6);
+    expect(of.avg).toBeCloseTo(runMean(run, 'video.cadence')!, 6);
+    expect([of.min, of.max]).toEqual([165, 185]);
+    // Of a part, and of the windows a range of values keeps
+    expect(rangeStats(run, 300, 310).metrics['video.cadence']).toMatchObject({ min: 185, avg: 185, max: 185 });
+    expect(rangeStats(run, 0, 600, run.windows.start.map((s) => s === 120)).metrics['video.cadence']!.avg).toBe(165);
+    expect(rangeStats(run, 0, 100).metrics['video.cadence']).toBeUndefined();
+  });
+
   it('Statistics of a selected stretch', () => {
     // 10 minutes at 5:00 /km and 140 bpm, then 10 minutes at 4:00 /km and 160 bpm.
     const run = syntheticRun(1200, (t) => (t < 600
@@ -147,5 +162,18 @@ describe('Selection at a glance', () => {
     expect(shares[0] + shares[1]).toBeCloseTo(1);
     expect(zoneShares(run, 'power', 2, () => 0, 0, 1260)).toBeNull();
     expect(rangeStats(syntheticRun(60, () => ({ speed: PACE(300) })), 0, 60).ascent).toBeNull();
+  });
+});
+
+describe('Metrics drawn of a run', () => {
+  it('A run with none of the metrics chosen on another shows its usual ones, or its first', () => {
+    const usual = ['speed', 'heartRate', 'cadence', 'groundContactTime'], filmed = ['video.cadence', null, null, null];
+    const run = syntheticRun(60, () => ({ speed: 3, heartRate: 140 }));
+    expect(slotsFor(run, filmed, usual)).toEqual(['speed', 'heartRate', null, null]);
+    const mixed = ['video.cadence', 'heartRate', null, null];
+    expect(slotsFor(run, mixed, usual)).toBe(mixed);
+    expect(slotsFor(syntheticRun(60, () => ({ power: 250 })), filmed, usual)).toEqual(['power', null, null, null]);
+    const none = syntheticRun(60, () => ({}));
+    expect(slotsFor(none, filmed, usual)).toBe(filmed);
   });
 });

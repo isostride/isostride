@@ -1,4 +1,4 @@
-import { MAX_SAMPLE_COVER, isPace, secondsPerKm, type RunFile, type Series } from '@isostride/core/kernel';
+import { MAX_SAMPLE_COVER, isPace, isVideoMetric, secondsPerKm, type RunFile, type Series } from '@isostride/core/kernel';
 import { blockMetricsOf, efficiencyOf } from './types';
 
 /** A metric of a stretch: any of a block's, and the elevation. */
@@ -207,6 +207,24 @@ function windowValues(run: RunFile, m: RangeMetric, from: number, to: number, ke
   return { t, v };
 }
 
+/**
+ * As windowValues, of a video's metric, from the samples with movement in [from, to): it fills only some seconds of a window, so
+ * how many (n) counts in the average, or the run's screen and Comparisons (core/compare runMean) gave two averages of one run.
+ */
+function videoValues(run: RunFile, m: RangeMetric, from: number, to: number, keep: boolean[] | null = null): { t: number[]; v: number[]; n: number[] } {
+  const { t, values } = run.samples;
+  const sums = new Map<number, { sum: number; n: number }>();
+  for (let i = 0; i < t.length; i++) {
+    const x = values[m]?.[i] ?? null;
+    const k = Math.floor(t[i] / WINDOW);
+    if (x === null || t[i] < from || t[i] >= to || (values.speed?.[i] ?? STOPPED_SPEED) < STOPPED_SPEED || (keep && !keep[k])) continue;
+    const at = sums.get(k) ?? { sum: 0, n: 0 };
+    sums.set(k, { sum: at.sum + x, n: at.n + 1 });
+  }
+  const of = [...sums];
+  return { t: of.map(([k]) => (k + 0.5) * WINDOW), v: of.map(([, x]) => x.sum / x.n), n: of.map(([, x]) => x.n) };
+}
+
 /** The least-squares slope of v against t, per 10 minutes; null when the times span under a minute. */
 export function trendPer10Min(t: number[], v: number[]): number | null {
   const n = t.length;
@@ -358,7 +376,8 @@ export function hrRecovery(run: RunFile, end: number, restEnd: number): number |
 export function rangeStats(run: RunFile, from: number, to: number, keep: boolean[] | null = null): RangeStats {
   const metrics: Partial<Record<RangeMetric, RangeStat>> = {};
   for (const m of rangeMetricsOf(run)) {
-    const { t, v } = windowValues(run, m, from, to, keep);
+    const video = isVideoMetric(m) ? videoValues(run, m, from, to, keep) : null;
+    const { t, v } = video ?? windowValues(run, m, from, to, keep);
     if (!v.length) continue;
     let lo = 0;
     let hi = 0;
@@ -376,7 +395,8 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
         if (c >= from && c < to && !w.flags.stopped[i] && (!keep || keep[i]) && v !== null && v > 0) { sum += v; n++; }
       }
       avg = n ? 1000 / (sum / n) : null;
-    } else avg = v.reduce((x, y) => x + y, 0) / v.length;
+    } else if (video) avg = v.reduce((sum, x, i) => sum + x * video.n[i], 0) / video.n.reduce((x, y) => x + y, 0);
+    else avg = v.reduce((x, y) => x + y, 0) / v.length;
     if (avg !== null) metrics[m] = { min, avg, max, minAt: t[lo], maxAt: t[hi], trend: trendPer10Min(t, v), end: endOf(run, m, from, to, keep) };
   }
   // A whole lap: its distance, moving time and pace as the watch gives them, as the list of laps shows them (the values
