@@ -286,7 +286,7 @@ export const CONTENT: Record<Lang, Content> = {
         ['Czujnik Twojego biegu', 'Przypisane do biegu nagranie to jeszcze jeden czujnik obok zegarka: jego kadencja, czas kontaktu, pochylenie tułowia i reszta są na wykresie biegu w sekundach nagrania i można je porównywać między biegami.'],
       ],
       shots: [
-        ['motion', 'Ekran Ruch: nagranie przykładowego biegacza zatrzymane przy lądowaniu, na nim szkielet i kąty w stawach, lądowania każdej stopy na osi czasu, ocena techniki według obszarów, a niżej kadencja, czas kontaktu i lotu.', 'Motion: nagranie zatrzymane przy lądowaniu, ze szkieletem, kątami i oceną. Biegacz to obraz wygenerowany przez AI, nie prawdziwa osoba: szkielet i kąty znalazła na nim aplikacja, pozostałe liczby to dane przykładowe.'],
+        ['motion', 'Ekran Ruch: nagranie przykładowego biegacza zatrzymane przy lądowaniu, na nim szkielet i kąty w stawach, lądowania każdej stopy na osi czasu, ocena techniki według obszarów, a niżej kadencja, czas kontaktu i lotu.', 'Ruch: nagranie zatrzymane przy lądowaniu, ze szkieletem, kątami i oceną. Biegacz to obraz wygenerowany przez AI, nie prawdziwa osoba: szkielet i kąty znalazła na nim aplikacja, pozostałe liczby to dane przykładowe.'],
       ],
     },
     models: {
