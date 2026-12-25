@@ -28,7 +28,8 @@ export interface Summary {
   /** Where in the video the analysed part starts, seconds, and when it was measured; not there in one made before they were kept. */
   from?: number;
   measuredAt?: number;
-  score: number;
+  /** Null when nothing that counts in the score could be measured. */
+  score: number | null;
   grade: string;
   cadence: number | null;
   contactMs: number | null;
@@ -264,7 +265,8 @@ export async function scoreAgain(place: MotionPlace, own: ScoreOwn, done?: (shar
         const [summary, analysis] = await Promise.all([findSummary(place, id), getAnalysis(place, id).catch((e: unknown) => { if (e instanceof SyntaxError) return null; throw e; })]);
         if (!summary || !analysis) return;
         const { report } = analysis, evaluation = evaluate({ ...emptyRun(), ...report.run }, report.charts.rows.map(r => ({ trunk_lean_angle: r.trk })), own);
-        if (JSON.stringify(analysis.options.score ?? {}) === JSON.stringify(own)) return;
+        // By the same values too, one made by an older version may have other words, or points for nothing
+        if (JSON.stringify([analysis.options.score ?? {}, report.evaluation]) === JSON.stringify([own, evaluation])) return;
         const options = { ...analysis.options, score: own };
         await writeJson(place.folder, `${dirOf(id)}/analysis.json`, { ...analysis, options, report: { ...report, evaluation } } satisfies Analysis);
         await writeJson(place.folder, `${dirOf(id)}/summary.json`, { ...summary, measuredAt: Date.now(), score: evaluation.overall_score, grade: evaluation.grade } satisfies Summary);

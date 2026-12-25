@@ -1,7 +1,7 @@
 /** What an analysis starts from, as the runner set it in Settings › Motion: a file of the data folder beside the other settings. */
 import { type DataFolder, PATHS, readJson, writeJson } from '@isostride/core/fs';
 import type { AnalysisOptions } from './protocol';
-import { parseScore, type ScoreOwn } from './score';
+import { parseScore, rebaseScore, type ScoreOwn, usableScore } from './score';
 
 /** All of an analysis but the part of the video, which is of that video. */
 export type MotionSettings = Omit<AnalysisOptions, 'from' | 'to' | 'personSure' | 'score'> & { personSure: number; score: ScoreOwn };
@@ -36,5 +36,25 @@ export async function readMotionSettings(folder: DataFolder): Promise<MotionSett
 }
 
 export const writeMotionSettings = (folder: DataFolder, settings: MotionSettings): Promise<void> => writeJson(folder, PATHS.motionSettings, parseMotionSettings(settings));
+
+/** What was typed, with what cannot be used of it as it was before. */
+export const usableSettings = (typed: MotionSettings, before: MotionSettings): MotionSettings => ({
+  ...typed,
+  heightCm: typed.heightCm === null || within(typed.heightCm, HEIGHT) ? typed.heightCm : before.heightCm,
+  personSure: within(typed.personSure, SURE) ? typed.personSure : before.personSure,
+  score: usableScore(typed.score, before.score),
+});
+
+/** What was changed from `from` to `to`, made to the settings as they are `now`: what somebody else set meanwhile stays. */
+export function rebaseSettings(now: MotionSettings, from: MotionSettings, to: MotionSettings): MotionSettings {
+  const changed = Object.entries(to).filter(([k, v]) => k !== 'score' && v !== from[k as keyof MotionSettings]);
+  return { ...now, ...Object.fromEntries(changed), score: rebaseScore(now.score, from.score, to.score) };
+}
+
+/** Writes only what differs between the two, on top of the file as it is now: another tab or the MCP server may have changed the rest. */
+export async function changeMotionSettings(folder: DataFolder, from: MotionSettings, to: MotionSettings): Promise<void> {
+  const now = await readMotionSettings(folder).catch((e: unknown) => { if (e instanceof SyntaxError) return null; throw e; });
+  await writeMotionSettings(folder, rebaseSettings(now ?? MOTION_DEFAULTS, from, to));
+}
 
 export const sameMotionSettings = (a: MotionSettings, b: MotionSettings) => JSON.stringify(parseMotionSettings(a)) === JSON.stringify(parseMotionSettings(b));

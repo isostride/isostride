@@ -1,5 +1,6 @@
+import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { fitFiles, importAll, openWithFolder, putText } from './support';
+import { fitFiles, importAll, openWithFolder, putText, readText } from './support';
 
 /**
  * The folder changed by another program while the app is open, as the MCP server changes it (scenario "A change from
@@ -55,5 +56,41 @@ test.describe('Changed outside the app', () => {
     // Both are there, the newest week first: what came from outside and what the runner wrote meanwhile.
     await expect(page.getByText(CHANGED)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole('region', { name: 'Calendar of runs' }).locator('.note-chip')).toHaveText(['Travelling', 'Ill, a cold']);
+  });
+
+  test('A Motion setting changed from outside while another is typed stays, and so does the other', async ({ page }) => {
+    const FILE = '.isostride/user/motion.json', kept = async () => JSON.parse((await readText(page, FILE).catch(() => '')) || '{}') as Record<string, unknown>;
+    await openWithFolder(page, await fitFiles(1));
+    await page.goto('/settings?tab=motion');
+    const height = page.getByLabel('Height');
+    await height.fill('178');
+    await expect.poll(async () => (await kept()).heightCm).toBe(178);
+    const score = { 'cadence.from': 175, 'cadence.to': 195, 'weight.Cadence': 5 };
+    await putText(page, FILE, JSON.stringify({ ...(await kept()), view: 'side', score }));
+    await putText(page, '.isostride/outside.json', JSON.stringify({ id: 'one' }));
+    await page.waitForTimeout(3000);
+    await height.fill('179');
+    await expect.poll(kept).toMatchObject({ heightCm: 179, view: 'side', score });
+    await height.blur();
+    await expect(page.getByText(CHANGED)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByLabel('Cadence, from')).toHaveValue('175');
+    await expect(height).toHaveValue('179');
+  });
+
+  test('The form of a new analysis stays as filled in when something is changed from outside', async ({ page }) => {
+    await openWithFolder(page, await fitFiles(1));
+    await putText(page, '.isostride/user/motion.json', JSON.stringify({ heightCm: 178 }));
+    await page.goto('/motion?view=new');
+    await page.locator('.motion input[type=file]').setInputFiles(path.join(import.meta.dirname, '../tests/fixtures/motion.webm'));
+    const form = page.locator('.motion form'), height = form.getByLabel('Height');
+    await expect(height).toHaveValue('178');
+    await height.fill('165');
+    await form.getByRole('button', { name: 'Side', exact: true }).click();
+    await form.getByRole('button', { name: 'Left', exact: true }).click();
+    await fromOutside(page, { '2026-11-03': 'Bad night' }, 'one');
+    await expect(page.getByText(CHANGED)).toBeVisible({ timeout: 10_000 });
+    await expect(height).toHaveValue('165');
+    for (const name of ['Side', 'Left']) await expect(form.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.video-preview')).toContainText('motion.webm');
   });
 });

@@ -48,6 +48,24 @@ test('nothing is praised and blamed at once', () => {
   }
 });
 
+test('what lies in the range of all the points is not faulted, and what is outside it is not said to be within', () => {
+  for (const run of [{ avg_thigh_separation: 30 }, { avg_thigh_separation: 35 }, { knee_flexion_range: 15 }, { avg_trunk_lean: 5 }, { avg_ground_contact_ms: 250, avg_flight_time_ms: 60 }]) {
+    const { rows } = said(run), row = rows.at(-1)!;
+    assert.deepEqual([row.score, row.note[0]], [100, '✓'], `${JSON.stringify(run)}: ${row.note}`);
+  }
+  assert.match(said({ cadence_spm: 170 }).praise, /within/);
+  for (const cadence_spm of [165, 168, 169, 188]) assert.doesNotMatch(said({ cadence_spm }).praise, /adence/);
+  for (const avg_trunk_lean of [4.5, 13]) assert.doesNotMatch(said({ avg_trunk_lean }).praise, /lean/);
+  // The number told is the one judged
+  assert.match(said({ cadence_spm: 169.7 }).rows[0].note, /^✓/);
+  assert.match(said({ avg_trunk_lean: 4.97 }).rows[0].note, /^✓/);
+});
+
+test('nothing measured that counts gives no score', () => {
+  const none = said({});
+  assert.deepEqual([none.overall_score, none.grade], [null, '']);
+});
+
 test('who lands on the heel is no midfoot striker', () => {
   for (const foot_strike_pattern of ['Heel strike ⚠️', 'Mixed']) for (const cadence_spm of [150, 165, 186]) for (const avg_ground_contact_ms of [180, 300, 400])
     for (const avg_trunk_lean of [2, 8]) for (const duty_factor of [0.3, 0.55])
@@ -78,7 +96,7 @@ test('what slow motion hides counts for nothing: neither for the score nor in wo
     assert.equal(rest.running_style_en, 'Unclassified');   // which votes on the rhythm most of all
     const left = full.categories.filter(c => !['Spring Mechanics', 'Cadence'].includes(c.name_en)), total = (of: (c: typeof left[number]) => number) => left.reduce((n, c) => n + of(c), 0);
     assert.deepEqual(rest.categories.filter(c => c.weight > 0), left.filter(c => c.weight > 0));
-    assert.ok(Math.abs(rest.overall_score - total(c => c.score * c.weight) / total(c => c.weight)) < 0.1, `${rest.overall_score}`);
+    assert.ok(Math.abs(rest.overall_score! - total(c => c.score * c.weight) / total(c => c.weight)) < 0.1, `${rest.overall_score}`);
     assert.doesNotMatch(`${rest.praise}\n${rest.advice}`, /adence|contact —|spring loading|spm/);
   }
 });

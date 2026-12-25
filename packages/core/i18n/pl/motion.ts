@@ -136,6 +136,7 @@ export const MOTION: Dictionary = {
   'Your analyses cannot be read': 'Nie można odczytać Twoich analiz',
   'They are in your data folder, which the browser cannot read now. That does not mean they are gone: see that the disk is connected and the folder is where it was.': 'Są w Twoim folderze danych, którego przeglądarka nie może teraz odczytać. To nie znaczy, że zniknęły: sprawdź, czy dysk jest podłączony, a folder na swoim miejscu.',
   'no steps found': 'nie znaleziono kroków',
+  'no score': 'bez oceny',
   'not reliable': 'niewiarygodne',
   'partial': 'częściowa',
   'contact': 'kontakt',
@@ -249,6 +250,7 @@ export const MOTION: Dictionary = {
   'In per cent, from {least} to {most}.': 'W procentach, od {least} do {most}.',
   // Technique
   'Technique': 'Technika',
+  'No score: nothing that counts in it was measured in this video. How much each area counts is set in': 'Bez oceny: w tym nagraniu nie zmierzono nic, co się do niej liczy. Wagi obszarów ustawisz w',
   'No score: the steps were not found. The part may be too short, or the feet are not in the picture.': 'Bez oceny: nie znaleziono kroków. Fragment może być za krótki albo stóp nie widać w kadrze.',
   '{score} of 100, partial score': '{score} na 100, ocena częściowa',
   '{score} of 100, grade {grade}': '{score} na 100, ocena {grade}',
@@ -304,7 +306,7 @@ export const MOTION: Dictionary = {
   'Finds the joints of the runner': 'Znajduje stawy biegacza',
   'Tells how far everything is, for the depth map': 'Określa odległości, do mapy głębi',
   'Every new analysis of a video starts from these values and can change them for itself. Analyses already made keep their own.': 'Każda nowa analiza nagrania zaczyna od tych wartości i może je zmienić dla siebie. Gotowe analizy zachowują swoje.',
-  'Not saved yet': 'Jeszcze niezapisane',
+  'The marked values are not saved, the others are.': 'Zaznaczone wartości nie są zapisane, pozostałe są.',
   // Settings, Motion: the score
   'The score of the technique': 'Ocena techniki',
   'A metric within its range gets 100 points, and fewer the further it is outside. The score is the mean of the areas by how much they count; one that counts 0 is left out. The words and the advice follow the same ranges.': 'Metryka w swoim zakresie dostaje 100 punktów, a im dalej od niego, tym mniej. Ocena to średnia obszarów według ich wagi; obszar z wagą 0 jest pomijany. Opisy i rady korzystają z tych samych zakresów.',

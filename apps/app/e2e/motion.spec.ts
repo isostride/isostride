@@ -123,7 +123,7 @@ test.describe('Motion on its screen', () => {
     await card.getByRole('button', { name: 'Score the analyses made again' }).click();
     await expect(card.getByRole('status')).toHaveText('1 analysis scored again');
     const after = (await read('.isostride/motion/one/summary.json')).score as number;
-    expect(after).toBeLessThan(one.summary.score - 5);
+    expect(after).toBeLessThan(one.summary.score! - 5);
     await openOne(page);
     await expect(page.locator('.motion .score')).toContainText(String(Math.round(after)));
     const detail = page.locator('.motion section', { has: page.getByRole('heading', { name: 'The score in detail' }) }).last();
@@ -148,7 +148,7 @@ test.describe('Motion on its screen', () => {
     const tab = page.getByRole('region', { name: 'Motion', exact: true }), height = tab.getByLabel('Height'), saved = tab.locator('span[role=status]');
     // Out of its limits it is not written
     await height.fill('17');
-    await expect(saved).toHaveText('Not saved yet');
+    await expect(saved).toHaveText('The marked values are not saved, the others are.');
     expect(await kept()).toEqual({});
     await height.fill('178');
     await tab.getByLabel('Certainty of the detector').fill('20');
@@ -175,6 +175,48 @@ test.describe('Motion on its screen', () => {
     await expect(keepThese).toBeDisabled();
     await form.getByRole('link', { name: 'Settings › Motion' }).click();
     await expect(height).toHaveValue('165');
+  });
+
+  test('A refused value in Settings changes nothing, and what is set in two tabs is all kept', async ({ page, context }) => {
+    const kept = async () => JSON.parse((await readText(page, '.isostride/user/motion.json').catch(() => '')) || '{}') as { heightCm?: number; score?: Record<string, number> };
+    await start(page);
+    await page.goto('/settings?tab=motion');
+    await page.getByText('Show the ranges and weights').click();
+    const bounce = page.getByLabel('Vertical oscillation, to');
+    await bounce.fill('10');
+    await expect.poll(async () => (await kept()).score).toEqual({ 'bounce.to': 10 });
+    // Typed key by key, 9 could be used on the way to 95
+    for (const again of [false, true]) {
+      if (again) await page.getByLabel('Height').focus();
+      await bounce.press('ControlOrMeta+a');
+      await bounce.pressSequentially('95', { delay: 150 });
+      await expect(page.locator('.settings-note')).toContainText('The marked values are not saved');
+      await expect.poll(async () => (await kept()).score).toEqual({ 'bounce.to': 10 });
+    }
+    // The rest is saved beside it
+    await page.getByLabel('Cadence, from').fill('175');
+    await expect.poll(async () => (await kept()).score).toEqual({ 'bounce.to': 10, 'cadence.from': 175 });
+
+    const other = await context.newPage();
+    await other.goto('/settings?tab=motion');
+    await expect(other.getByLabel('Height')).toBeVisible();
+    await page.getByLabel('Cadence, to').fill('190');
+    await expect.poll(async () => (await kept()).score).toMatchObject({ 'cadence.to': 190 });
+    await other.getByLabel('Height').fill('181');
+    await expect.poll(kept).toMatchObject({ heightCm: 181, score: { 'bounce.to': 10, 'cadence.from': 175, 'cadence.to': 190 } });
+    await other.close();
+  });
+
+  test('A video of which nothing that counts was measured has no score', async ({ page }) => {
+    await start(page);
+    const one = made('one', 'front run'), { evaluation } = one.analysis.report;
+    const none = { ...evaluation, overall_score: null, grade: '', categories: evaluation.categories.map(c => ({ ...c, weight: 0 })), strengths: [] };
+    await keep(page, { analysis: { ...one.analysis, report: { ...one.analysis.report, evaluation: none } }, summary: { ...one.summary, score: null, grade: '' } }, true);
+    await page.goto('/motion');
+    await expect(page.locator('.motion .entry .figure')).toHaveText('–no score');
+    await openOne(page);
+    await expect(page.locator('.motion .score')).toContainText('No score: nothing that counts');
+    await expect(page.locator('.motion .score')).not.toContainText('100');
   });
 
   test('The first height given is kept for the next analyses, a later one is of its analysis', async ({ page }) => {

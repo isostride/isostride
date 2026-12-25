@@ -74,6 +74,7 @@ function Entry({ a }: { a: Summary }) {
         {a.damaged ? <p className="figure">⚠<small>{t('damaged')}</small></p>
           : a.cadence === null && !a.slowMotion ? <p className="figure">–<small>{t('no steps found')}</small></p>
           : doubtful(a) ? <p className="figure" title={t('These results cannot be right')}>⚠<small>{t('not reliable')}</small></p>
+          : a.score === null ? <p className="figure">–<small>{t('no score')}</small></p>
           : <p className="figure">{number(a.score, 0)}<small>/ 100 · {a.view === 'side' && !a.slowMotion ? a.grade : t('partial')}</small></p>}
         <dl>
           <div><dd>{a.cadence === null ? '–' : number(a.cadence, 0)}</dd><dt>{t('steps/min')}</dt></div>
