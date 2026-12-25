@@ -85,7 +85,7 @@ export const CONTENT: Record<Lang, Content> = {
     other: { name: 'Polski', short: 'PL' },
     hero: {
       h1: 'IsoStride is an open platform for analysing your running training.',
-      lead: 'It reads the FIT files from your watch and analyses them in your browser: every metric, the same segment over months, models of your fitness, with a log of your runs and measurements. No account, no cloud: your data stays on your computer.',
+      lead: 'It reads the FIT files from your watch, measures your running technique from a video and analyses it all in your browser: every metric, the same segment over months, models of your fitness, with a log of your runs and measurements. No account, no cloud: your data stays on your computer.',
       facts: <>Free, MIT licence · {GH} · Chrome, Edge, Opera, Safari or Firefox on a computer</>,
     },
     heroShot: {
@@ -98,7 +98,7 @@ export const CONTENT: Record<Lang, Content> = {
       paragraphs: [
         'Most running apps are training logs. They record what you did: the calendar, the weekly totals, the plan. Their tools for analysing and comparing the data are limited.',
         'The tools that go deeper are mostly closed services: you upload your runs, you cannot see how a figure is computed, and you cannot add a model of your own. Open tools of this kind for running are hard to find.',
-        'IsoStride starts from the other end. You can look at any metric in the file, follow the same segment across months, compare one group of efforts with another, and run the performance models on your own history, with the code open and the data on your disk.',
+        'IsoStride starts from the other end. You can look at any metric in the file, follow the same segment across months, compare one group of efforts with another, measure your technique from a video, and run the performance models on your own history, with the code open and the data on your disk.',
         'The log is there too, because the analysis needs it. Your runs sit in a calendar, and next to them what you measure of yourself: resting heart rate, thresholds, a VO2max from the lab. A value counts from the day you measured it, so an old run is still analysed with what was true back then. There is a planner too, for workouts and plans of weeks, kept in step with COROS; there is no feed and no sharing. Runs come in as FIT files, exported by hand or fetched from your COROS account.',
       ],
     },
@@ -223,7 +223,7 @@ export const CONTENT: Record<Lang, Content> = {
     other: { name: 'English', short: 'EN' },
     hero: {
       h1: 'IsoStride: otwarta platforma do analizy treningu biegowego.',
-      lead: 'Czyta pliki FIT z zegarka i analizuje je w przeglądarce: każdą metrykę, ten sam odcinek na przestrzeni miesięcy, modele Twojej wydolności, z dziennikiem biegów i pomiarów. Bez konta i bez chmury: dane zostają na Twoim komputerze.',
+      lead: 'Czyta pliki FIT z zegarka, mierzy technikę biegu z nagrania wideo i analizuje wszystko w przeglądarce: każdą metrykę, ten sam odcinek na przestrzeni miesięcy, modele Twojej wydolności, z dziennikiem biegów i pomiarów. Bez konta i bez chmury: dane zostają na Twoim komputerze.',
       facts: <>Bezpłatnie, licencja MIT · {GH_PL} · Chrome, Edge, Opera, Safari lub Firefox na komputerze</>,
     },
     heroShot: {
@@ -236,7 +236,7 @@ export const CONTENT: Record<Lang, Content> = {
       paragraphs: [
         'Większość aplikacji biegowych to dzienniki treningowe. Zapisują, co zrobiłeś: kalendarz, kilometry w tygodniu, plan. Z samymi danymi niewiele jednak pozwalają zrobić.',
         'Narzędzia do głębszej analizy to zwykle zamknięte serwisy. Wysyłasz do nich swoje biegi, nie wiesz, jak liczone są wyniki, i nie dodasz własnego modelu. Otwartych narzędzi tego typu dla biegaczy właściwie nie ma.',
-        'IsoStride zaczyna od drugiej strony. Obejrzysz w nim każdą metrykę zapisaną w pliku, prześledzisz ten sam odcinek na przestrzeni miesięcy, porównasz jedną grupę wysiłków z inną i policzysz modele wydolności na własnej historii. Kod jest otwarty, a dane zostają na Twoim dysku.',
+        'IsoStride zaczyna od drugiej strony. Obejrzysz w nim każdą metrykę zapisaną w pliku, prześledzisz ten sam odcinek na przestrzeni miesięcy, porównasz jedną grupę wysiłków z inną, zmierzysz technikę na nagraniu wideo i policzysz modele wydolności na własnej historii. Kod jest otwarty, a dane zostają na Twoim dysku.',
         'Dziennik też jest, bo analiza go potrzebuje. Biegi masz w kalendarzu, a obok nich to, co mierzysz u siebie: tętno spoczynkowe, progi, VO2max z laboratorium. Wartość liczy się od dnia pomiaru, więc stary bieg nadal jest analizowany tym, co było prawdą wtedy. Jest też planer treningów i planów tygodniowych, zgodny z COROS; nie ma feedu ani udostępniania. Biegi trafiają tu jako pliki FIT: wyeksportowane ręcznie albo pobrane z konta COROS.',
       ],
     },

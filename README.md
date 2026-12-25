@@ -5,6 +5,8 @@ IsoStride analyses your running metrics: pace, heart rate, cadence, ground conta
 - **Comparisons:** whether a metric changes over time within that block.
 - **A/B comparison** (a tab of Comparisons, on the items chosen there): whether two groups of instances differ, for example two pairs of shoes, two watches or a technique cue. The answer comes with a 95% interval and the noise level of your own data.
 
+It also measures your running technique from a video filmed from the side (**Motion**): cadence, contact and flight time, the angles of the joints and where the foot lands. A video tied to a run is one more sensor of it, beside the watch.
+
 It is an analysis tool first, with a training log beside it: the **Log** holds your runs in a calendar and what you measure of yourself, such as the resting and maximum heart rate, the heart rates of the lactate and aerobic thresholds, the threshold pace, the critical power, VO2max from a lab or a test, your weight, and the heart rate, pace and power zones. Each measurement holds from its day until the next, so every run is analysed with the values of its own day, and measuring today does not rewrite last year. A **planner** sits beside the log: workouts built step by step, put on the Log's calendar and set against the runs done, and plans of weeks; with a COROS account connected they come from and go to COROS Training Hub and the watch. It has no feed or sharing.
 
 The app runs entirely in the browser. There is no server and no account, and nothing is sent anywhere. Your FIT files and everything derived from them stay in a folder on your computer.

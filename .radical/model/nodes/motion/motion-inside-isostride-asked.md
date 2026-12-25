@@ -18,3 +18,5 @@ The runner wants isoStride Motion, their app that measures running technique fro
 - The runner, of the pull request: "Ale czy w tym pr jest aktualizacja strony ????" (whether it updates the site). Told that it did not, with an offer to add Motion to the site in both languages with a picture of a generated figure, the runner answered: "tak, dopisz Motion do strony i dołóż do PR"
 - The runner, of the pictures: "Trochę Dopracuj te grafiki" (refine them a little)
 - The runner: "A może daj screenshot z jakiegoś filmu z zawodowym biegaczem, Kipczogę albo Almgrenem, tylko czy się podpisz, co jest źródłem tego filmu." (a picture from a film of a professional, with its source named). No film of either was found that is free to use without a permission.
+- The runner, of the lead of the site, which named the FIT files, the metrics, the segments, the models and the log: "to nci nie mowi o analize video" (it says nothing of the analysis of video)
+- The runner, of the picture: "jesli chodzi o screenshot zledz elevelabs aby wygenerowal obraz" (have ElevenLabs generate it)
