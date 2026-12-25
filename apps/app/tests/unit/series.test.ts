@@ -75,12 +75,12 @@ describe('widths of a bin in Settings', () => {
 describe('what the Log shows, in Settings › Screens', () => {
   it('shows the measurements and the plan unless kept off', async () => {
     const { parseLog, DEFAULT_LOG } = await import('@isostride/core/settings');
-    expect(DEFAULT_LOG).toEqual({ measurements: true, plan: true });
+    expect(DEFAULT_LOG).toEqual({ measurements: true, plan: true, videos: true });
     expect(parseLog(undefined)).toEqual(DEFAULT_LOG);
     expect(parseLog('off')).toEqual(DEFAULT_LOG);
-    expect(parseLog({ plan: false })).toEqual({ measurements: true, plan: false });
+    expect(parseLog({ plan: false })).toEqual({ measurements: true, plan: false, videos: true });
     // Only false turns one off: anything else kept there shows it.
-    expect(parseLog({ measurements: false, plan: 0 })).toEqual({ measurements: false, plan: true });
+    expect(parseLog({ measurements: false, plan: 0, videos: false })).toEqual({ measurements: false, plan: true, videos: false });
   });
 
   it('keeps the choice in the data folder beside the rest of the screens', async () => {
@@ -90,9 +90,9 @@ describe('what the Log shows, in Settings › Screens', () => {
     // Nothing kept yet: both shown.
     expect((await readScreens(folder)).log).toEqual(DEFAULT_LOG);
     const file = await readScreens(folder);
-    await writeScreens(folder, { ...file, log: { measurements: false, plan: true } });
+    await writeScreens(folder, { ...file, log: { measurements: false, plan: true, videos: false } });
     const back = await readScreens(folder);
-    expect(back.log).toEqual({ measurements: false, plan: true });
+    expect(back.log).toEqual({ measurements: false, plan: true, videos: false });
     expect(back.run).toEqual(file.run);
   });
 });

@@ -7,19 +7,31 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useOpenFolder, runInWorker, watchJob } from '@/lib/client';
 import { distanceUnit, locale, localeTag, msg, number, paceUnit, t, tn, toDistance } from '@isostride/core/i18n';
-import { PATHS, readJson, isOutdated, markRunsSeen, readManifest, readNewRuns, type Manifest } from '@isostride/core/fs';
+import { MOTION_CHANGED, PATHS, readJson, isOutdated, markRunsSeen, readManifest, readNewRuns, type Manifest } from '@isostride/core/fs';
 import { type RunsIndex, ALGORITHM_VERSION } from '@isostride/core/kernel';
 import { date, duration, km, pace, time } from '@isostride/core/format';
 import { readGear, type Gear, readRunTags, saveRunTag, tagKindsOf, type RunTag, type RunTagsFile } from '@isostride/core/gear';
 import { TagEditor } from './run/TagEditor';
-import { NO_SEARCH, isSearching, isoWeek, localDay, matchesSearch, mondayOf, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@isostride/core/log';
+import { NO_SEARCH, addDays, isSearching, isoWeek, localDay, matchesSearch, mondayOf, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@isostride/core/log';
 import type { IndexedRun } from '@isostride/core/kernel';
 import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, today as todayOf, type DayNotes, type LogShown, type Measurement } from '@isostride/core/settings';
 import type { MetricInfo } from '@isostride/core/kernel';
+import type { DayVideo } from './motion/days';
 import { MeasureChip, NOTE, NoteChip, useDayNotes, useMeasurements, useSaveMeasurements } from './measures/Measures';
 import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, todayDay, type Anchors, type Compliance, type DoneRun, type Planned } from '@isostride/core/plan';
 import { usePlanner } from './plan/usePlanner';
 import { COMPLIANCE_WORDS, estimateText } from '@isostride/core/planner';
+
+/** The video of a day, by its mark. */
+function VideoChip({ v }: { v: DayVideo }) {
+  const label = v.score === null ? t('Video: {name}', { name: v.name }) : t('Video: {name}, {score} of 100', { name: v.name, score: number(v.score, 0) });
+  return (
+    <Link href={`/motion?id=${encodeURIComponent(v.id)}`} className="measure-chip video-chip" title={label} aria-label={label}>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3" /></svg>
+      <span>{v.name}</span>{v.score !== null && <b className="tnum">{number(v.score, 0)}</b>}
+    </Link>
+  );
+}
 
 // The day's dialog, loaded when a day is opened: the Log's screen stays within its budget of scripts.
 const MeasureDay = dynamic(() => import('./measures/MeasureDay').then((m) => m.MeasureDay), { ssr: false });
@@ -143,11 +155,26 @@ function RunsPage() {
   }, [search]);
   const match = (r: IndexedRun) => matchesSearch(r, search);
 
+  /** the videos analysed on the Motion screen, by day; its code is loaded only where there is one */
+  const [videos, setVideos] = useState<Map<string, DayVideo[]>>(new Map());
+  const readVideos = useCallback(async () => {
+    try {
+      return (await folder.list(PATHS.motion)).length ? await (await import('./motion/days')).videosByDay({ folder, handle }) : new Map<string, DayVideo[]>();
+    } catch { return new Map<string, DayVideo[]>(); }
+  }, [folder, handle]);
+  useEffect(() => {
+    let live = true;
+    const again = () => { void readVideos().then((v) => { if (live) setVideos(v); }); };
+    window.addEventListener(MOTION_CHANGED, again);
+    return () => { live = false; window.removeEventListener(MOTION_CHANGED, again); };
+  }, [readVideos]);
+
   // Everything the screen shows read first, then set at once: the list and its columns drawn once, not
   // widening as the gear, the tags and the load's unit come in one after another (layout shift 0:
   // the runner saw all the columns shift on entering Runs).
   const load = useCallback(async () => {
-    const [i, m, g, tg, s, n] = await Promise.all([readJson<RunsIndex>(folder, PATHS.runsIndex), readManifest(folder), readGear(folder), readRunTags(folder), readSettings(folder), readNewRuns(folder)]);
+    const [i, m, g, tg, s, n, v] = await Promise.all([readJson<RunsIndex>(folder, PATHS.runsIndex), readManifest(folder), readGear(folder), readRunTags(folder), readSettings(folder), readNewRuns(folder), readVideos()]);
+    setVideos(v);
     setIndex(i);
     setFresh(new Set(n));
     setManifest(m);
@@ -155,7 +182,7 @@ function RunsPage() {
     setTags(tg);
     setLoadUnit(LOAD_MODELS.find((x) => x.key === s.performance.load)?.unit ?? '');
     setLoaded(true);
-  }, [folder]);
+  }, [folder, readVideos]);
 
   const saveTag = async (runId: string, tag: RunTag) => {
     if (!tags) return;
@@ -210,7 +237,12 @@ function RunsPage() {
   const totalKm = toDistance(runs.reduce((a, r) => a + r.distance, 0));
   // Back to the first measurement or note too, when it is older than every run.
   const firstMeasure = showMeasures ? [measures?.measurements?.[0]?.day, Object.keys(notes ?? {})[0]].filter((d) => d !== undefined).sort()[0] : undefined;
-  const weeks = useMemo(() => weeksOf(index?.runs ?? [], undefined, firstMeasure, lastPlanned), [index, firstMeasure, lastPlanned]);
+  // To the first video as well, a year before the first run at most: a camera whose clock was never set dates its videos decades back.
+  const showVideos = shown?.videos ?? DEFAULT_LOG.videos;
+  const oldest = index?.runs[0] ? addDays(localDay(index.runs[0].startTime), -365) : undefined;
+  const firstVideo = showVideos && oldest ? [...videos.keys()].sort().find((d) => d >= oldest) : undefined;
+  const since = [firstMeasure, firstVideo].filter((d) => d !== undefined).sort()[0];
+  const weeks = useMemo(() => weeksOf(index?.runs ?? [], undefined, since, lastPlanned), [index, since, lastPlanned]);
   // The weeks to come whose load jumps over the 4 weeks before (the model's suggestion of a warning
   // of a jump in load): a week gone by stands at its runs' load, this week and those after at the planned, or the run when more.
   const jumps = useMemo(() => {
@@ -290,7 +322,7 @@ function RunsPage() {
         </div>
       )}
       {failed && !loaded && <ReadError onRetry={reload} />}
-      {!loaded ? null : hasCalendar && (view === 'calendar' || runs.length === 0) ? <Calendar weeks={weeks} match={match} searching={isSearching(search)} loadUnit={loadUnit} fresh={fresh} measures={showMeasures ? measuresByDay : null} notes={showMeasures ? notes : null} catalog={catalog} onDay={(d, add) => { setMeasureStatus(null); setMeasureAdd(add); setMeasureDay(d); }}
+      {!loaded ? null : hasCalendar && (view === 'calendar' || runs.length === 0) ? <Calendar weeks={weeks} match={match} searching={isSearching(search)} loadUnit={loadUnit} fresh={fresh} measures={showMeasures ? measuresByDay : null} notes={showMeasures ? notes : null} videos={showVideos ? videos : null} catalog={catalog} onDay={(d, add) => { setMeasureStatus(null); setMeasureAdd(add); setMeasureDay(d); }}
         plan={showPlan && planner.anchors ? plannedByDay : null} onPlanDay={setPlanDay} jumps={jumps} races={showPlan ? races : null}
         onDropPlanned={(id, day, copy) => {
           const before = planner.file;
@@ -428,12 +460,14 @@ function WeeksAtAGlance({ weeks: all, runs, totalKm, since }: { weeks: LogWeek[]
  * The calendar of runs: a row per week, newest first, Monday to Sunday, each
  * run a tile in its day opening the run, the month named where it begins, the week's totals at the end.
  */
-function Calendar({ weeks, match, searching, loadUnit, fresh, measures, notes, catalog, onDay, plan, onPlanDay, onDropPlanned, jumps, races }: {
+function Calendar({ weeks, match, searching, loadUnit, fresh, measures, notes, videos, catalog, onDay, plan, onPlanDay, onDropPlanned, jumps, races }: {
   weeks: LogWeek[]; match: (r: IndexedRun) => boolean; searching: boolean; loadUnit: string; fresh: Set<string>;
   /** the runner's measurements by day; null when hidden */
   measures: Map<string, Measurement[]> | null;
   /** the runner's notes by day; null when hidden, as the measurements are, or not read */
   notes: DayNotes | null;
+  /** the videos analysed on the Motion screen by day; null when hidden */
+  videos: Map<string, DayVideo[]> | null;
   catalog: readonly MetricInfo[];
   /** a day opened, to see, add, edit or remove its measurements and its note; `add`: what it opens with picked */
   onDay: (day: string, add?: string) => void;
@@ -539,6 +573,7 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, notes, c
                       </>
                     );
                   })()}
+                  {videos?.get(d.date)?.map((v) => <VideoChip key={v.id} v={v} />)}
                   {notes?.[d.date] && <NoteChip text={notes[d.date]} onOpen={() => onDay(d.date, NOTE)} />}
                   {measures && (measures.get(d.date) ?? []).map((x) => <MeasureChip key={`${x.kind}:${x.metric ?? ''}`} m={x} catalog={catalog} onOpen={() => onDay(d.date)} />)}
                 </div>

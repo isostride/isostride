@@ -67,6 +67,8 @@ export const PATHS = {
   dayNotes: '.isostride/user/day-notes.json',
   /** what the screens show, as set in Settings, Screens (the figures of a run's head) */
   screens: '.isostride/user/screens.json',
+  /** what the analysis of a video starts from, as set in Settings, Motion: the runner's height and lengths, the camera, the networks (core/motion/settings) */
+  motionSettings: '.isostride/user/motion.json',
   /** the activities fetched from COROS, by their labelId, and the day of the last full fetch (requirement "Runs fetched from COROS") */
   coros: '.isostride/user/coros.json',
   /** the planner's library of workouts, its calendar of planned workouts and its plans (core/plan) */
@@ -83,6 +85,8 @@ export const PATHS = {
   lock: '.isostride/lock.json',
   /** written by the MCP server after each of its changes: the app open on the folder reads its data again (core/fs/shared) */
   outside: '.isostride/outside.json',
+  /** the analyses of videos of runs, a folder each with its video (core/motion/store); neither typed in nor computed from the FIT files */
+  motion: '.isostride/motion',
   derived: '.isostride/derived',
   runs: '.isostride/derived/runs',
   runFile: (id: string) => `.isostride/derived/runs/${id}.json`,
@@ -103,6 +107,9 @@ export const PATHS = {
   dataStamp: '.isostride/derived/stamp.json',
   cache: '.isostride/derived/cache',
 } as const;
+
+/** Sent to the window when an analysis of a video was kept, renamed or deleted (core/motion/store); here, so that a screen hears it without the code of Motion. */
+export const MOTION_CHANGED = 'isostride:motion';
 
 /**
  * Where the FIT files are: fit/ when the folder has one (the spec's layout),

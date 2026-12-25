@@ -66,6 +66,19 @@ test.describe('Site without layout shift', () => {
     expect(a11y).toBe(0);
   });
 
+  test('Site menu fits beside the logo', async ({ page }) => {
+    // The header is one line and nothing is wider than the window, in both languages, where the menu shows and where it is hidden.
+    for (const url of [SITE, `${SITE}pl`]) {
+      for (const [width, menu] of [[1280, true], [1061, true], [1060, false], [900, false], [390, false]] as const) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(url);
+        await expect(page.locator('header nav')).toBeVisible({ visible: menu });
+        const { wider, high } = await page.evaluate(() => ({ wider: document.documentElement.scrollWidth - document.documentElement.clientWidth, high: document.querySelector('header')!.getBoundingClientRect().height }));
+        expect({ url, width, wider, oneLine: high < 80 }).toEqual({ url, width, wider: 0, oneLine: true });
+      }
+    }
+  });
+
   test('Site gives the app version', async ({ page }) => {
     // The footer names the version of the app deployed with it (requirement "App version shown") and the release notes of that version.
     const version = JSON.parse(fs.readFileSync(path.resolve(ROOT, '../../package.json'), 'utf8')).version as string;

@@ -4,3 +4,4 @@ export * from './recompute';
 export * from './cache';
 export * from './demo';
 export * from './footpod';
+export * from './video';

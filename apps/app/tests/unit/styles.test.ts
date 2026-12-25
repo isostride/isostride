@@ -28,7 +28,8 @@ describe('Library used through its theme', () => {
   });
 
   it('Styles go through the theme tokens', async () => {
-    const css = fs.readFileSync(path.join(ROOT, 'app/globals.css'), 'utf8');
+    // The stylesheet of the app, and that of a screen which has its own (app/motion/motion.css).
+    const css = ['app/globals.css', 'app/motion/motion.css'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
     const tsx: Record<string, string> = {};
     for (const dir of ['app', 'components'])
       for (const f of fs.readdirSync(path.join(ROOT, dir), { recursive: true }) as string[])

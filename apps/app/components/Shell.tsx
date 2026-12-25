@@ -71,6 +71,7 @@ const ICONS = {
   blocks: 'M4 4h7v7H4z|M13 4h7v7h-7z|M4 13h7v7H4z|M13 13h7v7h-7z',
   ask: 'M21 12a8 8 0 0 1-11.6 7.2L4 21l1.8-5.4A8 8 0 1 1 21 12z|M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5|M12 17h.01',
   performance: 'M3.5 18a9 9 0 1 1 17 0|M12 14l4-4|M12 14h.01',
+  motion: 'M14 4.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0z|M6 11l3-3 4 .5-2 5 3.5 2.5L13 21|M11 13.5L9 17H5|M13 8.5l2 3h3.5',
   settings: 'M4 21v-7|M4 10V3|M12 21v-9|M12 8V3|M20 21v-5|M20 12V3|M1 14h6|M9 8h6|M17 16h6',
   folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M21 21l-4.3-4.3',
@@ -93,6 +94,8 @@ const NAV = [
   { href: '/compare', label: msg('Comparisons'), ico: ICONS.analysis, also: ['/segments'], more: true },
   { href: '/statistics', label: msg('Statistics'), ico: ICONS.periods },
   { href: '/performance', label: msg('Fitness'), ico: ICONS.performance },
+  // The technique, measured from a video (ADR "Motion inside IsoStride"): after what the runs say of the runner.
+  { href: '/motion', label: msg('Motion'), ico: ICONS.motion, more: true },
   // Settings moved to the very bottom of the side menu.
   { href: '/settings', label: msg('Settings'), ico: ICONS.settings, end: true, more: true },
 ];

@@ -19,6 +19,7 @@
     "core/kernel",
     "core/load",
     "core/log",
+    "core/motion",
     "core/plan",
     "core/planner",
     "core/settings",

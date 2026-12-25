@@ -12,7 +12,7 @@ test.describe('Performance model', () => {
 
     // The navigation: Runs, Analysis, Performance, Settings; where the data are, over Settings, is no screen.
     const screens = page.locator('.sidebar nav a.nav-item');
-    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Comparisons', 'Statistics', 'Fitness', 'Settings']);
+    expect(await screens.evaluateAll((ls) => ls.map((l) => (l.querySelector('.nav-text > span') ?? l).textContent))).toEqual(['Dashboard', 'Log', 'Plan', 'Workouts', 'Comparisons', 'Statistics', 'Fitness', 'Motion', 'Settings']);
     // Under each screen a line of facts, read from the data (requirement "Side menu with the data"); no week's running.
     await expect(screens.nth(1)).toHaveAccessibleDescription(/^\d+ runs · last \w{3} \d+|^\d+ runs · last \d+ \w{3}/);
     // Comparisons: its saved comparisons, and its segments when there are any.
@@ -34,7 +34,7 @@ test.describe('Performance model', () => {
     await expect(page.locator('.sidebar .brand-version')).toHaveText(shown);
     // Settings in tabs, zones first; gear and tags are tabs of it, not a screen of the navigation.
     await nav(page, 'Settings');
-    await expect(page.getByRole('tablist', { name: 'Settings sections' }).getByRole('tab')).toHaveText(['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Screens', 'Look & feel', 'Language & region', 'About']);
+    await expect(page.getByRole('tablist', { name: 'Settings sections' }).getByRole('tab')).toHaveText(['Data', 'Models', 'Metrics', 'Gears', 'Tags', 'Screens', 'Motion', 'Look & feel', 'Language & region', 'About']);
     await page.getByRole('tab', { name: 'About' }).click();
     const about = page.getByRole('region', { name: 'About IsoStride' });
     await expect(about).toContainText(`Version ${shown}`);

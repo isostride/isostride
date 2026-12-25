@@ -244,7 +244,7 @@ test.describe('Training planner', () => {
     const card = page.getByRole('region', { name: 'Calendar', exact: true });
     await expect(card.getByRole('checkbox', { name: /^Measurements/ })).toBeChecked();
     await card.getByRole('checkbox', { name: /^Plan/ }).uncheck();
-    await expect.poll(async () => JSON.parse((await readText(page, '.isostride/user/screens.json')) || '{}').log).toEqual({ measurements: true, plan: false });
+    await expect.poll(async () => JSON.parse((await readText(page, '.isostride/user/screens.json')) || '{}').log).toEqual({ measurements: true, plan: false, videos: true });
     await nav(page, 'Log');
     await expect(calendar.locator('a.run-tile').first()).toBeVisible();
     await expect(calendar.locator('.plan-tile')).toHaveCount(0);

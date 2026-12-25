@@ -35,8 +35,8 @@ describe('Journeys tested before merge', () => {
     let out = '';
     let code = 0;
     try {
-      // --no-keep: judged with this broken report, kept nowhere (Studio shows what it showed before).
-      out = execFileSync('sh', ['../../radical.sh', 'check', '../../.radical/model', '--report', file, '--format', 'json', '--no-keep'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+      // The report of the whole model is over 1 MB, at which Node would cut it. --no-keep: judged with this broken report, kept nowhere (Studio shows what it showed before).
+      out = execFileSync('sh', ['../../radical.sh', 'check', '../../.radical/model', '--report', file, '--format', 'json', '--no-keep'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
     } catch (e) {
       code = (e as { status: number }).status;
       out = (e as { stdout: string }).stdout;

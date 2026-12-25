@@ -64,7 +64,7 @@ export function ScreensCard() {
 }
 
 /**
- * The Log: what its calendar shows beside the runs, the measurements and the planned workouts (the switches moved here
+ * The Log: what its calendar shows beside the runs, the measurements, the planned workouts and the videos (the switches moved here
  * from the Log's head, as the runner asked). Kept in the data folder; the Log follows a change at once.
  */
 function LogCard({ log, onChange }: { log: LogShown; onChange: (next: LogShown) => void }) {
@@ -84,6 +84,13 @@ function LogCard({ log, onChange }: { log: LogShown; onChange: (next: LogShown) 
           <div className="muted small">{t('The planned workouts on their days, each done one joined to its run, and the plan of each week beside its totals.')}</div>
         </label>
         <input id="log-plan" type="checkbox" className="switch" checked={log.plan} onChange={(e) => onChange({ ...log, plan: e.target.checked })} />
+      </div>
+      <div className="display-row">
+        <label htmlFor="log-videos">
+          <div className="display-name">{t('Videos')}</div>
+          <div className="muted small">{t('The videos you analysed on the Motion screen, on the days they were recorded, with their scores.')}</div>
+        </label>
+        <input id="log-videos" type="checkbox" className="switch" checked={log.videos} onChange={(e) => onChange({ ...log, videos: e.target.checked })} />
       </div>
     </section>
   );

@@ -173,6 +173,7 @@ export function indexRow(r: RunFile): RunIndexRow {
     device: r.device,
     distance: r.distance,
     duration: r.duration,
+    elapsed: r.elapsed,
     avgSpeed: r.duration > 0 ? r.distance / r.duration : 0,
     avgHeartRate: hr.length ? Math.round(hr.reduce((a, b) => a + b, 0) / hr.length) : null,
     temperature: r.temperature,

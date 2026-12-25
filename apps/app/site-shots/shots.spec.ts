@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { TEST_DATA, addFromPicker, clearAnalysis, nav, showList } from '../e2e/support';
+import { filmed } from './runner';
+import { TEST_DATA, addFromPicker, clearAnalysis, nav, readText, showList } from '../e2e/support';
 
 /**
  * The site's screenshots (apps/site/public/shots): the whole window of the app on its demo (core/demo, the
@@ -66,6 +67,39 @@ async function analysis(page: Page) {
   await expect(table.locator('tfoot td').nth(3)).toHaveText(/\d:\d\d/, { timeout: 120_000 });
   await page.waitForTimeout(3000);
   await shot(page, 'analysis');
+}
+
+/** Where the demo's folder is in the browser's storage (lib/client/demo). */
+const DEMO = 'IsoStride demo';
+
+/**
+ * Motion: a run of the demo with a video of it, a generated picture of a runner with its skeleton and sample measures
+ * (./runner), at a landing.
+ */
+async function motion(page: Page) {
+  const { video, analysis, summary } = await filmed();
+  const runs = JSON.parse(await readText(page, '.isostride/derived/runs-index.json', DEMO)).runs as { id: string; startTime: string; title?: string }[];
+  const run = runs.filter((r) => /[4-9] × 1 km/.test(r.title ?? '')).at(-1)!, recordedAt = new Date(Date.parse(run.startTime) + 1_140_000).toISOString();
+  await page.evaluate(async ({ DEMO, files }) => {
+    let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(DEMO);
+    for (const p of ['.isostride', 'motion', 'demo']) dir = await dir.getDirectoryHandle(p, { create: true });
+    for (const [name, base64] of files) {
+      const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+      await w.write(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)));
+      await w.close();
+    }
+  }, { DEMO, files: [['video.webm', video.toString('base64')], ...[['analysis.json', analysis], ['summary.json', { ...summary, name: run.title, createdAt: Date.parse(recordedAt) + 3_600_000, recordedAt, runId: run.id }]].map(([n, v]) => [n as string, Buffer.from(JSON.stringify(v)).toString('base64')])] as [string, string][] });
+  await page.goto('/motion?id=demo');
+  const atLanding = async () => {
+    await expect.poll(() => page.evaluate(() => (document.querySelector('.scene video') as HTMLVideoElement | null)?.readyState ?? 0)).toBeGreaterThanOrEqual(2);
+    // The 4th landing is of the right foot, as in the picture
+    await page.locator('.scene video').evaluate((v: HTMLVideoElement) => { v.currentTime = 0; });
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 4; i++) await page.locator('.motion').getByRole('button', { name: /^(Next landing|Następne lądowanie)/ }).click();
+    await page.waitForTimeout(800);
+  };
+  await atLanding();
+  await shot(page, 'motion', atLanding);
 }
 
 test('site shots', async ({ page }) => {
@@ -186,6 +220,14 @@ test('site shots', async ({ page }) => {
   await shot(page, 'whatif');
 
   await analysis(page);
+  await motion(page);
+});
+
+/** The Motion shot alone: npx playwright test -c playwright.shots.config.ts -g "motion shot". */
+test('motion shot', async ({ page }) => {
+  test.setTimeout(900_000);
+  await demo(page);
+  await motion(page);
 });
 
 /** The Statistics shot alone: npx playwright test -c playwright.shots.config.ts -g "analysis shot". */

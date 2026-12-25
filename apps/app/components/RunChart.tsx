@@ -140,6 +140,25 @@ const LANE_RADIUS = 8;
 /** Room kept at the top and bottom of a band, px. */
 const BAND_PAD = 5;
 
+/** Under this share of the run a metric is a sparse one: a video measures a few seconds of an hour, a line too short to see. */
+const SPARSE = 0.05;
+/** The least length of a stretch drawn as a line alone, px. */
+const SEEN = 8;
+/** The middle of each stretch of a sparse series too short to be seen as a line: a dot is drawn there. */
+export function sparseDots(y: (number | null)[], pts: ([number, number] | null)[]): [number, number][] {
+  if (y.reduce<number>((n, v) => n + (v === null ? 0 : 1), 0) > SPARSE * y.length) return [];
+  const dots: [number, number][] = [];
+  let from = -1;
+  pts.forEach((p, i) => {
+    if (!p) { from = -1; return; }
+    if (from < 0) from = i;
+    // The last of its stretch
+    const ends = i === pts.length - 1 || !pts[i + 1];
+    if (ends && p[0] - pts[from]![0] < SEEN) dots.push(pts[(from + i) >> 1]!);
+  });
+  return dots;
+}
+
 /** The value of a series at a time: that of the last value begun by then. */
 function valueAt(x: number[], y: (number | null)[], at: number): number | null {
   let lo = 0;
@@ -267,7 +286,7 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
       y2 = Math.min(y2, ownBottom);
       return y2 > y1 ? [{ z, n: ranges.length, y: y1, h: y2 - y1, lo: r.lo ?? null, hi: r.hi ?? null }] : [];
     });
-    return { line: l, lo, hi, py, b0, bandH, range, ticks, stripes, path: p.line, area: p.area };
+    return { line: l, lo, hi, py, b0, bandH, range, ticks, stripes, path: p.line, area: p.area, dots: sparseDots(l.y, pts) };
     // px follows the width and the range, which are among the dependencies.
   }), [lines, i0, i1, x, d0, d1, plotW, height, top, layout, axis, dmap]);
 
@@ -532,6 +551,9 @@ export function RunChart({ x, total, lines, focus, onFocus, domain, onDomain, la
               <path key={d.line.key} d={d.path} className="run-line" data-metric={d.line.key} fill="none" stroke={d.line.color}
                 strokeWidth={d === scale ? 2.25 : 1.75} opacity={byValues ? 0.12 : d === scale || !scale ? 1 : 0.8} strokeLinejoin="round" strokeLinecap="round" />
             ))}
+            {order.flatMap((d) => d.dots.map(([cx, cy], i) => (
+              <circle key={`${d.line.key}${i}`} className="run-dot" data-metric={d.line.key} cx={cx} cy={cy} r="4" fill={d.line.color} stroke="var(--surface)" strokeWidth="2" opacity={byValues ? 0.12 : 1} />
+            )))}
           </g>
           {/* The lines again over the stretches kept, in full and a little bolder. */}
           {byValues && (

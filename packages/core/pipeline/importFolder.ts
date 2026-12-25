@@ -6,6 +6,7 @@ import type { IndexedRun, RunsIndex } from '@isostride/core/kernel';
 import { bumpStamp } from './cache';
 import { importRuns, type ImportOptions, type ImportReport } from '@isostride/core/ingest';
 import { applyFootPods } from './footpod';
+import { applyVideos } from './video';
 
 /**
  * The whole import (spec data flow steps 1–5): new FIT files become runs, then the
@@ -24,6 +25,7 @@ export async function importFolder(folder: DataFolder, opts: ImportOptions = {})
   if (report.imported === 0 && before > 0 && !pending) return report;
   // Each new run's speed and distance as its foot pod says (and the runs judged by the model of the pod's runs).
   await applyFootPods(folder);
+  await applyVideos(folder);
   await joinContext(folder);
   await runBlocks(folder);
   // New runs: what was computed from the runs before is out of date.
@@ -44,7 +46,7 @@ export const addedRuns = (report: ImportReport): string[] => report.outcomes.fla
 export async function refreshContext(folder: DataFolder): Promise<'detected' | 'rejoined'> {
   const before = (await readJson<RunsIndex>(folder, PATHS.runsIndex))?.runs ?? [];
   // A foot pod added, its factor changed, a run set to another, the correction switched: those runs' files again.
-  const rewritten = await applyFootPods(folder);
+  const rewritten = [...await applyFootPods(folder), ...await applyVideos(folder)];
   const after = (await joinContext(folder))?.runs ?? [];
   const detect = rewritten.length > 0 || needsDetection(await readDefinitions(folder), changedFields(before, after));
   if (detect) await runBlocks(folder); else await rejoinInstances(folder);
@@ -52,6 +54,21 @@ export async function refreshContext(folder: DataFolder): Promise<'detected' | '
   // leaves them standing (a fix from a review of repeated computation).
   if (rewritten.length || contextChanged(before, after)) await bumpStamp(folder);
   return detect ? 'detected' : 'rejoined'; // i18n-ignore: what was done, for the code
+}
+
+/**
+ * After a video was analysed, tied to another run, given another time or deleted: its values in the runs' files, and the
+ * segments of those runs again. The ids of the runs written; none: nothing changed, and nothing else was touched.
+ */
+export async function refreshVideos(folder: DataFolder): Promise<string[]> {
+  const joined = async (is: boolean) => { const m = await readManifest(folder); if (m) await writeManifest(folder, { ...m, joined: is }); };
+  // Cut off before the segments follow (the tab closed right after an analysis): the next import finishes it
+  const written = await applyVideos(folder, () => joined(false));
+  if (!written.length) return written;
+  await runBlocks(folder);
+  await bumpStamp(folder);
+  await joined(true);
+  return written;
 }
 
 /** Whether the runs' context changed in anything but their notes. */

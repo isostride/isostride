@@ -4,6 +4,18 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 
 ## Unreleased
 
+### Motion: your running technique from a video
+- A new screen, Motion (Ruch): choose a video of you running, filmed from the side, and see how you run: cadence, contact and flight time, the angles of knee, hip, trunk and foot, where the foot lands, how the pelvis slows down, and an evaluation in words with advice.
+- The video plays with the skeleton drawn on it and stops on the moments that matter; measure an angle, a distance or a time by hand, see the strobe picture and the depth map, and export the numbers as CSV.
+- An analysis is tied to the run it was filmed on, and its cadence, contact time and the rest stand beside what the watch wrote for that part of the run.
+- A video is one more sensor of its run, named *video*: cadence, contact and flight time, oscillation, trunk lean, where the foot lands, shin and knee at landing, braking of the pelvis and the score are metrics of the run at the seconds of the recording, beside the watch's own. The run's chart, segments, Comparisons, zones, exports and the MCP server take them like any other metric.
+- A run leads to the videos of it, from the head of its screen, and ⌘K finds an analysed video by its name.
+- The Log's calendar shows the analysed videos on the days they were recorded, with their scores, on days without a run too; *Videos* in Settings › Screens › Log hides them.
+- Settings has a tab *Motion*: your height, the lengths of your body segments, the camera, how many frames are looked at, how sure the network has to be that it sees a person, and the networks this browser keeps. Kept in the data folder; every new analysis starts from them, and those already made keep their own.
+- The day and time of a recording can be changed at the head of its analysis; the time is optional, and that of the file can be taken back.
+- The site has a section on it, *Running technique*, in English and Polish.
+- Everything is computed in the browser; the video and its analysis stay in the data folder (`.isostride/motion/`). Nothing is sent anywhere.
+
 ### Your AI agent on your data: a local MCP server
 - A server for the Model Context Protocol (`apps/mcp`) that an agent on your computer, such as Claude Code or Claude Desktop, starts on your data folder. Its tools do what the app does: search and read runs, import, write in the Log, plan, make segments, compare, build pivots, arrange the Dashboard, change settings. How to connect it: `apps/mcp/README.md`.
 - The agent analyses as you do in the app: it reads a guide to segments, comparisons and statistics, sees what the Comparisons and Run screens draw, in numbers, and opens the comparisons and pivots you saved. The bins, series and laps come from the same code as the screens'.

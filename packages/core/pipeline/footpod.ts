@@ -42,7 +42,9 @@ export async function applyFootPods(folder: DataFolder): Promise<string[]> {
     const c = want ? corrected(raw, want.line) : null;
     const written: RunFile = c ? { ...raw, ...c, windows: buildWindows(c.samples), podCorrection: want! } : raw;
     await writeJson(folder, PATHS.runFile(r.id), written);
-    index.runs[k] = { ...index.runs[k], ...indexRow(written) };
+    // Read again from its FIT file it holds no video's values any more: applyVideos, next, writes them again.
+    const { videos: _videos, ...row } = index.runs[k];
+    index.runs[k] = { ...row, ...indexRow(written) };
     const { applied: _applied, ...rest } = r;
     next.push({ ...rest, ...(want ? { applied: want } : {}), judged: seen });
     done.push(r.id);

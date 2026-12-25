@@ -2,18 +2,32 @@
 
 import { useEffect, useState } from 'react';
 import { runInWorker, useOpenFolder, watchJob } from '@/lib/client';
-import { PATHS, filesToImport, readJson } from '@isostride/core/fs';
+import { MOTION_CHANGED, PATHS, filesToImport, readJson } from '@isostride/core/fs';
 import { t, tn } from '@isostride/core/i18n';
 import { summariesCurrent } from '@isostride/core/load';
 import { logLacking } from '@isostride/core/settings';
 import type { DataFolder } from '@isostride/core/fs';
+import type { RunsIndex } from '@isostride/core/kernel';
 import { AddedRuns } from './AddedRuns';
 import { onNotice, type Notice } from './notify';
 
 /** The least time between two looks at the folder, ms: focus and visibility often come together. */
 const SETTLE = 2000;
+/** The least time from a change of an analysed video to its values in the run, ms: saving one tells of several. */
+const VIDEOS_SETTLE = 300;
 /** How long a notice stays, ms (about 5 seconds is enough, with a dismiss); × closes it before. */
 const NOTICE = 5000;
+
+/**
+ * What the analysed videos measured, put into the runs they were recorded in (requirement "A video is a sensor of its run"),
+ * where some run holds other videos than it should. The code of Motion is fetched only for a folder with videos.
+ */
+async function videosIntoRuns(folder: DataFolder, handle: FileSystemDirectoryHandle): Promise<void> {
+  const [dirs, index] = await Promise.all([folder.list(PATHS.motion), readJson<RunsIndex>(folder, PATHS.runsIndex)]);
+  const rows = index?.runs ?? [];
+  if (!rows.length || (!dirs.length && !rows.some((r) => r.videos))) return;
+  if (await (await import('@isostride/core/motion')).videosLacking(folder, rows)) await runInWorker('videos', handle);
+}
 
 /**
  * Every run of the folder imported by itself (requirements "New runs imported by themselves" and
@@ -74,6 +88,7 @@ function useAutoImport(): { notice: Notice | null; folder: DataFolder; dismiss: 
             if (jobRunning()) return;
             await runInWorker('context', handle);
           }
+          await videosIntoRuns(folder, handle);
         }
         first = false;
       } catch {
@@ -88,10 +103,19 @@ function useAutoImport(): { notice: Notice | null; folder: DataFolder; dismiss: 
       if (!running && first && alive) { last = 0; void look(); }
     });
     look();
+    let settling: ReturnType<typeof setTimeout> | undefined;
+    const videos = () => {
+      clearTimeout(settling);
+      // One that could not be written now is when the app opens again
+      settling = setTimeout(() => { videosIntoRuns(folder, handle).catch(() => undefined); }, VIDEOS_SETTLE);
+    };
+    window.addEventListener(MOTION_CHANGED, videos);
     document.addEventListener('visibilitychange', look);
     window.addEventListener('focus', look);
     return () => {
       alive = false;
+      clearTimeout(settling);
+      window.removeEventListener(MOTION_CHANGED, videos);
       document.removeEventListener('visibilitychange', look);
       window.removeEventListener('focus', look);
       unwatch();

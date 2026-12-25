@@ -60,17 +60,18 @@ export interface ScreensFile {
   log: LogShown;
 }
 
-/** What the Log's calendar shows beside the runs: the runner's measurements and notes of days, the planned workouts. */
+/** What the Log's calendar shows beside the runs: the runner's measurements and notes of days, the planned workouts, the videos analysed on the Motion screen. */
 export interface LogShown {
   measurements: boolean;
   plan: boolean;
+  videos: boolean;
 }
-/** Both shown until the runner turns one off. */
-export const DEFAULT_LOG: LogShown = { measurements: true, plan: true };
+/** All shown until the runner turns one off. */
+export const DEFAULT_LOG: LogShown = { measurements: true, plan: true, videos: true };
 /** What the Log shows as kept: each shown unless kept as false. */
 export function parseLog(v: unknown): LogShown {
   const l = v && typeof v === 'object' ? (v as Partial<Record<keyof LogShown, unknown>>) : {};
-  return { measurements: l.measurements !== false, plan: l.plan !== false };
+  return { measurements: l.measurements !== false, plan: l.plan !== false, videos: l.videos !== false };
 }
 
 /** A heatmap's two colours: of a cell of the fewest points and of the most, between them mixed. A theme's token or a colour #rrggbb. */
