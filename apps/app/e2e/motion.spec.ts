@@ -15,10 +15,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), VIDEO = path.join(HER
 const FRAMES = 63, LONG = 'Screenrecorder_20261201_182233_stadium_lap_two.mp4';
 
 /** An analysis as the app keeps it. */
-function made(id: string, name: string, over: { fileName?: string; goesOver?: boolean; recordedAt?: string } = {}) {
+function made(id: string, name: string, over: { fileName?: string; goesOver?: boolean; recordedAt?: string; depth?: boolean } = {}) {
   const width = 1920, height = 1080, heightCm = 178, poses = runner({ fps: 30, seconds: FRAMES / 30, bounce: 8 });
   if (over.goesOver) poses.forEach((p, i) => { if (i >= 32) p.x = p.x.map(x => x + 700); });
-  const options = { heightCm, segments: {}, side: 'auto', view: 'side', step: 1, depth: false, strobe: false, from: 0, to: null } as const;
+  const options = { heightCm, segments: {}, side: 'auto', view: 'side', step: 1, depth: !!over.depth, strobe: false, from: 0, to: null } as const;
   const found = report(poses, width, height, heightCm, measure(poses, width, height, options)), { run, evaluation } = found;
   return {
     analysis: { id, fileName: over.fileName ?? 'motion.webm', options, report: found, poses, video: { width, height, codec: 'vp9', fps: 30, seconds: FRAMES / 30 } },
@@ -248,6 +248,94 @@ test.describe('Motion on its screen', () => {
     await page.waitForURL(/\/motion$/);
     await expect(page.getByRole('heading', { name: 'Choose a video of a run' })).toBeVisible();
     await expect(readText(page, '.isostride/motion/one/summary.json')).rejects.toThrow();
+  });
+
+  test('An analysis is stopped, and that is no failure', async ({ page }) => {
+    await start(page);
+    // The networks do not come, so that there is time to stop it
+    await page.route('**/models/**', () => new Promise(() => undefined));
+    await page.goto('/motion?view=new');
+    await page.locator('.motion input[type=file]').setInputFiles(VIDEO);
+    await page.getByRole('button', { name: 'Analyse', exact: true }).click();
+    await page.locator('.motion .task-steps').getByRole('button', { name: 'Stop' }).click();
+    await expect(page.locator('.motion form')).toBeVisible();
+    await expect(page.locator('.motion .failed')).toHaveCount(0);
+  });
+
+  test('A kept analysis opens again with its video, charts, metrics, score and height', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run', { depth: true }), true);
+    await page.goto('/motion');
+    await page.locator('.motion .entry').click();
+    await expect.poll(() => page.evaluate(() => (document.querySelector('.scene video') as HTMLVideoElement | null)?.readyState ?? 0)).toBeGreaterThanOrEqual(2);
+    await page.locator('.plot path').first().waitFor();
+    await expect(page.locator('.motion .tiles .card').first()).toHaveText(/^17\d/);
+    await expect(page.locator('.motion .score')).toContainText('/ 100');
+    // The shares of the body measured in the video are among the metrics; the depth map asked for is not here, which is said
+    await expect(page.locator('.motion .metric-groups')).toContainText(/Thigh\s*\d+\.\d cm/);
+    await expect(page.locator('.motion')).toContainText('The depth map could not be made');
+    await page.getByRole('button', { name: 'Runner and camera' }).click();
+    await expect(page.getByRole('dialog').getByLabel('Height')).toHaveValue('178');
+  });
+
+  test('Every tool of the video and the charts can be clicked, in a window 1280 px wide', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    const tools = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.motion .toolbar .tool, .motion .chip')].filter(b => b.checkVisibility()).map(b => {
+      b.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const { left, top, width, height } = b.getBoundingClientRect(), there = document.elementFromPoint(left + width / 2, top + height / 2);
+      return [b.innerText || b.title, b === there || b.contains(there)] as const;
+    }));
+    expect(tools.length).toBeGreaterThanOrEqual(6);
+    expect(tools.filter(([, reached]) => !reached)).toEqual([]);
+  });
+
+  test('A part up to the end of the video is played over and over', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    await page.locator('.motion .scrubber input').fill(String(FRAMES - 18));
+    await page.getByRole('button', { name: 'From here' }).click();
+    await page.evaluate(() => {
+      const w = window as never as { back: number }, v = document.querySelector('.scene video') as HTMLVideoElement;
+      let last = w.back = 0;
+      const look = () => { if (v.currentTime < last - 0.2) w.back++; last = v.currentTime; requestAnimationFrame(look); };
+      look();
+      (document.activeElement as HTMLElement).blur();
+    });
+    await page.keyboard.press(' ');
+    await expect.poll(() => page.evaluate(() => (window as never as { back: number }).back), { timeout: 8000 }).toBeGreaterThanOrEqual(2);
+    expect(await page.evaluate(() => (document.querySelector('.scene video') as HTMLVideoElement).paused)).toBe(false);
+  });
+
+  test('In a narrow window the arrows scroll the table that has the focus', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    await page.setViewportSize({ width: 360, height: 740 });
+    const at = await frame(page), table = page.locator('.motion .detail').last().locator('..');
+    await table.evaluate(t => { t.tabIndex = 0; t.scrollIntoView({ block: 'center' }); t.focus(); });
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+    await expect.poll(() => table.evaluate(t => t.scrollLeft)).toBeGreaterThan(50);
+    expect(await frame(page)).toBe(at);
+  });
+
+  test('A folder that cannot be read is no folder without analyses', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await page.addInitScript(() => {
+      const proto = FileSystemDirectoryHandle.prototype, open = proto.getDirectoryHandle;
+      proto.getDirectoryHandle = function (name, options) {
+        return name === 'motion' ? Promise.reject(new DOMException('The disk is gone', 'NotReadableError')) : open.call(this, name, options);
+      };
+    });
+    for (const url of ['/motion', '/motion?id=one']) {
+      await page.goto(url);
+      await expect(page.locator('.motion').getByRole('alert')).toContainText('Your analyses cannot be read');
+      await expect(page.locator('.motion')).not.toContainText(/Choose a video|not in your folder/);
+    }
   });
 
   test.describe('in Polish', () => {

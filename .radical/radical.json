@@ -25,7 +25,10 @@
     { "element": "1ed2f843-cc40-4a84-ba19-256544fbc4a6", "name": "Demo", "paths": ["packages/core/demo"] },
     { "element": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0", "name": "Training planner", "paths": ["packages/core/plan", "packages/core/planner"] },
     { "element": "f9e138ff-25a7-4b62-811a-26b2e9def8e4", "name": "Pivot", "paths": ["packages/core/analysis", "packages/core/statistics"] },
-    { "element": "73112477-9e31-41e7-b4dd-91c14755c98a", "name": "MCP Server", "paths": ["apps/mcp"] }
+    { "element": "73112477-9e31-41e7-b4dd-91c14755c98a", "name": "MCP Server", "paths": ["apps/mcp"] },
+    { "element": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822", "name": "Motion Screen", "paths": ["apps/app/app/motion"] },
+    { "element": "e6d01cdd-c679-4762-adad-8254f6789b9a", "name": "Motion Pipeline", "paths": ["apps/app/workers/motion"] },
+    { "element": "07fa4d5a-08c1-40d9-a08a-5bc31ba55476", "name": "Motion Analysis", "paths": ["packages/core/motion"] }
   ],
   "verifies": [
     { "element": "2a0542b2-ead0-42d2-ad1c-24694dc2d613", "name": "Import new FIT files", "tests": [
@@ -1391,6 +1394,420 @@
     { "element": "80054bb5-c031-4763-ae3f-aa1779a261e2", "name": "Findings measured apart", "tests": [
       "apps/app/tests/integration/codeql.test.ts › Static analysis › Security, quality and the code not read are measured apart",
       "apps/app/tests/integration/codeql.test.ts › Static analysis › An analysis that did not run measures nothing"
+    ] },
+    { "element": "2cbd705e-24f6-4f98-945a-27fec35d5363", "name": "Every 3rd frame warned", "tests": ["tests/integration/motion/gait.test.ts › too few frames per second for the cadence are reported"] },
+    { "element": "2714cdde-348a-4fb8-b736-e702e6c08985", "name": "Every 2nd frame accepted", "tests": [
+      "tests/integration/motion/gait.test.ts › every 2nd frame of 30 per second is enough for the cadence",
+      "tests/integration/motion/gait.test.ts › every 2nd frame of 29.97 per second is enough for the cadence"
+    ] },
+    { "element": "f30825bf-1a41-428d-999e-6be08ec3bbd3", "name": "Foot behind the hip", "tests": [
+      "tests/integration/motion/gait.test.ts › a foot behind the hip gets the full score, one far ahead is penalised"
+    ] },
+    { "element": "16c41358-0ac9-40e2-baf3-e9334dee7e9c", "name": "Runner going left", "tests": [
+      "tests/integration/motion/gait.test.ts › direction of the run does not change overstride, in place",
+      "tests/integration/motion/gait.test.ts › direction of the run does not change overstride, across the frame"
+    ] },
+    { "element": "4ed66be9-1b7b-48b3-9f9e-177e3132e282", "name": "Frame rate drops midway", "tests": [
+      "tests/integration/motion/gait.test.ts › contact time and flight hold when the video slows down to 30 frames per second after 1.5 s",
+      "tests/integration/motion/gait.test.ts › contact time and flight hold when the video slows down to 30 frames per second after 2 s",
+      "tests/integration/motion/gait.test.ts › contact time and flight hold when the video slows down to 30 frames per second after 3.5 s"
+    ] },
+    { "element": "8c96b72d-5a3e-4bac-a616-438107fd7243", "name": "One foot never visible", "tests": [
+      "tests/integration/motion/gait.test.ts › cadence holds when one foot is not seen from 0 s on",
+      "tests/integration/motion/gait.test.ts › cadence holds when one foot is not seen from 3 s on"
+    ] },
+    { "element": "caa8be9d-211b-4bc7-90d3-de29dfc5bb69", "name": "Random and real runs", "tests": [
+      "tests/integration/motion/reference.test.ts",
+      "tests/integration/motion/ik.test.ts › a given length of a segment counts before the measured one"
+    ] },
+    { "element": "56551429-326d-49ff-a6ff-3bf61d6b953d", "name": "Front view skipped", "tests": [
+      "tests/integration/motion/strike.test.ts › nothing is told from the front, nor with too few frames per second to see the foot turn"
+    ] },
+    { "element": "99fff2c8-f5e7-46d1-9233-f8dda0fb929d", "name": "Side view", "tests": [
+      "tests/integration/motion/gait.test.ts › shoulders under 0.55 torsos apart, the left one on the right, are a view from the side",
+      "tests/integration/motion/gait.test.ts › shoulders over 0.55 torsos apart, the left one on the right, are a view from the front",
+      "tests/integration/motion/gait.test.ts › shoulders over 0.55 torsos apart, the left one on the left, are a view from the rear"
+    ] },
+    { "element": "43a45c44-b8ae-4c83-8b14-55ef57871386", "name": "Strikes as people read them", "tests": ["tests/integration/motion/strike.test.ts"] },
+    { "element": "ffef3e0d-d527-4c7e-9341-8c76adeaa07e", "name": "Results open in the page", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › A kept analysis opens again with its video, charts, metrics, score and height"
+    ] },
+    { "element": "3415cbfd-3441-4f10-a513-62aee655b271", "name": "Depth map fails", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › A kept analysis opens again with its video, charts, metrics, score and height"
+    ] },
+    { "element": "55363a30-d681-47aa-92c6-1004c6978309", "name": "Kept analysis reopened", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › A kept analysis opens again with its video, charts, metrics, score and height"
+    ] },
+    { "element": "dd9db759-397d-4608-b204-4013b07a7f51", "name": "File that is no video", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › A file that is no video is explained, and the next one can be analysed"
+    ] },
+    { "element": "323be32a-f730-4b19-a5ac-30e4bb076d4b", "name": "Analysis stopped by user", "tests": ["e2e/motion.spec.ts › Motion on its screen › An analysis is stopped, and that is no failure"] },
+    { "element": "c189d109-247b-4252-8b9b-5857c4e9b2f9", "name": "Runner comes back", "tests": [
+      "tests/integration/motion/gait.test.ts › time without the runner is not time of the run, and the way back is not a foot behind the hips",
+      "tests/integration/motion/gait.test.ts › cadence holds when the runner is not seen for 0.6 s, over the limit of 0.5 s, again and again"
+    ] },
+    { "element": "537976f5-1a78-4ebd-b40f-bb27a91fc710", "name": "Feet never seen", "tests": [
+      "tests/integration/motion/gait.test.ts › a run whose feet are never seen has no steps, and is still analysed",
+      "tests/integration/motion/timeline.test.ts › only a run without a cadence has no steps to score"
+    ] },
+    { "element": "e18a9179-6501-437c-99de-8231726319b6", "name": "Proportions in the page", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › A kept analysis opens again with its video, charts, metrics, score and height"
+    ] },
+    { "element": "0ccc128e-90f4-404d-be56-c599ca2368a3", "name": "Tools beside the metrics", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Every tool of the video and the charts can be clicked, in a window 1280 px wide"
+    ] },
+    { "element": "6f46c33f-5db8-47fb-a12f-87ba7fa88435", "name": "Runner comes nearer", "tests": [
+      "tests/integration/motion/gait.test.ts › steps and bounce hold when the runner comes nearer",
+      "tests/integration/motion/gait.test.ts › steps and bounce hold when the runner goes away",
+      "tests/integration/motion/gait.test.ts › steps and bounce hold when the runner comes nearer and goes back"
+    ] },
+    { "element": "a09dc7a7-f7d1-4c40-bb2c-e82b4bb49781", "name": "Post taken for runner", "tests": [
+      "tests/integration/motion/gait.test.ts › something else taken for the runner does not count, the runner far away does"
+    ] },
+    { "element": "0cba2b61-83ef-472f-ac13-5071ae72481a", "name": "Front view scored partly", "tests": [
+      "tests/integration/motion/gait.test.ts › each view gives only what it shows",
+      "tests/integration/motion/gait.test.ts › what was not measured is neither praised nor blamed",
+      "tests/integration/motion/ground.test.ts › from the front the landings are told by the height alone, as before the ground was looked for"
+    ] },
+    { "element": "e2af2061-1ffe-494c-9f0a-271d34f7f68a", "name": "Wide and tall picture", "tests": [
+      "tests/integration/motion/gait.test.ts › the shape of the picture does not change what is measured",
+      "tests/integration/motion/gait.test.ts › angles from the side come from the picture, with a height or without",
+      "tests/integration/motion/gait.test.ts › lean is forward in both directions, and backward is below 0"
+    ] },
+    { "element": "a760ceba-67e2-49e5-b27b-6351457e122c", "name": "Runner slips back", "tests": [
+      "tests/integration/motion/measures.test.ts › lean and foot have the right sign when a runner who goes right slips back in the picture",
+      "tests/integration/motion/measures.test.ts › lean and foot have the right sign when a runner who goes left slips back in the picture",
+      "tests/integration/motion/measures.test.ts › lean and foot have the right sign when a runner who goes right runs through the picture",
+      "tests/integration/motion/measures.test.ts › lean and foot have the right sign when a runner who goes left runs through the picture",
+      "tests/integration/motion/measures.test.ts › lean and foot have the right sign when a runner who goes right stays in the middle of the picture",
+      "tests/integration/motion/measures.test.ts › lean and foot have the right sign when a runner who goes left stays in the middle of the picture"
+    ] },
+    { "element": "eb555f06-9e00-4394-8bd8-b9ebf3269f05", "name": "Feet hidden or lifted", "tests": [
+      "tests/integration/motion/measures.test.ts › the knees tell which way a runner goes when the feet are never seen, and in a single frame",
+      "tests/integration/motion/measures.test.ts › the knees tell which way a runner goes when the feet are lifted up behind for most of the time",
+      "tests/integration/motion/measures.test.ts › without the legs the way of the hips tells, and with neither no lean is given"
+    ] },
+    { "element": "66297a48-0227-437d-bb15-893703b005f8", "name": "Picture made wider", "tests": [
+      "tests/integration/motion/measures.test.ts › from where the runner is seen does not depend on the shape of the picture"
+    ] },
+    { "element": "d0ae423f-234a-451c-8b32-1fb5cae6fb38", "name": "Clock starts elsewhere", "tests": ["tests/integration/motion/measures.test.ts › when the clock of the video starts does not matter"] },
+    { "element": "83e9e802-71ec-41cc-9965-70e96d5c6080", "name": "Known bounce measured", "tests": [
+      "tests/integration/motion/measures.test.ts › a bounce of 8 cm at 160 steps per minute is measured at any frame rate",
+      "tests/integration/motion/measures.test.ts › a bounce of 12 cm at 160 steps per minute is measured at any frame rate",
+      "tests/integration/motion/measures.test.ts › a bounce of 8 cm at 180 steps per minute is measured at any frame rate",
+      "tests/integration/motion/measures.test.ts › a bounce of 12 cm at 180 steps per minute is measured at any frame rate",
+      "tests/integration/motion/measures.test.ts › a bounce of 8 cm at 200 steps per minute is measured at any frame rate",
+      "tests/integration/motion/measures.test.ts › a bounce of 12 cm at 200 steps per minute is measured at any frame rate"
+    ] },
+    { "element": "f59efe60-5c74-4c58-81dd-b9d6118360eb", "name": "Arms held still", "tests": ["tests/integration/motion/measures.test.ts › the arms swing as far as they move, however they are held"] },
+    { "element": "97556b6c-130a-47a1-b848-fb5e6e5182e0", "name": "Tilted camera", "tests": ["tests/integration/motion/measures.test.ts › a tilted camera is no pelvis that drops"] },
+    { "element": "358fb832-2681-4680-9c2c-1c726e8730b6", "name": "Slow run counted whole", "tests": [
+      "tests/integration/motion/measures.test.ts › all landings of a slow run are counted: 3 s at 30 frames per second",
+      "tests/integration/motion/measures.test.ts › all landings of a slow run are counted: 8 s at 30 frames per second",
+      "tests/integration/motion/measures.test.ts › all landings of a slow run are counted: 3 s at 60 frames per second",
+      "tests/integration/motion/measures.test.ts › all landings of a slow run are counted: 8 s at 60 frames per second",
+      "tests/integration/motion/measures.test.ts › all landings of a slow run are counted: 3 s at 120 frames per second",
+      "tests/integration/motion/measures.test.ts › all landings of a slow run are counted: 8 s at 120 frames per second",
+      "tests/integration/motion/measures.test.ts › the picture of the whole run has each landing once, with the foot on the ground"
+    ] },
+    { "element": "bbdc77d6-8f8d-4150-b586-1ce5a0076cb5", "name": "Legs mixed up", "tests": [
+      "tests/integration/motion/measures.test.ts › a few steps with the legs taken for each other give no impossible cadence"
+    ] },
+    { "element": "3d277478-177f-49bb-b678-49e7c584e63a", "name": "Cadence too high", "tests": ["tests/integration/motion/evaluator.test.ts › advice is for the side on which the value is off"] },
+    { "element": "5f3a157f-41c6-44ac-b54b-5f0a6ed8f8a1", "name": "Praise or blame", "tests": [
+      "tests/integration/motion/evaluator.test.ts › nothing is praised and blamed at once",
+      "tests/integration/motion/evaluator.test.ts › a number is rounded alike in the score in detail and beside it"
+    ] },
+    { "element": "2d25205d-1d91-4a1a-bc49-a609db427c8c", "name": "Heel or mixed landing", "tests": [
+      "tests/integration/motion/evaluator.test.ts › who lands on the heel is no midfoot striker",
+      "tests/integration/motion/evaluator.test.ts › a mixed landing is told as one, and is no midfoot",
+      "tests/integration/motion/strike.test.ts › a heel on one side and a forefoot on the other are a mixed landing, with a whole foot the nearer leg counts"
+    ] },
+    { "element": "d87b6dbf-3037-4768-ad97-6da4415a953f", "name": "Video on its side", "tests": [
+      "tests/integration/motion/words.test.ts › a video that lies on its side is doubted, upright it is not",
+      "tests/integration/motion/words.test.ts › results that no run has are told apart"
+    ] },
+    { "element": "1570816e-c2ec-43b3-b845-2c9fcfea3c1d", "name": "Height out of limits", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › A height or a length out of its limits is told, and why nothing can be started"
+    ] },
+    { "element": "f7039848-ae23-497f-b670-0af1064ec68a", "name": "Part chosen by keyboard", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Frames, landings and a part of the run from the keyboard",
+      "e2e/motion.spec.ts › Motion on its screen › A part up to the end of the video is played over and over"
+    ] },
+    { "element": "ee2b3d3e-1b8e-429c-85c0-9f5ab9aee41e", "name": "Arrows after a click", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Frames, landings and a part of the run from the keyboard",
+      "e2e/motion.spec.ts › Motion on its screen › In a narrow window the arrows scroll the table that has the focus"
+    ] },
+    { "element": "9663b07e-ddbe-4cd8-8541-7f41a4aa3439", "name": "Video paused", "tests": ["e2e/motion.spec.ts › Motion on its screen › After a pause the number is of the frame that is seen"] },
+    { "element": "b5fae5be-dbd3-4086-921c-7c65b546646e", "name": "Storage cannot be read", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › A folder that cannot be read is no folder without analyses",
+      "e2e/motion.spec.ts › Motion on its screen › An analysis whose data are lost says so and can be deleted"
+    ] },
+    { "element": "f8a27690-a509-487d-8c83-a1d47dfcd2dc", "name": "Reason in own language", "tests": [
+      "tests/integration/motion/words.test.ts › problems are told in the language of the page, an unknown one with the words of the browser",
+      "e2e/motion.spec.ts › Motion on its screen › A file that is no video is explained, and the next one can be analysed"
+    ] },
+    { "element": "92b147ff-e8f4-469a-b8b0-0fa01b37ecb6", "name": "Two side by side", "tests": ["tests/integration/motion/others.test.ts › of two who run side by side one is followed all the time"] },
+    { "element": "28eb8c1d-77b2-466c-9fa6-8c598ea24a09", "name": "Detector surer of others", "tests": [
+      "tests/integration/motion/others.test.ts › a runner who stays in the picture is followed at 30 frames per second, whoever the detector is surer of now and then",
+      "tests/integration/motion/others.test.ts › a runner who stays in the picture is looked for where they have to be, at 30 frames per second, when they are not found",
+      "tests/integration/motion/others.test.ts › a runner who runs through it is followed at 30 frames per second, whoever the detector is surer of now and then",
+      "tests/integration/motion/others.test.ts › a runner who runs through it is looked for where they have to be, at 30 frames per second, when they are not found",
+      "tests/integration/motion/others.test.ts › a runner who passes somebody standing there is followed while passing",
+      "tests/integration/motion/others.test.ts › among many people everybody keeps their own box",
+      "tests/integration/motion/others.test.ts › somebody seen for a moment does not take the place of the runner",
+      "tests/integration/motion/others.test.ts › a runner who is found again beside somebody in the background is followed on",
+      "tests/integration/motion/others.test.ts › a runner who stays in the picture is followed at 10 frames per second, whoever the detector is surer of now and then",
+      "tests/integration/motion/others.test.ts › a runner who stays in the picture is followed at 60 frames per second, whoever the detector is surer of now and then",
+      "tests/integration/motion/others.test.ts › a runner who runs through it is followed at 10 frames per second, whoever the detector is surer of now and then",
+      "tests/integration/motion/others.test.ts › a runner who runs through it is followed at 60 frames per second, whoever the detector is surer of now and then",
+      "tests/integration/motion/others.test.ts › a runner who passes in front of somebody as tall is not taken for them, at 25 frames per second",
+      "tests/integration/motion/others.test.ts › a runner who passes in front of somebody as tall is not taken for them, at 60 frames per second"
+    ] },
+    { "element": "b7883c7a-23f3-4929-b1ea-7a8acaa97909", "name": "Film of two shots", "tests": [
+      "tests/integration/motion/others.test.ts › it is told from when on the skeleton is on somebody else or in another shot",
+      "e2e/motion.spec.ts › Motion on its screen › A skeleton that goes over to somebody else is told, with the time"
+    ] },
+    { "element": "7b9a7fd2-8321-419e-bc1b-82b0b4444374", "name": "Runner leaves the group", "tests": [
+      "tests/integration/motion/others.test.ts › when the runner is gone, whoever ran with them is followed on"
+    ] },
+    { "element": "d41b45f7-7dc9-46e7-bd2f-67aaac93729a", "name": "Pictures shown again", "tests": [
+      "tests/integration/motion/pictures.test.ts › a film that shows each picture twice is measured as if it showed it once, facing 1",
+      "tests/integration/motion/pictures.test.ts › a film that shows each picture twice is measured as if it showed it once, facing -1",
+      "tests/integration/motion/pictures.test.ts › a film slowed down by showing each picture eight times lands where the foot does",
+      "tests/integration/motion/pictures.test.ts › one picture in five that is shown again, as in a film brought from 24 to 30 frames per second, changes little",
+      "tests/integration/motion/pictures.test.ts › no frame is left out of real slow motion, or while somebody stands"
+    ] },
+    { "element": "c48e6363-b14a-4e38-8094-d95c555afcd4", "name": "Known angles in mid-stance", "tests": [
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 24 frames per second, going right",
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 25 frames per second, going right",
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 30 frames per second, going right",
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 60 frames per second, going right",
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 120 frames per second, going right",
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 24 frames per second, going left",
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 25 frames per second, going left",
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 30 frames per second, going left",
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 60 frames per second, going left",
+      "tests/integration/motion/stance.test.ts › in mid-stance the joints are as when the foot passes under the hips: 120 frames per second, going left",
+      "tests/integration/motion/stance.test.ts › a runner whose legs do the same is even, at any frame rate",
+      "tests/integration/motion/stance.test.ts › a runner whose legs do the same is even, in a film of 24 frames per second with 2 pixels of noise",
+      "tests/integration/motion/stance.test.ts › a runner with one knee bent 8° more is uneven by 8°, at any frame rate",
+      "tests/integration/motion/stance.test.ts › a runner with one knee bent 8° more is uneven by 8°, in a film of 24 frames per second with 2 pixels of noise"
+    ] },
+    { "element": "438c1b4e-87fa-4c77-af5d-a1385fd15c52", "name": "Slow part of a film", "tests": [
+      "tests/integration/motion/tempo.test.ts › a run in slow motion in the middle, 2.5 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion in the middle, 4 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion in the middle, 8 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion at the beginning, 2.5 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion at the beginning, 4 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion at the beginning, 8 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion at the end, 2.5 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion at the end, 4 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion at the end, 8 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion twice, 2.5 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion twice, 4 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › a run in slow motion twice, 8 times slower, measures the same as at its own speed",
+      "tests/integration/motion/tempo.test.ts › slow motion is told by ten pictures in a second, and by those of a film that was made slower afterwards",
+      "tests/integration/motion/words.test.ts › a video partly in slow motion says from when to when, and what comes from the rest of it",
+      "tests/integration/motion/words.test.ts › charts and tables tell which part of the video is in slow motion"
+    ] },
+    { "element": "9660d6a4-58cc-48a1-8e0e-b96fb4564c2f", "name": "Slow all the way", "tests": [
+      "tests/integration/motion/tempo.test.ts › a film that is slow all the way gives angles and lengths, but no times",
+      "tests/integration/motion/tempo.test.ts › half the speed all the way is noticed at any cadence of a run",
+      "tests/integration/motion/words.test.ts › in slow motion all the way there are steps and angles, and the score is partial for a reason of its own",
+      "tests/integration/motion/words.test.ts › the exported video has a partial score marked, and no cadence that comes from slow motion",
+      "tests/integration/motion/evaluator.test.ts › what slow motion hides counts for nothing: neither for the score nor in words",
+      "tests/integration/motion/evaluator.test.ts › the score is of a part when slow motion hides the cadence or the time of contact, and only then",
+      "tests/integration/motion/evaluation-words.test.ts › what is said of slow motion is wholly in the language of the page, with the same times"
+    ] },
+    { "element": "3dbd86e1-26c4-4a80-a580-ae8c1a1aad57", "name": "Walking is not slow motion", "tests": [
+      "tests/integration/motion/tempo.test.ts › a film at the speed of the run is not in slow motion: 24 fps",
+      "tests/integration/motion/tempo.test.ts › a film at the speed of the run is not in slow motion: 30 fps",
+      "tests/integration/motion/tempo.test.ts › a film at the speed of the run is not in slow motion: 60 fps",
+      "tests/integration/motion/tempo.test.ts › a film at the speed of the run is not in slow motion: 120 fps",
+      "tests/integration/motion/tempo.test.ts › who slows down to a walk is not in slow motion",
+      "tests/integration/motion/tempo.test.ts › who stops and stands, or stands before the start, is not in slow motion",
+      "tests/integration/motion/tempo.test.ts › who turns round outside the picture is not in slow motion"
+    ] },
+    { "element": "e02833d4-4892-47fb-a716-718317a33359", "name": "Hidden is not slow", "tests": [
+      "tests/integration/motion/tempo.test.ts › who runs behind somebody else for a moment is not in slow motion",
+      "tests/integration/motion/tempo.test.ts › who comes out from behind somebody else with the legs taken for each other is not in slow motion",
+      "tests/integration/motion/tempo.test.ts › legs taken for each other for some steps are no slow motion",
+      "tests/integration/motion/tempo.test.ts › a foot that is not seen while it is lifted makes no slow motion"
+    ] },
+    { "element": "0eaa9962-3b7d-40c1-be5e-675dd092aded", "name": "Bystander by the road", "tests": [
+      "tests/integration/motion/others.test.ts › a camera that goes along with two runners does not go over to somebody by the road, at 25 frames per second",
+      "tests/integration/motion/others.test.ts › a camera that goes along with two runners does not go over to somebody by the road, at 60 frames per second"
+    ] },
+    { "element": "ae6b5ae6-a2b8-45f4-9869-2c3943c62d51", "name": "Runner not found briefly", "tests": [
+      "tests/integration/motion/others.test.ts › a runner who stays in the picture is looked for where they have to be, at 10 frames per second, when they are not found",
+      "tests/integration/motion/others.test.ts › a runner who stays in the picture is looked for where they have to be, at 30 frames per second, when they are not found",
+      "tests/integration/motion/others.test.ts › a runner who stays in the picture is looked for where they have to be, at 60 frames per second, when they are not found",
+      "tests/integration/motion/others.test.ts › a runner who runs through it is looked for where they have to be, at 10 frames per second, when they are not found",
+      "tests/integration/motion/others.test.ts › a runner who runs through it is looked for where they have to be, at 30 frames per second, when they are not found",
+      "tests/integration/motion/others.test.ts › a runner who runs through it is looked for where they have to be, at 60 frames per second, when they are not found"
+    ] },
+    { "element": "cffff8c6-3636-43e8-969c-8d4b525073bd", "name": "Runner comes later", "tests": [
+      "tests/integration/motion/others.test.ts › a runner who comes later is followed from then on, if they are there for more of the video than somebody before them"
+    ] },
+    { "element": "5654d6c7-25fd-449f-a6b6-f392be489b3f", "name": "Known contact time", "tests": [
+      "tests/integration/motion/ground.test.ts › contacts are as long as those of the runner at 24 frames per second",
+      "tests/integration/motion/ground.test.ts › flight and the share on the ground are those of the runner at 24 frames per second",
+      "tests/integration/motion/ground.test.ts › contacts are as long as those of the runner at 25 frames per second",
+      "tests/integration/motion/ground.test.ts › flight and the share on the ground are those of the runner at 25 frames per second",
+      "tests/integration/motion/ground.test.ts › contacts are as long as those of the runner at 30 frames per second",
+      "tests/integration/motion/ground.test.ts › flight and the share on the ground are those of the runner at 30 frames per second",
+      "tests/integration/motion/ground.test.ts › contacts are as long as those of the runner at 50 frames per second",
+      "tests/integration/motion/ground.test.ts › flight and the share on the ground are those of the runner at 50 frames per second",
+      "tests/integration/motion/ground.test.ts › contacts are as long as those of the runner at 60 frames per second",
+      "tests/integration/motion/ground.test.ts › flight and the share on the ground are those of the runner at 60 frames per second",
+      "tests/integration/motion/ground.test.ts › contacts are as long as those of the runner at 120 frames per second",
+      "tests/integration/motion/ground.test.ts › flight and the share on the ground are those of the runner at 120 frames per second",
+      "tests/integration/motion/ground.test.ts › both legs have the same contacts",
+      "tests/integration/motion/ground.test.ts › who runs on the spot has contacts too, told by the height",
+      "tests/integration/motion/ground.test.ts › a foot that hangs over the ground before it lands is not on it yet"
+    ] },
+    { "element": "101b0a04-ee84-42e2-8511-e9495f55b8be", "name": "Road slopes in the picture", "tests": [
+      "tests/integration/motion/ground.test.ts › a road that slopes by -12° changes neither contact nor flight nor how high the heel is over the toes",
+      "tests/integration/motion/ground.test.ts › a road that slopes by -12° makes no heel strike of a landing on the toes, and the other way round",
+      "tests/integration/motion/ground.test.ts › a road that slopes by 12° changes neither contact nor flight nor how high the heel is over the toes",
+      "tests/integration/motion/ground.test.ts › a road that slopes by 12° makes no heel strike of a landing on the toes, and the other way round",
+      "tests/integration/motion/ground.test.ts › a camera tilted by -5° changes neither contact nor flight nor how high the heel is over the toes",
+      "tests/integration/motion/ground.test.ts › a camera tilted by -5° makes no heel strike of a landing on the toes, and the other way round",
+      "tests/integration/motion/ground.test.ts › a camera tilted by 5° changes neither contact nor flight nor how high the heel is over the toes",
+      "tests/integration/motion/ground.test.ts › a camera tilted by 5° makes no heel strike of a landing on the toes, and the other way round",
+      "tests/integration/motion/ground.test.ts › a road that turns from -8° to 8° changes neither contact nor flight nor how high the heel is over the toes",
+      "tests/integration/motion/ground.test.ts › a road that turns from -8° to 8° makes no heel strike of a landing on the toes, and the other way round",
+      "tests/integration/motion/ground.test.ts › a road that turns from 10° to -10° changes neither contact nor flight nor how high the heel is over the toes",
+      "tests/integration/motion/ground.test.ts › a road that turns from 10° to -10° makes no heel strike of a landing on the toes, and the other way round"
+    ] },
+    { "element": "daeebcee-1fbc-4469-8220-f382e910b2aa", "name": "Hidden between contacts", "tests": [
+      "tests/integration/motion/ground.test.ts › a foot that is hidden from one contact to the next has not been on the ground all the time, and each is found as itself",
+      "tests/integration/motion/ground.test.ts › a contact does not go on behind a gap in the film",
+      "tests/integration/motion/ground.test.ts › whatever is hidden or missing, a contact is one that can be, and near the true one where the foot was seen",
+      "tests/integration/motion/seen.test.ts › a foot hidden from one contact to the next stands in neither for longer, also when it is lowest right beside the hidden part"
+    ] },
+    { "element": "83f47fe2-ef9e-4da4-9bd2-bcd60983b0f3", "name": "Legs exchanged or doubled", "tests": [
+      "tests/integration/motion/legs.test.ts › legs taken for each other in the middle of every contact change nothing, at 25 frames per second facing 1",
+      "tests/integration/motion/legs.test.ts › legs taken for each other in the middle of every contact change nothing, at 25 frames per second facing -1",
+      "tests/integration/motion/legs.test.ts › legs taken for each other in the middle of every contact change nothing, at 30 frames per second facing 1",
+      "tests/integration/motion/legs.test.ts › legs taken for each other in the middle of every contact change nothing, at 30 frames per second facing -1",
+      "tests/integration/motion/legs.test.ts › legs taken for each other in the middle of every contact change nothing, at 60 frames per second facing 1",
+      "tests/integration/motion/legs.test.ts › legs taken for each other in the middle of every contact change nothing, at 60 frames per second facing -1",
+      "tests/integration/motion/legs.test.ts › legs exchanged for some frames in a row, or in the first frames, change nothing",
+      "tests/integration/motion/legs.test.ts › in slow motion they are put right as well",
+      "tests/integration/motion/few.test.ts › the leg on the ground put on the one in the air for 50 ms, in every contact, does not cut the contacts short",
+      "tests/integration/motion/few.test.ts › legs exchanged for a quarter of a second are put right at 240 frames per second as at 60"
+    ] },
+    { "element": "70bc3465-0a55-4baa-849f-fa12a668a33c", "name": "Legs never mixed up", "tests": [
+      "tests/integration/motion/legs.test.ts › no frame of a clean run is left out at 10 frames per second",
+      "tests/integration/motion/legs.test.ts › no frame of a clean run is left out at 12 frames per second",
+      "tests/integration/motion/legs.test.ts › no frame of a clean run is left out at 15 frames per second",
+      "tests/integration/motion/legs.test.ts › no frame of a clean run is left out at 24 frames per second",
+      "tests/integration/motion/legs.test.ts › no frame of a clean run is left out at 25 frames per second",
+      "tests/integration/motion/legs.test.ts › no frame of a clean run is left out at 60 frames per second",
+      "tests/integration/motion/legs.test.ts › from the front the legs keep the names the network gave them"
+    ] },
+    { "element": "259bc29b-99d1-448c-9f88-abd11719ff91", "name": "Hidden during a contact", "tests": [
+      "tests/integration/motion/seen.test.ts › a contact in which the runner is out of sight is not guessed from the frames before and after",
+      "tests/integration/motion/seen.test.ts › a joint that is hidden for one frame is read from those around it, not from the next one alone",
+      "tests/integration/motion/seen.test.ts › without the shoulders the legs are measured all the same, and without the hips no reach of the foot is given",
+      "tests/integration/motion/stance.test.ts › a contact in the middle of which the left foot cannot be seen for longer than a frame is left out in mid-stance",
+      "tests/integration/motion/stance.test.ts › a contact in the middle of which the hips cannot be seen for longer than a frame is left out in mid-stance",
+      "tests/integration/motion/stance.test.ts › where the feet are never seen, nothing is given for mid-stance",
+      "tests/integration/motion/stance.test.ts › where the hips are never seen, nothing is given for mid-stance",
+      "tests/integration/motion/few.test.ts › a leg hidden for 75 ms in the middle of every contact is read without the noise of the frames beside"
+    ] },
+    { "element": "99f7ac38-523f-45b8-91ed-f8fc25a5c69a", "name": "Contact cut off", "tests": [
+      "tests/integration/motion/seen.test.ts › no time on the ground is taken from a contact that the film cuts off",
+      "tests/integration/motion/stance.test.ts › a contact that the start or the end of the film cuts off counts for nothing"
+    ] },
+    { "element": "db698d59-f697-44f5-ac7b-fb4a6fddf15b", "name": "Shoulders out of picture", "tests": [
+      "tests/integration/motion/edges.test.ts › a runner whose shoulders are out of the picture at the start stays as large as they are",
+      "tests/integration/motion/edges.test.ts › a runner whose shoulders are out of the picture at the end stays as large as they are",
+      "tests/integration/motion/edges.test.ts › a runner whose shoulders are out of the picture at both ends stays as large as they are",
+      "tests/integration/motion/edges.test.ts › hips and shoulders the network is unsure of give no number that is none"
+    ] },
+    { "element": "c55203e9-e8ab-40b1-8344-c7e9f4fe8f75", "name": "Contacts missing or uneven", "tests": [
+      "tests/integration/motion/cadence.test.ts",
+      "tests/integration/motion/few.test.ts › frames that are missing in a film of two seconds change the cadence by less than 3, wherever they are"
+    ] },
+    { "element": "63f2bf06-3047-4901-8c82-5faec3a235c5", "name": "Times add up", "tests": [
+      "tests/integration/motion/cadence.test.ts › contact and flight add up to a step of the cadence that is shown"
+    ] },
+    { "element": "ff7cd1c7-c38b-4215-ae18-24dd9411bf23", "name": "Landing between two frames", "tests": [
+      "tests/integration/motion/stance.test.ts › the body at landing is the same at 24, 30, 60 and 120 frames per second, to within 2.5° and 3 cm",
+      "tests/integration/motion/stance.test.ts › the body at landing depends on where between two frames a step falls less than half as much as in the nearest frame"
+    ] },
+    { "element": "dcafb61e-5d5f-4e9f-bc6a-13fa21ca7845", "name": "Seen at an angle", "tests": [
+      "tests/integration/motion/measures.test.ts › how far the foot lands ahead does not depend on the angle the runner is seen from, or on the leg"
+    ] },
+    { "element": "55a0f160-2e9d-4a74-ae61-4c1d8e2beaec", "name": "Nearer leg measured", "tests": [
+      "tests/integration/motion/measures.test.ts › the leg nearer to the camera is measured, unless its feet are out of the picture"
+    ] },
+    { "element": "235d580d-60fe-4f8a-a6e9-500c2cf02e6d", "name": "Feet below the picture", "tests": ["tests/integration/motion/measures.test.ts › a foot that the picture cuts off is not measured"] },
+    { "element": "caf1f2aa-988f-4e6b-9f73-f5c666f51598", "name": "Runner in the middle", "tests": [
+      "tests/integration/motion/others.test.ts › of two who run together the one nearer to the middle of the picture is followed, unless the detector is much surer of the other"
+    ] },
+    { "element": "59f985e0-e9d9-4b19-806c-f8a755df82cc", "name": "Known braking", "tests": [
+      "tests/integration/motion/braking.test.ts › a known loss is found at 25 frames per second, whichever way the runner goes",
+      "tests/integration/motion/braking.test.ts › a known loss is found at 30 frames per second, whichever way the runner goes",
+      "tests/integration/motion/braking.test.ts › a known loss is found at 60 frames per second, whichever way the runner goes",
+      "tests/integration/motion/braking.test.ts › a known loss is found at 120 frames per second, whichever way the runner goes",
+      "tests/integration/motion/braking.test.ts › of a runner who loses nothing it says about nothing, or keeps silent"
+    ] },
+    { "element": "d9645da7-3b94-4b69-8c42-43d3f54851d8", "name": "Braking not told", "tests": [
+      "tests/integration/motion/braking.test.ts › too little to tell gives nothing",
+      "tests/integration/motion/braking.test.ts › from six steps on it is told, and only if the hips are slowest while the foot brakes",
+      "tests/integration/motion/braking.test.ts › hips that go quite evenly give no value, whichever way the runner goes"
+    ] },
+    { "element": "0f15c003-97eb-4860-aa21-ce41b3ae7be7", "name": "As the eye reads", "tests": [
+      "tests/integration/motion/eye.test.ts › each foot lands and leaves the ground when the eye sees it",
+      "tests/integration/motion/eye.test.ts › the time on the ground and the cadence are those the eye counts: test_scenario_1.mp4",
+      "tests/integration/motion/eye.test.ts › the time on the ground and the cadence are those the eye counts: test_scenario_2.MOV",
+      "tests/integration/motion/eye.test.ts › the leg is bent at landing and in mid-stance as the eye measures it"
+    ] },
+    { "element": "0a16f0ad-ada6-40e4-9233-bdb5b2905b5c", "name": "Two runs past the camera", "tests": [
+      "tests/integration/motion/few.test.ts › of two runs past the camera at 186 and 166 steps per minute the cadence is the mean, wherever the first one is cut"
+    ] },
+    { "element": "1ed9d50f-304a-4bcf-9169-12a252a6685a", "name": "Too few steps", "tests": [
+      "tests/integration/motion/few.test.ts › one leg is not set against the other by a single contact of it",
+      "tests/integration/motion/few.test.ts › from less than two steps neither the bounce nor the swing of the arms is told",
+      "tests/integration/motion/few.test.ts › a contact in which the foot is told on the ground in a single frame counts neither as a landing nor in mid-stance"
+    ] },
+    { "element": "78f6db79-5670-47b5-866c-0982bf65abeb", "name": "Heel, whole foot, forefoot", "tests": [
+      "tests/integration/motion/strike.test.ts › neither the shape of the shoe nor how far the shin leans changes what is told",
+      "tests/integration/motion/strike.test.ts › a slow runner whose toes come down late lands on the heel all the same",
+      "tests/integration/motion/strike.test.ts › from a single landing nothing is told, and the other leg helps out where one has few"
+    ] },
+    { "element": "5780983f-16c1-47fe-b083-265131267d05", "name": "Foot ahead as usual", "tests": [
+      "tests/integration/motion/evaluator.test.ts › a foot that lands ahead of the hips as in good runners is no fault, far ahead it is"
+    ] },
+    { "element": "f98d7ac5-ce22-526a-875d-75ae3ea0b28f", "name": "Analysis kept with its video", "tests": [
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › An analysis is kept with its video beside the data of the app",
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › An analysis renamed while its video is written keeps the name and the run"
+    ] },
+    { "element": "27ff2d1f-e1bb-56da-918f-45bf1fe15b78", "name": "No room for the video", "tests": [
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › No room for the video: the results stay, and the video can be put back",
+      "e2e/motion.spec.ts › Motion on its screen › Without its video an analysis is shown, on a narrow screen too, and takes the video back"
+    ] },
+    { "element": "4b7f7ddf-90e2-5e59-a782-92921ba57bdb", "name": "Networks asked of the app's host", "tests": [
+      "tests/unit/motion-boundaries.test.ts › Networks from the app's host › Only the networks are fetched, from the host of the app, and nothing is sent",
+      "tests/unit/motion-boundaries.test.ts › Networks from the app's host › The policy of the app lets the networks run and a video of the folder play"
+    ] },
+    { "element": "3875c9ac-90e8-5100-85c0-2d5945e49370", "name": "Run found by the time of the video", "tests": [
+      "tests/unit/motion-store.test.ts › Video tied to its run › The run going on when the video was recorded is found, with what the watch measured then",
+      "tests/unit/motion-store.test.ts › Video tied to its run › The file says when it was recorded",
+      "e2e/motion.spec.ts › Motion on its screen › The run on the watch is found by the time of the video, and its figures stand beside the video"
+    ] },
+    { "element": "b986be53-f352-5972-ba9c-147827415c1a", "name": "Run chosen by hand", "tests": [
+      "tests/unit/motion-store.test.ts › Video tied to its run › A run chosen by hand is shown also when the video is not from within it"
+    ] },
+    { "element": "e0e8a3cf-1ceb-4d02-a14e-817c0b9e4187", "name": "Depth stays a picture", "tests": [
+      "tests/unit/motion-boundaries.test.ts › Depth stays a picture › Only what makes the videos uses the depth network, never what measures"
+    ] },
+    { "element": "055520aa-c0f3-5a89-bcf5-4d830818c9e5", "name": "Motion stays on this computer", "tests": [
+      "tests/unit/motion-boundaries.test.ts › Networks from the app's host › Only the networks are fetched, from the host of the app, and nothing is sent"
     ] }
   ]
 }
