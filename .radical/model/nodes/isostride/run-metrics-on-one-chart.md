@@ -11,7 +11,7 @@ consequences: |
   • Walking breaks and stops run to the edge of a band instead of flattening the running.
   • Raw draws every second as the watch recorded it; Smooth draws the rolling mean of the seconds over 1/30 of the range shown, 10 s to 2 min (components/chartZoom.ts, rollingMean), so the noise goes at the scale of a whole run and comes back when zoomed in; the tooltip reads the line drawn.
   • The line runs to the run's last record: a second without a value is no stop.
-  • The average of a metric comes from the 10 s windows with movement, its min and max from the seconds, so the marks lie on the raw line; the trend and Pa:HR decoupling are numbers of a selection, not lines. Segments, comparisons, the models and the large map's colours stay on the 10 s windows.
+  • The average of a metric comes from the 10 s windows with movement, its min and max from the seconds, so the marks lie on the raw line; the average of a metric of a video counts its seconds, as a video covers a part of a window; the trend and Pa:HR decoupling are numbers of a selection, not lines. Segments, comparisons, the models and the large map's colours stay on the 10 s windows.
   • More than 4 lines are not drawn at once; the runner turns one off to show another.
   • The block-making selection, the map and the cursor work as before.
 context: "The runner asked for the metrics of a run laid over one chart, with statistics of a selection and zoom. The metrics have different units (min/km, bpm, spm, ms), so one chart has no common y scale."
