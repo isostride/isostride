@@ -40,6 +40,10 @@ interface FolderApi {
 }
 
 const Ctx = createContext<FolderApi | null>(null);
+
+/** The folder open now, for work that goes on while the screens change (an analysis of a video); null while none is. */
+let handleNow: FileSystemDirectoryHandle | null = null;
+export const openHandle = () => handleNow;
 const HANDLE_KEY = 'folderHandle';
 /** The id of the copy in the browser of the folder chosen (ADR "A copy in the browser on phones"). */
 const COPY_KEY = 'copyId';
@@ -142,6 +146,8 @@ export function FolderProvider({ children }: { children: ReactNode }) {
       setState(typeof window.showDirectoryPicker === 'function' ? { status: 'not-chosen', demoFailed: true, reason } : { status: 'unsupported', insecure: !window.isSecureContext, demoFailed: true, reason });
     }
   }, []);
+
+  useEffect(() => { handleNow = state.status === 'open' ? state.handle : null; }, [state]);
 
   const leaveDemo = useCallback(async () => {
     forgetDemo();

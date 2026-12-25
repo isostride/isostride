@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BrowserFolder, PATHS, readJson, writeJson } from '@isostride/core/fs';
 import {
   type AnalysisOptions, type AnalysisResult, attachVideo, countAnalyses, deleteAnalysis, findSummary, getAnalysis, getFile, getSummary, Gone, listAnalyses, momentOf,
-  onChange, recordedAt, renameAnalysis, runOfVideo, saveAnalysis, tieToRun,
+  onChange, recordedAt, renameAnalysis, runOfVideo, saveAnalysis, tieToRun, videosOfRun,
 } from '@isostride/core/motion';
 import { dirHandle, MemDir } from '../support/memFolder';
 
@@ -107,10 +107,16 @@ describe('Analyses kept in the folder', () => {
     const { id } = await saveAnalysis(place, film(), OPTIONS, result());
     await place.folder.remove(`${PATHS.motion}/${id}/summary.json`);
     expect(await listAnalyses(place)).toMatchObject([{ id, name: 'run', score: 80, hasVideo: true, video: 'video.mov' }]);
+    expect(await findSummary(place, id)).toMatchObject({ bytes: 7 });
     expect((await findSummary(place, id))!.damaged).toBeUndefined();
+    // Its video is played, and it is measured again, as any other
+    expect(await (await getFile(place, id, 'video'))!.text()).toBe('a video');
+    await saveAnalysis(place, null, OPTIONS, result({}, 70), id);
+    expect(await getSummary(place, id)).toMatchObject({ score: 70, hasVideo: true, video: 'video.mov', bytes: 7 });
+    await place.folder.writeText(`${PATHS.motion}/${id}/summary.json`, '{"id":');
     // Named, it is whole again
     await renameAnalysis(place, id, 'Mine');
-    expect(await getSummary(place, id)).toMatchObject({ name: 'Mine', score: 80, video: 'video.mov' });
+    expect(await getSummary(place, id)).toMatchObject({ name: 'Mine', score: 70, video: 'video.mov' });
     // Neither of its files can be read
     for (const file of ['summary', 'analysis']) await place.folder.writeText(`${PATHS.motion}/${id}/${file}.json`, '{"id":');
     expect(await listAnalyses(place)).toMatchObject([{ id, damaged: true, createdAt: expect.closeTo(Date.now(), -5) }]);
@@ -138,6 +144,22 @@ describe('Analyses kept in the folder', () => {
     thumbnail.arrayBuffer = async () => { await renameAnalysis(place, id, 'Meanwhile'); return bytes(); };
     await saveAnalysis(place, null, OPTIONS, result({ thumbnail }, 91), id);
     expect(await getSummary(place, id)).toMatchObject({ name: 'Meanwhile', runId: '20261120-0700', score: 91 });
+  });
+
+  it('While a new one is written it is never shown as damaged', async () => {
+    const { place } = open(), seen: boolean[] = [];
+    const thumbnail = new Blob(['small']), bytes = thumbnail.arrayBuffer.bind(thumbnail);
+    thumbnail.arrayBuffer = async () => { seen.push(...(await listAnalyses(place)).map(a => !!a.damaged)); return bytes(); };
+    await saveAnalysis(place, film(), OPTIONS, result({ thumbnail }));
+    expect(seen).toEqual([false]);
+  });
+
+  it('Kept but for the last word on its video, it is not to be written once more', async () => {
+    const { place } = open(), write = place.folder.writeText.bind(place.folder);
+    let summaries = 0;
+    place.folder.writeText = async (path, text) => { if (path.endsWith('summary.json') && ++summaries > 1) throw new DOMException('full', 'QuotaExceededError'); return write(path, text); };
+    expect(await saveAnalysis(place, film(), OPTIONS, result())).toMatchObject({ videoKept: false });
+    expect(await listAnalyses(place)).toHaveLength(1);
   });
 
   it('Measured anew without room for it, it stays as it was', async () => {
@@ -251,5 +273,21 @@ describe('Video tied to its run', () => {
     const folder = await withRuns();
     expect(await momentOf(folder, 'b', '2026-11-20T07:10:20.000Z', 5)).toMatchObject({ runId: 'b', title: 'Easy', at: null, cadence: null });
     expect(await momentOf(folder, 'gone', FILMED, 5)).toBeNull();
+  });
+
+  it('The videos of a run are those recorded within it and those tied to it, but none tied elsewhere', async () => {
+    const { place } = open(), run = { id: 'a', startTime: '2026-11-20T07:00:00.000Z', length: 3600 };
+    const add = async (name: string, recordedAt: string | null, runId?: string | null) => {
+      const { id } = await saveAnalysis(place, { ...film(name), recordedAt }, OPTIONS, result());
+      if (runId !== undefined) await tieToRun(place, id, runId);
+    };
+    await add('within', '2026-11-20T07:10:00.000Z');
+    await add('at its end', '2026-11-20T08:00:00.000Z');
+    await add('after it', '2026-11-20T08:00:01.000Z');
+    await add('no time', null);
+    await add('tied by hand', null, 'a');
+    await add('tied to another', '2026-11-20T07:20:00.000Z', 'b');
+    await add('tied to none', '2026-11-20T07:20:00.000Z', null);
+    expect((await videosOfRun(place, run)).map(v => v.name).sort()).toEqual(['at its end', 'tied by hand', 'within']);
   });
 });

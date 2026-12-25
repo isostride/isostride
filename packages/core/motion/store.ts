@@ -58,15 +58,15 @@ const dirOf = (id: string) => `${PATHS.motion}/${id}`;
 
 const missing = (e: unknown) => e instanceof DOMException && (e.name === 'NotFoundError' || e.name === 'TypeMismatchError');
 
-async function directory(place: MotionPlace, id: string, create: boolean): Promise<FileSystemDirectoryHandle> {
+async function directory(place: MotionPlace, id: string): Promise<FileSystemDirectoryHandle> {
   let at = place.handle;
-  for (const part of dirOf(id).split('/')) at = await at.getDirectoryHandle(part, { create });
+  for (const part of dirOf(id).split('/')) at = await at.getDirectoryHandle(part);
   return at;
 }
 
-/** `fresh`: of an analysis whose folder is only made now; that of another may have been deleted meanwhile, and is not made again. */
-async function writeBlob(place: MotionPlace, id: string, name: string, blob: Blob, fresh = false): Promise<void> {
-  const at = await directory(place, id, fresh);
+/** Its analysis may have been deleted meanwhile, and its folder is not made again. */
+async function writeBlob(place: MotionPlace, id: string, name: string, blob: Blob): Promise<void> {
+  const at = await directory(place, id);
   const there = await at.getFileHandle(name).then(() => true, () => false);
   const writable = await (await at.getFileHandle(name, { create: true })).createWritable();
   try {
@@ -88,10 +88,10 @@ const inTurn = <T>(id: string, work: () => Promise<T>): Promise<T> => navigator.
 
 /** A file of an analysis, read from the disk only as it is played; undefined when it is not there. */
 export async function getFile(place: MotionPlace, id: string, kind: FileKind): Promise<File | undefined> {
-  const name = kind === 'video' ? (await getSummary(place, id))?.video : NAMES[kind];
+  const name = kind === 'video' ? (await findSummary(place, id))?.video : NAMES[kind];
   if (!name) return undefined;
   try {
-    return await (await (await directory(place, id, false)).getFileHandle(name)).getFile();
+    return await (await (await directory(place, id)).getFileHandle(name)).getFile();
   } catch (e) {
     if (missing(e)) return undefined;
     throw e;
@@ -144,7 +144,9 @@ export async function findSummary(place: MotionPlace, id: string): Promise<Summa
   const analysis = await read(getAnalysis(place, id));
   const video = files.find(f => /^video\.\w+$/.test(f.name))?.name ?? null;
   const made = /^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/.exec(id), createdAt = made ? Date.UTC(+made[1], +made[2] - 1, +made[3], +made[4], +made[5], +made[6]) : 0;
-  const base = { id, name: analysis ? withoutExtension(analysis.fileName) : id, createdAt, recordedAt: null, hasVideo: !!video, video, bytes: 0 };
+  const at = await directory(place, id), sizes = await Promise.all(files.filter(f => f.name === video || f.name === NAMES.strobe || f.name === NAMES.depth)
+    .map(async f => (await (await at.getFileHandle(f.name)).getFile()).size));
+  const base = { id, name: analysis ? withoutExtension(analysis.fileName) : id, createdAt, recordedAt: null, hasVideo: !!video, video, bytes: sizes.reduce((a, b) => a + b, 0) };
   return analysis?.report ? { ...base, ...figures(analysis.report, analysis.options) } : {
     ...base, damaged: true, seconds: 0, score: 0, grade: '', cadence: null, contactMs: null, bounceCm: null, leanDegrees: null, aheadCm: null, slowMotion: false, view: 'side', heightCm: null,
   };
@@ -187,7 +189,7 @@ export async function saveAnalysis(
   /** The results are there, and only the video is still copied. */
   onKept?: (id: string) => void,
 ): Promise<Saved> {
-  const [before, known] = again ? await Promise.all([getSummary(place, again), getAnalysis(place, again).catch(() => null)]) : [null, null];
+  const [before, known] = again ? await Promise.all([findSummary(place, again), getAnalysis(place, again).catch(() => null)]) : [null, null];
   if (again && !before) throw new Gone('This analysis was deleted'); // i18n-ignore: never shown
   const id = again ?? newId();
   const { report, poses, video, thumbnail, strobe, depth } = result;
@@ -196,11 +198,13 @@ export async function saveAnalysis(
   const oldVideo = again ? await getFile(place, id, 'video') : undefined;
   const pictures = [['thumbnail', thumbnail, false], ['strobe', strobe, false], ['depth', depth, !!oldDepth]] as const;
   try {
-    // The pictures first: where one does not fit, an analysis measured anew stays as it was
-    for (const [kind, blob] of pictures) if (blob) await writeBlob(place, id, NAMES[kind], blob, !again);
+    // The pictures first: where one does not fit, an analysis measured anew stays as it was. Of a new one they come last,
+    // or a list read meanwhile would show it as damaged.
+    const draw = async () => { for (const [kind, blob] of pictures) if (blob) await writeBlob(place, id, NAMES[kind], blob); };
+    if (again) await draw();
     await inTurn(id, async () => {
       // Read again: it may have been renamed, tied to a run or deleted since
-      const now = again ? await getSummary(place, id) : null;
+      const now = again ? await findSummary(place, id) : null;
       if (again && !now) throw new Gone('This analysis was deleted'); // i18n-ignore: never shown
       await writeJson(place.folder, `${dirOf(id)}/analysis.json`, { id, fileName, options, report, poses, video } satisfies Analysis);
       await writeJson(place.folder, `${dirOf(id)}/summary.json`, {
@@ -214,10 +218,11 @@ export async function saveAnalysis(
       } satisfies Summary);
       if (again) for (const [kind, blob, keep] of pictures) if (!blob && !keep) await place.folder.remove(`${dirOf(id)}/${NAMES[kind]}`);
     });
+    if (!again) await draw();
   } catch (e) {
     // A new one that could not be written whole would never be shown
     if (!again) await place.folder.remove(dirOf(id)).catch(() => undefined);
-    else if (missing(e) && !await getSummary(place, id)) throw new Gone('This analysis was deleted'); // i18n-ignore: never shown
+    else if (missing(e) && !await findSummary(place, id)) throw new Gone('This analysis was deleted'); // i18n-ignore: never shown
     throw e;
   }
   let videoKept = true;
@@ -225,8 +230,8 @@ export async function saveAnalysis(
     onKept?.(id);
     changed();   // it can be opened while its video, which may be long, is written
     const name = `video.${extension(file.name)}`;
-    videoKept = await writeBlob(place, id, name, file.blob).then(() => true, () => false);
-    if (videoKept) await change(place, id, s => ({ hasVideo: true, video: name, bytes: s.bytes + file.blob.size }));
+    // Without it the results stand: a failure here is no reason to write them once more
+    videoKept = await writeBlob(place, id, name, file.blob).then(() => change(place, id, s => ({ hasVideo: true, video: name, bytes: s.bytes + file.blob.size }))).then(() => true, () => false);
   }
   changed();
   return { id, videoKept };

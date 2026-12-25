@@ -227,6 +227,62 @@ test.describe('Motion on its screen', () => {
     await page.waitForURL(/\/run\?id=/);
   });
 
+  test('A run leads to the video of it, and a video is found by its name in the palette', async ({ page }) => {
+    await openWithFolder(page, await fitFiles(2, '2026-10-01'));
+    await importAll(page);
+    const [run, other] = JSON.parse(await readText(page, '.isostride/derived/runs-index.json')).runs;
+    await keep(page, made('one', 'morning run', { recordedAt: new Date(Date.parse(run.startTime) + 600_000).toISOString() }), true);
+    await keep(page, made('two', LONG, { recordedAt: new Date(Date.parse(run.startTime) + 300_000).toISOString() }));
+    await page.goto(`/run?id=${other.id}`);
+    await page.locator('.run-actions').waitFor();
+    await expect(page.locator('.run-video')).toHaveCount(0);
+    await page.goto(`/run?id=${run.id}`);
+    // The name of a file as a phone gives it, on the narrowest screen
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expect(page.locator('.run-video', { hasText: LONG })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.locator('.run-video', { hasText: 'morning run' }).click();
+    await page.waitForURL(/\/motion\?id=one$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('morning run');
+    await nav(page, 'Log');
+    await page.getByRole('heading', { level: 1, name: 'Log' }).waitFor();
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.locator('.cmdk input').fill('morning');
+    await page.locator('.cmdk-item.group-videos', { hasText: 'morning run' }).click();
+    await page.waitForURL(/\/motion\?id=one$/);
+  });
+
+  test('The run of a video fits the narrow screen of a phone', async ({ page }) => {
+    await openWithFolder(page, await fitFiles(2, '2026-10-01'));
+    await importAll(page);
+    const [run] = JSON.parse(await readText(page, '.isostride/derived/runs-index.json')).runs;
+    await keep(page, made('one', 'morning run', { recordedAt: new Date(Date.parse(run.startTime) + 600_000).toISOString() }), true);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openOne(page);
+    await expect(page.locator('.motion .tied').getByRole('combobox')).toHaveValue(run.id);
+    await page.locator('.motion .tied tbody tr').first().waitFor();
+    expect(await page.locator('.motion .tied').evaluate(t => [...t.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > t.getBoundingClientRect().right + 1).map(e => e.outerHTML.slice(0, 200)))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
+  test('A finger that scrolls the page over the charts marks nothing', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    const plot = page.locator('.motion .plot');
+    await plot.scrollIntoViewIfNeeded();
+    const box = (await plot.boundingBox())!;
+    await page.mouse.move(box.x + 40, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 160, box.y + 24, { steps: 4 });
+    await expect(page.locator('.motion .plot .selected')).toHaveCount(1);
+    await plot.dispatchEvent('pointercancel', { pointerId: 1 });
+    await expect(page.locator('.motion .plot .selected')).toHaveCount(0);
+    await page.mouse.up();
+    await expect(page.locator('.motion .plot .selected')).toHaveCount(0);
+  });
+
   test('Without its video an analysis is shown, on a narrow screen too, and takes the video back', async ({ page }) => {
     await start(page);
     await keep(page, made('bare', 'without its video', { fileName: LONG }));
@@ -257,6 +313,16 @@ test.describe('Motion on its screen', () => {
     await page.goto('/motion?view=new');
     await page.locator('.motion input[type=file]').setInputFiles(VIDEO);
     await page.getByRole('button', { name: 'Analyse', exact: true }).click();
+    await expect(page.locator('.motion .task-steps')).toBeVisible();
+    // Told on the list too, with the way back to it, whether the list has anything or not
+    for (const kept of [false, true]) {
+      if (kept) await keep(page, made('one', 'morning run'));
+      await nav(page, 'Log');
+      await nav(page, 'Motion');
+      await expect(page.locator('.motion .entry')).toHaveCount(kept ? 1 : 0);
+      await expect(page.locator('.motion .running')).toContainText('Analysing motion.webm');
+      await page.getByRole('link', { name: 'See how far it is' }).click();
+    }
     await page.locator('.motion .task-steps').getByRole('button', { name: 'Stop' }).click();
     await expect(page.locator('.motion form')).toBeVisible();
     await expect(page.locator('.motion .failed')).toHaveCount(0);
@@ -368,6 +434,7 @@ test.describe('Motion on its screen', () => {
 
   test('What the folder does not take is told, and measured results are written once it does', async ({ page }) => {
     await start(page);
+    await keep(page, made('two', 'another run'));
     await keep(page, made('one', 'morning run'), true);
     await openOne(page);
     const full = (on: boolean) => page.evaluate(on => {
@@ -389,12 +456,54 @@ test.describe('Motion on its screen', () => {
     // Said on the page too once the dialog is closed
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(page.locator('.motion .actions').getByRole('alert')).toContainText('results from before');
+    // The focus is back where it was, not at the top of the page
+    await expect(page.getByRole('button', { name: 'Runner and camera' })).toBeFocused();
+    // Another analysis looked at meanwhile gives nothing up
+    await page.locator('.motion .run-head').getByRole('link', { name: /Motion/ }).click();
+    await page.locator('.motion .entry', { hasText: 'another run' }).click();
+    await page.getByRole('button', { name: 'Runner and camera' }).click();
+    await expect(dialog).toContainText('morning run');
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await page.goBack();
+    await page.locator('.motion .entry', { hasText: 'morning run' }).click();
     expect(JSON.parse(await readText(page, '.isostride/motion/one/summary.json')).heightCm).toBe(178);
     await full(false);
     await page.getByRole('button', { name: 'See why' }).click();
     await dialog.getByRole('button', { name: 'Save again' }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('.motion .facts')).toContainText('185 cm');
+  });
+
+  test('An analysis ended after another folder was opened stays in its own, which is told', async ({ page }) => {
+    // The worker answers when told to, with what it would find
+    const { report: found, poses, video } = made('x', 'x').analysis;
+    await page.addInitScript(result => {
+      const post = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function (this: Worker, message: { type?: string }, ...more: []) {
+        if (message?.type !== 'analyse') return post.call(this, message, ...more);
+        (window as never as { finish: () => void }).finish = () => this.dispatchEvent(new MessageEvent('message', { data: { type: 'analysed', result: { ...result as object, thumbnail: new Blob(['x']) } } }));
+      };
+    }, { report: found, poses, video, backend: 'wasm', depth: null, strobe: null } as never);
+    await start(page);
+    await page.goto('/motion?view=new');
+    await page.locator('.motion input[type=file]').setInputFiles(VIDEO);
+    await page.getByRole('button', { name: 'Analyse', exact: true }).click();
+    await expect(page.locator('.motion .task-steps')).toBeVisible();
+    await page.evaluate(async () => {
+      const other = await (await navigator.storage.getDirectory()).getDirectoryHandle('other', { create: true });
+      const user = await (await other.getDirectoryHandle('.isostride', { create: true })).getDirectoryHandle('user', { create: true });
+      const w = await (await user.getFileHandle('setup.json', { create: true })).createWritable();
+      await w.write('{"state":"skipped","at":"2026-11-23T00:00:00.000Z"}');
+      await w.close();
+      (window as never as { showDirectoryPicker: () => Promise<unknown> }).showDirectoryPicker = async () => other;
+    });
+    await nav(page, 'Settings');
+    await page.getByRole('button', { name: 'Change folder…' }).click();
+    await expect(page.locator('.folder-name b')).toHaveText('other');
+    await page.evaluate(() => (window as never as { finish: () => void }).finish());
+    await expect(page.getByText('The analysis is in the folder data, where it was begun.')).toBeVisible();
+    await nav(page, 'Motion');
+    await expect(page.getByRole('heading', { name: 'Choose a video of a run' })).toBeVisible();
   });
 
   test('An analysis cut off while it was written is shown as damaged and can be deleted', async ({ page }) => {

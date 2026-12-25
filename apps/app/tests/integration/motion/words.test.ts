@@ -37,6 +37,7 @@ test('a video that lies on its side is doubted, upright it is not', () => {
 
 test('seconds are rounded before they are cut into minutes', () => {
   assert.deepEqual([clock(59.97, 1), clock(59.7), clock(119.96, 1), clock(59.94, 1), clock(0, 1), clock(61.01, 2)], ['1:00.0', '1:00', '2:00.0', '0:59.9', '0:00.0', '1:01.01']);
+  assert.equal(inPolish(() => clock(61.01, 2)), '1:01,01');
 });
 
 test('problems are told in the language of the page, an unknown one with the words of the browser', () => {
@@ -59,10 +60,10 @@ const RHYTHM = { cadence_spm: 179, avg_ground_contact_ms: 159, avg_flight_time_m
 test('a video partly in slow motion says from when to when, and what comes from the rest of it', () => {
   const run = { ...SLOW, ...RHYTHM }, parts: RunMetrics['slow_motion'] = [[0.48, 1.2], [2.04, 3.12], [4.4, 5.56]];
   assert.equal(slowMotion(run), 'The video is in slow motion from 0:01.5 to 0:05.6. Cadence and the times of contact and flight come from the rest of it, the angles from all of it.');
-  assert.equal(inPolish(() => slowMotion(run)), 'Nagranie jest w zwolnionym tempie od 0:01.5 do 0:05.6. Kadencja oraz czasy kontaktu i lotu pochodzą z pozostałej części, a kąty z całości.');
+  assert.equal(inPolish(() => slowMotion(run)), 'Nagranie jest w zwolnionym tempie od 0:01,5 do 0:05,6. Kadencja oraz czasy kontaktu i lotu pochodzą z pozostałej części, a kąty z całości.');
   assert.match(slowMotion({ ...run, slow_motion: parts.slice(1) })!, /motion from 0:02\.0 to 0:03\.1 and from 0:04\.4 to 0:05\.6\. /);
   assert.match(slowMotion({ ...run, slow_motion: parts })!, /motion from 0:00\.5 to 0:01\.2, from 0:02\.0 to 0:03\.1, and from 0:04\.4 to 0:05\.6\. /);
-  assert.match(inPolish(() => slowMotion({ ...run, slow_motion: parts })!), /tempie od 0:00\.5 do 0:01\.2, od 0:02\.0 do 0:03\.1 i od 0:04\.4 do 0:05\.6\. /);
+  assert.match(inPolish(() => slowMotion({ ...run, slow_motion: parts })!), /tempie od 0:00,5 do 0:01,2, od 0:02,0 do 0:03,1 i od 0:04,4 do 0:05,6\. /);
   // No time that the page does not show: from behind there is none of contact, and the rest may be too short for the cadence
   assert.match(slowMotion({ ...run, camera_view: 'rear', avg_ground_contact_ms: null })!, /\. The cadence comes from the rest/);
   assert.match(slowMotion({ ...run, avg_flight_time_ms: null })!, /\. Cadence and the time of contact come from the rest/);

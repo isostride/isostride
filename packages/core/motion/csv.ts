@@ -5,7 +5,8 @@ import { round } from './signal';
 
 const cell = (v: unknown): string => {
   if (v === null || v === undefined) return '';
-  const text = typeof v === 'boolean' ? (v ? 'True' : 'False') : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  // Without the pictures behind some words, which a spreadsheet may not show
+  const text = typeof v === 'boolean' ? (v ? 'True' : 'False') : typeof v === 'object' ? JSON.stringify(v) : String(v).replace(/\s*[\p{Extended_Pictographic}\uFE0F]+/gu, '');
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 

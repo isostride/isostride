@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { frameTimes, loadModel, MODELS } from '@isostride/core/motion';
+import { framesCsv, frameTimes, loadModel, MODELS } from '@isostride/core/motion';
 
 describe('Times of the frames', () => {
   const close = (a: number[], b: number[]) => { expect(a).toHaveLength(b.length); a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6)); };
@@ -20,6 +20,12 @@ describe('Times of the frames', () => {
     const { shown } = frameTimes([0, 0, 0.033, 0.033, 0.067]);
     close(shown, [0, 0.033, 0.067]);
     expect(frameTimes([])).toEqual({ written: [], shown: [] });
+  });
+});
+
+describe('Tables to export', () => {
+  it('Words are written without the pictures behind them, numbers as they are', () => {
+    expect(framesCsv([{ n: 1.5, strike: 'Heel strike ⚠️', other: 'Forefoot / Midfoot 🌿', none: null, on: true, list: [1, 2] }] as never)).toBe('n,strike,other,none,on,list\n1.5,Heel strike,Forefoot / Midfoot,,True,"[1,2]"\n');
   });
 });
 

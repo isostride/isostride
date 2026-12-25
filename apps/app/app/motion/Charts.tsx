@@ -50,7 +50,7 @@ export function Charts({ data, view, playhead, range, onRange }: {
   const [zoom, setZoom] = useState<[number, number] | null>(null);
   const [on, setOn] = useState(() => (readPref(KEY)?.split(',') ?? USUAL));
   const [hover, setHover] = useState<{ row: number; band: string; x: number; y: number } | null>(null);
-  const pressed = useRef<number | null>(null);
+  const pressed = useRef<number | null>(null), before = useRef(range), first = useRef<HTMLButtonElement>(null);
 
   const available = useMemo(() => BANDS.filter(b => b.series.some(([k]) => rows.filter(r => r[k] !== null).length > rows.length / 5)), [rows]);
   const bands = available.filter(b => on.includes(b.id));
@@ -92,6 +92,7 @@ export function Charts({ data, view, playhead, range, onRange }: {
   const down = (e: React.PointerEvent) => {
     if (e.button) return;
     pressed.current = rowUnder(e);
+    before.current = range;
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const move = (e: React.PointerEvent) => {
@@ -108,10 +109,13 @@ export function Charts({ data, view, playhead, range, onRange }: {
 
   /** The same as dragging, from the keyboard and on a small screen: a part begins or ends at the frame that is shown. */
   const cut = (end: 0 | 1) => {
-    const row = playhead.row, [a, b] = range ?? [from, to];
+    const row = Math.min(Math.max(playhead.row, from), to), [a, b] = range ?? [from, to];
     const next: [number, number] = end ? [a < row ? a : from, row] : [row, b > row ? b : to];
     if (next[0] < next[1]) onRange(next);
   };
+
+  /** The button pressed goes away with what it did, and the focus with it. */
+  const then = (act: () => void) => () => { act(); first.current?.focus({ preventScroll: true }); };
 
   const steps = useMemo(() => contacts(data), [data]);
   const timeTicks = ticks(t0, t1, Math.max(2, Math.floor(wide / 90)));
@@ -126,11 +130,11 @@ export function Charts({ data, view, playhead, range, onRange }: {
         <span className="legend"><i className="left" />{sideName('left')}<i className="right" />{sideName('right')}
           {data.slow && <><i style={{ height: 13, verticalAlign: -2, background: HATCH }} />{t('slow motion')}</>}</span>
         <span className="spacer" />
-        <button type="button" className="btn sm" title={t('Select from the frame that is shown')} onClick={() => cut(0)}>{t('From here')}</button>
+        <button ref={first} type="button" className="btn sm" title={t('Select from the frame that is shown')} onClick={() => cut(0)}>{t('From here')}</button>
         <button type="button" className="btn sm" title={t('Select up to the frame that is shown')} onClick={() => cut(1)}>{t('Up to here')}</button>
-        {range && !zoom && range[1] - range[0] >= 4 && <button type="button" className="btn sm" onClick={() => { setZoom(range); onRange(null); }}>{t('Zoom in')}</button>}
-        {zoom && <button type="button" className="btn sm" onClick={() => setZoom(null)}>{t('Whole run')}</button>}
-        {range && <button type="button" className="btn sm" onClick={() => onRange(null)}>{t('Clear the selection')}</button>}
+        {range && !zoom && range[1] - range[0] >= 4 && <button type="button" className="btn sm" onClick={then(() => { setZoom(range); onRange(null); })}>{t('Zoom in')}</button>}
+        {zoom && <button type="button" className="btn sm" onClick={then(() => setZoom(null))}>{t('Whole run')}</button>}
+        {range && <button type="button" className="btn sm" onClick={then(() => onRange(null))}>{t('Clear the selection')}</button>}
       </header>
       <div className="chips">
         {available.map(b => (
@@ -145,7 +149,12 @@ export function Charts({ data, view, playhead, range, onRange }: {
           {bands.map(b => <BandName key={b.id} band={b} data={data} playhead={playhead} />)}
         </div>
         <div className="plot" ref={plot} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-          onPointerCancel={() => { pressed.current = null; setHover(null); }} onPointerLeave={() => setHover(null)}>
+          onPointerCancel={() => {
+            // The finger scrolls the page: what it marked on its way was not meant
+            if (pressed.current !== null) onRange(before.current);
+            pressed.current = null;
+            setHover(null);
+          }} onPointerLeave={() => setHover(null)}>
           {width > 0 && <>
             {range && <div className="selected" style={{ left: x(Math.max(range[0], from)), width: Math.max(0, x(Math.min(range[1], to)) - x(Math.max(range[0], from))) }} />}
             <svg width={width} height={LANE} aria-hidden="true">
@@ -158,7 +167,7 @@ export function Charts({ data, view, playhead, range, onRange }: {
             </svg>
             {bands.map(b => <BandPlot key={b.id} band={b} data={data} from={from} to={to} width={width} x={x} times={timeTicks.map(at)} />)}
             <svg width={width} height={22} className="times" aria-hidden="true">
-              {timeTicks.map(v => <text key={v} x={at(v)} y={14}>{clock(v, digits)}</text>)}
+              {timeTicks.map(v => <text key={v} x={at(v) > width - 20 ? width : at(v)} y={14} style={at(v) > width - 20 ? { textAnchor: 'end' } : undefined}>{clock(v, digits)}</text>)}
             </svg>
             {data.slow?.map(([a, b]) => [at(Math.max(a, t0)), at(Math.min(b, t1))]).filter(([left, right]) => right > left).map(([left, right]) =>
               <div key={left} className="slow" style={{ position: 'absolute', inset: '0 auto 22px', left, width: right - left, background: HATCH, opacity: 0.4, pointerEvents: 'none' }} />)}

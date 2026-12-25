@@ -1,6 +1,7 @@
 /** The run of the folder a video was recorded in, and what the watch measured then (requirement "Video tied to its run"). */
 import { PATHS, readJson, readRunFile, type DataFolder } from '@isostride/core/fs';
 import type { RunFile, RunsIndex } from '@isostride/core/kernel';
+import { listAnalyses, type MotionPlace, type Summary } from './store';
 
 /** What the watch says of the moment of the video, averaged; null for a metric it did not measure. */
 export interface Moment { runId: string; title: string | null; startTime: string; distance: number; at: number | null; cadence: number | null; contactMs: number | null }
@@ -22,6 +23,13 @@ export async function runOfVideo(folder: DataFolder, recordedAt: string | null, 
     if (run?.at != null) return run;
   }
   return null;
+}
+
+/** The videos of a run, the newest first: tied to it by hand, or recorded while it went on and tied to none. */
+export async function videosOfRun(place: MotionPlace, run: { id: string; startTime: string; length: number }): Promise<Summary[]> {
+  const start = Date.parse(run.startTime);
+  return (await listAnalyses(place)).filter(a => !a.damaged && (a.runId !== undefined ? a.runId === run.id
+    : a.recordedAt !== null && Date.parse(a.recordedAt) >= start && Date.parse(a.recordedAt) <= start + run.length * 1000));
 }
 
 /** The runs of the folder, the newest first. */

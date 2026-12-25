@@ -8,6 +8,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - A new screen, Motion (Ruch): choose a video of you running, filmed from the side, and see how you run: cadence, contact and flight time, the angles of knee, hip, trunk and foot, where the foot lands, how the pelvis slows down, and an evaluation in words with advice.
 - The video plays with the skeleton drawn on it and stops on the moments that matter; measure an angle, a distance or a time by hand, see the strobe picture and the depth map, and export the numbers as CSV.
 - An analysis is tied to the run it was filmed on, and its cadence, contact time and the rest stand beside what the watch wrote for that part of the run.
+- A run leads to the videos of it, from the head of its screen, and ⌘K finds an analysed video by its name.
 - Everything is computed in the browser; the video and its analysis stay in the data folder (`.isostride/motion/`). Nothing is sent anywhere.
 
 ### Your AI agent on your data: a local MCP server

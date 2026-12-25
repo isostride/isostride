@@ -67,6 +67,9 @@
   .entry dt { font-size: 11.5px; color: var(--muted); }
 
   /* ── Welcome ── */
+  .running { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; margin-bottom: 14px; }
+  .running span { min-width: 0; overflow-wrap: anywhere; }
+  .running .btn { flex: none; }
   .motion-start { flex: 1; display: grid; place-items: center; min-height: calc(100vh - 110px); }
   .motion-start-card { width: min(920px, 100%); display: grid; grid-template-columns: 1fr 1.1fr; overflow: hidden; }
   .motion-start-card > * { padding: 34px; }
@@ -263,9 +266,12 @@
   .selection td { font-variant-numeric: tabular-nums; }
 
   /* ── The run on the watch, the networks, dialogs ── */
-  .tied { display: grid; gap: 12px; }
+  .tied { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .tied .card-head { margin: 0; }
-  .tied select { max-width: min(420px, 100%); }
+  .tied .detail td:last-child { min-width: 0; }
+  .tied .detail :is(th, td) { padding-inline: 6px; }
+  .tied .detail tr:not(.group) td:first-child { padding-left: 6px; }
+  .tied select { min-width: 0; max-width: min(420px, 100%); }
   .networks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   dialog { width: min(480px, calc(100vw - 28px)); max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); }
   dialog::backdrop { background: var(--scrim); backdrop-filter: blur(3px); }

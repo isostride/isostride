@@ -141,13 +141,15 @@ function Shown({ run }: { run: Loaded }) {
 
 /** The analysis stands without its video, but only that video fits its skeleton. */
 function Missing({ run: { summary, analysis } }: { run: Loaded }) {
-  const place = usePlace(), copied = useTask()?.saving?.id === summary.id, [problem, setProblem] = useState<string | null>(null);
+  const place = usePlace(), copied = useTask()?.saving?.id === summary.id, [problem, setProblem] = useState<string | null>(null), [copying, setCopying] = useState(false);
   const give = async (file: File) => {
     setProblem(null);
     if (!await isVideoOf(analysis, file)) return setProblem(t('This is another video: its length or size does not match the analysis.'));
+    setCopying(true);
     await attachVideo(place, summary.id, file).catch(() => setProblem(t('The video could not be written into your folder. See that the disk has room and try again.')));
+    setCopying(false);
   };
-  if (copied) return <div className="missing"><p role="status">{t('The video is being copied into your folder…')}</p></div>;
+  if (copied || copying) return <div className="missing"><p role="status">{t('The video is being copied into your folder…')}</p></div>;
   return (
     <div className="missing">
       <p>{t('The video is not in your folder. Choose the file {name} to see it here again.', { name: analysis.fileName })}</p>
@@ -171,15 +173,15 @@ function isVideoOf({ video, fileName }: Analysis, file: File): Promise<boolean> 
 
 function Name({ summary }: { summary: Summary }) {
   const place = usePlace();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(false), byKey = useRef(false);
   if (!editing) return <h1 title={t('Rename')} onDoubleClick={() => setEditing(true)}>{summary.name}
-    <button type="button" className="rename" aria-label={t('Rename')} title={t('Rename')} onClick={() => setEditing(true)}><Icon of="edit" size={15} /></button></h1>;
+    <button ref={b => { if (b && byKey.current) b.focus(); byKey.current = false; }} type="button" className="rename" aria-label={t('Rename')} title={t('Rename')} onClick={() => setEditing(true)}><Icon of="edit" size={15} /></button></h1>;
   const keep = (name: string) => {
     setEditing(false);
     if (name.trim() && name.trim() !== summary.name) renameAnalysis(place, summary.id, name.trim()).catch(notKept);
   };
   return <input className="name" defaultValue={summary.name} autoFocus aria-label={t('Name')} onFocus={e => e.target.select()} onBlur={e => keep(e.target.value)}
-    onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') setEditing(false); }} />;
+    onKeyDown={e => { if (e.key !== 'Enter' && e.key !== 'Escape') return; e.preventDefault(); /* or it presses the button that gets the focus */ byKey.current = true; if (e.key === 'Enter') e.currentTarget.blur(); else setEditing(false); }} />;
 }
 
 function save(blob: Blob, name: string) {
@@ -257,7 +259,12 @@ function RunnerDialog({ run: { summary, analysis, video, depth }, onClose }: { r
 
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null), outside = useRef(false);
-  useEffect(() => { if (!dialog.current!.open) dialog.current!.showModal(); }, []);
+  useEffect(() => {
+    const from = document.activeElement;
+    if (!dialog.current!.open) dialog.current!.showModal();
+    // Taken off the page and not closed, it would leave the focus nowhere
+    return () => { if (from instanceof HTMLElement) from.focus(); };
+  }, []);
   return (
     <dialog ref={dialog} role="dialog" aria-label={title} onClose={onClose}
       // Not when a press that began inside, as to mark the text of a field, ends out there

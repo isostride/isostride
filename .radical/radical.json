@@ -1808,6 +1808,43 @@
     ] },
     { "element": "055520aa-c0f3-5a89-bcf5-4d830818c9e5", "name": "Motion stays on this computer", "tests": [
       "tests/unit/motion-boundaries.test.ts › Networks from the app's host › Only the networks are fetched, from the host of the app, and nothing is sent"
-    ] }
+    ] },
+    { "element": "1e748e91-0c61-590f-8e13-41433501d82f", "name": "Trimmed video in step", "tests": [
+      "tests/unit/motion-frames.test.ts › Times of the frames › A video trimmed on the phone is shown from its first frame kept, at 0",
+      "tests/unit/motion-frames.test.ts › Times of the frames › A video that only starts late keeps its times"
+    ] },
+    { "element": "9611f061-2aa3-54d2-a2cc-63c85ed7d526", "name": "Fast video played to its end", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Played to its end, the last frame is shown, and playing starts anew from the first",
+      "tests/integration/motion/timeline.test.ts › the row of a time is the frame shown then"
+    ] },
+    { "element": "f12d6b5a-d5f8-53e8-8d17-1e127d73418f", "name": "Day of the recording", "tests": [
+      "tests/unit/motion-store.test.ts › Video tied to its run › An iPhone names the time of the recording, which stays when the video is trimmed or exported",
+      "tests/unit/motion-store.test.ts › Video tied to its run › Android writes when the recording ended: the length of the video is taken off"
+    ] },
+    { "element": "0b4f9285-86d4-5851-81c1-272dbc0dd6b1", "name": "Watch started twice", "tests": [
+      "tests/unit/motion-store.test.ts › Video tied to its run › A second recording begun within the run by mistake does not hide it"
+    ] },
+    { "element": "063802d1-ea43-5ed9-82f6-664f47be5aa8", "name": "Two changes at once", "tests": [
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › Two changes at once are both kept, also while it is measured anew"
+    ] },
+    { "element": "3f1de0c6-d02a-5d3c-b98a-4c3f04884c4d", "name": "Measured again without room", "tests": [
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › Measured anew without room for it, it stays as it was",
+      "e2e/motion.spec.ts › Motion on its screen › What the folder does not take is told, and measured results are written once it does"
+    ] },
+    { "element": "2ec658fd-6182-5d44-b547-a7e2f8322659", "name": "Cut off while written", "tests": [
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › One cut off while it was written is shown from what there is of it, and can be deleted",
+      "e2e/motion.spec.ts › Motion on its screen › An analysis cut off while it was written is shown as damaged and can be deleted"
+    ] },
+    { "element": "6779ca7c-7364-5e7c-bab5-5ae2393d601b", "name": "Folder that went away", "tests": [
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › A folder that went away is not an empty one"
+    ] },
+    { "element": "891a8f3b-53d0-5db2-b49f-7c21746a870d", "name": "Run leads to its video", "tests": [
+      "tests/unit/motion-store.test.ts › Video tied to its run › The videos of a run are those recorded within it and those tied to it, but none tied elsewhere",
+      "e2e/motion.spec.ts › Motion on its screen › A run leads to the video of it, and a video is found by its name in the palette"
+    ] },
+    { "element": "4622f4cb-3c6c-5caf-98fd-809225526051", "name": "Folder changed meanwhile", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › An analysis ended after another folder was opened stays in its own, which is told"
+    ] },
+    { "element": "20a9b8ca-2085-5530-96c4-7416806c2875", "name": "Demo left with a video", "tests": ["e2e/demo.spec.ts › Demo › Demo opened from its link, looked around and left"] }
   ]
 }

@@ -46,7 +46,21 @@ test.describe('Demo', () => {
     await expect(bar).toBeVisible({ timeout: 20_000 });
     await expect(bar.getByRole('status')).toHaveCount(0);
     // Left: the choice of a folder of one's own, and the demo's data gone from the browser.
-    await bar.getByRole('button', { name: 'Use your own data' }).click();
+    // A video analysed in the demo goes with it, so that is asked first.
+    await page.evaluate(async () => {
+      let at = await (await navigator.storage.getDirectory()).getDirectoryHandle('IsoStride demo');
+      for (const p of ['.isostride', 'motion', '20261201-081500-abcd']) at = await at.getDirectoryHandle(p, { create: true });
+      const w = await (await at.getFileHandle('summary.json', { create: true })).createWritable();
+      await w.write('{}');
+      await w.close();
+    });
+    const leave = bar.getByRole('button', { name: 'Use your own data' }), asked = page.getByRole('alertdialog');
+    await leave.click();
+    await expect(asked).toContainText('Leave the demo?');
+    await asked.getByRole('button', { name: 'Cancel' }).click();
+    await expect(bar).toBeVisible();
+    await leave.click();
+    await asked.getByRole('button', { name: 'Leave and delete' }).click();
     await expect(page.getByRole('button', { name: 'Choose data folder' })).toBeVisible({ timeout: 30_000 });
     await expect(async () => expect(await stored(page)).not.toContain('IsoStride demo')).toPass({ timeout: 30_000 });
   });

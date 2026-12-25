@@ -48,7 +48,7 @@ test('what is said of slow motion is wholly in the language of the page, with th
         assert.doesNotMatch(polish, /\b(the|and|from|slow|motion|video|cadence|score)\b|[{}]/i);
         const times = (s: string) => s.match(/\d+:\d\d\.\d/g) ?? [];
         assert.equal(times(english).length, slow_motion === all ? 0 : 2 * slow_motion.length);
-        assert.deepEqual(times(polish), times(english));
+        assert.deepEqual(times(polish.replace(/(:\d\d),/g, '$1.')), times(english));
         notes.add(polish.replace(/ od \d.*?\d\./, ' …'));
       }
   } finally {

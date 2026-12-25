@@ -98,11 +98,15 @@ describe('Demo folder', () => {
     expect(topUp.imported).toBeGreaterThan(0);
     expect((await readJson<DemoFile>(folder, PATHS.demo))!.lang).toBe('en');
 
-    // Opened ten weeks later: a demo that old is made again, ending that day.
+    // Opened ten weeks later: a demo that old is made again, ending that day. A video the visitor analysed in it stays.
+    await writeJson(folder, `${PATHS.motion}/mine/summary.json`, { id: 'mine' });
+    await writeJson(folder, `${PATHS.user}/mine.json`, {});
     const muchLater = new Date(NOW.getTime() + 70 * 86_400_000);
     const fresh = await seedDemo(folder, { part: 'recent', lang: 'pl', now: muchLater });
     expect((await readJson<DemoFile>(folder, PATHS.demo))!).toMatchObject({ anchor: dayNumber(muchLater), lang: 'pl' });
     expect((await readJson<RunsIndex>(folder, PATHS.runsIndex))!.runs).toHaveLength(fresh.imported);
+    expect(await readJson(folder, `${PATHS.motion}/mine/summary.json`)).toMatchObject({ id: 'mine' });
+    expect(await readJson(folder, `${PATHS.user}/mine.json`)).toBeNull();
     // The whole demo made three times over: 104 s of the 120 s of an integration test on CI with coverage (a run of
     // 7 Dec 2026 took 121 s, the same work as before it: 27.5 s here on master and on the branch alike).
   }, 240_000);

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { number, t } from '@isostride/core/i18n';
+import { msg, number, t } from '@isostride/core/i18n';
 import { date, size } from './text';
 import { forgetModels, getFile, keptModels, type ModelName, MODELS, type Summary } from '@isostride/core/motion';
 import { PageHead, To, usePlace } from './place';
 import { DropZone } from './DropZone';
 import { Icon } from './icons';
+import { useTask } from './task';
 import { notARun, viewName } from './words';
 
 /** The address of a blob, for as long as it is shown. */
@@ -27,9 +28,21 @@ export function Library({ analyses }: { analyses: Summary[] | null }) {
       <PageHead eyebrow={t('Your running technique, from video')} title={t('Motion')}>
         <To className="btn primary" to="new"><Icon of="add" size={15} />{t('New analysis')}</To>
       </PageHead>
+      <Running />
       <div className="library">{analyses.map(a => <Entry key={a.id} a={a} />)}</div>
       <Networks />
     </>
+  );
+}
+
+/** The analysis being made, or that failed, while the screen it was begun on is not looked at. */
+function Running() {
+  const task = useTask();
+  // One measured again says it on its own page
+  if (!task || task.id) return null;
+  return (
+    <p className="card running" role="status"><span>{task.state === 'running' ? t('Analysing {name}…', { name: task.name }) : t('The analysis of {name} did not work.', { name: task.name })}</span>
+      <To className="btn sm" to="new">{t(task.state === 'running' ? msg('See how far it is') : msg('See why'))}</To></p>
   );
 }
 
@@ -87,6 +100,7 @@ function Networks() {
 function Welcome() {
   return (
     <div className="motion-start">
+      <Running />
       <div className="card motion-start-card">
         <aside>
           <h1>{t('Motion')}</h1>

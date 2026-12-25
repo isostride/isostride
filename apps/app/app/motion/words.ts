@@ -14,7 +14,8 @@ export const sideName = (side: 'left' | 'right') => t(side === 'left' ? msg('Lef
 export function clock(seconds: number, digits = 0): string {
   // Rounded before it is cut into minutes, or 59.97 s would be 0:60.0
   const rounded = Number(seconds.toFixed(digits)), whole = Math.floor(rounded / 60), rest = rounded - whole * 60;
-  return `${whole}:${rest.toFixed(digits).padStart(digits ? 3 + digits : 2, '0')}`;
+  const text = `${whole}:${rest.toFixed(digits).padStart(digits ? 3 + digits : 2, '0')}`;
+  return language() === 'pl' ? text.replace('.', ',') : text;
 }
 
 /** The words and values of the evaluation, with the decimal comma where the language has one. */

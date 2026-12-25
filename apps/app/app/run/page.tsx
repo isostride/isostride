@@ -375,6 +375,8 @@ function RunPage() {
 
   // The planned workout the run was done as, its laps named by its steps (app/run/planned: its script apart, as the budget wants).
   const [planned, setPlanned] = useState<PlannedRun | null>(null);
+  /** Its videos analysed on the Motion screen, the way there. */
+  const [videos, setVideos] = useState<{ id: string; name: string }[]>([]);
   useEffect(() => {
     // The run shown with what depends on it and would move the screen if it came after it (the runner's screens hold still): the
     // planned workout of its laps and the scripts of the buttons of a workout, read beside it.
@@ -384,7 +386,10 @@ function RunPage() {
       const r = f && levelledRun(f);
       const p = r ? await Promise.all([import('@isostride/core/planner'), readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), WorkoutLink.preload(), SaveAsWorkout.preload()])
         .then(([m, s, idx]) => m.plannedRun(folder, r, idx, s)).catch(() => null) : null;
-      if (live) { setPlanned(p); setRun(r); }
+      // The calculations of Motion's part are loaded only where there is a video
+      const v = r && (await folder.list(PATHS.motion)).length ? await import('@isostride/core/motion')
+        .then((m) => m.videosOfRun({ folder, handle }, { id, startTime: r.startTime, length: Math.max(r.elapsed, r.duration) })).catch(() => []) : [];
+      if (live) { setPlanned(p); setVideos(v); setRun(r); }
     })().catch(() => { if (live) setRun(null); });
     Promise.all([readSettings(folder), readJson<RunsIndex>(folder, PATHS.runsIndex), readJson<FootpodFile>(folder, PATHS.footpod)]).then(([s, idx, pods]) => {
       const row = idx?.runs.find((r) => r.id === id);
@@ -408,7 +413,7 @@ function RunPage() {
       }).sort((a, b) => a.start - b.start));
     })();
     return () => { live = false; };
-  }, [folder, id, tagsSaved]);
+  }, [folder, handle, id, tagsSaved]);
   // The run's tags edited here as on the Runs list: saved, the context recomputed, the screen read again.
   const editTags = async () => setTagEdit({ file: await readRunTags(folder), gear: await readGear(folder) });
   const saveTags = async (tag: RunTag) => {
@@ -631,6 +636,11 @@ function RunPage() {
           </button>
           <WorkoutLink run={run} />
           <SaveAsWorkout run={run} folder={folder} title={title} />
+          {videos.slice(0, 3).map((v) => (
+            <Link key={v.id} className="btn run-video" href={`/motion?id=${encodeURIComponent(v.id)}`} title={t('Your technique in a video of this run: {name}', { name: v.name })}>
+              <ActionIcon d="M3 6h12v12H3z|M15 10l6-3v10l-6-3" /><span>{t('Video: {name}', { name: v.name })}</span>
+            </Link>
+          ))}
         </div>
         <span className="spacer" />
         <span className="chip">{run.device}</span>

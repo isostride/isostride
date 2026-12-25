@@ -9,8 +9,8 @@ import { dateText, distanceUnit, msg, number, paceUnit, t, toDistance, toPace } 
 import type { RunsIndex } from '@isostride/core/kernel';
 import { SCREEN_LEAVE } from './screenTrail';
 
-type Group = 'Screens' | 'Actions' | 'Runs' | 'Segments';
-type Glyph = 'runs' | 'plan' | 'workouts' | 'analysis' | 'ab' | 'performance' | 'model' | 'settings' | 'gear' | 'tags' | 'display' | 'block' | 'run' | 'import' | 'theme';
+type Group = 'Screens' | 'Actions' | 'Runs' | 'Segments' | 'Videos';
+type Glyph = 'runs' | 'plan' | 'workouts' | 'analysis' | 'ab' | 'performance' | 'model' | 'settings' | 'gear' | 'tags' | 'display' | 'block' | 'run' | 'import' | 'theme' | 'video';
 
 interface Item {
   group: Group;
@@ -26,8 +26,8 @@ interface Item {
 }
 
 /** The order of the groups, and how many of each show before anything is typed. */
-const GROUPS: Group[] = [msg('Screens'), msg('Runs'), msg('Segments'), msg('Actions')];
-const UNTYPED: Record<Group, number> = { Screens: 10, Runs: 5, Segments: 4, Actions: 2 };
+const GROUPS: Group[] = [msg('Screens'), msg('Runs'), msg('Segments'), msg('Videos'), msg('Actions')];
+const UNTYPED: Record<Group, number> = { Screens: 10, Runs: 5, Segments: 4, Videos: 2, Actions: 2 };
 const TYPED = 40;
 
 /** The icons of the palette, 24-unit strokes; several paths are separated by "|". */
@@ -45,6 +45,7 @@ const GLYPHS: Record<Glyph, string> = {
   display: 'M12 3a9 9 0 1 0 0 18z|M12 3a9 9 0 0 1 0 18',
   block: 'M4 7l8-4 8 4-8 4z|M4 12l8 4 8-4|M4 17l8 4 8-4',
   run: 'M13 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3|M7 21l3-6 3 2v4|M10 15l1-5-3 1-2 3|M11 10l3 2 3-1',
+  video: 'M3 6h12v12H3z|M15 10l6-3v10l-6-3',
   import: 'M12 4v11|M7 10l5 5 5-5|M5 20h14',
   theme: 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',
 };
@@ -149,6 +150,13 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
       for (const d of (await readDefinitions(state.folder)).filter((x) => x.status === 'active')) {
         all.push({ group: 'Segments', glyph: 'block', label: d.name, hint: t('Segment · Comparisons'), keys: 'Segment Compare', run: go(`/compare?items=b:${d.id}:0`) });
         all.push({ group: 'Segments', glyph: 'ab', label: d.name, hint: t('Segment · Comparisons, A/B'), keys: 'Segment Compare A/B', run: go(`/compare?items=b:${d.id}:0`) });
+      }
+      // The videos analysed on the Motion screen, by their names; its calculations are loaded only where there is one.
+      if ((await state.folder.list(PATHS.motion)).length) {
+        for (const a of await import('@isostride/core/motion').then((m) => m.listAnalyses(state)).catch(() => [])) {
+          const d = new Date(a.recordedAt ?? a.createdAt);
+          all.push({ group: 'Videos', glyph: 'video', label: a.name, hint: `${dateText(d, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t('Motion')}`, keys: `Motion ${dateText(d, { month: 'long' })}`, run: go(`/motion?id=${encodeURIComponent(a.id)}`) });
+        }
       }
       setItems(all);
     })();
