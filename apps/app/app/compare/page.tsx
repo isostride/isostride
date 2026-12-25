@@ -85,7 +85,8 @@ function AnalysisPage() {
   const [options, setOptions] = useState<BuilderOptions>({ workoutTypes: [], techniqueCues: [], shoes: [], heartRateSources: [], devices: [], layouts: [] });
   const [optionsRead, setOptionsRead] = useState(false);
   const [files, setFiles] = useState<Map<string, RunFile>>(new Map());
-  const [adhoc, setAdhoc] = useState<Map<string, BlockInstance[]>>(new Map());
+  /** the segments of the rules in the link, and the version of the data they were found in */
+  const [adhoc, setAdhoc] = useState<Map<string, { version: number; found: BlockInstance[] }>>(new Map());
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   // Join points and the trend line: in Settings, Charts (where the runner wanted them).
@@ -150,32 +151,37 @@ function AnalysisPage() {
   const blocks = useMemo(() => items.filter((i) => i.kind !== 'run'), [items]);
 
   // Run files only for the single runs added: kept blocks read the index files, rules are computed in the worker.
+  // Read again when the data changed (a video tied to another run): what was read before is shown until then.
+  const readAt = useRef(new Map<string, number>());
   useEffect(() => {
-    const need = items.filter((i) => i.kind === 'run' && !files.has(i.id));
+    const need = items.filter((i) => i.kind === 'run' && readAt.current.get(i.id) !== dataVersion);
     if (!need.length) return;
+    let live = true;
     (async () => {
-      const next = new Map(files);
-      for (const i of need) { const f = await readRunFile(folder, i.id); if (f) next.set(i.id, f); }
-      setFiles(next);
-    })();
-  }, [items, files, folder]);
+      const got = await Promise.all(need.map(async (i) => [i.id, await readRunFile(folder, i.id)] as const));
+      if (!live) return;
+      for (const [id] of got) readAt.current.set(id, dataVersion);
+      setFiles((prev) => { const next = new Map(prev); for (const [id, f] of got) if (f) next.set(id, f); else next.delete(id); return next; });
+    })().catch(() => undefined);
+    return () => { live = false; };
+  }, [items, dataVersion, folder]);
 
-  // The segments of the rules that live in the link, computed now in the worker, once per rule.
-  const want = useMemo(() => JSON.stringify(items.filter((i) => i.kind === 'rule' && !adhoc.has(i.id)).map((i) => i.id)), [items, adhoc]);
+  // The segments of the rules that live in the link, computed now in the worker, once per rule and version of the data.
+  const want = useMemo(() => JSON.stringify([dataVersion, items.filter((i) => i.kind === 'rule' && adhoc.get(i.id)?.version !== dataVersion).map((i) => i.id)]), [items, adhoc, dataVersion]);
   useEffect(() => {
-    const codes = JSON.parse(want) as string[];
+    const [version, codes] = JSON.parse(want) as [number, string[]];
     if (!codes.length) return;
     const controller = new AbortController();
     let live = true;
     const wanted = codes.flatMap((code) => { const d = linkDef(code); return d ? [d] : []; });
     instancesInWorker(wanted, handle, (p) => live && setProgress({ done: p.done, total: p.total }), controller.signal)
-      .then((got) => live && setAdhoc((prev) => { const next = new Map(prev); for (const code of codes) next.set(code, got[linkRuleId(code)] ?? []); return next; }))
+      .then((got) => live && setAdhoc((prev) => { const next = new Map(prev); for (const code of codes) next.set(code, { version, found: got[linkRuleId(code)] ?? [] }); return next; }))
       .catch(() => undefined)
       .finally(() => live && setProgress(null));
     return () => { live = false; controller.abort(); };
   }, [want, handle]);
 
-  const all = useMemo(() => [...kept, ...[...adhoc.values()].flat()], [kept, adhoc]);
+  const all = useMemo(() => [...kept, ...[...adhoc.values()].flatMap((a) => a.found)], [kept, adhoc]);
 
   // The metrics chosen live in the URL too (m=speed,heartRate); none given: the first with a result.
   const firstBlock = blocks[0] ? defId(blocks[0]) : null;

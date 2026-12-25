@@ -46,3 +46,16 @@ export function runMetricsOf(run: RunFile): RunMetric[] {
 
 /** The known metrics of the run chart, for links and saved views made before a run is read. */
 export const METRICS: RunMetric[] = ORDER.map((k) => runMetric(k));
+
+/**
+ * The metrics drawn of a run: those chosen, when it has any of them, else the usual ones it has, else its first. The choice may come
+ * from another run, whose metrics (a video's) this one lacks.
+ */
+export function slotsFor(run: RunFile, chosen: (WindowKey | null)[], usual: (WindowKey | null)[]): (WindowKey | null)[] {
+  const measured = (k: string) => !!run.samples.values[k]?.some((v) => v !== null);
+  // i18n-ignore: metrics' keys
+  const has = chartKeysOf(run).filter((k) => (k === 'efficiency' && !(k in run.samples.values) ? measured('speed') && measured('heartRate') : measured(k)));
+  if (!has.length || chosen.some((k) => k !== null && has.includes(k))) return chosen;
+  const those = usual.map((k) => (k !== null && has.includes(k) ? k : null));
+  return those.some((k) => k !== null) ? those : usual.map((_, i) => (i ? null : has[0]));
+}
