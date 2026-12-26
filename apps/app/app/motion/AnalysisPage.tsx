@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type Analysis, type AnalysisOptions, attachVideo, deleteAnalysis, type FileKind, findSummary, getAnalysis, getFile, goesOver, hiddenBySlowMotion, onChange, parseMotionSettings, renameAnalysis, type RunnerOptions, type Summary } from '@isostride/core/motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { type Analysis, type AnalysisOptions, attachVideo, deleteAnalysis, goesOver, hiddenBySlowMotion, parseMotionSettings, renameAnalysis, type RunnerOptions, type Summary } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
 import { notify } from '@/components';
 import { date, size, type Text } from './text';
@@ -12,6 +12,7 @@ import { Menu } from './Menu';
 import { addressOf, StorageProblem, useBlobUrl } from './Library';
 import { Metrics, Tiles } from './Metrics';
 import { Making, Steps } from './NewAnalysis';
+import { type Loaded, useLoaded } from './loaded';
 import { keptSettings } from './settings';
 import { Player } from './Player';
 import { RecordedDialog } from './RecordedDialog';
@@ -22,27 +23,8 @@ import { TiedRun } from './TiedRun';
 import { createPlayhead, startOf } from './timeline';
 import { captions, clock, impossible, notARun, notKept, problemText, slowMotion, viewName } from './words';
 
-interface Loaded { summary: Summary; analysis: Analysis; video?: File; depth?: File; strobe?: File }
-
 export function AnalysisPage({ id }: { id: string }) {
-  const place = usePlace();
-  const [run, setRun] = useState<Loaded | null | 'gone' | 'unreadable' | { damaged: Summary }>(null);
-  const load = useCallback(async () => {
-    const summary = await findSummary(place, id);
-    if (!summary) return setRun('gone');
-    if (summary.damaged) return setRun({ damaged: summary });
-    // One file cut off or removed by hand leaves the rest of the analysis shown
-    const unlessLost = <T,>(read: Promise<T>) => read.catch((error: unknown) => { console.error(error); return undefined; });
-    const file = (kind: FileKind) => unlessLost(getFile(place, id, kind));
-    const [analysis, video, depth, strobe] = await Promise.all([unlessLost(getAnalysis(place, id)), file('video'), file('depth'), file('strobe')]);
-    if (!analysis) return setRun({ damaged: summary });
-    // The same file read again would be another blob, and the player would start anew; one written anew is no longer read by its old blob
-    const same = (kept: File | undefined, read: File | undefined) => kept?.size === read?.size && kept?.lastModified === read?.lastModified ? kept : read;
-    setRun(b => b && typeof b === 'object' && 'analysis' in b ? { summary, analysis, video: same(b.video, video), depth: same(b.depth, depth), strobe: same(b.strobe, strobe) }
-      : { summary, analysis, video, depth, strobe });
-  }, [id, place]);
-  useEffect(() => { void load().catch(() => setRun('unreadable')); return onChange(() => void load().catch(() => {})); }, [load]);
-
+  const run = useLoaded(id);
   if (!run) return null;
   if (run === 'gone') return (
     <div className="motion-start"><div className="card pad gone">
@@ -232,6 +214,7 @@ function Actions({ run }: { run: Loaded }) {
       <Menu className="btn" title={<><Icon of="download" size={15} />{t('Export')}</>}>
         {items.map(([text, kind, action, off]) => <button key={text} type="button" disabled={off} onClick={action}>{t(text)}<small>{kind}</small></button>)}
       </Menu>
+      <To className="btn" to={{ compare: [summary.id, null] }}><Icon of="compare" size={15} />{t('Compare')}</To>
       <button type="button" className="btn" onClick={() => setOpen('delete')}><Icon of="trash" size={15} />{t('Delete')}</button>
       {mine && !mine.problem && <p className="making" role="status">{t('Making the video: {share} %', { share: number(mine.share * 100, 0) })}
         <button type="button" className="btn sm" onClick={stopTask}>{t('Stop')}</button></p>}

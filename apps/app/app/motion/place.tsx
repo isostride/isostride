@@ -3,11 +3,19 @@ import { useCallback, useEffect, useMemo, useState, type ComponentProps, type Re
 import { useOpenFolder } from '@/lib/client';
 import { listAnalyses, onChange, type MotionPlace, type Summary } from '@isostride/core/motion';
 
-/** Where the screen is: the list, a new analysis, or one analysis. */
-export type Where = 'list' | 'new' | { id: string };
-export const hrefOf = (to: Where) => to === 'list' ? '/motion' : to === 'new' ? '/motion?view=new' : `/motion?id=${encodeURIComponent(to.id)}`;
+/** Where the screen is: the list, a new analysis, one analysis, or two of them side by side; one not named is found by the screen. */
+export type Where = 'list' | 'new' | { id: string } | { compare: [a: string | null, b: string | null] };
+export function hrefOf(to: Where): string {
+  if (to === 'list') return '/motion';
+  if (to === 'new') return '/motion?view=new';
+  if ('id' in to) return `/motion?id=${encodeURIComponent(to.id)}`;
+  const [a, b] = to.compare;
+  return `/motion?view=compare${a === null ? '' : `&a=${encodeURIComponent(a)}`}${b === null ? '' : `&b=${encodeURIComponent(b)}`}`;
+}
 /** Next reads the address changed this way as its own. */
 export const go = (to: Where) => window.history.pushState(null, '', hrefOf(to));
+/** As go, with no step back to where it was: for a choice made on one screen. */
+export const turnTo = (to: Where) => window.history.replaceState(null, '', hrefOf(to));
 export const To = ({ to, ...more }: { to: Where } & Omit<ComponentProps<typeof Link>, 'href'>) => <Link href={hrefOf(to)} {...more} />;
 
 /** The folder open in the app, as the store of the analyses takes it. */

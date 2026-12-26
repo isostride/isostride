@@ -15,8 +15,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), VIDEO = path.join(HER
 const FRAMES = 63, LONG = 'Screenrecorder_20261201_182233_stadium_lap_two.mp4';
 
 /** An analysis as the app keeps it. */
-function made(id: string, name: string, over: { fileName?: string; goesOver?: boolean; recordedAt?: string; depth?: boolean; fps?: number; frames?: number } = {}) {
-  const { fps = 30, frames = FRAMES } = over, width = 1920, height = 1080, heightCm = 178, poses = runner({ fps, seconds: frames / fps, bounce: 8 });
+function made(id: string, name: string, over: { fileName?: string; goesOver?: boolean; recordedAt?: string; depth?: boolean; fps?: number; frames?: number; cadence?: number } = {}) {
+  const { fps = 30, frames = FRAMES } = over, width = 1920, height = 1080, heightCm = 178, poses = runner({ fps, seconds: frames / fps, bounce: 8, ...(over.cadence && { spm: over.cadence }) });
   if (over.goesOver) poses.forEach((p, i) => { if (i >= 32) p.x = p.x.map(x => x + 700); });
   const options = { heightCm, side: 'auto', view: 'side', step: 1, depth: !!over.depth, strobe: false, from: 0, to: null } as const;
   const found = report(poses, width, height, heightCm, measure(poses, width, height, options)), { run, evaluation } = found;
@@ -1037,13 +1037,173 @@ test.describe('Motion on its screen', () => {
     });
   });
 
+  test.describe('Two side by side', () => {
+    const DAYS = { one: '2026-10-01T08:00:00.000Z', two: '2026-11-01T08:00:00.000Z' };
+    /** Of another cadence each, so that only videos kept in step land together. */
+    async function two(page: Page, videos = true): Promise<void> {
+      await start(page);
+      await keep(page, made('one', 'spring run', { recordedAt: DAYS.one, cadence: 160 }), videos);
+      await keep(page, made('two', 'autumn run', { recordedAt: DAYS.two, cadence: 184 }), videos);
+    }
+    const ready = (page: Page) => expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLVideoElement>('.sides video')].filter(v => v.readyState >= 2 && !v.seeking).length)).toBe(2);
+    const frames = async (page: Page) => (await page.locator('.sides .time').allInnerTexts()).map(x => Number(x.match(/frame (\d+)/)![1]));
+    const landings = (id: 'one' | 'two') => made(id, id, { cadence: id === 'one' ? 160 : 184 }).analysis.report.charts.events!.filter(e => !e.s.startsWith('T'));
+
+    test('From the list the two last ones open, the earlier first, and from an analysis the other beside it', async ({ page }) => {
+      await two(page);
+      await page.goto('/motion');
+      await page.getByRole('link', { name: 'Compare two' }).click();
+      const a = page.getByLabel('Video A', { exact: true }), b = page.getByLabel('Video B', { exact: true });
+      await expect(a).toHaveValue('one');
+      await expect(b).toHaveValue('two');
+      await page.getByRole('button', { name: 'Swap' }).click();
+      await expect(a).toHaveValue('two');
+      await expect(b).toHaveValue('one');
+      await page.getByRole('button', { name: 'Mirror B' }).click();
+      await expect(page.locator('.sides video').nth(1)).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)');
+      await expect(page.locator('.sides video').nth(0)).toHaveCSS('transform', 'none');
+      await page.goBack();
+      await expect(page.locator('.motion .entry')).toHaveCount(2);
+      await openOne(page);
+      await page.getByRole('link', { name: 'Compare', exact: true }).click();
+      await expect(a).toHaveValue('one');
+      await expect(b).toHaveValue('two');
+    });
+
+    test('At each landing of one the other lands on the same foot, also after they were played', async ({ page }) => {
+      await two(page);
+      await page.goto('/motion?view=compare');
+      await ready(page);
+      const one = landings('one'), other = landings('two'), from = other.findIndex(e => e.s === one[0].s);
+      expect(await frames(page)).toEqual([one[0].f, other[from].f]);
+      await page.getByRole('button', { name: 'Next landing' }).click();
+      await expect.poll(() => frames(page)).toEqual([one[1].f, other[from + 1].f]);
+      await page.keyboard.press('Shift+ArrowRight');
+      await expect.poll(() => frames(page)).toEqual([one[2].f, other[from + 2].f]);
+      await page.keyboard.press('Shift+ArrowLeft');
+      await expect.poll(() => frames(page)).toEqual([one[1].f, other[from + 1].f]);
+      // Played, both move, and each picture is where the skeleton says
+      await page.getByRole('button', { name: 'Play', exact: true }).click();
+      await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLVideoElement>('.sides video')].every(v => !v.paused))).toBe(true);
+      await page.waitForTimeout(700);
+      await page.getByRole('button', { name: 'Pause' }).click();
+      await ready(page);
+      const [a, b] = await frames(page), times = await page.evaluate(() => [...document.querySelectorAll<HTMLVideoElement>('.sides video')].map(v => v.currentTime));
+      expect(Math.abs(times[0] - a / 30)).toBeLessThan(0.02);
+      expect(Math.abs(times[1] - b / 30)).toBeLessThan(0.02);
+      // Of the step they are in, both have made the same share
+      const i = Math.min(Math.max(one.findLastIndex(e => e.f <= a), 0), one.length - 2, other.length - from - 2);
+      const share = (list: typeof one, k: number, f: number) => (f - list[k].f) / (list[k + 1].f - list[k].f);
+      expect(Math.abs(share(one, i, a) - share(other, from + i, b))).toBeLessThan(0.2);
+    });
+
+    test('The metrics stand beside each other, with the difference of what is shown', async ({ page }) => {
+      await two(page);
+      await page.goto('/motion?view=compare&a=one&b=two');
+      const row = page.locator('.versus tr', { has: page.getByRole('rowheader', { name: 'Cadence', exact: true }) }).last();
+      await row.waitFor();
+      const cells = await row.locator('td').allInnerTexts();
+      const [a, b, less] = cells.map(c => parseInt(c.replace('+', ''), 10));
+      expect(b).toBeGreaterThan(a);
+      expect(less).toBe(b - a);
+      expect(cells[2]).toMatch(/^\+/);
+    });
+
+    test('Two that do not compare are said not to, and why', async ({ page }) => {
+      await two(page, false);
+      const run = (id: string, change: object) => { const other = made(id, id); Object.assign(other.analysis.report.run, change); return keep(page, other); };
+      await run('front', { camera_view: 'front' });
+      await run('slow', { cadence_spm: null, avg_ground_contact_ms: null, slow_motion: [[0, 2.067]] });
+      await run('wrong', { cadence_spm: 20 });
+      const told = page.locator('.motion .notes');
+      for (const [id, text] of [['front', 'filmed from different sides'], ['slow', 'One of the two is in slow motion'], ['wrong', 'The results of B cannot be right']] as const) {
+        await page.goto(`/motion?view=compare&a=one&b=${id}`);
+        await expect(told).toContainText(text);
+      }
+      const still = made('still', 'still');
+      still.analysis.report.charts.events = [];
+      await keep(page, still);
+      const apart = page.getByText('the videos only start together');
+      await page.goto('/motion?view=compare&a=one&b=still');
+      await expect(apart).toBeVisible();
+      await page.goto('/motion?view=compare&a=one&b=two');
+      await expect(page.locator('.versus')).toBeVisible();
+      await expect(apart).toHaveCount(0);
+      await expect(told).not.toContainText(/different sides|slow motion|cannot be right/);
+    });
+
+    test('Mirrored, the second is turned with its skeleton, also changed over with the first, until another is chosen', async ({ page }) => {
+      await two(page, false);
+      await keep(page, made('three', 'winter run'));
+      await page.goto('/motion?view=compare&a=one&b=two');
+      // The skeleton alone, without its words: which columns of the canvas have something drawn in them
+      await page.getByText('Layers', { exact: true }).click();
+      await page.getByLabel('Joint angles').uncheck();
+      await page.keyboard.press('Escape');
+      const columns = (side: number) => page.locator('.sides canvas').nth(side).evaluate((c: HTMLCanvasElement) => {
+        const { data, width, height } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
+        return Array.from({ length: width }, (_, x) => { for (let y = 0; y < height; y++) if (data[(y * width + x) * 4 + 3] > 128) return 1; return 0 as number; });
+      });
+      /** Drawn columns that differ, as a share of the drawn ones. */
+      const apart = (x: number[], y: number[]) => x.filter((v, i) => v !== y[i]).length / x.filter(Boolean).length;
+      const first = await columns(0), before = await columns(1), mirror = page.getByRole('button', { name: 'Mirror B' });
+      expect(apart(before, [...before].reverse())).toBeGreaterThan(0.05);
+      await mirror.click();
+      await expect(mirror).toHaveAttribute('aria-pressed', 'true');
+      await expect.poll(async () => apart([...before].reverse(), await columns(1))).toBeLessThan(0.03);
+      expect(await columns(0)).toEqual(first);
+      await page.getByRole('button', { name: 'Swap' }).click();
+      await expect(page.getByLabel('Video B', { exact: true })).toHaveValue('one');
+      await expect(mirror).toHaveAttribute('aria-pressed', 'true');
+      await page.getByLabel('Video B', { exact: true }).selectOption('three');
+      await expect(mirror).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    test('Without the videos the skeletons are moved through, and played', async ({ page }) => {
+      await two(page, false);
+      await page.goto('/motion?view=compare&a=one&b=two');
+      await expect(page.getByText('The video is not in your folder, so only the skeleton is shown.')).toHaveCount(2);
+      const before = await frames(page);
+      await page.keyboard.press('ArrowRight');
+      await expect.poll(async () => (await frames(page))[0]).toBe(before[0] + 1);
+      await page.keyboard.press(' ');
+      await expect.poll(async () => (await frames(page))[1]).toBeGreaterThan(before[1] + 5);
+    });
+
+    test('A single analysis has nothing beside it, and one that is gone is told', async ({ page }) => {
+      await start(page);
+      await keep(page, made('one', 'spring run'), true);
+      await page.goto('/motion');
+      await expect(page.locator('.motion .entry')).toHaveCount(1);
+      await expect(page.getByRole('link', { name: 'Compare two' })).toHaveCount(0);
+      await page.goto('/motion?view=compare');
+      await expect(page.getByRole('heading', { name: 'Two analyses are needed' })).toBeVisible();
+      await page.goto('/motion?view=compare&a=gone&b=one');
+      await expect(page.locator('.motion').getByRole('alert')).toContainText('A: This analysis is not in your folder');
+    });
+
+    test('Both fit a phone, one under the other', async ({ page }) => {
+      await two(page);
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto('/motion?view=compare&a=one&b=two');
+        await ready(page);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
+      const [a, b] = await page.locator('.sides .stage').evaluateAll(all => all.map(e => e.getBoundingClientRect()).map(r => ({ top: r.top, bottom: r.bottom })));
+      expect(b.top).toBeGreaterThan(a.bottom);
+      expect(b.bottom - a.top).toBeLessThan(844);
+    });
+  });
+
   test('The screen passes the accessibility checks, light and dark', async ({ page }) => {
     await start(page);
     await keep(page, made('one', 'morning run'), true);
+    await keep(page, made('two', 'evening run'), true);
     const found: string[] = [];
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
-      for (const url of ['/motion', '/motion?view=new', '/motion?id=one']) {
+      for (const url of ['/motion', '/motion?view=new', '/motion?view=compare', '/motion?id=one']) {
         if (url.endsWith('one')) await openOne(page); else { await page.goto(url); await page.locator('.motion h1').waitFor(); }
         await page.waitForTimeout(300);
         const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

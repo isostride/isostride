@@ -20,6 +20,9 @@ const PATHS = {
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
   video: ['M3.5 6h12v12h-12z', 'M15.5 10.5l5-3v9l-5-3'],
+  compare: ['M3.5 5h7v14h-7z', 'M13.5 5h7v14h-7z'],
+  mirror: ['M12 3.5v17', 'M9 7v10H3.5z', 'M15 7v10h5.5z'],
+  swap: ['M4 8.5h15', 'M15.5 5L19 8.5 15.5 12', 'M20 15.5H5', 'M8.5 12L5 15.5 8.5 19'],
   edit: ['M5 19l.8-3.8L16 5l3 3L8.8 18.2z'],
 } as const;
 export type IconName = keyof typeof PATHS;

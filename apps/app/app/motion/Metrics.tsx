@@ -6,8 +6,8 @@ import { impossible, plain } from './words';
 type Numeric = { [K in keyof RunMetrics]: RunMetrics[K] extends number | null ? K : never }[keyof RunMetrics];
 // `stride_length_cm` is the reach of a foot around the hips. It is not the way from one
 // landing to the next, which is some three times longer; the score is tuned to the reach.
-type Row = [key: Numeric, name: Text, unit: string, digits: number];
-const GROUPS: [Text, Row[]][] = [
+export type Row = [key: Numeric, name: Text, unit: string, digits: number];
+export const GROUPS: [Text, Row[]][] = [
   [msg('Rhythm'), [['cadence_spm', msg('Cadence'), msg('steps/min'), 0], ['avg_ground_contact_ms', msg('Ground contact'), 'ms', 0], ['avg_flight_time_ms', msg('Flight'), 'ms', 0], ['duty_factor', msg('Share of the stride on the ground'), '', 2]]],
   [msg('Step'), [['stride_length_cm', msg('Reach of the foot, front to back'), 'cm', 0], ['vertical_oscillation_cm', msg('Up and down'), 'cm', 1], ['leg_length_cm', msg('Length of the leg'), 'cm', 0],
     ['avg_thigh_separation', msg('Between the thighs'), '°', 1], ['thigh_separation_range', msg('Movement of the thighs'), '°', 1]]],
@@ -21,14 +21,14 @@ const SEGMENTS: Record<string, Text> = {
 };
 
 const unitText = (unit: string) => unit === 'steps/min' ? t('steps/min') : unit;
-const Value = ({ value, unit, digits }: { value: number; unit: string; digits: number }) =>
+export const Value = ({ value, unit, digits }: { value: number; unit: string; digits: number }) =>
   <>{number(value, digits)}{unit === '°' ? '°' : unit && <small> {unitText(unit)}</small>}</>;
 
 const TILES: Row[] = [
   ['cadence_spm', msg('Cadence'), msg('steps/min'), 0], ['avg_ground_contact_ms', msg('Ground contact'), 'ms', 0], ['avg_flight_time_ms', msg('Flight'), 'ms', 0],
   ['vertical_oscillation_cm', msg('Up and down'), 'cm', 1], ['avg_overstride_cm', msg('Foot ahead of the hips'), 'cm', 1], ['avg_trunk_lean', msg('Lean of the trunk'), '°', 1],
 ];
-const doubtful = (run: RunMetrics, key: Numeric) =>
+export const doubtful = (run: RunMetrics, key: Numeric) =>
   key === 'cadence_spm' ? run.cadence_unreliable || impossible.cadence(run[key])
     : key === 'vertical_oscillation_cm' ? impossible.bounce(run[key])
     : key === 'avg_trunk_lean' ? impossible.lean(run[key])
