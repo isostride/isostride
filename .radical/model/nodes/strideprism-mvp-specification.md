@@ -453,3 +453,4 @@ Decisions made with the runner after the specification, summed up by the model:
 - The runner chose to export the FIT files from COROS into the folder by hand, without a download script.
 - The runner wants the widgets of the Dashboard smarter, able to fill the area of their tile instead of leaving it empty.
 - The runner wants the tiles of the models on the Dashboard to show a chart of the last weeks under their value.
+- The runner had the whole app and the MCP server tested once more, and chose to have every fault found corrected.
