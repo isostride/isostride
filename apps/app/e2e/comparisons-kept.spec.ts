@@ -78,6 +78,19 @@ test.describe('Comparisons kept', () => {
     await expect(page.locator('.dash-compare svg circle')).toHaveCount(7);
   });
 
+  test('A segment on the Dashboard with no effort yet shows its first ones as they come', async ({ page }) => {
+    await openMade(page, {}, { [DEFINITIONS]: { definitions: [WHOLE] }, [DASHBOARD]: { tiles: [{ id: `segment:${WHOLE.id}`, kind: 'segment', ref: WHOLE.id }] } });
+    await page.goto('/dashboard');
+    await expect(page.getByText('No effort yet.')).toBeVisible();
+    await putRuns(page, madeHistory(2));
+    // Back to the app from the program the files were copied with
+    await expect(async () => {
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await expect(page.locator('.dash-segment .dash-stats dd').first()).toHaveText('2', { timeout: 2500 });
+    }).toPass({ timeout: 40_000 });
+    await expect(page.locator('.dash-segment svg circle')).toHaveCount(2);
+  });
+
   test('A saved comparison whose segment was deleted says so, on its screen and on the Dashboard', async ({ page }) => {
     await openMade(page, madeHistory(6), {
       [DEFINITIONS]: { definitions: [WHOLE] },

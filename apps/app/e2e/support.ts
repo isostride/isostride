@@ -105,14 +105,20 @@ export async function putRuns(page: Page, runs: Record<string, Uint8Array>): Pro
   }, Object.entries(runs).map(([name, bytes]) => [name, Buffer.from(bytes).toString('base64')] as const));
 }
 
-/** Opens the app on a folder with made-up runs and texts, and returns once the runs are imported. */
+/**
+ * Opens the app on a folder with made-up runs and texts, and returns once their import is done to its end: the index has
+ * the runs before their gear and loads are joined, and a test that went to another screen in between found them without.
+ */
 export async function openMade(page: Page, runs: Record<string, Uint8Array>, files: Record<string, unknown> = {}): Promise<void> {
   await fakeFolderPicker(page);
   await page.goto('/');
   await putRuns(page, runs);
   for (const [file, value] of Object.entries(files)) await putText(page, file, JSON.stringify(value));
   await chooseFolder(page);
-  await expect.poll(async () => JSON.parse((await readText(page, '.isostride/derived/runs-index.json').catch(() => '')) || '{"runs":[]}').runs.length, { timeout: 60_000 }).toBe(Object.keys(runs).length);
+  await expect.poll(async () => {
+    const { files = {}, joined } = await readData(page, '.isostride/derived/manifest.json');
+    return joined ? Object.keys(files).length : 0;
+  }, { timeout: 60_000 }).toBe(Object.keys(runs).length);
 }
 
 /** A segment of the runner's own: every run, whole. */

@@ -2024,7 +2024,8 @@
       "tests/unit/views.test.ts › A comparison read from its link › A tile keeps the view it was pinned from: read again, it is the same comparison"
     ] },
     { "element": "c94f14d1-5103-57ac-bb94-766cdcdcc2c1", "name": "Run imported with the Dashboard open", "tests": [
-      "e2e/comparisons-kept.spec.ts › Comparisons kept › A run imported while the Dashboard is open comes to the tile of a comparison too"
+      "e2e/comparisons-kept.spec.ts › Comparisons kept › A run imported while the Dashboard is open comes to the tile of a comparison too",
+      "e2e/comparisons-kept.spec.ts › Comparisons kept › A segment on the Dashboard with no effort yet shows its first ones as they come"
     ] },
     { "element": "41545205-1302-5a93-a2c2-99c494ccfd44", "name": "Last month within the chart", "tests": [
       "tests/unit/series.test.ts › Series and aggregation › Every point is within the time the chart spans, whatever it gathers"

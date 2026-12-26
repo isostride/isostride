@@ -554,11 +554,12 @@ function RecentTile({ runs }: { runs: IndexedRun[] }) {
 function SegmentTile({ def, efforts }: { def: BlockDefinition; efforts: BlockInstance[] }) {
   const [box, width] = useWidth(360);
   const [hover, setHover] = useState<number | null>(null);
+  // Before the tile is left empty: its first effort may come while it stands open.
+  const H = useExpandedHeight(110);
   const mine = efforts.filter((e) => e.definitionId === def.id && e.status === 'accepted' && e.metrics.speed).sort((a, b) => a.runStart.localeCompare(b.runStart));
   if (!mine.length) return <p className="muted small">{t('No effort yet.')}</p>;
   const paces = mine.map((e) => 1000 / e.metrics.speed!);
   const [lo, hi] = [Math.min(...paces), Math.max(...paces)];
-  const H = useExpandedHeight(110);
   const M = { l: 36, r: 10, t: 8, b: 20 };
   const plot = width - M.l - M.r;
   const end = paces.length - 1;

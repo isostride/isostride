@@ -58,6 +58,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 ### Comparisons
 - A comparison made by *Compare similar* and saved keeps its segments, so it opens in another tab and on another day. Those saved before without them say so.
 - Pinned to the Dashboard, a comparison looks as on its own screen: the same view, series, gathering and values at the same pace. It takes in a run just imported.
+- A segment on the Dashboard with no effort yet shows its first ones as they come. The whole Dashboard went down with them.
 - A comparison says when a segment of it was deleted or a run of it is gone. It opened as an empty list without a word.
 - A condition on the average efficiency of a segment finds its efforts.
 - With the resolution *Each month* the last month stays on the chart.
