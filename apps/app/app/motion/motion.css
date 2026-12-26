@@ -159,6 +159,7 @@
   .stage.measuring { cursor: crosshair; }
   .scene { position: absolute; inset: 0; transform-origin: 0 0; }
   .scene video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scene.mirrored video { transform: scaleX(-1); }
   .scene .depth { opacity: .65; }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .stage-note { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: 90%; padding: 5px 13px; border-radius: 99px; background: var(--stage-note); color: var(--on-series); font-size: 12.5px; pointer-events: none; }
@@ -178,6 +179,25 @@
   .round.main { width: 42px; height: 42px; background: var(--grad); color: var(--on-accent); }
   .time { margin-left: 8px; font: 12.5px var(--mono); color: var(--muted); }
   .time b { font-weight: 600; color: var(--text); }
+
+  /* ── Two side by side ── */
+  .picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+  .pick { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .pick select { flex: 1; min-width: 0; }
+  .letter { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font-size: 12.5px; }
+  /* as wide as their shapes ask, so that both are of one height */
+  .sides { display: flex; justify-content: center; gap: 14px; }
+  .sides figure { flex: var(--aspect) 1 0; min-width: 0; max-width: calc(68vh * var(--aspect)); margin: 0; display: grid; align-content: start; gap: 8px; }
+  .sides figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+  .sides .time { margin: 0; }
+  .notes { display: grid; gap: 6px; }
+  .notes:not(:empty) { margin-bottom: 14px; }
+  .versus tbody th { font-weight: 400; color: var(--text-2); }
+  .versus tr.group th { font-weight: 650; color: var(--text); }
+  .versus :is(td, thead th:not(:first-child)) { width: 22%; }
+  .versus td { font-variant-numeric: tabular-nums; }
+  .versus thead th { vertical-align: top; }
+  .versus thead small { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; font-weight: 400; letter-spacing: 0; text-transform: none; }
 
   /* ── Score ── */
   .score { display: grid; gap: 14px; }
@@ -301,7 +321,9 @@
     .motion-start-card, .two { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .motion-start-card { gap: 0; }
     .motion-start-card > * { padding: 22px; }
-    .library { grid-template-columns: minmax(0, 1fr); }
+    .library, .picks { grid-template-columns: minmax(0, 1fr); }
+    .versus :is(th, td) { padding-inline: 6px; }
+    .versus thead small { max-width: 84px; }
     .new .drop { min-height: 240px; }
     .bands { grid-template-columns: 78px minmax(0, 1fr); }
     .band-names > div { font-size: 11px; }
@@ -309,6 +331,12 @@
     .detail td { min-width: 0; }
     .detail td:last-child { min-width: 210px; }
     .actions .menu-list { left: auto; right: 0; }
+  }
+  @media (max-width: 640px) {
+    /* one under the other, both in sight at once */
+    .sides { flex-direction: column; align-items: center; }
+    .sides figure { flex: none; width: 100%; max-width: calc(32vh * var(--aspect)); }
+    .sides figcaption .time { font-size: 11.5px; }
   }
   @media (max-width: 350px) {
     .actions { position: relative; }

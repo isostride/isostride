@@ -32,6 +32,7 @@ export function Library({ analyses }: { analyses: Summary[] | null }) {
   return (
     <>
       <PageHead eyebrow={t('Your running technique, from video')} title={t('Motion')}>
+        {analyses.filter(a => !a.damaged).length > 1 && <To className="btn" to={{ compare: [null, null] }}><Icon of="compare" size={15} />{t('Compare two')}</To>}
         <To className="btn primary" to="new"><Icon of="add" size={15} />{t('New analysis')}</To>
       </PageHead>
       <Running />

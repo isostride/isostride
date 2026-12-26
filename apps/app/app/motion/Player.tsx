@@ -1,23 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { type ChartsData, dot, drawOverlay, JOINT_NAMES, label, type Layers, LAYERS, MEASURE, median, type Place, stillShown } from '@isostride/core/motion';
+import { type ChartsData, dot, JOINT_NAMES, label, MEASURE, median, type Place } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
-import { language, type Text } from './text';
 import { Icon, type IconName } from './icons';
 import { useKeys } from './keys';
-import { Menu } from './Menu';
-import { readPref, writePref } from './prefs';
+import { LayersMenu, useLayers } from './layers';
 import { Choice } from './RunnerForm';
+import { paint } from './stage';
 import { contacts, distanceBetween, followRunner, landingFrom, type Playhead, rowAt, type Spot, WHOLE } from './timeline';
 import { clock } from './words';
 
-const LAYER_NAMES: Record<keyof Layers, Text> = {
-  skeleton: msg('Skeleton'), angles: msg('Joint angles'), trunk: msg('Lean of the trunk'), ankleLean: msg('Lean of the whole body'),
-};
-const LAYERS_KEY = 'motion.layers';
-function keptLayers(): Layers {
-  const usual: Layers = { skeleton: true, angles: true, trunk: false, ankleLean: false };
-  try { return { ...usual, ...JSON.parse(readPref(LAYERS_KEY) ?? '{}') as Partial<Layers> }; } catch { return usual; }
-}
 const REACH = 26;   // pixels from a joint that still count as on it
 
 interface Props {
@@ -34,7 +25,7 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
   const { rows, fps } = data;
   const video = useRef<HTMLVideoElement>(null), depthVideo = useRef<HTMLVideoElement>(null);
   const stage = useRef<HTMLDivElement>(null), scene = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const [layers, setLayers] = useState(keptLayers);
+  const [layers, setLayers] = useLayers();
   const [playing, setPlaying] = useState(false);
   const [broken, setBroken] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -57,25 +48,9 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
   const cropNow = useCallback(() => follow && !(measuring && spots.some(s => s.row !== playhead.row)) ? crops[playhead.row] : WHOLE,
     [follow, measuring, spots, crops, playhead]);
   const draw = useCallback(() => {
-    const at = canvas.current, box = stage.current;
-    if (!at || !box || !scene.current) return;
-    const { clientWidth: width, clientHeight: height } = box, sharp = devicePixelRatio || 1;
-    if (at.width !== Math.round(width * sharp) || at.height !== Math.round(height * sharp)) {
-      at.width = Math.round(width * sharp);
-      at.height = Math.round(height * sharp);
-    }
-    const crop = cropNow(), zoom = 1 / crop.size;
-    scene.current.style.transform = crop !== WHOLE ? `scale(${zoom}) translate(${-crop.x * 100}%, ${-crop.y * 100}%)` : '';
-    const place: Place = { x: -crop.x * zoom * width, y: -crop.y * zoom * height, width: width * zoom, height: height * zoom, unit: Math.min(1.15, Math.max(0.7, width / 800)), comma: language() === 'pl' };
-    const ctx = at.getContext('2d')!;
-    ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    const row = rows[playhead.row], time = video.current?.currentTime ?? row.t;
-    // Outside the analysed part, and where the runner is not seen, there is nothing to draw
-    if (time >= rows[0].t - 0.02 && stillShown(row, time, fps))
-      drawOverlay(ctx, row, place, layers);
-    if (measuring) drawMeasures(ctx, data, spots, place);
-  }, [rows, fps, data, cropNow, layers, measuring, spots, playhead]);
+    const drawn = paint({ stage: stage.current, scene: scene.current, canvas: canvas.current }, data, { row: playhead.row, time: video.current?.currentTime, crop: cropNow(), layers });
+    if (drawn && measuring) drawMeasures(drawn.ctx, data, spots, drawn.place);
+  }, [data, cropNow, layers, measuring, spots, playhead]);
 
   useLayoutEffect(draw, [draw, picture]);
   useEffect(() => playhead.subscribe(draw), [playhead, draw]);
@@ -168,7 +143,6 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
     }
     if (best) setSpots([...spots, best]);
   };
-  const change = (next: Layers) => { setLayers(next); writePref(LAYERS_KEY, JSON.stringify(next)); };
 
   if (picture === 'strobe' && strobe) return (
     <div className="player">
@@ -179,11 +153,7 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
   return (
     <div className="player">
       <div className="toolbar">
-        <Menu className="tool" title={<><Icon of="depth" size={16} />{t('Layers')}</>}>
-          {LAYERS.map(l => (
-            <label key={l} className="check"><input type="checkbox" checked={layers[l]} onChange={e => change({ ...layers, [l]: e.target.checked })} /><span>{t(LAYER_NAMES[l])}</span></label>
-          ))}
-        </Menu>
+        <LayersMenu layers={layers} onChange={setLayers} />
         <Tool icon="follow" text={t('Follow')} title={t('Keeps the runner in the middle, at one size')} on={follow} onClick={() => setFollow(!follow)} />
         <Tool icon="measure" text={t('Ruler')} on={measuring} disabled={!scaled}
           title={scaled ? t('Distance between two joints, also at different moments') : t('Needs the height of the runner')}
@@ -223,21 +193,21 @@ export function Player({ data, video: videoUrl, depth, strobe, playhead, range }
   );
 }
 
-function Tool({ icon, text, title, on, disabled, onClick }: { icon: IconName; text: string; title?: string; on: boolean; disabled?: boolean; onClick: () => void }) {
+export function Tool({ icon, text, title, on, disabled, onClick }: { icon: IconName; text: string; title?: string; on: boolean; disabled?: boolean; onClick: () => void }) {
   return <button type="button" className={`tool${on ? ' on' : ''}`} aria-pressed={on} title={title} disabled={disabled} onClick={onClick}><Icon of={icon} size={16} />{text}</button>;
 }
-function Round({ icon, text, main, onClick }: { icon: IconName; text: string; main?: boolean; onClick: () => void }) {
+export function Round({ icon, text, main, onClick }: { icon: IconName; text: string; main?: boolean; onClick: () => void }) {
   return <button type="button" className={`round${main ? ' main' : ''}`} title={text} aria-label={text} onClick={onClick}><Icon of={icon} size={main ? 20 : 17} /></button>;
 }
 
 export const useRow = (playhead: Playhead) => useSyncExternalStore(playhead.subscribe, () => playhead.row);
 
-function Time({ data, playhead }: { data: ChartsData; playhead: Playhead }) {
+export function Time({ data, playhead }: { data: ChartsData; playhead: Playhead }) {
   const row = useRow(playhead);
   return <span className="time"><b>{clock(data.rows[row].t, 2)}</b> · {t('frame {n}', { n: data.rows[row].f })}</span>;
 }
 
-function Scrubber({ data, playhead, range, onSeek }: { data: ChartsData; playhead: Playhead; range: [number, number] | null; onSeek: (row: number) => void }) {
+export function Scrubber({ data, playhead, range, onSeek }: { data: ChartsData; playhead: Playhead; range: [number, number] | null; onSeek: (row: number) => void }) {
   const row = useRow(playhead), most = Math.max(1, data.rows.length - 1);
   const share = (r: number) => `${100 * r / most}%`;
   const steps = useMemo(() => contacts(data), [data]);

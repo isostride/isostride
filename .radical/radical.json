@@ -2047,6 +2047,43 @@
     ] },
     { "element": "a1f2034b-50bd-57ea-ba8e-cf6710743515", "name": "Part set only at a frame in sight", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › Zoomed in, a part begins and ends only at a frame that is in sight"
+    ] },
+    { "element": "71a48623-3043-43f8-8bbb-712a718d89a6", "name": "Last two side by side", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › From the list the two last ones open, the earlier first, and from an analysis the other beside it",
+      "tests/integration/motion/compare.test.ts › the two are the last that compare, the earlier first"
+    ] },
+    { "element": "2e6e90c1-2a49-46f5-b4e0-424c9f4fdfd5", "name": "Nothing to compare with", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › A single analysis has nothing beside it, and one that is gone is told",
+      "tests/integration/motion/compare.test.ts › one that is gone stays named, and a single one has no other"
+    ] },
+    { "element": "39f3661b-495f-4a9b-9d35-47860c205df3", "name": "Two videos on a phone", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › Both fit a phone, one under the other"
+    ] },
+    { "element": "75ff6192-96ea-4a13-ac53-bd43a038787e", "name": "Skeletons without their videos", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › Without the videos the skeletons are moved through, and played"
+    ] },
+    { "element": "38d4db49-e15e-43e9-b2e9-44092a4c4b5a", "name": "Both land together", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › At each landing of one the other lands on the same foot, also after they were played",
+      "tests/integration/motion/compare.test.ts › at each landing of the first the second lands too, and between them its time runs evenly",
+      "tests/integration/motion/compare.test.ts › what is shown ends a step beyond the landings, and where either video ends"
+    ] },
+    { "element": "6138c123-dee5-4d72-87e5-d56db3912077", "name": "A landing one lacks", "tests": [
+      "tests/integration/motion/compare.test.ts › a landing that one of them lacks does not put the feet out of step",
+      "tests/integration/motion/compare.test.ts › landings of the same foot are paired, from the first foot both have"
+    ] },
+    { "element": "8c7f0ec5-fa44-46cf-9f88-c738881629cb", "name": "No landings to pair", "tests": [
+      "tests/integration/motion/compare.test.ts › without landings to pair both go at their own speed from where each starts",
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › Two that do not compare are said not to, and why"
+    ] },
+    { "element": "99d12248-967e-4144-8ff6-eee93da6e1b2", "name": "Difference of cadence shown", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › The metrics stand beside each other, with the difference of what is shown"
+    ] },
+    { "element": "9da19dc9-0b50-41b7-bbf7-baf69cbb93cd", "name": "Filmed from different sides", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › Two that do not compare are said not to, and why"
+    ] },
+    { "element": "311fc6f2-3d1a-4bbf-8408-9b727552deb5", "name": "Second one turned", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › Mirrored, the second is turned with its skeleton, also changed over with the first, until another is chosen",
+      "e2e/motion.spec.ts › Motion on its screen › Two side by side › From the list the two last ones open, the earlier first, and from an analysis the other beside it"
     ] }
   ]
 }

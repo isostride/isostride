@@ -439,6 +439,12 @@
     "targetId": "8203dd81-c013-42ab-bdf8-4f057bac3787"
   },
   {
+    "id": "09d5bc69-c8f2-478b-aa24-3deab917dfb9",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "1ca5fb21-e7f8-4c97-862d-0fe850a59d42"
+  },
+  {
     "id": "09e0c3c7-3d9c-4170-85ef-d1f906d19e34",
     "relationType": "satisfies",
     "sourceId": "49354ed3-2ed2-4462-b304-0688c5ddb16c",
@@ -554,6 +560,12 @@
     "relationType": "verifies",
     "sourceId": "6c5841aa-eb91-46d4-bad2-10d27bb0ea15",
     "targetId": "f38be323-1d87-49bf-bcaa-54521f704865"
+  },
+  {
+    "id": "0c3bd8d7-6fa4-4711-9d6b-358e675ae0f4",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "f6c955be-050f-47f6-b87a-2cb7cfb2ff04"
   },
   {
     "id": "0c419fbc-6e9f-4ea0-bddb-361175dc50dc",
@@ -1023,6 +1035,12 @@
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
   },
   {
+    "id": "13931d8d-d993-4bef-8451-663583211c18",
+    "relationType": "verifies",
+    "sourceId": "71a48623-3043-43f8-8bbb-712a718d89a6",
+    "targetId": "fac1da6b-f7ba-4232-be8c-7b30d8ba40ab"
+  },
+  {
     "id": "13c6ead7-24ff-44db-9b97-7a5f840b73f4",
     "quote": "with everything COROS Training Hub offers for planning",
     "relationType": "derives",
@@ -1241,6 +1259,12 @@
     "relationType": "satisfies",
     "sourceId": "cbb5fc4a-220e-4316-97b6-63afe40c8cc8",
     "targetId": "2a71cd65-f7bf-43c0-ad49-7b8a514047f3"
+  },
+  {
+    "id": "16edb1c1-1cf2-4b54-9ec9-3929c9115545",
+    "relationType": "verifies",
+    "sourceId": "6138c123-dee5-4d72-87e5-d56db3912077",
+    "targetId": "ffa7b0e8-3731-4d67-9176-97f8a981296d"
   },
   {
     "id": "16f2b729-9698-4167-a59c-0a7a820e28b4",
@@ -3346,6 +3370,13 @@
     "targetId": "c6b6af5b-b448-4610-b76f-9621eaef5f67"
   },
   {
+    "id": "3b3df64e-da5f-47e9-bb04-745617ac1581",
+    "quote": "kept in step at the landing of the foot",
+    "relationType": "derives",
+    "sourceId": "ffa7b0e8-3731-4d67-9176-97f8a981296d",
+    "targetId": "9844faba-cf85-4730-99fa-25b9211cb6b2"
+  },
+  {
     "id": "3b4d1c0d-50b8-4c9c-8f49-c969db1eab78",
     "relationType": "satisfies",
     "sourceId": "07fa4d5a-08c1-40d9-a08a-5bc31ba55476",
@@ -3580,6 +3611,13 @@
     "relationType": "illustrates",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
     "targetId": "2a0542b2-ead0-42d2-ad1c-24694dc2d613"
+  },
+  {
+    "id": "3ff552ea-52b5-4528-a405-1063270503ff",
+    "quote": "The runner wants a button that mirrors a video, for two videos in which they run in opposite directions.",
+    "relationType": "derives",
+    "sourceId": "c9225f64-6a34-41bd-b320-50a19fd817b3",
+    "targetId": "9844faba-cf85-4730-99fa-25b9211cb6b2"
   },
   {
     "id": "4015584e-9034-5839-a2d1-c69e3ce679cc",
@@ -4634,6 +4672,12 @@
     "targetId": "d837be07-b0cb-4165-b9ef-cfc333d165af"
   },
   {
+    "id": "53db72fd-4878-4c46-a4df-38743d4c8a29",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "ffa7b0e8-3731-4d67-9176-97f8a981296d"
+  },
+  {
     "id": "53deb353-e6c2-4875-9d9b-a090bfaa3f14",
     "quote": "People use this front end on their own devices, browsers and networks, some with disabilities and assistive technology. It has to load and respond quickly on an ordinary phone, work in the browsers its users have, be usable by everyone, look and behave consistently, and be built on a framework the team knows and that keeps receiving fixes. The choices and the numbers it is held to must be written down and checked, not rediscovered after users complain. The checks assume one front end per repository with its package.json at the root, a versions.txt listing the endoflife.date products and cycles in use, server templates (htmx) under templates/ or src/, and a RUM table rum_events(name, value, page_group, received_at) fed by the page.",
     "relationType": "derives",
@@ -5120,6 +5164,12 @@
     "targetId": "9e789550-5a27-427b-8418-a7a19cc56a1f"
   },
   {
+    "id": "5d3f09b7-0325-4f11-be1d-60851b69f31c",
+    "relationType": "verifies",
+    "sourceId": "9da19dc9-0b50-41b7-bbf7-baf69cbb93cd",
+    "targetId": "1ca5fb21-e7f8-4c97-862d-0fe850a59d42"
+  },
+  {
     "id": "5d4d74fa-f59a-4686-bcc7-e37b0504dbd6",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -5501,6 +5551,12 @@
     "sourceId": "73112477-9e31-41e7-b4dd-91c14755c98a",
     "targetId": "ae98bcc0-d501-45fc-b39d-c304e5a7b242",
     "technology": "packages/core/fs over the disk"
+  },
+  {
+    "id": "6516ca91-3689-47ff-973f-765d83f8f862",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "fac1da6b-f7ba-4232-be8c-7b30d8ba40ab"
   },
   {
     "id": "655453c2-1562-4840-bf74-ca1247f711ec",
@@ -7039,6 +7095,12 @@
     "targetId": "b0289efc-ad5a-46b3-b57d-9abbb703ae9a"
   },
   {
+    "id": "8086f117-4bb0-4114-8974-a6180532ee01",
+    "relationType": "verifies",
+    "sourceId": "99d12248-967e-4144-8ff6-eee93da6e1b2",
+    "targetId": "f6c955be-050f-47f6-b87a-2cb7cfb2ff04"
+  },
+  {
     "id": "80cbf601-396b-42eb-94cf-26f0e9f4be2d",
     "label": "Choose data folder / Continue",
     "relationType": "navigates-to",
@@ -7752,6 +7814,13 @@
     "relationType": "verifies",
     "sourceId": "5e113a45-b3dc-4903-869c-0bcb5ddc1796",
     "targetId": "81c6cd6b-1573-4ed9-b51b-20dbc36e51f3"
+  },
+  {
+    "id": "8d893c06-3779-4401-9981-c814a6f4424d",
+    "quote": "The runner wants to compare two videos in Motion.",
+    "relationType": "derives",
+    "sourceId": "1ca5fb21-e7f8-4c97-862d-0fe850a59d42",
+    "targetId": "9844faba-cf85-4730-99fa-25b9211cb6b2"
   },
   {
     "id": "8dcdd4e4-ad33-48c3-9d93-a56c1ac486a5",
@@ -8821,6 +8890,12 @@
     "technology": "SPI, SdFat"
   },
   {
+    "id": "a4040e56-2520-4d5f-b68f-9c71e27360e9",
+    "relationType": "satisfies",
+    "sourceId": "0b14bca2-5c4e-498f-bbb9-bf9077b1a822",
+    "targetId": "c9225f64-6a34-41bd-b320-50a19fd817b3"
+  },
+  {
     "id": "a4733597-21ab-4003-a4d0-bdaaadca473c",
     "relationType": "satisfies",
     "sourceId": "244fc1c2-dda7-40cd-ab1e-27a047cccdc1",
@@ -9021,6 +9096,13 @@
     "relationType": "verifies",
     "sourceId": "b9907905-f70c-445d-a7f0-9e0d2355b3e4",
     "targetId": "8690d92b-9be0-4782-8993-56acf708796a"
+  },
+  {
+    "id": "a80a7954-4a06-49db-9544-1ac3d2715b61",
+    "quote": "The runner chose a view in Motion with the two videos and their skeletons side by side",
+    "relationType": "derives",
+    "sourceId": "fac1da6b-f7ba-4232-be8c-7b30d8ba40ab",
+    "targetId": "9844faba-cf85-4730-99fa-25b9211cb6b2"
   },
   {
     "id": "a82b78cf-df44-4e95-8546-eb4175eb14af",
@@ -9292,6 +9374,12 @@
     "targetId": "d5edc792-0637-4848-89ad-8279057a3af6"
   },
   {
+    "id": "ac5d22e3-4181-42bf-af32-a62b0cb9d3f9",
+    "relationType": "verifies",
+    "sourceId": "38d4db49-e15e-43e9-b2e9-44092a4c4b5a",
+    "targetId": "ffa7b0e8-3731-4d67-9176-97f8a981296d"
+  },
+  {
     "id": "ac690f54-392c-4f6d-80f3-2ec4d19c7d4c",
     "quote": "The full-screen control is an icon alone and clearly visible: the full-screen icon instead of the Expand text, closed by its reverse icon instead of a Close button, drawn as the Pin to Dashboard icon is, the same on the run chart and the map, with less space between the icons.",
     "relationType": "derives",
@@ -9407,6 +9495,12 @@
     "relationType": "satisfies",
     "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
     "targetId": "05a4c6c0-5bc9-4171-a2e6-fec0c4134b30"
+  },
+  {
+    "id": "aedb2041-a980-40f3-bfca-4b8cfca8fc6e",
+    "relationType": "verifies",
+    "sourceId": "39f3661b-495f-4a9b-9d35-47860c205df3",
+    "targetId": "fac1da6b-f7ba-4232-be8c-7b30d8ba40ab"
   },
   {
     "id": "aee717e6-5212-45f0-9df2-08b5af3e26dd",
@@ -11300,6 +11394,12 @@
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
   },
   {
+    "id": "d22f7b56-b3a6-4a9c-8f53-bf6a0491eceb",
+    "relationType": "verifies",
+    "sourceId": "2e6e90c1-2a49-46f5-b4e0-424c9f4fdfd5",
+    "targetId": "fac1da6b-f7ba-4232-be8c-7b30d8ba40ab"
+  },
+  {
     "id": "d24fa791-9903-4f53-a924-61b2bfcf481d",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -11828,6 +11928,12 @@
     "targetId": "f38be323-1d87-49bf-bcaa-54521f704865"
   },
   {
+    "id": "dcb67998-05d9-4010-abd4-68d90e46858f",
+    "relationType": "verifies",
+    "sourceId": "75ff6192-96ea-4a13-ac53-bd43a038787e",
+    "targetId": "fac1da6b-f7ba-4232-be8c-7b30d8ba40ab"
+  },
+  {
     "id": "dd2ad44a-dea2-4b87-aa84-8c75fba351b8",
     "relationType": "verifies",
     "sourceId": "166494b3-11bf-4194-977e-60681fc6cdd8",
@@ -12148,6 +12254,13 @@
     "relationType": "derives",
     "sourceId": "09cf7a07-fee6-4808-ba18-ca6b6d9d5125",
     "targetId": "7379e576-1802-487b-bc76-a9d745b2e2bd"
+  },
+  {
+    "id": "e2e54fa4-ec7a-4931-b761-8f0a8f33ad51",
+    "quote": "a view in Motion with the two videos and their skeletons side by side, kept in step at the landing of the foot, and under them a table of the metrics with the differences",
+    "relationType": "derives",
+    "sourceId": "f6c955be-050f-47f6-b87a-2cb7cfb2ff04",
+    "targetId": "9844faba-cf85-4730-99fa-25b9211cb6b2"
   },
   {
     "event": "eab1b9ab-39ad-4402-afac-783fea85ded2",
@@ -12652,6 +12765,12 @@
     "targetId": "c6d5b5bc-63e5-4e1d-b3e0-9f4b74617881"
   },
   {
+    "id": "ec82aeee-5cc2-4b20-b8cb-771d704c30ab",
+    "relationType": "verifies",
+    "sourceId": "311fc6f2-3d1a-4bbf-8408-9b727552deb5",
+    "targetId": "c9225f64-6a34-41bd-b320-50a19fd817b3"
+  },
+  {
     "id": "ecad50ee-690f-4f77-b2d3-2e0822308398",
     "relationType": "verifies",
     "sourceId": "06c5a766-9105-4fb8-9c04-c3bd765b8ef0",
@@ -12946,6 +13065,12 @@
     "relationType": "derives",
     "sourceId": "d00107b1-a4df-4790-b933-7c13969f8952",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "f1d9e0c1-ed3d-479a-b9b3-fad7f66c3a7e",
+    "relationType": "verifies",
+    "sourceId": "8c7f0ec5-fa44-46cf-9f88-c738881629cb",
+    "targetId": "ffa7b0e8-3731-4d67-9176-97f8a981296d"
   },
   {
     "id": "f1f2aa40-7e5c-4a10-a645-0f95152887f7",
