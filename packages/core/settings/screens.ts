@@ -1,5 +1,6 @@
-import { PATHS, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
+import { PATHS, alone, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
 import { msg } from '@isostride/core/i18n';
+import { rebaseValues } from '@isostride/core/kernel';
 
 /**
  * What the screens show, as the runner set it in Settings, Screens (a Screens tab in Settings with a Run
@@ -120,6 +121,12 @@ export async function readScreens(folder: DataFolder): Promise<ScreensFile> {
   const file = await readJson<{ stats?: unknown; bins?: unknown; heat?: unknown; log?: unknown }>(folder, PATHS.screens);
   return { run: parseRunFigures(file?.stats), bins: parseBins(file?.bins), heat: parseHeat(file?.heat), log: parseLog(file?.log) };
 }
+
+/** What was changed on Settings › Screens from `from` to `to`, made to the file as it is now. */
+export const changeScreens = (folder: DataFolder, from: ScreensFile, to: ScreensFile): Promise<void> => alone(PATHS.screens, async () => {
+  const now = await readScreens(folder), next = rebaseValues<unknown>({ ...now }, { ...from }, { ...to });
+  await writeScreens(folder, { ...next, bins: rebaseValues(now.bins, from.bins, to.bins), log: { ...now.log, ...rebaseValues({ ...now.log }, { ...from.log }, { ...to.log }) } } as ScreensFile);
+});
 
 export async function writeScreens(folder: DataFolder, file: ScreensFile): Promise<void> {
   await writeJson(folder, PATHS.screens, { stats: parseRunFigures(file.run), bins: parseBins(file.bins), heat: parseHeat(file.heat), log: parseLog(file.log) });

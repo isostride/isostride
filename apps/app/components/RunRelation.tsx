@@ -44,8 +44,8 @@ export function RunRelation({ metrics, xKey, yKey, onSwap, groups, height: asked
   /** the axes: the two metrics shown first, taken by the x-y chart by itself; none without two */
   xKey: string | null;
   yKey: string | null;
-  /** the two axes swapped, the only choice given */
-  onSwap: () => void;
+  /** the two axes swapped, the only choice given; none on a tile */
+  onSwap?: () => void;
   groups: RelationGroup[];
   height: number;
   minPerBin?: number;
@@ -91,10 +91,10 @@ export function RunRelation({ metrics, xKey, yKey, onSwap, groups, height: asked
         {mx && my ? (
           <>
             {!picks && <b className="relation-axes">{t('{y} against {x}', { y: my.title, x: mx.title })}</b>}
-            <button type="button" className="btn sm relation-swap" onClick={onSwap} aria-label={t('Swap the axes')} title={t('Swap the axes')}>
+            {onSwap && <button type="button" className="btn sm relation-swap" onClick={onSwap} aria-label={t('Swap the axes')} title={t('Swap the axes')}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" /></svg>
               {t('Swap')}
-            </button>
+            </button>}
           </>
         ) : !picks && <span className="muted small">{t('Show two metrics above to see one against the other.')}</span>}
         <span className="muted small tnum">

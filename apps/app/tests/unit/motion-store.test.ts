@@ -91,6 +91,20 @@ describe('Analyses kept in the folder', () => {
     stop();
   });
 
+  it('An analysis that got 50 points for nothing has no score in the list, nor on the calendar', async () => {
+    const { place } = open();
+    const none = result({}, 50), half = result({}, 50);
+    Object.assign(none.report.evaluation, { grade: 'C', categories: [{ weight: 0, score: 50 }] });
+    Object.assign(half.report.evaluation, { categories: [{ weight: 1, score: 50 }] });
+    for (const [name, r] of [['none', none], ['half', half]] as const) {
+      const { id } = await saveAnalysis(place, film(`${name}.MOV`), OPTIONS, r);
+      // As the version before wrote it
+      await writeJson(place.folder, `${PATHS.motion}/${id}/summary.json`, { ...(await getSummary(place, id)), score: 50 });
+    }
+    expect(Object.fromEntries((await listAnalyses(place)).map(a => [a.name, a.score]))).toEqual({ none: null, half: 50 });
+    expect(Object.fromEntries([...(await videosByDay(place)).values()].flat().map(v => [v.name, v.score]))).toEqual({ none: null, half: 50 });
+  });
+
   it('No room for the video: the results stay, and the video can be put back', async () => {
     const { root, place } = open();
     const full = film();

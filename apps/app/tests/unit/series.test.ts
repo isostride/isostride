@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_SERIES, OTHER, aggregate, binWidthOf, bucketOf, seriesByValue, trendOf, type SeriesEffort } from '@isostride/core/compare';
+import { MAX_SERIES, OTHER, aggregate, binWidthOf, bucketOf, seriesByValue, timeDomain, trendOf, type SeriesEffort } from '@isostride/core/compare';
 
 /**
  * Compare's series and what a point is (the runner's choices: no verdict, every view aggregated,
@@ -25,6 +25,15 @@ describe('Series and aggregation', () => {
     expect(new Date(weeks[0].t).getDay()).toBe(4); // the middle of the week: Thursday noon
     expect(aggregate(efforts, ['speed'], 'month').map((p) => p.n)).toEqual([4, 1]);
     expect(bucketOf(efforts[0], 'week')).toBe(bucketOf(efforts[2], 'week'));
+  });
+
+  it('Every point is within the time the chart spans, whatever it gathers', () => {
+    // The last effort on 2 December: its month is drawn at the middle of December.
+    for (const by of ['effort', 'run', 'week', 'month'] as const) {
+      const [from, to] = timeDomain(efforts.map((x) => x.t), by)!;
+      for (const p of aggregate(efforts, ['speed'], by)) { expect(p.t, by).toBeGreaterThan(from); expect(p.t, by).toBeLessThan(to); }
+    }
+    expect(timeDomain([], 'month')).toBeUndefined();
   });
 
   it('A field makes up to 6 series, the rest together', () => {

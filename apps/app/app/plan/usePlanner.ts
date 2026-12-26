@@ -1,10 +1,11 @@
 'use client';
 
+import { useToday } from '@/components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFolder, useOpenFolder } from '@/lib/client';
+import { useFolder, useOpenFolder, useUnsaved } from '@/lib/client';
 import { PATHS, readJson } from '@isostride/core/fs';
 import type { RunsIndex } from '@isostride/core/kernel';
-import { PLAN_CHANGED, anchorsOf, readPlan, recentRuns, todayDay, usualPace, writePlan, type Anchors, type PlanFile } from '@isostride/core/plan';
+import { PLAN_CHANGED, anchorsOf, readPlan, recentRuns, usualPace, changePlan, type Anchors, type PlanFile } from '@isostride/core/plan';
 import { VALUES_CHANGED, readSettings, valuesOn } from '@isostride/core/settings';
 import { loadUnit } from '@isostride/core/planner';
 
@@ -16,7 +17,7 @@ type Settings = Awaited<ReturnType<typeof readSettings>>;
  * index of runs when the screen has it read already (the Log), else read here.
  */
 export function usePlanner(runs?: RunsIndex | null): {
-  file: PlanFile | null; anchors: Anchors | null; index: RunsIndex | null; loadUnit: string; save: (next: PlanFile) => Promise<void>; demo: boolean;
+  file: PlanFile | null; anchors: Anchors | null; index: RunsIndex | null; loadUnit: string; /** `from`: the file `next` was made of; only what differs between the two is written */ save: (next: PlanFile, from: PlanFile) => Promise<void>; demo: boolean;
   /** the time constants of fitness and fatigue of Settings, days */
   form: { fitnessDays: number; fatigueDays: number } | null;
 } {
@@ -40,16 +41,16 @@ export function usePlanner(runs?: RunsIndex | null): {
     window.addEventListener(VALUES_CHANGED, again);
     return () => { window.removeEventListener(PLAN_CHANGED, again); window.removeEventListener(VALUES_CHANGED, again); };
   }, [load]);
+  const today = useToday();
   const anchors = useMemo(() => {
     if (!settings) return null;
-    const today = todayDay();
     const runs = recentRuns(index?.runs ?? [], today);
     return anchorsOf(valuesOn(settings, today), { load: settings.performance.load, sex: settings.performance.sex, runPace: usualPace(runs), runs });
-  }, [settings, index]);
+  }, [settings, index, today]);
   const form = useMemo(() => (settings ? { fitnessDays: settings.performance.fitnessDays, fatigueDays: settings.performance.fatigueDays } : null), [settings]);
-  const save = useCallback(async (next: PlanFile) => {
+  const save = useCallback(async (next: PlanFile, from: PlanFile) => {
     setFile(next);
-    await writePlan(folder, next);
+    await changePlan(folder, from, next);
   }, [folder]);
   return { file, anchors, index, loadUnit: anchors ? loadUnit(anchors) : '', save, demo: state.status === 'open' && !!state.demo, form };
 }
@@ -64,6 +65,7 @@ export function useDraft<T extends { id: string }>(items: T[], ask?: (draft: T) 
   const [draft, setDraft] = useState<T | null>(start ? structuredClone(start) : null);
   const stored = items.find((x) => x.id === open) ?? null;
   const dirty = !!draft && (!stored || JSON.stringify(stored) !== JSON.stringify(draft));
+  useUnsaved(dirty);
   const choose = async (x: T | null, force = false): Promise<boolean> => {
     if (!force && dirty && ask && !(await ask(draft!))) return false;
     setOpen(x?.id ?? null);

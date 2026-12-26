@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { fitFiles, importAll, openWithFolder, putText, readText } from './support';
+import { fitFiles, importAll, madeHistory, openMade, openWithFolder, putText, readData, readText } from './support';
 
 /**
  * The folder changed by another program while the app is open, as the MCP server changes it (scenario "A change from
@@ -75,6 +75,63 @@ test.describe('Changed outside the app', () => {
     await expect(page.getByText(CHANGED)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByLabel('Cadence, from')).toHaveValue('175');
     await expect(height).toHaveValue('179');
+  });
+
+  test('What came from outside stays when a form that was open meanwhile is saved', async ({ page }) => {
+    const GEAR = '.isostride/user/gear.json', PLAN = '.isostride/user/plan.json', SETTINGS = '.isostride/user/settings.json';
+    const workout = (id: string, name: string) => ({ id, name, description: '', sport: 'run', sections: [{ kind: 'run', target: 'time', value: 2400 }] });
+    const pair = (id: string, name: string) => ({ id, name, type: 'shoes', from: '2026-01-01', to: null });
+    await openMade(page, madeHistory(2), { [GEAR]: { gear: [pair('g1', 'Old pair')] }, [PLAN]: { library: [workout('easy', 'Easy')], schedule: [], plans: [], applied: [] } });
+    let changes = 0;
+    const outside = async (file: string, change: (now: any) => object) => { await putText(page, file, JSON.stringify(change(await readData(page, file)))); await putText(page, '.isostride/outside.json', JSON.stringify({ id: `c${++changes}` })); await page.waitForTimeout(2500); };
+
+    await page.goto('/?day=2026-11-26&add=weight');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Value').fill('70');
+    await outside(SETTINGS, (s) => ({ schemaVersion: 1, ...s, measurements: [{ day: '2026-11-25', kind: 'restHr', value: 48 }] }));
+    await dialog.getByRole('button', { name: 'Add to the Log' }).click();
+    await expect.poll(async () => ((await readData(page, SETTINGS)).measurements ?? []).map((m: { kind: string }) => m.kind)).toEqual(['restHr', 'weight']);
+
+    await page.goto('/settings?tab=gears');
+    await page.getByRole('button', { name: 'Edit Old pair' }).click();
+    await dialog.getByLabel('Name', { exact: true }).fill('Old pair, blue');
+    await outside(GEAR, (g) => ({ ...g, gear: [...g.gear, pair('g2', 'New pair')] }));
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.poll(async () => (await readData(page, GEAR)).gear.map((g: { name: string }) => g.name).sort()).toEqual(['New pair', 'Old pair, blue']);
+
+    await page.goto('/workouts');
+    const editor = page.getByRole('region', { name: 'Workout', exact: true });
+    await editor.getByLabel('Name', { exact: true }).fill('Easy, flat');
+    await outside(PLAN, (p) => ({ ...p, schedule: [{ id: 'p1', day: '2026-11-28', workout: workout('tempo', 'Tempo') }] }));
+    await editor.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.poll(async () => { const p = await readData(page, PLAN); return [p.library[0].name, p.schedule.length]; }).toEqual(['Easy, flat', 1]);
+  });
+
+  test('A workout being built and zones not saved stay when something is changed from outside', async ({ page }) => {
+    await openMade(page, madeHistory(2));
+    await page.goto('/workouts');
+    await page.getByRole('button', { name: 'New workout' }).click();
+    const editor = page.getByRole('region', { name: 'Workout', exact: true }), name = editor.getByLabel('Name', { exact: true }), steps = editor.getByRole('group', { name: /^Step \d+$/ });
+    await name.fill('Hills on Tuesday');
+    // The focus is on a button then, in no field
+    for (let i = 0; i < 3; i++) await editor.getByRole('button', { name: '+ Run', exact: true }).click();
+    const count = await steps.count();
+    await fromOutside(page, { '2026-11-03': 'Bad night' }, 'one');
+    await page.waitForTimeout(3500);
+    await expect(name).toHaveValue('Hills on Tuesday');
+    await expect(steps).toHaveCount(count);
+    // Saved, nothing is held back any more
+    await editor.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText(CHANGED)).toBeVisible({ timeout: 10_000 });
+    await expect(name).toHaveValue('Hills on Tuesday');
+
+    await page.goto('/settings?tab=metrics');
+    const zones = page.getByRole('region', { name: 'Metrics' }).getByRole('textbox', { name: /Cadence/ }).first();
+    await zones.fill('162, 172, 182');
+    await page.getByRole('heading', { level: 1 }).click();
+    await fromOutside(page, { '2026-11-04': 'Bad night' }, 'two');
+    await page.waitForTimeout(3500);
+    await expect(zones).toHaveValue('162, 172, 182');
   });
 
   test('The form of a new analysis stays as filled in when something is changed from outside', async ({ page }) => {

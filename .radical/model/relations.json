@@ -1180,6 +1180,12 @@
     "targetId": "b2fe013d-0691-4a3f-937c-2cceae69f8d8"
   },
   {
+    "id": "15f73cb8-ba01-5bef-a483-d0d759925a3f",
+    "relationType": "verifies",
+    "sourceId": "de326c45-92e2-5cb2-b91e-a66ad7664ad0",
+    "targetId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900"
+  },
+  {
     "id": "16114dbf-6d28-4b70-b2bd-c0413fd47d38",
     "quote": "The runner wants the Trend screen replaced by an Analysis screen where one or several blocks and runs are added and compared on the same charts.",
     "relationType": "derives",
@@ -1318,6 +1324,13 @@
     "sourceId": "d87e0d82-063d-4c7c-b571-c0a59b6a4ef7",
     "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f",
     "technology": "postMessage"
+  },
+  {
+    "id": "183fee74-f2c8-53ba-ad01-d237b2a71d7a",
+    "quote": "The runner agreed to be asked before a measurement moved to a day that has one of its kind replaces it.",
+    "relationType": "derives",
+    "sourceId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382",
+    "targetId": "9d349004-1ac6-4cc1-b422-ea27026dad1e"
   },
   {
     "id": "1843231d-8181-4cc0-9483-a8d2f2d50391",
@@ -1551,6 +1564,12 @@
     "targetId": "ae98bcc0-d501-45fc-b39d-c304e5a7b242"
   },
   {
+    "id": "1b464f14-fa6a-5a42-a1d8-842d6068c15a",
+    "relationType": "verifies",
+    "sourceId": "96e9873e-0c6b-55a6-9112-2bbc4c51da57",
+    "targetId": "d34b8db9-1eb6-4d1a-897a-d57c0049c6ce"
+  },
+  {
     "id": "1b783d74-f42d-4ef2-a40f-4593165363de",
     "quote": "The runner wants zooming into a section of the run chart to zoom the route map to it as well.",
     "relationType": "derives",
@@ -1568,6 +1587,12 @@
     "relationType": "verifies",
     "sourceId": "595da034-65e9-41f3-845b-410d0e0a6f68",
     "targetId": "b9ce5cd7-85af-4c61-b3cf-2fe3e7f75231"
+  },
+  {
+    "id": "1bb72e49-d6cb-5944-95af-1c3b41010dc1",
+    "relationType": "verifies",
+    "sourceId": "a48bfcec-2002-5975-af58-3e6828ebbb92",
+    "targetId": "b903f42a-a33a-4230-9017-ada3c5470d24"
   },
   {
     "id": "1be156f6-0474-421c-9697-de1344148463",
@@ -1727,6 +1752,12 @@
     "relationType": "presented-by",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
     "targetId": "39491f93-4fcc-4f9c-960b-e12750deef8f"
+  },
+  {
+    "id": "1f739f2d-641f-5f99-9aa3-1bdbc47cb2d2",
+    "relationType": "verifies",
+    "sourceId": "e6c8b2b4-c172-5476-ac56-b0ac7a75dc81",
+    "targetId": "ae051ad4-bb7e-4998-b355-5cae616ceadd"
   },
   {
     "id": "1f7667d8-52f7-4ecc-bb6f-746fa011cb83",
@@ -2177,6 +2208,12 @@
     "relationType": "satisfies",
     "sourceId": "dcc9c750-4930-43ec-b29a-96d8cc3419e7",
     "targetId": "7b3e4237-0133-4605-9a4b-c44539577d82"
+  },
+  {
+    "id": "25f33364-d98f-5ec4-817f-a0ae8b9eb463",
+    "relationType": "verifies",
+    "sourceId": "41545205-1302-5a93-a2c2-99c494ccfd44",
+    "targetId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358"
   },
   {
     "id": "2614bb66-aa9c-4c7f-aecb-0b1361025829",
@@ -2895,6 +2932,12 @@
     "targetId": "93361e28-caed-42b4-9f93-7d5759c549ac"
   },
   {
+    "id": "33822b69-aa9b-58bc-9a08-9414e3ef358e",
+    "relationType": "verifies",
+    "sourceId": "407cdd4c-eba3-507c-aede-e8e1901c29a0",
+    "targetId": "a62f3fbb-b422-4207-ad91-2126d0cc888f"
+  },
+  {
     "id": "33963656-b720-4488-882f-f280db2d1c19",
     "relationType": "verifies",
     "sourceId": "5762a6d2-55c5-4b43-86ff-a001c119f058",
@@ -3115,6 +3158,12 @@
     "relationType": "verifies",
     "sourceId": "93ce685a-e1b3-4be5-9797-463055592ec2",
     "targetId": "8fb79d8d-79eb-4aba-80b4-9d59d5d7bb0c"
+  },
+  {
+    "id": "37af8693-c8be-51f6-9a3a-bf1abaa3afa6",
+    "relationType": "verifies",
+    "sourceId": "a44d46fa-9dd9-5359-97ab-18fcc4348bc1",
+    "targetId": "fbf51618-db00-4dd1-aec6-aa5cb4d17b84"
   },
   {
     "id": "37b84fc6-ca6e-42c7-ae11-9f41dd526b03",
@@ -3531,6 +3580,12 @@
     "relationType": "illustrates",
     "sourceId": "29452319-21e3-42fa-a4e2-87267d468dc4",
     "targetId": "2a0542b2-ead0-42d2-ad1c-24694dc2d613"
+  },
+  {
+    "id": "4015584e-9034-5839-a2d1-c69e3ce679cc",
+    "relationType": "verifies",
+    "sourceId": "4b4c9274-8bc0-5abc-a579-59419a91ef0b",
+    "targetId": "124128ae-6745-509f-bb4e-6c6422ea2664"
   },
   {
     "id": "40289d57-ec40-431a-80c0-3ae708a6a677",
@@ -4135,6 +4190,12 @@
     "targetId": "824ffd1e-f329-4aa6-9f25-7ba1b0795ee6"
   },
   {
+    "id": "4a9f61c8-0609-55e8-970e-1a5b241b3e35",
+    "relationType": "verifies",
+    "sourceId": "9af120e9-594a-5fac-a901-35a5cef5f960",
+    "targetId": "d34b8db9-1eb6-4d1a-897a-d57c0049c6ce"
+  },
+  {
     "id": "4aa2ffd7-1355-45ba-89c9-c8eeb1681ce9",
     "quote": "Device change. Instances from different sensors form separate series and are not joined by a trend line.\nA device change starts a new series.",
     "relationType": "derives",
@@ -4590,6 +4651,12 @@
     "relationType": "illustrates",
     "sourceId": "8b8003c2-e262-4787-95d6-4576f080cdf3",
     "targetId": "ce8f2aa2-16a5-4870-852e-e42d0650c315"
+  },
+  {
+    "id": "543470fe-02dd-5287-b7e3-5740c36fb748",
+    "relationType": "verifies",
+    "sourceId": "90cf13e0-b40f-5fc0-80b7-7779fac63a6f",
+    "targetId": "9da29772-0581-4bcb-979a-075d0ad8b9d1"
   },
   {
     "id": "54399d67-354a-43b4-a250-72b0dcd5ccec",
@@ -5415,6 +5482,12 @@
     "targetId": "3614e7f4-9407-407b-a23b-56e0b424d992"
   },
   {
+    "id": "64bf3667-a239-5868-b61e-e9a7d594da66",
+    "relationType": "verifies",
+    "sourceId": "8c349425-eba6-5829-aa74-b4353c08bf6c",
+    "targetId": "d3729b3b-ad4c-4532-8b97-da1bdd30f382"
+  },
+  {
     "id": "64c3f717-177f-4cda-a988-957306fe1b64",
     "quote": "The runner wants the current week and the current day to stand out from the rest of the Log's calendar more than they did.",
     "relationType": "derives",
@@ -5680,6 +5753,12 @@
     "targetId": "36038f78-a505-4196-a7a7-9dbac6a637e8"
   },
   {
+    "id": "69719ffd-0645-5470-bdd6-3beb66814563",
+    "relationType": "verifies",
+    "sourceId": "b8233cf3-33f2-548c-b2eb-df366449af49",
+    "targetId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630"
+  },
+  {
     "id": "69a353a3-04ae-48cb-8d57-ca2440c86337",
     "quote": "The runner wants the side menu visually richer, as it looked empty.",
     "relationType": "derives",
@@ -5912,6 +5991,12 @@
     "relationType": "derives",
     "sourceId": "f60ff802-5abe-4c23-938f-d547bc115fad",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "6ec1f7b1-6b71-5d7e-b586-03c207145f1e",
+    "relationType": "verifies",
+    "sourceId": "5d4d4cd7-5f2e-5d74-8b37-2bbd3b70870d",
+    "targetId": "b903f42a-a33a-4230-9017-ada3c5470d24"
   },
   {
     "id": "6ecdd2cb-085a-458d-8568-9ecff889c43e",
@@ -6233,6 +6318,12 @@
     "relationType": "verifies",
     "sourceId": "0ccc128e-90f4-404d-be56-c599ca2368a3",
     "targetId": "643a2853-2b97-493b-a260-057baf2004af"
+  },
+  {
+    "id": "74178a65-6f2f-5866-8572-2f97d753f4bf",
+    "relationType": "verifies",
+    "sourceId": "c94f14d1-5103-57ac-bb94-766cdcdcc2c1",
+    "targetId": "8203dd81-c013-42ab-bdf8-4f057bac3787"
   },
   {
     "id": "74936026-0293-4861-a263-4d33b1fe675b",
@@ -6692,6 +6783,12 @@
     "relationType": "performed-by",
     "sourceId": "f8af159a-4630-47ab-974a-40b94967fc25",
     "targetId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9"
+  },
+  {
+    "id": "7d068333-0935-5c4d-9133-2005eb42d2fa",
+    "relationType": "verifies",
+    "sourceId": "ae9b5388-4a7f-580c-aea4-91cd6dd6c74d",
+    "targetId": "edf14cec-c720-4d6e-b09b-f2ad6d867283"
   },
   {
     "id": "7d0e44a5-9b75-5925-b91d-a6c812533ebb",
@@ -7253,6 +7350,12 @@
     "relationType": "verifies",
     "sourceId": "69d17b09-2da3-460a-a147-f4e4abf8ccc6",
     "targetId": "96374279-b9c9-4890-aea4-6d29c95fe602"
+  },
+  {
+    "id": "86af43e6-35c7-5c79-a690-578a54955398",
+    "relationType": "verifies",
+    "sourceId": "4098511c-d683-5d3f-a32d-0309c29e5882",
+    "targetId": "22398764-dd5b-45b9-9d1e-db0474ec13dc"
   },
   {
     "id": "86bd34cb-7640-42d6-b1c5-1655d67b5939",
@@ -7969,6 +8072,12 @@
     "targetId": "abf40e24-6f3f-4f08-aadc-ec6a4a6f5368"
   },
   {
+    "id": "93a6e1ab-b438-572d-b569-8b10700ac859",
+    "relationType": "verifies",
+    "sourceId": "4d0949d1-805b-5e52-896a-5d3e8161ccb0",
+    "targetId": "b44139fd-e3bb-4b10-9e60-0c2aa1907358"
+  },
+  {
     "id": "93bd7649-248c-42db-a4d3-3787782f7cf6",
     "quote": "The runner wants to promote radical.tools with a Powered by radical.tools line on the site and in the app.",
     "relationType": "derives",
@@ -8354,6 +8463,12 @@
     "targetId": "f43c283f-b3a3-4199-873e-c4773079e307"
   },
   {
+    "id": "9b6bbb78-7280-59c3-9be1-496f0f591d51",
+    "relationType": "verifies",
+    "sourceId": "fd0af2ab-0c3f-5198-9bda-0ff8e493e50d",
+    "targetId": "45572cbe-87cb-4089-ae6d-83edb67bb724"
+  },
+  {
     "id": "9b74c812-03b9-4db3-9fe5-9346e40c0715",
     "relationType": "verifies",
     "sourceId": "7839e2f2-1577-489d-a915-aa798379a6a6",
@@ -8493,6 +8608,12 @@
     "relationType": "satisfies",
     "sourceId": "0e952c97-92a0-4037-846e-9154619a2261",
     "targetId": "e34e41c2-1850-4479-8a3f-380d7834213d"
+  },
+  {
+    "id": "9ea5b1b2-bb76-506c-abde-38370aa88c32",
+    "relationType": "verifies",
+    "sourceId": "bb6f0b07-c759-5614-86f2-bfac3177a9dc",
+    "targetId": "d6c88ee9-02f0-4d54-94cf-c9aa63b3d882"
   },
   {
     "id": "9ecff0b8-033d-4994-b9b7-8c6da451e1b5",
@@ -10071,6 +10192,12 @@
     "targetId": "45572cbe-87cb-4089-ae6d-83edb67bb724"
   },
   {
+    "id": "bba9fbc8-9e7c-55e9-870c-129e1aea4f4f",
+    "relationType": "verifies",
+    "sourceId": "d76dfdcd-a1f6-519b-b4a2-da82a835cfec",
+    "targetId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900"
+  },
+  {
     "id": "bbe9347f-cfc2-4258-b0b3-a19cfde445a9",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -10660,6 +10787,12 @@
     "targetId": "60082a06-ba8f-4c2c-a4cb-005712f4a8d4"
   },
   {
+    "id": "c86115dd-be32-5ab4-905d-fba0ab7481e1",
+    "relationType": "verifies",
+    "sourceId": "be1489fe-1248-5a32-93ab-8ff602c8292f",
+    "targetId": "edf14cec-c720-4d6e-b09b-f2ad6d867283"
+  },
+  {
     "id": "c8615bc5-9537-4250-9f93-a5e7eeed91e9",
     "relationType": "performed-by",
     "sourceId": "70770ea5-10de-41bf-9824-60c3c792bc52",
@@ -11152,6 +11285,12 @@
     "relationType": "illustrates",
     "sourceId": "338e617d-2563-4e79-997a-bf7596ac10aa",
     "targetId": "ed99d490-0c6d-4566-9ae9-32b21b831c7b"
+  },
+  {
+    "id": "d220c913-abca-55a3-980f-513ae0dcf240",
+    "relationType": "verifies",
+    "sourceId": "67799b7f-a73d-5b41-8e8e-0f0e548bc2a6",
+    "targetId": "6e529b04-1fb7-4ff1-b282-a39bca92e860"
   },
   {
     "id": "d224fc55-01b2-4786-8ad0-29c956feabe7",
@@ -11695,6 +11834,12 @@
     "targetId": "782e1f6e-9b72-449b-84ad-0c5ee7af58df"
   },
   {
+    "id": "dd2c0b40-4dad-5e55-9743-a4f72b6e4b37",
+    "relationType": "verifies",
+    "sourceId": "8324f7eb-0715-5267-9555-beac551b3429",
+    "targetId": "1671bc8b-68a5-4128-89a5-690b8a0989a5"
+  },
+  {
     "id": "dd2c9a6a-ccfd-4ee8-947a-c953131dd850",
     "relationType": "verifies",
     "sourceId": "97556b6c-130a-47a1-b848-fb5e6e5182e0",
@@ -12010,6 +12155,13 @@
     "relationType": "transition",
     "sourceId": "9564f075-8afd-4fc4-8c62-7fc3c97e14bd",
     "targetId": "54b0cf3c-0a56-4033-bed3-328f9cc75395"
+  },
+  {
+    "id": "e34ef5b3-9b0f-5234-aaf7-a89c084f89a8",
+    "quote": "The runner had the whole app and the MCP server tested once more, and chose to have every fault found corrected.",
+    "relationType": "derives",
+    "sourceId": "b903f42a-a33a-4230-9017-ada3c5470d24",
+    "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
     "id": "e361ac55-67e4-43db-91fb-ced17d585fe6",
@@ -12769,6 +12921,12 @@
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
     "targetId": "a186d879-5c52-450e-8b3f-33105d2cca8e"
+  },
+  {
+    "id": "f10a4113-4574-5cc3-9052-8e5dd1c1fca3",
+    "relationType": "verifies",
+    "sourceId": "a1f2034b-50bd-57ea-ba8e-cf6710743515",
+    "targetId": "9c817b97-50d1-47d3-85b2-51d267f632b6"
   },
   {
     "id": "f12473b4-8b1a-4fb7-a7ba-f6fa7f7535e7",

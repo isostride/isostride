@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { CellBar, EditButton, Expandable, ReadError, columnPath, notify, useMetrics, useWidth, WithExpandedHeight } from '@/components';
+import { CellBar, EditButton, Expandable, ReadError, columnPath, notify, useMetrics, useToday, useWidth, WithExpandedHeight } from '@/components';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useOpenFolder, runInWorker, watchJob } from '@/lib/client';
@@ -14,11 +14,11 @@ import { readGear, type Gear, readRunTags, saveRunTag, tagKindsOf, type RunTag, 
 import { TagEditor } from './run/TagEditor';
 import { NO_SEARCH, addDays, isSearching, isoWeek, localDay, matchesSearch, mondayOf, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@isostride/core/log';
 import type { IndexedRun } from '@isostride/core/kernel';
-import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, today as todayOf, type DayNotes, type LogShown, type Measurement } from '@isostride/core/settings';
+import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, type DayNotes, type LogShown, type Measurement } from '@isostride/core/settings';
 import type { MetricInfo } from '@isostride/core/kernel';
 import type { DayVideo } from './motion/days';
 import { MeasureChip, NOTE, NoteChip, useDayNotes, useMeasurements, useSaveMeasurements } from './measures/Measures';
-import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, todayDay, type Anchors, type Compliance, type DoneRun, type Planned } from '@isostride/core/plan';
+import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, type Anchors, type Compliance, type DoneRun, type Planned } from '@isostride/core/plan';
 import { usePlanner } from './plan/usePlanner';
 import { COMPLIANCE_WORDS, estimateText } from '@isostride/core/planner';
 
@@ -67,10 +67,9 @@ const kmOf = (m: number) => number(toDistance(m), toDistance(m) >= 100 ? 0 : 1);
 const hrFrom = (source: string) => { const m = /^wrist \((.*)\)$/.exec(source); return m ? t('wrist ({device})', { device: m[1] }) : source; };
 
 /** The planned workouts by day, each with what it comes to and how it went against the run it was done with. */
-function planTiles(schedule: Planned[], runs: DoneRun[], anchors: Anchors | null): Map<string, PlannedTile[]> {
+function planTiles(schedule: Planned[], runs: DoneRun[], anchors: Anchors | null, today: string): Map<string, PlannedTile[]> {
   const by = new Map<string, PlannedTile[]>();
   if (!anchors) return by;
-  const today = todayDay();
   const matched = matchRuns(schedule, runs, anchors);
   for (const p of schedule) {
     const e = estimate(p.workout, anchors);
@@ -133,7 +132,9 @@ function RunsPage() {
   const [planDay, setPlanDay] = useState<string | null>(null);
   const showPlan = shown?.plan ?? DEFAULT_LOG.plan;
   const doneRuns = useMemo<DoneRun[]>(() => (index?.runs ?? []).map((r) => ({ id: r.id, day: localDay(r.startTime), distance: r.distance, duration: r.duration, laps: r.laps })), [index]);
-  const plannedByDay = useMemo(() => planTiles(planner.file?.schedule ?? [], doneRuns, planner.anchors), [planner.file, planner.anchors, doneRuns]);
+  // The day changes while the Log stands open: this week, today and what is still ahead follow it.
+  const today = useToday();
+  const plannedByDay = useMemo(() => planTiles(planner.file?.schedule ?? [], doneRuns, planner.anchors, today), [planner.file, planner.anchors, doneRuns, today]);
   const lastPlanned = showPlan ? planner.file?.schedule.at(-1)?.day : undefined;
   const measuresByDay = useMemo(() => {
     const by = new Map<string, Measurement[]>();
@@ -242,13 +243,12 @@ function RunsPage() {
   const oldest = index?.runs[0] ? addDays(localDay(index.runs[0].startTime), -365) : undefined;
   const firstVideo = showVideos && oldest ? [...videos.keys()].sort().find((d) => d >= oldest) : undefined;
   const since = [firstMeasure, firstVideo].filter((d) => d !== undefined).sort()[0];
-  const weeks = useMemo(() => weeksOf(index?.runs ?? [], undefined, since, lastPlanned), [index, since, lastPlanned]);
+  const weeks = useMemo(() => weeksOf(index?.runs ?? [], today, since, lastPlanned), [index, today, since, lastPlanned]);
   // The weeks to come whose load jumps over the 4 weeks before (the model's suggestion of a warning
   // of a jump in load): a week gone by stands at its runs' load, this week and those after at the planned, or the run when more.
   const jumps = useMemo(() => {
     const out = new Map<string, number>();
     if (!showPlan || !planner.anchors) return out;
-    const today = todayDay();
     const ws = [...weeks].sort((a, b) => a.start.localeCompare(b.start));
     const loads = ws.map((w) => {
       const done = w.days.flatMap((d) => d.runs).reduce((sum, r) => sum + (r.load ?? 0), 0);
@@ -261,7 +261,7 @@ function RunsPage() {
       if (rise !== null) out.set(w.start, rise);
     });
     return out;
-  }, [weeks, plannedByDay, showPlan, planner.anchors]);
+  }, [weeks, plannedByDay, showPlan, planner.anchors, today]);
   /** the race days of the plans applied, with their plans' names */
   const races = useMemo(() => new Map((planner.file?.applied ?? []).filter((a) => a.race).map((a) => [a.race!, planner.file!.plans.find((p) => p.id === a.plan)?.name ?? ''])), [planner.file]);
   /** the calendar is drawn with runs, or with a plan before the first run */
@@ -328,10 +328,11 @@ function RunsPage() {
           const before = planner.file;
           const p = before?.schedule.find((x) => x.id === id);
           if (!before || !p) return;
-          void planner.save(copy ? copyPlanned(before, id, day) : movePlanned(before, id, day));
+          const after = copy ? copyPlanned(before, id, day) : movePlanned(before, id, day);
+          void planner.save(after, before);
           // Taken back with Undo in the notice (the model's suggestion).
           const what = { name: p.workout.name || t('Workout'), day: shortDate(day) };
-          notify({ text: copy ? t('{name} copied to {day}.', what) : t('{name} moved to {day}.', what), undo: () => { void planner.save(before); } });
+          notify({ text: copy ? t('{name} copied to {day}.', what) : t('{name} moved to {day}.', what), undo: () => { void planner.save(before, after); } });
         }} /> : (
       <div className="card">
         {runs.length === 0 ? (
@@ -387,7 +388,7 @@ function RunsPage() {
         <MeasureDay day={measureDay} add={measureAdd} settings={measures} runs={(index?.runs ?? []).filter((r) => localDay(r.startTime) === measureDay).length} catalog={catalog} status={measureStatus}
           note={notes && (notes[measureDay] ?? '')} onNote={(text) => saveNote(measureDay, text)}
           onClose={() => setMeasureDay(null)}
-          onCommit={async (next) => { setMeasures(await saveMeasures(measures, next)); await load(); }} />
+          onCommit={async (change) => { setMeasures(await saveMeasures(change)); await load(); }} />
       )}
     </div>
   );
@@ -402,7 +403,7 @@ function WeeksAtAGlance({ weeks: all, runs, totalKm, since }: { weeks: LogWeek[]
   const [box, width] = useWidth();
   // This week and those before it: the plan's weeks to come, on the calendar too, are not weeks run (with the plan shown,
   // "this week" was the last week planned, at 0 km, and the bars ran on into it).
-  const today = todayOf();
+  const today = useToday();
   const weeks = all.filter((w) => w.start <= today);
   const now = weeks[0];
   const before = weeks.slice(1, 5);
@@ -483,7 +484,7 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, notes, v
   races: Map<string, string> | null;
 }) {
   const [over, setOver] = useState<string | null>(null);
-  const now = todayOf();
+  const now = useToday();
   // The weeks grouped by month (the month shown better, its rows grouped).
   const months = monthsOf(weeks);
   return (

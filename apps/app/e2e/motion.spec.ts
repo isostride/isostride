@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { measure, report } from '../../../packages/core/motion';
 import { runner } from '../tests/integration/motion/runner';
-import { english, fakeFolderPicker, fitFiles, importAll, nav, openWithFolder, putText, readText } from './support';
+import { english, fakeFolderPicker, fitFiles, importAll, nav, openWithFolder, putText, readData, readText, secondTab } from './support';
 
 /**
  * The Motion screen on analyses put into the folder: a runner made of numbers over a test picture, so that neither the
@@ -205,6 +205,82 @@ test.describe('Motion on its screen', () => {
     await other.getByLabel('Height').fill('181');
     await expect.poll(kept).toMatchObject({ heightCm: 181, score: { 'bounce.to': 10, 'cadence.from': 175, 'cadence.to': 190 } });
     await other.close();
+  });
+
+  test('A refused value typed after the field was emptied, or below zero, leaves the one before', async ({ page }) => {
+    const FILE = '.isostride/user/motion.json', value = { heightCm: 181, score: { 'shin.from': -12 } };
+    await start(page);
+    await putText(page, FILE, JSON.stringify(value));
+    await page.goto('/settings?tab=motion');
+    await page.getByText('Show the ranges and weights').click();
+    for (const [label, keys] of [['Height', '1785'], ['Tibia angle @ contact, from', '-35']]) {
+      const field = page.getByLabel(label);
+      await field.focus();
+      await field.press('ControlOrMeta+a');
+      if (label === 'Height') await field.press('Delete');
+      await field.pressSequentially(keys, { delay: 60 });
+      await expect(page.locator('.settings-note')).toContainText('The marked values are not saved');
+      await field.press('Tab');
+      await expect.poll(() => readData(page, FILE)).toMatchObject(value);
+    }
+    // Emptied and left so, it is empty
+    await page.reload();
+    await page.getByLabel('Height').fill('');
+    await page.getByLabel('Height').press('Tab');
+    await expect.poll(async () => (await readData(page, FILE)).heightCm ?? null).toBeNull();
+  });
+
+  test('In a tab left open an untouched field takes nothing back, and analyses are scored by what is set now', async ({ page }) => {
+    const summary = () => readData(page, '.isostride/motion/one/summary.json');
+    await start(page);
+    await keep(page, made('one', 'morning run', { recordedAt: '2026-11-10T07:10:00.000Z' }), true);
+    await openOne(page);
+    const other = await secondTab(page);
+    await openOne(other);
+    const press = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).click();
+    for (const p of [page, other]) await press(p, 'Change the day of the recording');
+    await other.locator('input[type=date]').fill('2026-11-12');
+    await press(other, 'Save');
+    await expect(other.getByRole('dialog')).toHaveCount(0);
+    const { recordedAt } = await summary();
+    expect(recordedAt).toContain('2026-11-12');
+    await press(page, 'Save');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect((await summary()).recordedAt).toBe(recordedAt);
+
+    for (const p of [page, other]) await press(p, 'Rename');
+    await other.locator('input.name').fill('10 x 400 m, rep 3');
+    await other.keyboard.press('Enter');
+    await expect.poll(async () => (await summary()).name).toBe('10 x 400 m, rep 3');
+    await page.locator('input.name').blur();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('10 x 400 m, rep 3');
+    expect((await summary()).name).toBe('10 x 400 m, rep 3');
+
+    for (const p of [page, other]) await p.goto('/settings?tab=motion');
+    await page.getByRole('button', { name: 'Score the analyses made again' }).waitFor();
+    await other.getByText('Show the ranges and weights').click();
+    await other.getByLabel('Cadence, from').fill('195');
+    await other.getByLabel('Cadence, to').fill('205');
+    const score = { 'cadence.from': 195, 'cadence.to': 205 };
+    await expect.poll(async () => (await readData(page, '.isostride/user/motion.json')).score).toEqual(score);
+    await press(page, 'Score the analyses made again');
+    await expect(page.locator('.models-status')).toHaveText('1 analysis scored again');
+    expect((await readData(page, '.isostride/motion/one/analysis.json')).options.score).toEqual(score);
+  });
+
+  test('Zoomed in, a part begins and ends only at a frame that is in sight', async ({ page }) => {
+    await start(page);
+    await keep(page, made('one', 'morning run'), true);
+    await openOne(page);
+    const go = async (n: number) => { await page.locator('.scrubber input').fill(String(n)); await expect.poll(() => frame(page)).toBe(n); };
+    const from = page.getByRole('button', { name: 'From here', exact: true }), to = page.getByRole('button', { name: 'Up to here', exact: true });
+    await go(20); await from.click();
+    await go(40); await to.click();
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    for (const outside of [5, 50]) { await go(outside); await expect(from).toBeDisabled(); await expect(to).toBeDisabled(); }
+    await go(30);
+    await from.click();
+    await expect(page.locator('.motion .selection thead')).toContainText(/0\.333 s/i);
   });
 
   test('A video of which nothing that counts was measured has no score', async ({ page }) => {

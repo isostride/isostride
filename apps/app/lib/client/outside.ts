@@ -1,12 +1,13 @@
 import { readOutside, type BrowserFolder } from '@isostride/core/fs';
+import { anyUnsaved } from './unsaved';
 
 /** How often the app looks whether another program changed the folder, ms, while it is in sight. */
 const LOOK_EVERY = 2000;
 
-/** Whether the runner is in the middle of something a redrawn screen would take from them: a window open, a field being typed in. */
+/** Whether the runner is in the middle of something a redrawn screen would take from them: a window open, a field being typed in, a form not saved. */
 function busy(): boolean {
   const at = document.activeElement;
-  return !!document.querySelector('[role="dialog"], [role="alertdialog"]') || (at instanceof HTMLElement && at.matches('input:not([type="checkbox"], [type="radio"], [type="button"]), textarea, select, [contenteditable="true"]'));
+  return anyUnsaved() || !!document.querySelector('[role="dialog"], [role="alertdialog"]') || (at instanceof HTMLElement && at.matches('input:not([type="checkbox"], [type="radio"], [type="button"]), textarea, select, [contenteditable="true"]'));
 }
 
 /**

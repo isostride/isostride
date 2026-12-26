@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { blockKeysOf, chartKeysOf, secondsOf, selectedLaps, selectedPairs, selectedSeconds, selectionOf, windowSeriesOf } from '@isostride/core/blocks';
-import { OTHER, aggregate, computeTrend, effortsOfTrends, linkRule, metricsShown, metricsUsed, readComparison, runAsEffort, seriesFieldsOf, seriesOfField, splitAt } from '@isostride/core/compare';
+import { OTHER, aggregate, computeTrend, effortsOfTrends, linkRule, metricsShown, metricsUsed, readComparison, runAsEffort, seriesFieldsOf, seriesOfField, splitAt, tileQuery } from '@isostride/core/compare';
 import { KNOWN_METRICS } from '@isostride/core/kernel';
 import { binOf, correlation, countIn, heatCells, histogramBins, relationOf, stepTicks } from '@isostride/core/stats';
 import { days, inst } from '../support/instances';
@@ -31,6 +31,15 @@ describe('A comparison read from its link', () => {
 
   it('A rule in the link is a segment of its own; a code that is none is not', () => {
     expect(linkRule('nonsense')).toBeNull();
+  });
+
+  it('A tile keeps the view it was pinned from: read again, it is the same comparison', () => {
+    for (const q of ['v=dist&dx=heartRate&series=tags.surface&si=b1&cut=7.5&agg=week&bins=20&pace=raw', 'v=rel&rx=speed&ry=heartRate', 'agg=month', '']) {
+      const link = read(`items=b:x:0&m=heartRate&${q}`);
+      const tile = tileQuery(new URLSearchParams(`items=b:x:0&m=heartRate&a=an-1&${q}`), 'b:x:0', ['heartRate']);
+      expect(tile).not.toContain('an-1');
+      expect(read(tile)).toEqual(link);
+    }
   });
 });
 

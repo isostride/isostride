@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { RunMetrics, TechniqueEvaluation } from '@isostride/core/motion';
+import { type RunMetrics, scoreOf, type TechniqueEvaluation } from '@isostride/core/motion';
 import { number, t } from '@isostride/core/i18n';
 import { language } from './text';
 import { Icon } from './icons';
@@ -13,8 +13,7 @@ const ENOUGH_LANDINGS = 6;
 
 export function Score({ evaluation: e, run }: { evaluation: TechniqueEvaluation; run: RunMetrics }) {
   const round = 2 * Math.PI * 52, scored = e.categories.filter(c => c.weight > 0), why = whyPartial(run), partial = why.length > 0;
-  // One made before had 50 points for nothing
-  const score = scored.length ? e.overall_score : null;
+  const score = scoreOf(e);
   if (noSteps(run)) return (
     <section className="card pad score">
       <h2>{t('Technique')}</h2>

@@ -45,9 +45,9 @@ export interface Subject {
 }
 
 const bounded = (m: MeasureCondition) => m.min !== null || m.max !== null;
-/** The measures a subject carries of its own: the pace and the heart rate on average, its distance and its duration. */
+/** The measures a subject carries of its own: the pace and the heart rate on average, and the efficiency they give (no file holds it). */
 // i18n-ignore: the keys of the measures, not texts
-const OWN: readonly string[] = ['speed', 'heartRate'];
+const OWN: readonly string[] = ['speed', 'heartRate', 'efficiency'];
 
 /** The metrics the conditions ask on average, besides the pace and the heart rate (a subject's own): read as the means of a stretch. */
 export const averaged = (c: Conditions): string[] => [...new Set(c.measures.filter((m) => m.on === 'avg' && !OWN.includes(m.metric) && !TOTALS.includes(m.metric)).map((m) => m.metric))];
@@ -106,9 +106,12 @@ export function lapSubject(run: RunFile, i: number, metrics: readonly string[] =
   return { distance: lap.distance, duration: lap.duration, pace: lap.distance > 0 ? lap.duration / (lap.distance / 1000) : null, heartRate: within.heartRate, ...(within.means ? { means: within.means } : {}) };
 }
 
+/** The efficiency of a pace, s/km, at a heart rate. */
+export const efficiencyAt = (pace: number | null, heartRate: number | null): number | null => efficiencyOf(pace ? 1000 / pace : null, heartRate);
+
 /** A subject's value of a measure as an on-average or a total condition reads it. */
 const valueOf = (s: Subject, m: MeasureCondition): number | null =>
-  m.metric === 'distance' ? s.distance : m.metric === 'duration' ? s.duration : m.metric === 'speed' ? s.pace : m.metric === 'heartRate' ? s.heartRate : s.means?.[m.metric] ?? null;
+  m.metric === 'distance' ? s.distance : m.metric === 'duration' ? s.duration : m.metric === 'speed' ? s.pace : m.metric === 'heartRate' ? s.heartRate : m.metric === 'efficiency' ? efficiencyAt(s.pace, s.heartRate) : s.means?.[m.metric] ?? null;
 
 /** True when a segment meets the conditions on its averages (pace, heart rate, any metric), its distance and its duration. */
 export function meetsConditions(c: Conditions, s: Subject): boolean {

@@ -5,7 +5,7 @@
  */
 import { MOTION_CHANGED, PATHS, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
 import type { Report } from './analyse';
-import { evaluate, hiddenBySlowMotion } from './evaluator';
+import { evaluate, hiddenBySlowMotion, scoreOf } from './evaluator';
 import { emptyRun, type PoseFrame } from './gait';
 import type { AnalysisOptions, AnalysisResult } from './protocol';
 import type { ScoreOwn } from './score';
@@ -146,7 +146,8 @@ export async function findSummary(place: MotionPlace, id: string): Promise<Summa
   };
   const file = await read(getSummary(place, id));
   if (file) {
-    const { unsettled, ...kept } = file, told = unsettled ? await read(getAnalysis(place, id)) : null;
+    // Nothing had 50 points in an analysis made before (scoreOf): which of the two it is only the analysis tells
+    const { unsettled, ...kept } = file, told = unsettled || file.score === 50 ? await read(getAnalysis(place, id)) : null;
     return { ...kept, ...(told?.report && figures(told.report, told.options)) };
   }
   const files = (await place.folder.list(PATHS.motion)).some(e => e.kind === 'directory' && e.name === id) ? await place.folder.list(dirOf(id)) : null;
@@ -164,7 +165,7 @@ export async function findSummary(place: MotionPlace, id: string): Promise<Summa
 
 const withoutExtension = (name: string) => name.replace(/\.[^.]+$/, '');
 const figures = ({ run, evaluation }: Report, options: AnalysisOptions) => ({
-  from: options.from, seconds: run.analysis_duration_s, score: evaluation.overall_score, grade: evaluation.grade,
+  from: options.from, seconds: run.analysis_duration_s, score: scoreOf(evaluation), grade: evaluation.grade,
   cadence: run.cadence_spm, contactMs: run.avg_ground_contact_ms, bounceCm: run.vertical_oscillation_cm,
   leanDegrees: run.avg_trunk_lean, aheadCm: run.avg_overstride_cm, slowMotion: hiddenBySlowMotion(run),
   view: run.camera_view, heightCm: options.heightCm,

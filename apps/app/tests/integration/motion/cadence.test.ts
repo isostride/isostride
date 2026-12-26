@@ -37,6 +37,15 @@ test('contacts that are missing do not change the cadence', () => {
   }
 });
 
+test('hips and a foot hidden at once for half a second tell no landing at the end of it', () => {
+  // The first frame that showed them again was taken for a landing of both feet: 218 in place of 200, 122 in a film of 2 s
+  const hidden = (film: PoseFrame[], from: number, frames: number, joints: number[]) => film.map((f, i) => i >= from && i < from + frames ? { ...f, score: f.score.map((s, k) => joints.includes(k) ? 0 : s) } : f);
+  for (const [fps, spm] of [[24, 200], [30, 170], [60, 175]]) for (const frames of [12, 18]) for (let from = 20; from < 80; from += 7) {
+    const film = runner({ ...RUN, spm, fps, seconds: 5 }), told = analyse(hidden(hidden(film, from, frames, [11, 12]), from + 5, frames, [17, 18, 19])).cadence_spm;
+    near(told, spm, 3, `${fps} fps, hidden from frame ${from} for ${frames}`);
+  }
+});
+
 test('from one stride alone no cadence is told', () => {
   for (const fps of [25, 30, 60]) assert.equal(analyse(runner({ ...RUN, spm: 180, fps, seconds: 1 })).cadence_spm, null);
 });

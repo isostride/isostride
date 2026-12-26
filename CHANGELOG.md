@@ -28,6 +28,40 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - From the front and from behind the charts show no angles of the joints any more: only the 3D model gave them. No metric of the run and no score used them.
 - In the exported CSV the columns `measurement_method`, `focal_length_px` and `pnp_success_rate` are gone.
 - Your analyses and settings open as before. An analysis measured again leaves the 3D model out of its file.
+- A video in which the hips and a foot are hidden at once for half a second keeps its cadence: the first frame that showed them again was taken for a landing of both feet, and 200 steps per minute came out as 218. In such a short piece there may now be no cadence at all.
+- *From here* and *Up to here* under the charts are off while the frame shown is outside the part you zoomed in on. They took another part than they said.
+- An analysis that had 50 points for nothing has no score in the list and the calendar either.
+- A value typed in Settings › Motion after the field was emptied, or below zero, leaves the one before when it is refused.
+
+### Several tabs, and an agent beside you
+- What you add in one tab stays when you change something in another: gear, workouts and plans, measurements, the tiles of the Dashboard, the choices of Settings › Screens. The same goes for what an agent changed while you had a form open. Before, the last to save wrote back all it had read earlier.
+- A workout being built, zones, a load model or gear not saved yet, and the setup, stay as you left them when an agent changes something: the screen is drawn anew once you are done.
+- In a tab left open, *Save* on the day of a recording or leaving the name of an analysis with nothing changed takes nothing back, and *Score the analyses made again* goes by the ranges set now.
+- While the folder is being imported or computed again, the MCP server waits, and says so when it takes long, where it answered from a part of the runs.
+- The Log given to an agent has its weeks whole: the first one had only the days asked for, with their distance given as the week's.
+
+### Plan and workouts
+- Typing 12 over the 8 weeks of a plan no longer deletes the workouts of weeks 2 to 8 on the way. A plan made shorter asks first when workouts would go with the weeks.
+- The ends of a pace range are put in order once you leave it, not while you type: 5:00–5:10 typed over 4:00–4:10 stays 5:00–5:10.
+
+### The Log, settings and runs
+- A value of yours whose only entry in the Log is removed is again what it was before that entry. It went on computing the load of every run.
+- An entry moved to a day that has one of its kind asks before it takes that one's place.
+- The Log left open overnight has the new day as today, and on Monday the new week.
+- An evening run is counted in the week and the month you ran it in on the Plan screen, in the gear's window and in exports, also west of Greenwich.
+- In the setup, choosing miles after typing a pace converts the pace. 4:00 a kilometre was kept as 4:00 a mile.
+- FIT files that lie straight in the folder are read also when it has a `fit/` folder, so recomputing takes no run away.
+- A lap chosen on a run is that lap, also a stride of 15 seconds and the last lap of a run paused before it was saved.
+- The limits "% faster" for the best efforts in the load model work: any curve passed them, and their own default was refused.
+- A bin of 10 set for Comparisons reads 10, not 1.
+
+### Comparisons
+- A comparison made by *Compare similar* and saved keeps its segments, so it opens in another tab and on another day. Those saved before without them say so.
+- Pinned to the Dashboard, a comparison looks as on its own screen: the same view, series, gathering and values at the same pace. It takes in a run just imported.
+- A segment on the Dashboard with no effort yet shows its first ones as they come. The whole Dashboard went down with them.
+- A comparison says when a segment of it was deleted or a run of it is gone. It opened as an empty list without a word.
+- A condition on the average efficiency of a segment finds its efforts.
+- With the resolution *Each month* the last month stays on the chart.
 
 ## 0.3 — 2026-12-25
 

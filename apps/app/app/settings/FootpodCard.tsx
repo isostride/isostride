@@ -7,6 +7,7 @@ import { podSummary, shoeSummary, strydDays, type FootpodFile, type PodBasis, ty
 import { PATHS, readJson } from '@isostride/core/fs';
 import { readGear, type Gear } from '@isostride/core/gear';
 import { dateText, number, t, tn } from '@isostride/core/i18n';
+import { dayOfTime } from '@isostride/core/kernel';
 import { readSettings } from '@isostride/core/settings';
 import { PodRunChart } from './PodRunChart';
 
@@ -144,13 +145,12 @@ export function StrydSuggestion({ runs, busy, addPod }: { runs: PodRun[]; busy: 
   const stryd = useMemo(() => strydDays(runs), [runs]);
   if (!stryd) return null;
   const lastRun = runs.reduce((m, r) => (r.startTime > m ? r.startTime : m), '');
-  const day = (iso: string) => iso.slice(0, 10);
   const shown = (iso: string) => dateText(iso, { day: 'numeric', month: 'short', year: 'numeric' });
   return (
     <div className="banner footpod-suggest" role="status">
       <span aria-hidden="true" className="footpod-suggest-mark">⚡</span>
       <span>{t('Your runs from {from} to {to} hold metrics only a Stryd gives (form power, air power). Add it to your gear: its runs are judged against the GPS and can be corrected.', { from: shown(stryd.from), to: shown(stryd.to) })}</span>
-      <button type="button" className="btn primary sm" disabled={busy} onClick={() => void addPod({ name: 'Stryd', type: 'footPod', from: day(stryd.from), to: day(stryd.to) === day(lastRun) ? null : day(stryd.to) })}>{t('Add Stryd to gear')}</button>
+      <button type="button" className="btn primary sm" disabled={busy} onClick={() => void addPod({ name: 'Stryd', type: 'footPod', from: dayOfTime(stryd.from), to: dayOfTime(stryd.to) === dayOfTime(lastRun) ? null : dayOfTime(stryd.to) })}>{t('Add Stryd to gear')}</button>
     </div>
   );
 }

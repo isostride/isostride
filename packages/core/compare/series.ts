@@ -54,11 +54,18 @@ export function bucketOf(e: SeriesEffort, by: Aggregate): string {
 }
 
 /** The time a gathering is drawn at: an effort's or a run's own, the middle of a week or of a month. */
-function timeOf(efforts: SeriesEffort[], by: Aggregate): number {
+function timeOf(efforts: { t: number }[], by: Aggregate): number {
   if (by === 'effort' || by === 'run') return mean(efforts.map((e) => e.t));
   if (by === 'week') return weekStart(efforts[0].t) + 3.5 * DAY;
   const d = new Date(efforts[0].t);
   return new Date(d.getFullYear(), d.getMonth(), 15).getTime();
+}
+
+/** The time the chart over time spans: every effort and every point drawn of them (a month's at its middle), with 4 days to spare. */
+export function timeDomain(times: number[], by: Aggregate): [number, number] | undefined {
+  if (!times.length) return undefined;
+  const all = times.flatMap((t) => [t, timeOf([{ t }], by)]);
+  return [Math.min(...all) - 4 * DAY, Math.max(...all) + 4 * DAY];
 }
 
 /** A series' efforts gathered as asked, in time order: each point its metrics' means and spreads. */

@@ -22,6 +22,9 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 // A lock being written may read half of it, or none: no lock yet, the next look tells.
 const readLock = async (folder: DataFolder): Promise<LockFile | null> => readJson<LockFile>(folder, PATHS.lock).catch(() => null);
 
+/** Whether some program is writing what is computed now. */
+export const isLocked = async (folder: DataFolder): Promise<boolean> => ((await readLock(folder))?.until ?? 0) > Date.now();
+
 /** Runs a job that writes what is computed while no other program does. `waitMs`: how long to wait for the other; as long as it takes when left out. */
 export async function withFolderLock<T>(folder: DataFolder, by: Holder, work: () => Promise<T>, waitMs = Infinity): Promise<T> {
   const id = `${by}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -56,4 +59,17 @@ export async function markOutside(folder: DataFolder): Promise<void> {
 /** The last change from outside the app; null: none yet. */
 export async function readOutside(folder: DataFolder): Promise<string | null> {
   return (await readJson<{ id?: string }>(folder, PATHS.outside).catch(() => null))?.id ?? null;
+}
+
+const turns = new Map<string, Promise<unknown>>();
+/**
+ * Runs a change of one file the runner entered, read and then written, while no other change of it does: of this page, and
+ * where the browser has locks also of the app's other tabs. Two at once would each write back what the other had not told yet.
+ */
+export function alone<T>(path: string, work: () => Promise<T>): Promise<T> {
+  // i18n-ignore
+  if (typeof navigator !== 'undefined' && navigator.locks) return navigator.locks.request(`isostride:${path}`, work) as Promise<T>;
+  const turn = (turns.get(path) ?? Promise.resolve()).then(work);
+  turns.set(path, turn.catch(() => undefined));
+  return turn;
 }

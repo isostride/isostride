@@ -1,6 +1,6 @@
 /** The settings of Motion as its screens take them: from the data folder. */
 import type { DataFolder } from '@isostride/core/fs';
-import { changeMotionSettings, MOTION_DEFAULTS, type MotionSettings, parseMotionSettings, readMotionSettings, rebaseSettings } from '@isostride/core/motion';
+import { changeMotionSettings, MOTION_DEFAULTS, type MotionSettings, parseMotionSettings, readMotionSettings, rebaseSettings, type ScoreOwn } from '@isostride/core/motion';
 import { readPref, writePref } from './prefs';
 
 /** Where this browser kept the choices of the last analysis before they were settings: taken over once. */
@@ -32,6 +32,12 @@ export function keepSettings(folder: DataFolder, known: { at: MotionSettings }, 
   });
   last = written.catch(() => undefined);
   return written;
+}
+
+/** The score as the folder holds it now, once what was changed here is written: another tab may have set another since this one was opened. */
+export async function scoreNow(folder: DataFolder): Promise<ScoreOwn> {
+  await last;
+  return (await readMotionSettings(folder) ?? MOTION_DEFAULTS).score;
 }
 
 /**

@@ -6,7 +6,7 @@ import { Expandable, FillRoom, ReadError, useBoxHeight, niceTicks, useDataVersio
 import { readDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile } from '@isostride/core/blocks';
 import { useLocale, useOpenFolder } from '@/lib/client';
 import type { SavedAnalysesFile, SavedAnalysis } from '@isostride/core/compare';
-import { TILE_KINDS, addTile, moveTile, paceProfile, readDashboard, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance, writeDashboard, type Tile, type TileKind } from '@isostride/core/dashboard';
+import { TILE_KINDS, addTile, moveTile, paceProfile, readDashboard, removeTile, resizeTile, sizeOf, weekContext, weekFigures, weeklyDistance, changeDashboard, type Tile, type TileKind } from '@isostride/core/dashboard';
 import { date, km, pace } from '@isostride/core/format';
 import { dateText, distanceUnit, msg, number, paceUnit, t, tn, toDistance, toPace } from '@isostride/core/i18n';
 import { PATHS, readJson, type DataFolder, readRunFile } from '@isostride/core/fs';
@@ -97,7 +97,7 @@ export function DashboardPage() {
     return () => { live = false; };
   }, [folder, version, again]);
 
-  const change = useCallback((next: Tile[]) => { setTiles(next); writeDashboard(folder, next).catch(() => undefined); }, [folder]);
+  const change = useCallback((how: (tiles: Tile[]) => Tile[]) => { setTiles((now) => now && how(now)); changeDashboard(folder, how).then(setTiles).catch(() => undefined); }, [folder]);
 
   if (failed && (!tiles || !data)) return <div className="page wide-page dashboard-page"><DashboardHead /><ReadError onRetry={() => { setFailed(false); setAgain((n) => n + 1); }} /></div>;
   if (!tiles || !data) return <div className="page wide-page dashboard-page"><DashboardHead /><p className="muted small" role="status">{t('Reading your data…')}</p></div>;
@@ -118,10 +118,10 @@ export function DashboardPage() {
         {!editing && expand}
         {editing && (
           <span className="dash-tile-tools">
-            <button type="button" className="btn sm icon" aria-label={t('Move {title} up', { title })} disabled={i === 0} onClick={() => change(moveTile(tiles, id, -1))}>↑</button>
-            <button type="button" className="btn sm icon" aria-label={t('Move {title} down', { title })} disabled={i === tiles.length - 1} onClick={() => change(moveTile(tiles, id, 1))}>↓</button>
-            <button type="button" className="btn sm" aria-label={t('Width of {title}: {width}', { title, width: t(WIDTH_NAMES[size - 1]) })} title={t('Width: one third, two thirds, the whole row')} onClick={() => change(resizeTile(tiles, id))}>{t(WIDTH_MARKS[size - 1])}</button>
-            <button type="button" className="btn sm icon" aria-label={t('Remove {title}', { title })} title={t('Remove from the dashboard')} onClick={() => change(removeTile(tiles, id))}>×</button>
+            <button type="button" className="btn sm icon" aria-label={t('Move {title} up', { title })} disabled={i === 0} onClick={() => change((all) => moveTile(all, id, -1))}>↑</button>
+            <button type="button" className="btn sm icon" aria-label={t('Move {title} down', { title })} disabled={i === tiles.length - 1} onClick={() => change((all) => moveTile(all, id, 1))}>↓</button>
+            <button type="button" className="btn sm" aria-label={t('Width of {title}: {width}', { title, width: t(WIDTH_NAMES[size - 1]) })} title={t('Width: one third, two thirds, the whole row')} onClick={() => change((all) => resizeTile(all, id))}>{t(WIDTH_MARKS[size - 1])}</button>
+            <button type="button" className="btn sm icon" aria-label={t('Remove {title}', { title })} title={t('Remove from the dashboard')} onClick={() => change((all) => removeTile(all, id))}>×</button>
           </span>
         )}
       </div>
@@ -153,13 +153,13 @@ export function DashboardPage() {
         <span className="spacer" />
         <button type="button" className={`btn ${editing ? 'primary' : ''}`} aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? t('Done') : t('Customize')}</button>
       </div>
-      {editing && <AddTile tiles={tiles} data={data} onAdd={(kind, ref, name) => change(addTile(tiles, kind, ref, { name }))} onReset={() => change([])} />}
+      {editing && <AddTile tiles={tiles} data={data} onAdd={(kind, ref, name) => change((all) => addTile(all, kind, ref, { name }))} onReset={() => change(() => [])} />}
       {!tiles.length && <div className="card empty">{t('No tile yet. Press')} <b>{t('Customize')}</b> {t('and add what matters to you.')}</div>}
       <div className="dash-grid">
         {tiles.map((tile) => {
           // Today and, as the tile is set in itself, tomorrow: kept with the tile.
           if (tile.kind === 'today') return frame(tile.id, t('Today'), <TodayTile runs={data.runs} days={tile.opts === 'tomorrow' ? 'tomorrow' : 'today'}
-            onDays={(d) => change(tiles.map((x) => { if (x.id !== tile.id) return x; const next = { ...x }; if (d === 'tomorrow') next.opts = d; else delete next.opts; return next; }))} />);
+            onDays={(d) => change((all) => all.map((x) => { if (x.id !== tile.id) return x; const next = { ...x }; if (d === 'tomorrow') next.opts = d; else delete next.opts; return next; }))} />);
           if (tile.kind === 'week') return frame(tile.id, t('This week'), <WeekTile runs={data.runs} today={today} />);
           if (tile.kind === 'weekly') return frame(tile.id, t('Weekly distance'), <WeeklyTile runs={data.runs} today={today} />, true);
           if (tile.kind === 'last') return frame(tile.id, t('Last run'), last ? <RunTile folder={folder} run={last} named /> : <p className="muted small">{t('No run yet.')}</p>, !!last);
@@ -191,7 +191,7 @@ export function DashboardPage() {
           }
           if (tile.kind === 'analysis') {
             const a = data.analyses.find((x) => x.id === tile.ref);
-            return frame(tile.id, a?.name ?? t('Saved comparison'), a ? <CompareWidget query={a.query} /> : <p className="muted small">{t('This comparison is not there any more.')}</p>, !!a);
+            return frame(tile.id, a?.name ?? t('Saved comparison'), a ? <CompareWidget query={a.query} segments={a.segments} /> : <p className="muted small">{t('This comparison is not there any more.')}</p>, !!a);
           }
           return null;
         })}
@@ -554,11 +554,12 @@ function RecentTile({ runs }: { runs: IndexedRun[] }) {
 function SegmentTile({ def, efforts }: { def: BlockDefinition; efforts: BlockInstance[] }) {
   const [box, width] = useWidth(360);
   const [hover, setHover] = useState<number | null>(null);
+  // Before the tile is left empty: its first effort may come while it stands open.
+  const H = useExpandedHeight(110);
   const mine = efforts.filter((e) => e.definitionId === def.id && e.status === 'accepted' && e.metrics.speed).sort((a, b) => a.runStart.localeCompare(b.runStart));
   if (!mine.length) return <p className="muted small">{t('No effort yet.')}</p>;
   const paces = mine.map((e) => 1000 / e.metrics.speed!);
   const [lo, hi] = [Math.min(...paces), Math.max(...paces)];
-  const H = useExpandedHeight(110);
   const M = { l: 36, r: 10, t: 8, b: 20 };
   const plot = width - M.l - M.r;
   const end = paces.length - 1;

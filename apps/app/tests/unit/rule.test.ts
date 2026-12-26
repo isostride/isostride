@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { conditionsFromStored, filterFromStored, DIMENSIONS, EMPTY_FILTER, RULE_TOLERANCES, decodeRule, defaultTolerances, definitionFromRule, dimensionOf, encodeRule, predicates, readDefinitions, ruleName, ruleOf, withPredicate, type Rule } from '@isostride/core/blocks';
+import { conditionsFromStored, filterFromStored, DIMENSIONS, EMPTY_FILTER, RULE_TOLERANCES, decodeRule, defaultTolerances, definitionFromRule, dimensionOf, encodeRule, predicates, readDefinitions, ruleName, ruleOf, withMeasure, withPredicate, type Rule } from '@isostride/core/blocks';
 import { presetDates } from '@/app/segments/periods';
 import { valueOf } from '@isostride/core/compare';
 import { detectInstances, instancesOf, matchesRunFilter, needsDetection, runKeyParts, windowStat } from '@isostride/core/detection';
@@ -30,6 +30,19 @@ function run(id: string, start: string, segments: [number, number, number?][]): 
 const found = (rule: Rule, r: RunFile, extra = {}) => detectInstances(definitionFromRule('', rule), r, rowFor(r, extra), []);
 const WHOLE = ruleOf({ type: 'run' });
 const FIVE_MIN = ruleOf({ type: 'fastest', kind: 'time', target: 300 });
+
+describe('Conditions on the efficiency', () => {
+  it('A condition on the average efficiency finds the efforts within it, of every shape', () => {
+    // 5:00 /km at 150 bpm: 200 m/min over 150, 1.33 m a beat; at 4:00 and 160, 1.56.
+    const r = run('r1', '2026-11-02', [[600, 300, 150], [600, 240, 160]]);
+    const within = (shape: Rule, from: number, to: number) => found({ ...shape, conditions: withMeasure(shape.conditions, 'efficiency', 'avg', { min: from, max: to }) }, r, { avgHeartRate: 155 });
+    for (const shape of [WHOLE, ruleOf({ type: 'lap' }), FIVE_MIN]) {
+      expect(within(shape, 0.5, 5).length, shape.shape.type).toBeGreaterThan(0);
+      expect(within(shape, 3, 5), shape.shape.type).toHaveLength(0);
+    }
+    expect(within(ruleOf({ type: 'lap' }), 1.5, 1.7)).toHaveLength(1);
+  });
+});
 
 describe('Blocks defined in Analysis', () => {
   it('Rule in words and in the link', async () => {

@@ -366,6 +366,16 @@ export function hrRecovery(run: RunFile, end: number, restEnd: number): number |
   return before === null || after === null ? null : before - after;
 }
 
+/** When the last record of a run was made, s. */
+const lastRecord = (run: RunFile): number => run.samples.t.at(-1) ?? 0;
+/** The end of a lap in what was recorded: a watch paused before the run was saved ends its last lap after the last record. */
+export const lapEnd = (run: RunFile, lap: { end: number }): number => (lastRecord(run) > 0 ? Math.min(lap.end, lastRecord(run)) : lap.end);
+/** The lap a stretch is, whole (told to the tenth of a second a link keeps); -1 when it is none. */
+export function lapAt(run: RunFile, from: number, to: number): number {
+  const near = (a: number, b: number) => Math.abs(a - b) <= 0.05;
+  return run.laps.findIndex((l) => near(l.start, from) && (near(l.end, to) || near(lapEnd(run, l), to)));
+}
+
 /**
  * The statistics of [from, to) s of a run, for the Run screen's selection (a selection
  * shows its metrics' min, max and avg): each metric over the 10 s
@@ -402,7 +412,8 @@ export function rangeStats(run: RunFile, from: number, to: number, keep: boolean
   // A whole lap: its distance, moving time and pace as the watch gives them, as the list of laps shows them (the values
   // must be the same: the windows' mean speed, their 10 s edges off the lap's and their stops told otherwise, differed by
   // up to 4 s/km).
-  const lap = keep ? undefined : run.laps.find((l) => l.start === from && l.end === to && l.distance > 0 && l.duration > 0);
+  const chosen = keep ? undefined : run.laps[lapAt(run, from, to)];
+  const lap = chosen && chosen.distance > 0 && chosen.duration > 0 ? chosen : undefined;
   const a = distanceAt(run, from);
   const b = distanceAt(run, to);
   const w = run.windows;

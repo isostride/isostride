@@ -10,6 +10,16 @@ import { changeSaved, readSaved } from '@isostride/core/edit';
 import { PATHS, readJson, type DataFolder } from '@isostride/core/fs';
 import { msg, number, t } from '@isostride/core/i18n';
 import { segmentName } from '@isostride/core/compare';
+import { readUnsaved, rememberSaved } from './unsaved';
+
+/** The saved comparisons read, the segments kept with them known to the screen. */
+async function readComparisons(folder: DataFolder): Promise<SavedAnalysis[]> {
+  const list = await readSaved(folder, 'analyses');
+  rememberSaved(list);
+  return list;
+}
+/** The segments a link names that were not saved: kept with the comparison, as the link's code says nothing once the tab is closed. */
+const unsavedOf = (query: string): Record<string, BlockDefinition> => Object.fromEntries(parseItems(new URLSearchParams(query).get('items')).flatMap((i) => { const d = i.kind === 'rule' ? readUnsaved(i.id) : null; return d ? [[i.id, d]] : []; }));
 
 /** The link of a saved analysis, with its id, so the screen knows which one is open. */
 const linkOf = (a: SavedAnalysis) => `${a.query}${a.query ? '&' : ''}${SAVED_PARAM}=${encodeURIComponent(a.id)}`;
@@ -34,7 +44,7 @@ export function SavedAnalyses({ folder, query, labels, hasItems, onOpen }: {
   const [list, setList] = useState<SavedAnalysis[]>([]);
   const [dialog, setDialog] = useState(false);
   const [confirmDialog, confirm] = useConfirm();
-  const load = useCallback(async () => setList(await readSaved(folder, 'analyses')), [folder]);
+  const load = useCallback(async () => setList(await readComparisons(folder)), [folder]);
   const openId = new URLSearchParams(query).get(SAVED_PARAM);
   // Read again whenever another analysis is opened: one added from the list below (a suggestion) is known here as saved.
   useEffect(() => { load().catch(() => setList([])); }, [load, openId]);
@@ -44,7 +54,7 @@ export function SavedAnalyses({ folder, query, labels, hasItems, onOpen }: {
 
   const save = async (name: string, asNew: boolean, views: AnalysisView[], description: string) => {
     let saved: SavedAnalysis | null = null;
-    setList(await changeSaved(folder, 'analyses', (now) => { const r = upsertAnalysis(now, { id: asNew ? undefined : current?.id, name, query: withViews(query, views), description }); saved = r.saved; return r.list; }));
+    setList(await changeSaved(folder, 'analyses', (now) => { const r = upsertAnalysis(now, { id: asNew ? undefined : current?.id, name, query: withViews(query, views), description, segments: unsavedOf(query) }); saved = r.saved; return r.list; }));
     setDialog(false);
     if (saved) onOpen(linkOf(saved));
   };
@@ -124,7 +134,7 @@ export function SavedList({ folder, onOpen, empty }: { folder: DataFolder; onOpe
   const [editing, setEditing] = useState<{ id: string; name: string; views: AnalysisView[]; description: string } | null>(null);
   const [confirmDialog, confirm] = useConfirm();
   useEffect(() => {
-    readSaved(folder, 'analyses').then(setList).catch(() => setList([]));
+    readComparisons(folder).then(setList).catch(() => setList([]));
   }, [folder]);
   // The runner's segments and their efforts, for the analyses suggested (a few defaults to add, as with
   // the tags, e.g. compare shoes).

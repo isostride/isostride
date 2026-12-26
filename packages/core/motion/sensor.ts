@@ -6,7 +6,7 @@
 import { PATHS, readJson, readRunFile, type DataFolder } from '@isostride/core/fs';
 import { VIDEO_SENSOR, type IndexedRun } from '@isostride/core/kernel';
 import type { Report } from './analyse';
-import { hiddenBySlowMotion } from './evaluator';
+import { hiddenBySlowMotion, scoreOf } from './evaluator';
 import { POSSIBLE_CADENCE, type RunMetrics } from './gait';
 import type { Analysis, Summary } from './store';
 
@@ -44,7 +44,7 @@ export function sensorValues({ run, evaluation }: Pick<Report, 'run' | 'evaluati
     kneeBend: run.knee_flexion_range,
     pelvisBraking: run.pelvis_braking,
     // A score of a part of the technique only does not compare with one of all of it
-    score: run.camera_view === 'side' && !hiddenBySlowMotion(run) ? evaluation.overall_score : null,
+    score: run.camera_view === 'side' && !hiddenBySlowMotion(run) ? scoreOf(evaluation) : null,
   };
   return Object.fromEntries(Object.entries(measured).flatMap(([k, v]) => typeof v === 'number' && Number.isFinite(v) ? [[`${VIDEO_SENSOR}.${k}`, v]] : []));
 }

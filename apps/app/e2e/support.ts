@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, type Locator, type Page } from '@playwright/test';
+import { definitionFromRule, ruleOf } from '../../../packages/core/blocks';
+import { FitWriter } from '../../../packages/core/demo/fit';
 import { PL } from '../../../packages/core/i18n/pl';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -65,6 +67,72 @@ export async function putFitFiles(page: Page, files: string[]): Promise<void> {
     }
   }, payload);
 }
+
+/** A made-up run as a FIT file: laps of so many seconds at a speed, m/s, and a heart rate, eastwards from one place. */
+export function madeRun(start: string, laps: { seconds: number; speed: number; hr: number }[]): Uint8Array {
+  const seconds = laps.reduce((a, l) => a + l.seconds, 0), w = new FitWriter(new Date(start), 'Made-up Watch', seconds), degree = 2 ** 31 / 180;
+  let t = 0, distance = 0;
+  for (const l of laps) {
+    const [from, before] = [t, distance];
+    for (let k = 0; k < l.seconds; k++, t++, distance += l.speed) {
+      w.record({
+        t, lat: Math.round(50 * degree), lon: Math.round((10 + distance / 71_700) * degree), distance: Math.round(distance * 100), speed: Math.round(l.speed * 1000), heartRate: l.hr,
+        altitude: 3000, temperature: 12, stride: { cadence: 85, fraction: 0, stance: 2500, oscillation: 800, ratio: 700, step: 11800, power: 250 },
+      });
+    }
+    w.lap(from, t, distance - before);
+  }
+  return w.finish(seconds, distance, 12, false).fit as Uint8Array;
+}
+
+/** So many easy runs, five days apart, the last on 24 November 2026: the heart rate goes with the speed and falls over the weeks. */
+export function madeHistory(count: number): Record<string, Uint8Array> {
+  return Object.fromEntries(Array.from({ length: count }, (_, i) => {
+    const speed = 2.9 + 0.45 * ((i * 7) % 5) / 4, hr = Math.round(60 + 28 * speed - i * 0.3);
+    return [`r${String(i).padStart(2, '0')}.fit`, madeRun(new Date(Date.UTC(2026, 10, 24 - 5 * (count - 1 - i), 7)).toISOString(), [{ seconds: 600, speed, hr }, { seconds: 600, speed: speed + 0.05, hr: hr + 2 }])];
+  }));
+}
+
+/** Writes made-up FIT files into the fake data folder's fit/. */
+export async function putRuns(page: Page, runs: Record<string, Uint8Array>): Promise<void> {
+  await page.evaluate(async (items) => {
+    const fit = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('data', { create: true })).getDirectoryHandle('fit', { create: true });
+    for (const [name, b64] of items) {
+      const w = await (await fit.getFileHandle(name, { create: true })).createWritable();
+      await w.write(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+      await w.close();
+    }
+  }, Object.entries(runs).map(([name, bytes]) => [name, Buffer.from(bytes).toString('base64')] as const));
+}
+
+/**
+ * Opens the app on a folder with made-up runs and texts, and returns once their import is done to its end: the index has
+ * the runs before their gear and loads are joined, and a test that went to another screen in between found them without.
+ */
+export async function openMade(page: Page, runs: Record<string, Uint8Array>, files: Record<string, unknown> = {}): Promise<void> {
+  await fakeFolderPicker(page);
+  await page.goto('/');
+  await putRuns(page, runs);
+  for (const [file, value] of Object.entries(files)) await putText(page, file, JSON.stringify(value));
+  await chooseFolder(page);
+  await expect.poll(async () => {
+    const { files = {}, joined } = await readData(page, '.isostride/derived/manifest.json');
+    return joined ? Object.keys(files).length : 0;
+  }, { timeout: 60_000 }).toBe(Object.keys(runs).length);
+}
+
+/** A segment of the runner's own: every run, whole. */
+export const WHOLE = { ...definitionFromRule('Whole runs', ruleOf({ type: 'run' })), id: 'b-whole' };
+
+/** Another tab of the same browser, on the same folder. */
+export async function secondTab(page: Page): Promise<Page> {
+  const other = await page.context().newPage();
+  await fakeFolderPicker(other);
+  return other;
+}
+
+/** A JSON file of the fake data folder. */
+export const readData = async (page: Page, file: string) => JSON.parse((await readText(page, file).catch(() => '')) || '{}');
 
 /**
  * The export as the tests were written against it (the runs up to 20 Nov 2026): a run the runner

@@ -111,10 +111,7 @@ export const PATHS = {
 /** Sent to the window when an analysis of a video was kept, renamed or deleted (core/motion/store); here, so that a screen hears it without the code of Motion. */
 export const MOTION_CHANGED = 'isostride:motion';
 
-/**
- * Where the FIT files are: fit/ when the folder has one (the spec's layout),
- * otherwise the folder itself, so that a plain export folder of FIT files also works.
- */
+/** Where a new FIT file goes: fit/ when the folder has one (the spec's layout), otherwise the folder itself. */
 export async function fitDirectory(folder: DataFolder): Promise<string> {
   const top = await folder.list('');
   return top.some((e) => e.kind === 'directory' && e.name === PATHS.fit) ? PATHS.fit : '';
@@ -124,13 +121,16 @@ export function joinPath(dir: string, name: string): string {
   return dir ? `${dir}/${name}` : name;
 }
 
-/** The FIT files of the folder (of its fit/ subfolder when it has one), as paths, sorted. */
+/**
+ * The FIT files of the folder, as paths: those of its fit/ subfolder, then those beside it, each sorted. Both, so that a plain
+ * export folder of FIT files also works and goes on working once it gets a fit/ (the runs beside it were gone with the next
+ * rebuild); a run in both places is imported once, the other a duplicate.
+ */
 export async function listFitFiles(folder: DataFolder): Promise<string[]> {
-  const dir = await fitDirectory(folder);
-  return (await folder.list(dir))
-    .filter((e) => e.kind === 'file' && e.name.toLowerCase().endsWith('.fit'))
-    .map((e) => joinPath(dir, e.name))
-    .sort();
+  const top = await folder.list('');
+  const fits = (entries: typeof top, dir: string) => entries.filter((e) => e.kind === 'file' && e.name.toLowerCase().endsWith('.fit')).map((e) => joinPath(dir, e.name)).sort();
+  const inFit = top.some((e) => e.kind === 'directory' && e.name === PATHS.fit) ? fits(await folder.list(PATHS.fit), PATHS.fit) : [];
+  return [...inFit, ...fits(top, '')];
 }
 
 /** The metrics' keys of the run files before the metrics came from the file (schema 1). */

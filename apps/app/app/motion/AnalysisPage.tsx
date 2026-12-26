@@ -189,15 +189,16 @@ function Recorded({ summary: { recordedAt, recordedDay }, onChange }: { summary:
 
 function Name({ summary }: { summary: Summary }) {
   const place = usePlace();
-  const [editing, setEditing] = useState(false), byKey = useRef(false);
-  if (!editing) return <h1 title={t('Rename')} onDoubleClick={() => setEditing(true)}>{summary.name}
-    <button ref={b => { if (b && byKey.current) b.focus(); byKey.current = false; }} type="button" className="rename" aria-label={t('Rename')} title={t('Rename')} onClick={() => setEditing(true)}><Icon of="edit" size={15} /></button></h1>;
+  // The name as the field was opened with it: another tab may give another meanwhile, which a field left as it was does not take back
+  const [editing, setEditing] = useState<string | null>(null), byKey = useRef(false);
+  if (editing === null) return <h1 title={t('Rename')} onDoubleClick={() => setEditing(summary.name)}>{summary.name}
+    <button ref={b => { if (b && byKey.current) b.focus(); byKey.current = false; }} type="button" className="rename" aria-label={t('Rename')} title={t('Rename')} onClick={() => setEditing(summary.name)}><Icon of="edit" size={15} /></button></h1>;
   const keep = (name: string) => {
-    setEditing(false);
-    if (name.trim() && name.trim() !== summary.name) renameAnalysis(place, summary.id, name.trim()).catch(notKept);
+    setEditing(null);
+    if (name.trim() && name.trim() !== editing) renameAnalysis(place, summary.id, name.trim()).catch(notKept);
   };
-  return <input className="name" defaultValue={summary.name} autoFocus aria-label={t('Name')} onFocus={e => e.target.select()} onBlur={e => keep(e.target.value)}
-    onKeyDown={e => { if (e.key !== 'Enter' && e.key !== 'Escape') return; e.preventDefault(); /* or it presses the button that gets the focus */ byKey.current = true; if (e.key === 'Enter') e.currentTarget.blur(); else setEditing(false); }} />;
+  return <input className="name" defaultValue={editing} autoFocus aria-label={t('Name')} onFocus={e => e.target.select()} onBlur={e => keep(e.target.value)}
+    onKeyDown={e => { if (e.key !== 'Enter' && e.key !== 'Escape') return; e.preventDefault(); /* or it presses the button that gets the focus */ byKey.current = true; if (e.key === 'Enter') e.currentTarget.blur(); else setEditing(null); }} />;
 }
 
 function save(blob: Blob, name: string) {

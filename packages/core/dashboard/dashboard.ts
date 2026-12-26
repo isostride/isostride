@@ -1,4 +1,4 @@
-import { PATHS, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
+import { PATHS, alone, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
 import { msg } from '@isostride/core/i18n';
 import type { IndexedRun, Series } from '@isostride/core/kernel';
 
@@ -76,6 +76,13 @@ export async function readDashboard(folder: DataFolder): Promise<Tile[]> {
 export async function writeDashboard(folder: DataFolder, tiles: Tile[]): Promise<void> {
   await writeJson(folder, PATHS.dashboard, { tiles } satisfies DashboardFile);
 }
+
+/** The tiles changed as the file holds them now: one may have been pinned in another tab since this one read them. */
+export const changeDashboard = (folder: DataFolder, change: (tiles: Tile[]) => Tile[]): Promise<Tile[]> => alone(PATHS.dashboard, async () => {
+  const next = change(await readDashboard(folder));
+  await writeDashboard(folder, next);
+  return next;
+});
 
 /** Adds a tile at the end, with the name and the setting of the widget pinned; the same kind of the same thing is not added twice. */
 export function addTile(tiles: Tile[], kind: TileKind, ref?: string, extra: { name?: string; opts?: string } = {}): Tile[] {

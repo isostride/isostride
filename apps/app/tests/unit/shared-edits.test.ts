@@ -3,7 +3,7 @@ import { definitionFromRule, readDefinitions, ruleOf, writeDefinitions } from '@
 import { changeCheckThresholds, changeGear, changeMeasurements, changeModel, changePodCorrection, changeSaved, changeTags, changeZones, deleteTagKind, readSaved, renameTagValue, usesTagKind } from '@isostride/core/edit';
 import type { DataFolder } from '@isostride/core/fs';
 import { addKind, readGear, readRunTags } from '@isostride/core/gear';
-import { DEFAULT_ZONES, readSettings, withMeasurement } from '@isostride/core/settings';
+import { DEFAULT_ZONES, readSettings, withMeasurement, withoutMeasurement, type Measurement } from '@isostride/core/settings';
 
 /** The runner's changes of the folder, the same from a screen and from a tool of the MCP server (core/edit): each changes what it names and nothing else. */
 const memory = (): DataFolder => { const files = new Map<string, string>(); return { name: 'mem', readText: async (p: string) => files.get(p) ?? null, writeText: async (p: string, t: string) => { files.set(p, t); } } as unknown as DataFolder; };
@@ -39,6 +39,36 @@ describe('Changes of the settings', () => {
     const s = await readSettings(folder);
     expect(s.measurements).toHaveLength(1);
     expect(s.performance).toMatchObject({ restHr: 44, load: 'trimpEdwards' });
+  });
+
+  it('A value whose only entry is removed is again what it was before that entry', async () => {
+    for (const own of [false, true]) {
+      const folder = memory();
+      if (own) {
+        await changeZones(folder, { heartRate: [120, 140, 160, 175] });
+        await changeModel(folder, { load: 'trimpEdwards' });
+      }
+      const before = await readSettings(folder);
+      const entries: Measurement[] = [
+        { day: '2026-01-05', kind: 'maxHr', value: 230 }, { day: '2026-01-05', kind: 'restHr', value: 40 }, { day: '2026-01-05', kind: 'thresholdPace', value: 250 },
+        { day: '2026-01-05', kind: 'thresholdPower', value: 300 }, { day: '2026-01-05', kind: 'zones', metric: 'heartRate', value: [100, 120, 140, 160] },
+      ];
+      for (const m of entries) await changeMeasurements(folder, (all) => withMeasurement(all, m));
+      expect((await readSettings(folder)).performance).toMatchObject({ maxHr: 230, restHr: 40, thresholdPace: 250, thresholdPower: 300 });
+      // Another setting written meanwhile does not forget what they were.
+      await changePodCorrection(folder, true);
+      for (const m of entries) await changeMeasurements(folder, (all) => withoutMeasurement(all, m));
+      const after = await readSettings(folder);
+      expect(after.measurements ?? []).toEqual([]);
+      expect(after.zones).toEqual(before.zones);
+      expect(after.performance).toEqual(before.performance);
+    }
+  });
+
+  it('Entries written at once are all kept', async () => {
+    const folder = memory();
+    await Promise.all(['2026-01-05', '2026-01-06', '2026-01-07'].map((day) => changeMeasurements(folder, (all) => withMeasurement(all, { day, kind: 'weight', value: 70 }))));
+    expect((await readSettings(folder)).measurements).toHaveLength(3);
   });
 });
 

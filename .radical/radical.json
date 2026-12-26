@@ -1877,7 +1877,8 @@
     { "element": "423d258c-b3fd-52a7-b907-e60dee54d9aa", "name": "Setting that cannot be used", "tests": [
       "tests/unit/motion-settings.test.ts › Settings of Motion › A value that cannot be used is taken as not set, the others stay",
       "e2e/motion.spec.ts › Motion on its screen › Set in Settings, the height, the frames and the networks are what a new analysis starts from",
-      "tests/integration/mcp.test.ts › Changes › A slip in the settings of Motion, made by hand, does not refuse the others: they are as not set, as in the app"
+      "tests/integration/mcp.test.ts › Changes › A slip in the settings of Motion, made by hand, does not refuse the others: they are as not set, as in the app",
+      "e2e/motion.spec.ts › Motion on its screen › A refused value typed after the field was emptied, or below zero, leaves the one before"
     ] },
     { "element": "1289274c-4d2e-5d2b-a723-14729fca8cde", "name": "Site shows the running technique", "tests": [
       "tests/unit/site.test.ts › Site in plain statements › Site shows the running technique"
@@ -1927,7 +1928,8 @@
     { "element": "384c21da-cace-571c-b0c8-43652a536143", "name": "Nothing that counts measured", "tests": [
       "tests/integration/motion/evaluator.test.ts › nothing measured that counts gives no score",
       "tests/integration/motion/score.test.ts › an area that counts nothing is out of the score and out of the advice",
-      "e2e/motion.spec.ts › Motion on its screen › A video of which nothing that counts was measured has no score"
+      "e2e/motion.spec.ts › Motion on its screen › A video of which nothing that counts was measured has no score",
+      "tests/unit/motion-store.test.ts › Analyses kept in the folder › An analysis that got 50 points for nothing has no score in the list, nor on the calendar"
     ] },
     { "element": "e4ee656e-27d9-5dc7-8c0a-acf129b690f0", "name": "Full points not faulted", "tests": [
       "tests/integration/motion/evaluator.test.ts › what lies in the range of all the points is not faulted, and what is outside it is not said to be within"
@@ -1960,6 +1962,91 @@
     ] },
     { "element": "32905ae9-8e65-5483-a3a0-7b42f925157a", "name": "Run of a video fits a phone", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › The run of a video fits the narrow screen of a phone"
+    ] },
+    { "element": "a48bfcec-2002-5975-af58-3e6828ebbb92", "name": "Two tabs on one folder", "tests": [
+      "e2e/two-tabs.spec.ts › Two tabs on one folder › Gear added and workouts planned in both are all kept",
+      "e2e/two-tabs.spec.ts › Two tabs on one folder › A chart pinned in one tab stays when the tiles are moved in the other",
+      "tests/unit/rebase.test.ts › A change made to a list as it is now › Added, changed and removed on either side: both are kept",
+      "tests/unit/rebase.test.ts › A change made to a list as it is now › A new order is kept, with what it does not know after the one it followed",
+      "tests/unit/rebase.test.ts › A change made to a list as it is now › Values by name",
+      "tests/unit/rebase.test.ts › Files the runner’s changes go to › Workouts planned in two tabs are both on the calendar",
+      "tests/unit/rebase.test.ts › Files the runner’s changes go to › A tile pinned in another tab stays when the tiles are changed here",
+      "tests/unit/rebase.test.ts › Files the runner’s changes go to › What the Screens tab of Settings did not change is as the file has it",
+      "tests/unit/rebase.test.ts › Files the runner’s changes go to › Changes of one file go one after the other, and one that fails does not stop the next",
+      "tests/unit/shared-edits.test.ts › Changes of the settings › Entries written at once are all kept"
+    ] },
+    { "element": "5d4d4cd7-5f2e-5d74-8b37-2bbd3b70870d", "name": "Form open while the folder changes", "tests": [
+      "e2e/outside.spec.ts › Changed outside the app › What came from outside stays when a form that was open meanwhile is saved",
+      "e2e/outside.spec.ts › Changed outside the app › A workout being built and zones not saved stay when something is changed from outside"
+    ] },
+    { "element": "9af120e9-594a-5fac-a901-35a5cef5f960", "name": "Runs read while they are written", "tests": [
+      "tests/integration/mcp.test.ts › The folder on disk › While another program has a part of the runs written, a reading waits for them all, and says so when it takes long"
+    ] },
+    { "element": "96e9873e-0c6b-55a6-9112-2bbc4c51da57", "name": "Log given in whole weeks", "tests": [
+      "tests/integration/mcp.test.ts › Reading › A week of the Log is given whole, whatever day it is asked from"
+    ] },
+    { "element": "8c349425-eba6-5829-aa74-b4353c08bf6c", "name": "Measurement moved onto another", "tests": [
+      "e2e/typed.spec.ts › Kept as typed › An entry moved to a day that has one of its kind asks before it takes its place"
+    ] },
+    { "element": "bb6f0b07-c759-5614-86f2-bfac3177a9dc", "name": "Only entry of a value removed", "tests": [
+      "tests/unit/shared-edits.test.ts › Changes of the settings › A value whose only entry is removed is again what it was before that entry"
+    ] },
+    { "element": "b8233cf3-33f2-548c-b2eb-df366449af49", "name": "Number of weeks typed over", "tests": [
+      "e2e/typed.spec.ts › Kept as typed › A plan made longer key by key keeps its workouts; made shorter, it asks before any of them goes"
+    ] },
+    { "element": "407cdd4c-eba3-507c-aede-e8e1901c29a0", "name": "Range typed from its fastest end", "tests": [
+      "e2e/typed.spec.ts › Kept as typed › A slower range of pace typed from its fastest end is kept as typed"
+    ] },
+    { "element": "ae9b5388-4a7f-580c-aea4-91cd6dd6c74d", "name": "Log left open overnight", "tests": [
+      "e2e/typed.spec.ts › The day it is › The Log left open overnight has the new day, and on Monday the new week"
+    ] },
+    { "element": "be1489fe-1248-5a32-93ab-8ff602c8292f", "name": "Evening run west of Greenwich", "tests": [
+      "e2e/typed.spec.ts › The day it is › West of Greenwich › An evening run is in the week and the month it was run in, on every screen"
+    ] },
+    { "element": "fd0af2ab-0c3f-5198-9bda-0ff8e493e50d", "name": "Files beside the fit folder", "tests": [
+      "tests/unit/fit-files.test.ts › The FIT files of a folder › Those in fit/ and those beside it, so that a fit/ made later takes no run away"
+    ] },
+    { "element": "e6c8b2b4-c172-5476-ac56-b0ac7a75dc81", "name": "Short and last lap chosen", "tests": [
+      "tests/unit/laps.test.ts › Laps of a run one by one › A lap chosen is that lap, also a short one and the last of a run paused before it was saved"
+    ] },
+    { "element": "4098511c-d683-5d3f-a32d-0309c29e5882", "name": "Miles chosen after a pace", "tests": [
+      "e2e/import.spec.ts › Reopen same folder › Miles chosen after a pace was typed in the setup leave it the pace it was"
+    ] },
+    { "element": "de326c45-92e2-5cb2-b91e-a66ad7664ad0", "name": "Similar segments saved and opened elsewhere", "tests": [
+      "e2e/comparisons-kept.spec.ts › Comparisons kept › One of Compare similar, saved, opens in another tab with its segments",
+      "tests/unit/saved.test.ts › Saved pivots › A segment kept nowhere else is kept with the comparison that names it, and no longer than that"
+    ] },
+    { "element": "d76dfdcd-a1f6-519b-b4a2-da82a835cfec", "name": "Segment of a saved comparison deleted", "tests": [
+      "e2e/comparisons-kept.spec.ts › Comparisons kept › A saved comparison whose segment was deleted says so, on its screen and on the Dashboard"
+    ] },
+    { "element": "90cf13e0-b40f-5fc0-80b7-7779fac63a6f", "name": "Pinned comparison as on its screen", "tests": [
+      "e2e/comparisons-kept.spec.ts › Comparisons kept › Pinned, it shows on the Dashboard the values, the series and the view it had",
+      "tests/unit/views.test.ts › A comparison read from its link › A tile keeps the view it was pinned from: read again, it is the same comparison"
+    ] },
+    { "element": "c94f14d1-5103-57ac-bb94-766cdcdcc2c1", "name": "Run imported with the Dashboard open", "tests": [
+      "e2e/comparisons-kept.spec.ts › Comparisons kept › A run imported while the Dashboard is open comes to the tile of a comparison too",
+      "e2e/comparisons-kept.spec.ts › Comparisons kept › A segment on the Dashboard with no effort yet shows its first ones as they come"
+    ] },
+    { "element": "41545205-1302-5a93-a2c2-99c494ccfd44", "name": "Last month within the chart", "tests": [
+      "tests/unit/series.test.ts › Series and aggregation › Every point is within the time the chart spans, whatever it gathers"
+    ] },
+    { "element": "4d0949d1-805b-5e52-896a-5d3e8161ccb0", "name": "Bin of ten seconds of pace", "tests": [
+      "e2e/typed.spec.ts › Kept as typed › A bin of 10 s/km reads 10 after it is kept"
+    ] },
+    { "element": "8324f7eb-0715-5267-9555-beac551b3429", "name": "Each default threshold within its limits", "tests": [
+      "tests/unit/assumptions.test.ts › Model assumptions › Each threshold has its default within its own limits, in the unit shown, and one set there is met or not by it"
+    ] },
+    { "element": "a44d46fa-9dd9-5359-97ab-18fcc4348bc1", "name": "Condition on the average efficiency", "tests": [
+      "tests/unit/rule.test.ts › Conditions on the efficiency › A condition on the average efficiency finds the efforts within it, of every shape"
+    ] },
+    { "element": "67799b7f-a73d-5b41-8e8e-0f0e548bc2a6", "name": "Hips and a foot hidden at once", "tests": [
+      "tests/integration/motion/cadence.test.ts › hips and a foot hidden at once for half a second tell no landing at the end of it"
+    ] },
+    { "element": "4b4c9274-8bc0-5abc-a579-59419a91ef0b", "name": "Tab of Motion left open", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › In a tab left open an untouched field takes nothing back, and analyses are scored by what is set now"
+    ] },
+    { "element": "a1f2034b-50bd-57ea-ba8e-cf6710743515", "name": "Part set only at a frame in sight", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › Zoomed in, a part begins and ends only at a frame that is in sight"
     ] }
   ]
 }

@@ -4,7 +4,9 @@
  * shows (its segments and runs, metrics, tab and curve, as its link carries them) can be kept under a
  * name and opened again. Kept in the data folder, user/analyses.json, beside the segments.
  */
+import type { BlockDefinition } from '@isostride/core/blocks';
 import { t } from '@isostride/core/i18n';
+import { parseItems } from './analysis';
 
 export interface SavedAnalysis {
   id: string;
@@ -15,6 +17,8 @@ export interface SavedAnalysis {
   savedAt: string;
   /** what it is for, in the runner's words (descriptions matter most on the saved analyses) */
   description?: string;
+  /** the segments in it that are kept nowhere else (the efforts like a stretch, not saved as segments), by the code its link names them by */
+  segments?: Record<string, BlockDefinition>;
 }
 
 export interface SavedAnalysesFile {
@@ -44,14 +48,18 @@ export function defaultAnalysisName(labels: string[]): string {
  * Keeps an analysis: the one with `id` changed in place (its name and link), or a new one at the
  * top. A name already used by another analysis gets " (2)", " (3)"… so the list tells them apart.
  */
-export function upsertAnalysis(list: SavedAnalysis[], a: { id?: string; name: string; query: string; description?: string }, now = new Date()): { list: SavedAnalysis[]; saved: SavedAnalysis } {
+export function upsertAnalysis(list: SavedAnalysis[], a: { id?: string; name: string; query: string; description?: string; segments?: Record<string, BlockDefinition> }, now = new Date()): { list: SavedAnalysis[]; saved: SavedAnalysis } {
   const base = a.name.trim() || t('Analysis');
   const taken = new Set(list.filter((x) => x.id !== a.id).map((x) => x.name));
   let name = base;
   for (let n = 2; taken.has(name); n++) name = `${base} (${n})`;
   // Its description as given; none given, the one it had (saved again in place).
   const description = (a.description ?? list.find((x) => x.id === a.id)?.description ?? '').trim();
-  const saved: SavedAnalysis = { id: a.id ?? `an-${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, name, query: analysisQuery(a.query), savedAt: now.toISOString(), ...(description ? { description } : {}) };
+  const query = analysisQuery(a.query);
+  // Its segments kept nowhere else: those its link still names, as given or as it had them.
+  const known = { ...list.find((x) => x.id === a.id)?.segments, ...a.segments };
+  const segments = Object.fromEntries(parseItems(new URLSearchParams(query).get('items')).flatMap((i) => (known[i.id] ? [[i.id, known[i.id]]] : [])));
+  const saved: SavedAnalysis = { id: a.id ?? `an-${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, name, query, savedAt: now.toISOString(), ...(description ? { description } : {}), ...(Object.keys(segments).length ? { segments } : {}) };
   const at = a.id ? list.findIndex((x) => x.id === a.id) : -1;
   return { list: at >= 0 ? list.map((x, i) => (i === at ? saved : x)) : [saved, ...list], saved };
 }

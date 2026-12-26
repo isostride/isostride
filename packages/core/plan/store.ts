@@ -1,4 +1,5 @@
-import { PATHS, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
+import { PATHS, alone, readJson, writeJson, type DataFolder } from '@isostride/core/fs';
+import { rebaseList } from '@isostride/core/kernel';
 import { INTENSITY_METRICS, PHASES, SPORTS, STEP_KINDS, TARGET_TYPES, EMPTY_PLAN, type Applied, type CorosRef, type Intensity, type PlanFile, type Planned, type Section, type Step, type TrainingPlan, type Workout } from './types';
 
 /**
@@ -132,6 +133,23 @@ export async function readPlan(folder: DataFolder): Promise<PlanFile> {
 /** Raised when the planner's file was written: what shows it reads it again. */
 // i18n-ignore
 export const PLAN_CHANGED = 'isostride:plan';
+
+/** What was changed in the planner's file from `from` to `to`, made to the file as it is now: another tab or the agent may have planned more since. */
+export function changePlan(folder: DataFolder, from: PlanFile, to: PlanFile): Promise<PlanFile> {
+  return alone(PATHS.plan, async () => {
+    const now = await readPlan(folder), id = (x: { id: string }) => x.id;
+    const next: PlanFile = {
+      ...now,
+      library: rebaseList(now.library, from.library, to.library, id),
+      schedule: rebaseList(now.schedule, from.schedule, to.schedule, id).sort((a, b) => a.day.localeCompare(b.day)),
+      plans: rebaseList(now.plans, from.plans, to.plans, id),
+      applied: rebaseList(now.applied, from.applied, to.applied, id),
+      ...(to.imported !== from.imported ? { imported: to.imported } : {}),
+    };
+    await writePlan(folder, next);
+    return next;
+  });
+}
 
 export async function writePlan(folder: DataFolder, file: PlanFile): Promise<void> {
   await writeJson(folder, PATHS.plan, file);

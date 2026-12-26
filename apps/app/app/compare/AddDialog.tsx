@@ -6,7 +6,7 @@ import { useFocusTrap } from '@/components';
 import { asRule, basisOf, shapeName, shownSuggestionName, type BlockDefinition, type BlockParams, type Recommendation, type Tolerances } from '@isostride/core/blocks';
 import type { AnalysisItem } from '@isostride/core/compare';
 import { msg, t } from '@isostride/core/i18n';
-import type { RunsIndex } from '@isostride/core/kernel';
+import { dayOfTime, type RunsIndex } from '@isostride/core/kernel';
 import { runName, segmentName } from '@isostride/core/compare';
 
 /** The stretch a block takes, in words: its kind in the one model. */
@@ -83,7 +83,7 @@ function ListTab({ defs, recs, runs, items, allRuns, onAdd, onAccept, onDismiss,
     ...defs.filter((d) => !items.some((i) => i.id === d.id) && match(`${d.name} ${segmentName(d)} segment ${t('segment')} ${kindOf(d)}`)).map((d): Option => ({ kind: 'block', id: d.id, text: segmentName(d), hint: kindOf(d) })),
     ...recs.filter((r) => match(`${r.name} ${shownSuggestionName(r)} suggested ${t('suggested')} ${kindOf(r)}`)).map((r): Option => ({ kind: 'suggested', id: r.id, text: shownSuggestionName(r), hint: basisOf(r), rec: r })),
     ...[...runs].reverse().filter((r) => !items.some((i) => i.id === r.id))
-      .filter((r) => match(`${runName(r.startTime, r.distance, r.title)} ${r.workoutType ?? ''} ${r.startTime.slice(0, 10)} run ${t('run')}`))
+      .filter((r) => match(`${runName(r.startTime, r.distance, r.title)} ${r.workoutType ?? ''} ${dayOfTime(r.startTime)} run ${t('run')}`))
       .map((r): Option => ({ kind: 'run', id: r.id, text: runName(r.startTime, r.distance, r.title), hint: [r.workoutType, `${Math.floor(r.duration / 60)} min`].filter(Boolean).join(' · ') })),
   ].slice(0, 80);
   const choose = (o: Option) => (o.kind === 'suggested' ? onAccept(o.rec) : onAdd(o.kind, o.id));

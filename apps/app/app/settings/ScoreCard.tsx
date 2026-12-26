@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { msg, number, t, tn } from '@isostride/core/i18n';
 import { type Area, AREAS, countAnalyses, type MotionPlace, parseScore, scoreAgain, SCORE_FIELDS, type ScoreField, type ScoreOwn, wrongScore } from '@isostride/core/motion';
+import { scoreNow } from '../motion/settings';
 import { said } from '../motion/words';
 
 const UNITS: Record<string, string> = { spm: msg('steps/min'), '× leg': msg('× length of the leg') };
@@ -40,7 +41,7 @@ export function ScoreCard({ value, onChange, place }: { value: ScoreOwn; onChang
   };
   const again = async () => {
     setShare(0);
-    setTold(await scoreAgain(place, parseScore(value), setShare).then(n => n ? tn(n, '{n} analysis scored again', '{n} analyses scored again') : t('All analyses have this score already'),
+    setTold(await scoreNow(place.folder).then(own => scoreAgain(place, own, setShare)).then(n => n ? tn(n, '{n} analysis scored again', '{n} analyses scored again') : t('All analyses have this score already'),
       () => t('Not all analyses could be scored again. See that your data folder is where it was, and try again.')));
     setShare(null);
   };

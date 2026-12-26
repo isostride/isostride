@@ -30,3 +30,4 @@ The values the app computes by, such as the resting and maximum heart rate, the 
 - The runner chose to rename the Performance screen Fitness.
 - The runner wants to add a note to a day of the Log, for example that they are ill that day.
 - The runner wants the look of that note in the calendar worked on, after seeing it as a grey tile among the runs.
+- The runner agreed to be asked before a measurement moved to a day that has one of its kind replaces it.

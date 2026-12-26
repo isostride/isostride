@@ -146,7 +146,8 @@ export type Thresholds = typeof THRESHOLDS;
  * each by its key (a pair's ends as .0 and .1), in the unit shown (scale: the unit per stored value),
  * within a range that keeps the check meaningful. Its group, label and unit are shown through t().
  */
-export const THRESHOLD_FIELDS: { key: string; group: string; label: string; unit: string; scale: number; min: number; max: number }[] = [
+export interface ThresholdField { key: string; group: string; label: string; unit: string; scale: number; /** what is stored for 0 of the unit: 1 for a ratio said as "% faster" */ base?: number; min: number; max: number }
+export const THRESHOLD_FIELDS: ThresholdField[] = [
   { key: 'strapShare', group: msg('Heart rate'), label: msg('A heart rate strap in at least'), unit: msg('% of the runs'), scale: 100, min: 0, max: 100 },
   { key: 'coverage.0', group: msg('Data'), label: msg('A model holds when it covers at least'), unit: msg('% of the runs'), scale: 100, min: 0, max: 100 },
   { key: 'coverage.1', group: msg('Data'), label: msg('and is in doubt from'), unit: msg('% of the runs'), scale: 100, min: 0, max: 100 },
@@ -155,8 +156,8 @@ export const THRESHOLD_FIELDS: { key: string; group: string; label: string; unit
   { key: 'vo2Runs', group: msg('Data'), label: msg('Runs for VO2max from heart rate, at least'), unit: msg('runs'), scale: 1, min: 1, max: 50 },
   { key: 'lengths', group: msg('Best efforts'), label: msg('All-out bests, at least'), unit: msg('lengths of 2–20 min'), scale: 1, min: 1, max: 6 },
   { key: 'recentDays', group: msg('Best efforts'), label: msg('An all-out effort within'), unit: msg('days'), scale: 1, min: 7, max: 365 },
-  { key: 'ratioClear', group: msg('Best efforts'), label: msg('The 3-minute best clearly faster than the 15-minute from'), unit: msg('% faster'), scale: 100, min: 0, max: 30 },
-  { key: 'ratioFlat', group: msg('Best efforts'), label: msg('and flat under'), unit: msg('% faster'), scale: 100, min: 0, max: 30 },
+  { key: 'ratioClear', group: msg('Best efforts'), label: msg('The 3-minute best clearly faster than the 15-minute from'), unit: msg('% faster'), scale: 100, base: 1, min: 0, max: 30 },
+  { key: 'ratioFlat', group: msg('Best efforts'), label: msg('and flat under'), unit: msg('% faster'), scale: 100, base: 1, min: 0, max: 30 },
   { key: 'dPrime.0', group: msg('Best efforts'), label: msg('D′ of a runner from'), unit: 'm', scale: 1, min: 0, max: 2000 },
   { key: 'dPrime.1', group: msg('Best efforts'), label: msg('to'), unit: 'm', scale: 1, min: 0, max: 2000 },
   { key: 'agree.0', group: msg('Agreement'), label: msg('VO2max from heart rate and VDOT agree within'), unit: '%', scale: 100, min: 0, max: 100 },
@@ -165,6 +166,15 @@ export const THRESHOLD_FIELDS: { key: string; group: string; label: string; unit
   { key: 'r2.1', group: msg('Fitted response'), label: msg('and says little under R²'), unit: '', scale: 1, min: 0, max: 1 },
   { key: 'fatigueShare', group: msg('Fitted response'), label: msg('Fatigue matters from'), unit: msg('% of fitness'), scale: 100, min: 0, max: 100 },
 ];
+
+/** A stored value in the unit shown. One below its base was stored without it by a version before: 0.07 for 7 % faster. */
+export function shownThreshold(f: ThresholdField, stored: number): number {
+  const base = f.base ?? 0;
+  // The noise of the binary fractions left out: 1.07 is 7 %, not 7.000000000000006.
+  return Number(((stored < base ? stored : stored - base) * f.scale).toFixed(9));
+}
+/** A value of the unit shown, as it is stored. */
+export const storedThreshold = (f: ThresholdField, shown: number): number => Number((shown / f.scale + (f.base ?? 0)).toFixed(9));
 
 /** A threshold's value now, stored (a share as a fraction), by its key. */
 export function thresholdValue(thresholds: Thresholds, key: string): number {
@@ -178,9 +188,12 @@ export function thresholdsOf(own: Record<string, number> = {}): Thresholds {
   const out = structuredClone(THRESHOLDS) as unknown as Record<string, number | number[]>;
   for (const f of THRESHOLD_FIELDS) {
     const v = own[f.key];
-    if (typeof v !== 'number' || !Number.isFinite(v) || v * f.scale < f.min || v * f.scale > f.max) continue;
+    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    const shown = shownThreshold(f, v);
+    if (shown < f.min || shown > f.max) continue;
     const [k, i] = f.key.split('.');
-    if (Array.isArray(out[k])) (out[k] as number[])[Number(i)] = v; else out[k] = v;
+    const value = storedThreshold(f, shown);
+    if (Array.isArray(out[k])) (out[k] as number[])[Number(i)] = value; else out[k] = value;
   }
   return out as unknown as Thresholds;
 }

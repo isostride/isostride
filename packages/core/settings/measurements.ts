@@ -1,6 +1,6 @@
 import { msg, paceUnit } from '@isostride/core/i18n';
 import { dayOfTime } from '@isostride/core/kernel';
-import { PERFORMANCE_RANGES, type PerformanceSettings } from './performance';
+import { DEFAULT_PERFORMANCE, PERFORMANCE_RANGES, type PerformanceSettings } from './performance';
 
 /**
  * The runner's values over time as a log of measurements and changes (a value changed today must not
@@ -99,6 +99,11 @@ export interface Measurement {
 export interface MeasurementsPart {
   /** in the order of their days */
   measurements?: Measurement[];
+  /**
+   * The settings' own values from before the first entry of each, by seriesKey (its zones empty for none): what holds again
+   * once the last entry of it is removed, which left the removed value in the settings before.
+   */
+  own?: Record<string, number | null | number[]>;
 }
 
 /** The values a run is computed by. */
@@ -194,6 +199,18 @@ export function parseMeasurements(v: unknown, sortZones: (metric: string, values
   return byDay(out);
 }
 
+/** The values of before the first entries a file holds, as `own` keeps them: those that read. */
+export function parseOwn(v: unknown, sortZones: (metric: string, values: number[]) => number[]): Record<string, number | null | number[]> {
+  if (!v || typeof v !== 'object') return {};
+  const out: Record<string, number | null | number[]> = {};
+  for (const [key, x] of Object.entries(v)) {
+    const metric = key.startsWith('zones:') ? key.slice('zones:'.length) : null;
+    if (metric !== null) { if (isLogZone(metric) && Array.isArray(x)) out[key] = sortZones(metric, x.map(Number)); }
+    else if ((MODEL_KINDS as readonly string[]).includes(key) && (x === null ? FROM_RUNS.includes(key as MeasureKind) : inRange(key as Exclude<MeasureKind, 'zones'>, x))) out[key] = x as number | null;
+  }
+  return out;
+}
+
 /** The entries of one value, in the order of their days. */
 const seriesOf = (ms: Measurement[], key: string) => ms.filter((m) => seriesKey(m) === key);
 /** The entry of a value that holds on a day: the last begun, or before every one the first. */
@@ -243,6 +260,29 @@ export function withLatest<T extends Settings>(s: T): T {
     if (v.length) zones[metric] = v; else delete zones[metric];
   }
   return { ...s, performance, zones };
+}
+
+/**
+ * The settings with other entries, their current values those of the latest. A value whose first entry comes is kept as it
+ * was; one whose last entry goes is that again, or the default where nothing of it is known (a file of before).
+ */
+export function withEntries<T extends Settings>(s: T, measurements: Measurement[]): T {
+  const own = { ...s.own };
+  const performance: Record<string, unknown> = { ...s.performance };
+  const zones = { ...s.zones };
+  const models: readonly string[] = MODEL_KINDS;
+  const [before, after] = [s.measurements ?? [], measurements].map((ms) => new Map(ms.map((m) => [seriesKey(m), m])));
+  for (const [key, m] of after) if (!before.has(key)) {
+    if (m.kind === 'zones') own[key] = s.zones[m.metric!] ?? [];
+    else if (models.includes(m.kind)) own[key] = performance[m.kind] as number | null;
+  }
+  for (const [key, m] of before) if (!after.has(key)) {
+    const was = own[key];
+    delete own[key];
+    if (m.kind === 'zones') { if (Array.isArray(was) && was.length) zones[m.metric!] = was; else delete zones[m.metric!]; }
+    else if (models.includes(m.kind)) performance[m.kind] = was === undefined ? DEFAULT_PERFORMANCE[m.kind as (typeof MODEL_KINDS)[number]] : was;
+  }
+  return withLatest({ ...s, performance: performance as unknown as PerformanceSettings, zones, measurements, own });
 }
 
 /** The entries with one added, or replacing the one of its value on its day. */

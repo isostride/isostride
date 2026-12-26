@@ -1,5 +1,5 @@
-import { DEFAULT_TOLERANCES, bestProfileMatch, boundsOn, isBounded, followsLayout, repLaps, lapKey, stretches, trackOf, type Conditions, type Rule, type Tolerances } from '@isostride/core/blocks';
-import { aggregatesHold, averaged, everyWindow, hasAlways, lapSubject, matchesRunFilter, meetsConditions, runSubject, stretchSubject, windowValue } from './match';
+import { DEFAULT_TOLERANCES, bestProfileMatch, boundsOn, isBounded, followsLayout, repLaps, lapKey, meets, stretches, trackOf, type Conditions, type Rule, type Tolerances } from '@isostride/core/blocks';
+import { aggregatesHold, averaged, efficiencyAt, everyWindow, hasAlways, lapSubject, matchesRunFilter, meetsConditions, runSubject, stretchSubject, windowValue } from './match';
 import { resample, type TrackPoint } from '@isostride/core/geo';
 import { isPace, metricSeries, secondsPerKm, type IndexedRun, type RunFile } from '@isostride/core/kernel';
 import { startKind, stopTimes } from './instance';
@@ -101,6 +101,8 @@ function fastest(rule: Rule, run: RunFile, acc: Int32Array | null, startsRight: 
   const hrBand = boundsOn(c, 'heartRate', 'avg');
   const paceBand = boundsOn(c, 'speed', 'avg');
   const hrSet = isBounded(hrBand);
+  const effBand = boundsOn(c, 'efficiency', 'avg');
+  const effSet = isBounded(effBand);
   // The metrics the conditions ask on average, summed the same way, as a stretch's is read (the samples in motion):
   // they were not looked at here, and "Fastest 5 min · Power 300–350 W" gave the fastest 5 minutes whatever their power.
   const speed = metricSeries(run.samples, 'speed');
@@ -122,10 +124,11 @@ function fastest(rule: Rule, run: RunFile, acc: Int32Array | null, startsRight: 
       const value = mean !== null && isPace(metric) ? secondsPerKm(mean) : mean;
       if (value === null || (lo !== null && value < lo) || (hi !== null && value > hi)) return false;
     }
-    if (hrSet) {
+    if (hrSet || effSet) {
       const n = cnt[s.j] - cnt[s.i];
       const mean = n ? (sum[s.j] - sum[s.i]) / n : null;
-      if (mean === null || (hrBand.min !== null && mean < hrBand.min) || (hrBand.max !== null && mean > hrBand.max)) return false;
+      if (hrSet && !meets(mean, hrBand)) return false;
+      if (effSet && !meets(efficiencyAt(pace, mean), effBand)) return false;
     }
     return (!acc || holds(acc, s.from, s.to)) && startsRight(s.from) && placed(run, c, s.from, s.to) && aggregatesHold(run, c, s.from, s.to);
   });

@@ -9,7 +9,7 @@ import { date } from '@isostride/core/format';
 import type { DataFolder } from '@isostride/core/fs';
 import { t } from '@isostride/core/i18n';
 import type { RunFile } from '@isostride/core/kernel';
-import { readPlan, saveWorkout, workoutOfLaps, writePlan } from '@isostride/core/plan';
+import { readPlan, saveWorkout, workoutOfLaps, changePlan } from '@isostride/core/plan';
 
 /**
  * Compare with the previous run of a workout's layout (requirement "Previous workout of a layout"):
@@ -42,7 +42,8 @@ export function SaveAsWorkout({ run, folder, title }: { run: Pick<RunFile, 'laps
     setBusy(true);
     try {
       const w = workoutOfLaps(run.laps, title || t('Workout of {day}', { day: date(run.startTime) }))!;
-      await writePlan(folder, saveWorkout(await readPlan(folder), w));
+      const plan = await readPlan(folder);
+      await changePlan(folder, plan, saveWorkout(plan, w));
       router.push(`/workouts?workout=${encodeURIComponent(w.id)}`);
     } catch {
       notify({ text: t('The workout could not be saved.') });

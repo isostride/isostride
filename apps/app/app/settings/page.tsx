@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
-import { useLocale, useOpenFolder } from '@/lib/client';
+import { useLocale, useOpenFolder, useUnsaved } from '@/lib/client';
 import { msg, number, t, toPace } from '@isostride/core/i18n';
 import { AboutCard, DisplayCard, LanguageCard } from './DeviceCards';
 import { METRICS_CHANGED, useMetrics, eager, useTabInView } from '@/components';
@@ -180,6 +180,7 @@ function MetricsCard() {
   const dirsOf = (d: Record<string, string>) => JSON.stringify(Object.entries(d).sort());
   const zonesTouched = base !== null && zonesKey(texts) !== zonesKey(base.texts);
   const dirty = base !== null && (zonesTouched || dirsOf(dirs) !== dirsOf(base.dirs));
+  useUnsaved(dirty);
   /** the changes not saved left: the table as saved */
   const discard = () => { if (base) { setTexts(base.texts); setDirs(base.dirs); setStatus(null); } };
 

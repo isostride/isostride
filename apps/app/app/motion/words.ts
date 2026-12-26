@@ -1,4 +1,4 @@
-import { hiddenBySlowMotion, impossible, type KeptRun, noSteps, notARun, type Report, type RunMetrics, type Summary } from '@isostride/core/motion';
+import { hiddenBySlowMotion, impossible, type KeptRun, noSteps, notARun, type Report, type RunMetrics, scoreOf, type Summary } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
 import { notify } from '@/components';
 import { language, technique, type Text } from './text';
@@ -75,7 +75,7 @@ export const doubtful = (a: Summary) => (a.cadence === null && !a.slowMotion)
 
 /** What is written on the exported video, which is seen without the page and its warnings. */
 export function captions({ run, evaluation }: Pick<Report, 'run' | 'evaluation'>): string[] {
-  const { cadence_spm: cadence, foot_strike_pattern: strike } = run, score = evaluation.overall_score;
+  const { cadence_spm: cadence, foot_strike_pattern: strike } = run, score = scoreOf(evaluation);
   return [
     [`isoStride ${t('Motion')}`, ...(noSteps(run) || notARun(run) || score === null ? [] : [`${number(score, 0)}/100`, ...(whyPartial(run).length ? [t('partial')] : [])])].join(' · '),
     ...(cadence === null || impossible.cadence(cadence) ? [] : [`${number(cadence, 0)} ${t('steps/min')}`]),

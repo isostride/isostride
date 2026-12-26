@@ -8,7 +8,7 @@ import {
   DAY_NOTE_MAX, FROM_RUNS, MEASURE_RANGES, ZONE_ANCHORS, formatBoundaries, isLogZone, isRule, measureUnit, parseBoundaries, resolveRule, sameEntry, today, trimNote, valuesOn, withMeasurement, withoutMeasurement, zoneMetricsOf,
   type MeasureKind, type Measurement, type RunnerValues, type SettingsFile, type ZoneAnchor, type ZoneDef,
 } from '@isostride/core/settings';
-import { ANCHOR_WORDS, KIND, NOTE, ZONES_OF, ZoneChips, dayShort, nameOf, valueText, whatOf } from './Measures';
+import { ANCHOR_WORDS, KIND, NOTE, ZONES_OF, ZoneChips, dayShort, nameOf, valueText, whatOf, type ChangeMeasurements } from './Measures';
 
 /**
  * The dialog of a day of the Log (app/measures/Measures holds what the rest of the app shows of the
@@ -95,7 +95,7 @@ export function MeasureDay({ day, settings, runs, catalog, note, onNote, onCommi
   onNote: (text: string) => Promise<boolean>;
   /** what is picked to add when it opens: a kind, or `zones:<metric>` (a link from Settings), or the day's note (NOTE) */
   add?: string;
-  onCommit: (next: Measurement[]) => Promise<void>;
+  onCommit: (change: ChangeMeasurements) => Promise<void>;
   onClose: () => void;
   /** the state of the saving */
   status: string | null;
@@ -126,7 +126,18 @@ export function MeasureDay({ day, settings, runs, catalog, note, onNote, onCommi
   const zoneMetrics = zoneMetricsOf(catalog).filter((m) => isLogZone(m.key));
   const remove = async (m: Measurement) => {
     if (!(await confirm({ title: t('Remove this entry?'), message: t('{name} of {day}: the entry before it then holds until the next.', { name: nameOf(m, catalog), day: dayShort(m.day) }), confirm: t('Remove'), danger: true }))) return;
-    await onCommit(withoutMeasurement(ms, m));
+    await onCommit((all) => withoutMeasurement(all, m));
+  };
+  /** An entry changed; moved to a day that has one of its value already, only once the runner lets it take that one's place. */
+  const edit = async (m: Measurement, next: Measurement) => {
+    const taken = sameEntry(next, m) ? undefined : ms.find((x) => sameEntry(x, next));
+    if (taken && !(await confirm({
+      title: t('Replace the entry of that day?'),
+      message: t('{day} already has {name}: {value}. The entry you move takes its place.', { day: dayShort(taken.day), name: nameOf(taken, catalog), value: valueText(taken.kind, taken.metric, taken.value, valuesOn(settings, taken.day)) }),
+      confirm: t('Replace'), danger: true,
+    }))) return;
+    setEditing(null);
+    await onCommit((all) => withMeasurement(withoutMeasurement(all, m), next));
   };
   return (
     <div className="confirm-backdrop" onClick={finish}>
@@ -149,7 +160,7 @@ export function MeasureDay({ day, settings, runs, catalog, note, onNote, onCommi
           <li key={`${m.kind}:${m.metric ?? ''}`}>
             {editing && sameEntry(editing, m) ? (
               <EntryForm initial={m} what={whatOf(m)} day={day} held={held} catalog={catalog} onCancel={() => setEditing(null)}
-                onSave={async (next) => { setEditing(null); await onCommit(withMeasurement(withoutMeasurement(ms, m), next)); }} />
+                onSave={(next) => edit(m, next)} />
             ) : (
               <>
                 <i className="measure-dot" style={{ background: KIND[m.kind].color }} />
@@ -169,7 +180,7 @@ export function MeasureDay({ day, settings, runs, catalog, note, onNote, onCommi
       </ul>}
 
       <h3>{t('What did you measure?')}</h3>
-      <AddEntry day={day} held={held} catalog={catalog} zoneMetrics={zoneMetrics} initial={add} onSave={(m) => onCommit(withMeasurement(ms, m))} />
+      <AddEntry day={day} held={held} catalog={catalog} zoneMetrics={zoneMetrics} initial={add} onSave={(m) => onCommit((all) => withMeasurement(all, m))} />
 
       {confirmDialog}
     </div>

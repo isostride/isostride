@@ -55,6 +55,10 @@ export function evaluate(run: RunMetrics, frames: Leaning[], own: ScoreOwn = {})
   };
 }
 
+/** The score of an evaluation, also of one made by 0.3, where nothing that counts was given 50 points. */
+export const scoreOf = ({ overall_score, categories }: Pick<TechniqueEvaluation, 'overall_score'> & Partial<Pick<TechniqueEvaluation, 'categories'>>): number | null =>
+  categories && !categories.some(c => c.weight > 0) ? null : overall_score;
+
 // Rounded as the page rounds the same numbers beside it (src/i18n/index.ts)
 const formats = [0, 1, 2].map(digits => new Intl.NumberFormat('en', { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false, signDisplay: 'negative' }));
 const shown = (value: number, digits: 0 | 1 | 2) => formats[digits].format(value);

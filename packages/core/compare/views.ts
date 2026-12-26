@@ -82,10 +82,23 @@ export function readComparison(link: { get(k: string): string | null; has(k: str
   };
 }
 
+/** What of a link a tile keeps of the view it was pinned from, beside its items and metrics. */
+const TILE_KEYS = ['v', 'dx', 'dy', 'rx', 'ry', 'sw', 'series', 'si', 'cut', 'agg', 'bins', 'pace'];
+/** The link a tile of the Dashboard keeps of a comparison as it is shown. */
+export function tileQuery(link: { get(k: string): string | null }, items: string, metrics: readonly string[]): string {
+  const rest = TILE_KEYS.flatMap((k) => { const v = link.get(k); return v ? [`&${k}=${encodeURIComponent(v)}`] : []; });
+  // i18n-ignore: a link
+  return `items=${items}&m=${metrics.join(',')}${rest.join('')}`;
+}
+
 /** The id the efforts of a rule that lives in a link carry. */
 export const linkRuleId = (code: string) => `q:${code}`;
-/** The segment a link carries as its rule, kept nowhere else; null when the code is no rule (a segment of one tab, not saved). */
-export function linkRule(code: string): BlockDefinition | null {
+/**
+ * The segment a link carries as its rule, or one a saved comparison keeps with it (`carried`, by its code); null when the code
+ * is neither (a segment of one tab, not saved).
+ */
+export function linkRule(code: string, carried?: Record<string, BlockDefinition>): BlockDefinition | null {
+  if (carried?.[code]) return { ...carried[code], id: linkRuleId(code) };
   const rule = decodeRule(code);
   return rule ? { id: linkRuleId(code), name: ruleName(rule), origin: 'manual', status: 'active', createdAt: '', params: { type: 'rule', ...rule }, tolerances: { ...RULE_TOLERANCES } } : null;
 }

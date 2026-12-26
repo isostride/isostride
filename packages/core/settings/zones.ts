@@ -2,7 +2,7 @@ import { PATHS, readJson, writeJson, type DataFolder } from '@isostride/core/fs'
 import { isPace, metricInfo, type Direction, type MetricInfo, minSec } from '@isostride/core/kernel';
 import { DEFAULT_PERFORMANCE, parsePerformance, type PerformanceSettings } from './performance';
 import { fromPace, toPace } from '@isostride/core/i18n';
-import { parseMeasurements, withLatest, type MeasurementsPart } from './measurements';
+import { parseMeasurements, parseOwn, withLatest, type MeasurementsPart } from './measurements';
 
 /**
  * The zones of the runner's metrics (the runner sets their ranges in Settings): the boundaries between
@@ -162,23 +162,29 @@ export async function readSettings(folder: DataFolder): Promise<SettingsFile> {
   // No file, or one that holds only the performance model: the default zones apply.
   const directions = parseDirections(file?.directions);
   // The current values are those of the latest measurements (core/settings/measurements).
-  if (file === null || file.zones === undefined) return withLatest<SettingsFile>({ schemaVersion: 1, zones: structuredClone(DEFAULT_ZONES), performance: file ? parsePerformance(file.performance) : { ...DEFAULT_PERFORMANCE }, directions, defaults: true, ...measurementsOf(file), ...podOf(file) });
+  if (file === null || file.zones === undefined) return withLatest<SettingsFile>({ schemaVersion: 1, zones: structuredClone(DEFAULT_ZONES), performance: file ? parsePerformance(file.performance) : { ...DEFAULT_PERFORMANCE }, directions, defaults: true, ...measurementsOf(file), ...ownOf(file), ...podOf(file) });
   const zones: Record<string, number[]> = {};
   for (const [k, v] of Object.entries(file?.zones ?? {})) {
     if (!Array.isArray(v)) continue;
     const b = sortBoundaries(k, v.map(Number));
     if (b.length) zones[k] = b;
   }
-  return withLatest<SettingsFile>({ schemaVersion: 1, zones, performance: parsePerformance(file.performance), directions, ...measurementsOf(file), ...podOf(file) });
+  return withLatest<SettingsFile>({ schemaVersion: 1, zones, performance: parsePerformance(file.performance), directions, ...measurementsOf(file), ...ownOf(file), ...podOf(file) });
 }
 
 /** The foot pod's correction a file holds, when it is on. */
 const podOf = (file: Partial<SettingsFile> | null): { podCorrection?: true } => (file?.podCorrection === true ? { podCorrection: true } : {});
 
 /** The measurements and changes a file holds (core/settings/measurements), when it holds any. */
-function measurementsOf(file: Partial<SettingsFile> | null): MeasurementsPart {
+function measurementsOf(file: Partial<SettingsFile> | null): Pick<MeasurementsPart, 'measurements'> {
   const measurements = parseMeasurements(file?.measurements, sortBoundaries);
   return measurements.length ? { measurements } : {};
+}
+
+/** The values of before the first measurements a file holds, when it holds any. */
+function ownOf(file: Partial<SettingsFile> | null): Pick<MeasurementsPart, 'own'> {
+  const own = parseOwn(file?.own, sortBoundaries);
+  return Object.keys(own).length ? { own } : {};
 }
 
 /** The directions the runner set: only higher or lower, by metric key. */
@@ -203,12 +209,13 @@ export async function logLacking(folder: DataFolder, runs: { measured?: unknown 
  */
 export async function writeSettings(folder: DataFolder, file: Omit<SettingsFile, 'performance' | 'zones'> & { zones?: Record<string, number[]>; performance?: PerformanceSettings }): Promise<void> {
   // The directions, the measurements and the foot pod's correction kept as they are when the caller does not give them (the zones or the model saved alone).
-  const was = file.directions === undefined || file.measurements === undefined || file.podCorrection === undefined ? await readJson<Partial<SettingsFile>>(folder, PATHS.settings) : null;
+  const was = file.directions === undefined || file.measurements === undefined || file.own === undefined || file.podCorrection === undefined ? await readJson<Partial<SettingsFile>>(folder, PATHS.settings) : null;
   const directions = parseDirections(file.directions ?? was?.directions);
   const measurements = measurementsOf(file.measurements !== undefined ? file : was);
+  const own = ownOf(file.own !== undefined ? file : was);
   // Metrics with no zones are dropped, so the file holds only what the runner entered.
   const zones = file.zones && Object.fromEntries(Object.entries(file.zones).map(([k, v]) => [k, sortBoundaries(k, v)] as const).filter(([, v]) => v.length));
   // The foot pod's correction kept as it is when the caller does not name it.
   const pod = podOf(file.podCorrection !== undefined ? file : was);
-  await writeJson(folder, PATHS.settings, { schemaVersion: 1, ...(zones ? { zones } : {}), performance: parsePerformance(file.performance), ...(Object.keys(directions).length ? { directions } : {}), ...measurements, ...pod });
+  await writeJson(folder, PATHS.settings, { schemaVersion: 1, ...(zones ? { zones } : {}), performance: parsePerformance(file.performance), ...(Object.keys(directions).length ? { directions } : {}), ...measurements, ...own, ...pod });
 }

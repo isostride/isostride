@@ -1,14 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useOpenFolder, runInWorker } from '@/lib/client';
+import { useOpenFolder, runInWorker, useUnsaved } from '@/lib/client';
 import { addKind, newKindId, suggestionsIn, newGearId, readGear, removeKind, renameKind, renameKindValue, tagKindsOf, withKindValues, type Gear, type GearType, readRunTags, type RunTagsFile, type TagKindInfo } from '@isostride/core/gear';
 import { readDefinitions } from '@isostride/core/blocks';
 import { changeGear, changePodCorrection, changeTags, deleteTagKind, renameTagValue, usesTagKind } from '@isostride/core/edit';
 import { PATHS, readJson } from '@isostride/core/fs';
 import { EditButton, EditDialog, notify, useConfirm } from '@/components';
 import { distanceText, locale, msg, number, t, tn } from '@isostride/core/i18n';
-import type { IndexedRun, RunsIndex } from '@isostride/core/kernel';
+import { dayOfTime, type IndexedRun, type RunsIndex } from '@isostride/core/kernel';
 import { shoeSummary, type FootpodFile } from '@isostride/core/footpod';
 import { StrydSuggestion, percent, readFootpod, type FootpodState } from './FootpodCard';
 import { GearDetails } from './GearDetails';
@@ -43,6 +43,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   /** the piece of gear being edited, with its fields as typed */
   const [editing, setEditing] = useState<Gear | null>(null);
   const [confirmDialog, confirm] = useConfirm();
+  useUnsaved(draft.name.trim() !== '' || draft.from !== '');
 
   // What each run's foot pod was judged to be off by (derived/footpod.json): shown at the pod in the list.
   const [pods, setPods] = useState<FootpodFile | null>(null);
@@ -72,12 +73,13 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     return turn;
   };
 
-  const saveGear = (next: Gear[], what: string) => {
-    setGear(next);
+  /** `change` is made to the file as it is when its turn comes, as that of the tags below. */
+  const saveGear = (change: (all: Gear[]) => Gear[], what: string) => {
+    setGear(change);
     return inTurn(async () => {
       const before = new Map(((await readJson<RunsIndex>(folder, PATHS.runsIndex))?.runs ?? []).map((r) => [r.id, carried(r)]));
       // The segments' rules naming a piece renamed follow it.
-      await changeGear(folder, () => next);
+      await changeGear(folder, change);
       await runInWorker('context', handle);
       const after = await readJson<RunsIndex>(folder, PATHS.runsIndex);
       const changed = (after?.runs ?? []).filter((r) => before.get(r.id) !== carried(r)).length;
@@ -133,15 +135,16 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   };
 
   const runs = index?.runs ?? [];
-  const first = runs[0]?.startTime.slice(0, 10) ?? '2026-01-01';
-  const last = runs[runs.length - 1]?.startTime.slice(0, 10) ?? new Date().toISOString().slice(0, 10);
+  const last = dayOfTime(runs[runs.length - 1]?.startTime ?? new Date().toISOString());
+  const first = runs.length ? dayOfTime(runs[0].startTime) : last;
   const t0 = new Date(first).getTime();
   const t1 = Math.max(new Date(last).getTime(), t0 + 86400000);
   const pos = (d: string) => Math.min(100, Math.max(0, ((new Date(d).getTime() - t0) / (t1 - t0)) * 100));
 
   const add = () => {
     if (!draft.name || !draft.from) return;
-    saveGear([...gear, { ...draft, id: newGearId() }], t('Added {name}', { name: draft.name }));
+    const g = { ...draft, id: newGearId() };
+    saveGear((all) => [...all, g], t('Added {name}', { name: draft.name }));
     setDraft({ name: '', type: draft.type, from: '', to: null });
   };
   /** The piece of gear edited saved: its name (the rules naming it follow) and its dates. */
@@ -158,7 +161,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
       await changePodCorrection(folder, podOn);
       setPod((p) => (p ? { ...p, on: podOn } : p));
     }
-    await saveGear(gear.map((x) => (x.id === g.id ? { ...editing, name } : x)), name !== g.name ? t('Renamed {from} to {to}', { from: g.name, to: name }) : t('Updated {name}', { name: g.name }));
+    await saveGear((all) => all.map((x) => (x.id === g.id ? { ...editing, name } : x)), name !== g.name ? t('Renamed {from} to {to}', { from: g.name, to: name }) : t('Updated {name}', { name: g.name }));
   };
   const renameTagTo = async (kind: string, from: string, to: string) => {
     if (!tags) return;
@@ -174,7 +177,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
     const n = counts.get(g.id) ?? 0;
     if (!(await confirm({ title: t('Delete this gear?'), message: tn(n, '“{name}” goes from your gear; its {n} run no longer carry it.', '“{name}” goes from your gear; its {n} runs no longer carry it.', { name: g.name }), confirm: t('Delete'), danger: true }))) return;
     setEditing(null);
-    await saveGear(gear.filter((x) => x.id !== g.id), t('Deleted {name}', { name: g.name }));
+    await saveGear((all) => all.filter((x) => x.id !== g.id), t('Deleted {name}', { name: g.name }));
   };
   const removeTag = async (k: TagKindInfo, v: string) => {
     if (!tags) return;
@@ -191,6 +194,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
   // renamed, the runner's own added, renamed and deleted.
   const kindName = (k: TagKindInfo) => k.own ?? t(k.name);
   const [newKind, setNewKind] = useState('');
+  useUnsaved(newKind.trim() !== '');
   /** the kind whose name is being edited, and the name as typed */
   const [kindEdit, setKindEdit] = useState<{ kind: TagKindInfo; name: string } | null>(null);
   const kindTaken = (name: string, except?: string) => !!tags && tagKindsOf(tags.dictionary).some((k) => k.id !== except && kindName(k).toLowerCase() === name.trim().toLowerCase());
@@ -274,7 +278,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
             </div>
           </div>
         ))}
-        {pod && !gear.some((g) => g.type === 'footPod') && <StrydSuggestion runs={pod.runs} busy={saving} addPod={(g) => saveGear([...gear, { ...g, id: newGearId() }], t('Added {name}', { name: g.name }))} />}
+        {pod && !gear.some((g) => g.type === 'footPod') && <StrydSuggestion runs={pod.runs} busy={saving} addPod={(g) => { const pod = { ...g, id: newGearId() }; return saveGear((all) => [...all, pod], t('Added {name}', { name: g.name })); }} />}
         <form className="gear-add" aria-label={t('Add gear')} onSubmit={(e) => { e.preventDefault(); add(); }}>
           <input className="input" aria-label={t('Gear name')} placeholder={t('Name, e.g. Shoes A')} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
           <select className="select" aria-label={t('Gear type')} value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as GearType })}>
@@ -363,6 +367,7 @@ export function GearTags({ part }: { part: 'gear' | 'tags' }) {
  */
 function TagList({ label, builtIn, newLabel, values, counts, runs, suggestions = [], onAdd, onRename, onDelete, onEditKind }: { label: string; builtIn: boolean; newLabel: string; values: string[]; counts: Map<string, number>; /** the runs tagged with any of its values */ runs: number; /** values offered to add with a click */ suggestions?: string[]; onAdd: (v: string) => void; onRename: (from: string, to: string) => void; onDelete: (v: string) => void; /** the kind's own name edited */ onEditKind?: () => void }) {
   const [text, setText] = useState('');
+  useUnsaved(text.trim() !== '');
   /** the tag being renamed, and its new name as typed */
   const [editing, setEditing] = useState<{ from: string; to: string } | null>(null);
   const taken = (name: string) => name.trim() !== editing?.from && values.includes(name.trim());

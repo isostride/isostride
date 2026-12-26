@@ -151,7 +151,7 @@ export const viewTools = [
           if (r) items.push({ id: i.id, name: `Run ${runName(r.startTime, r.distance, r.title)}`, def: null, efforts: [] }); else leftOut.push(`run ${i.id}: no longer there`);
           continue;
         }
-        const rule = i.kind === 'rule' ? linkRule(i.id) : null;
+        const rule = i.kind === 'rule' ? linkRule(i.id, saved?.segments) : null;
         if (i.kind === 'rule') {
           if (rule) items.push({ id: i.id, name: nameOf(rule), def: rule, efforts: within(await ws.instancesOf(rule), runs) }); else leftOut.push('a segment never saved');
           continue;

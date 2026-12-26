@@ -23,7 +23,7 @@ export function MotionCard() {
   const [written, setWritten] = useState<boolean | null>(null);
   // As in the file; the last that could be used; and that before the value being typed, which is what stays when it is refused
   const known = useRef({ at: MOTION_DEFAULTS }), usable = useRef(MOTION_DEFAULTS), before = useRef(MOTION_DEFAULTS);
-  const typed = useRef<{ field: EventTarget | null; text: string; replaced: boolean }>({ field: null, text: '', replaced: false });
+  const typed = useRef<{ field: EventTarget | null; text: string; begun: boolean }>({ field: null, text: '', begun: false });
   useEffect(() => {
     let here = true;
     void Promise.all([keptSettings(folder), keptModels()]).then(([s, networks]) => {
@@ -34,12 +34,13 @@ export function MotionCard() {
     return () => { here = false; };
   }, [folder]);
   if (!settings || !kept) return <section className="card muted small" aria-label={t('Motion')} style={{ padding: 18 }}>{t('Loading…')}</section>;
-  // A value begins where the text of a field is cut or replaced, and goes on while more is typed at its end: 9 on the way from 10 to 95 is none
-  const typing = (field: EventTarget) => {
+  // A value begins where the text of a field is cut or replaced, and goes on while more is typed at its end: 9 on the way from 10 to 95 is none.
+  // Nor is a field that was only emptied on the way to another value, or that holds a minus sign alone, which reads as empty
+  const typing = (field: EventTarget, by: Event) => {
     if (!(field instanceof HTMLInputElement) || field.type !== 'number') return;
-    const last = typed.current, text = field.value, same = last.field === field, goesOn = same && !!last.text && text.startsWith(last.text);
-    if (!same || !goesOn && !last.replaced) before.current = usable.current;
-    typed.current = { field, text, replaced: same && !goesOn };
+    const last = typed.current, text = field.value, same = last.field === field;
+    if (!same || !last.begun && !(last.text && text.startsWith(last.text))) before.current = usable.current;
+    typed.current = { field, text, begun: !text || by instanceof InputEvent && by.inputType.startsWith('delete') };
   };
   const change = (next: MotionSettings) => {
     setSettings(next);
@@ -49,7 +50,8 @@ export function MotionCard() {
     keepSettings(folder, known.current, now).then(() => setWritten(true), () => setWritten(false));
   };
   return (
-    <section className="motion" aria-label={t('Motion')} onInputCapture={e => typing(e.target)}>
+    <section className="motion" aria-label={t('Motion')} onInputCapture={e => typing(e.target, e.nativeEvent)}
+      onBlurCapture={() => { typed.current = { field: null, text: '', begun: false }; }}>
       <p className="note settings-note">
         <span>{t('Every new analysis of a video starts from these values and can change them for itself. Analyses already made keep their own.')}</span>
         <span role="status" className={written === false ? 'warning' : undefined}>{written === false ? t('The change could not be saved. See that your data folder is where it was, and try again.')

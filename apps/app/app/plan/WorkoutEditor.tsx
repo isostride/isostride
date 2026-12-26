@@ -58,6 +58,8 @@ function intensityFor(metric: IntensityMetric, format: Format, a: Anchors): Inte
 
 function IntensityFields({ step, sport, anchors, onChange }: { step: Step; sport: Sport; anchors: Anchors; onChange: (i: Intensity | undefined) => void }) {
   const i = step.intensity;
+  // The ends of a range in their order once they are typed: put in order at each key, the end being typed went over to the other field.
+  const inOrder = () => { if (i?.range && i.range[0] > i.range[1]) onChange({ metric: i.metric, range: [i.range[1], i.range[0]] }); };
   return (
     <span className="step-intensity">
       <select aria-label={t('Intensity')} value={i?.metric ?? ''} onChange={(e) => onChange(e.target.value ? intensityFor(e.target.value as IntensityMetric, formatsOf(e.target.value as IntensityMetric)[0], anchors) : undefined)}>
@@ -81,11 +83,11 @@ function IntensityFields({ step, sport, anchors, onChange }: { step: Step; sport
         </span>
       )}
       {i?.range && (
-        <span className="range">
+        <span className="range" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) inOrder(); }} onKeyDown={(e) => { if (e.key === 'Enter') inOrder(); }}>
           {i.metric === 'pace' ? (
             <>
-              <TextField label={t('Fastest pace')} value={i.range[0]} show={paceField} read={readPace} width={58} onChange={(v) => onChange({ metric: i.metric, range: [Math.min(v, i.range![1]), Math.max(v, i.range![1])] })} />–
-              <TextField label={t('Slowest pace')} value={i.range[1]} show={paceField} read={readPace} width={58} onChange={(v) => onChange({ metric: i.metric, range: [Math.min(v, i.range![0]), Math.max(v, i.range![0])] })} />
+              <TextField label={t('Fastest pace')} value={i.range[0]} show={paceField} read={readPace} width={58} onChange={(v) => onChange({ metric: i.metric, range: [v, i.range![1]] })} />–
+              <TextField label={t('Slowest pace')} value={i.range[1]} show={paceField} read={readPace} width={58} onChange={(v) => onChange({ metric: i.metric, range: [i.range![0], v] })} />
             </>
           ) : (
             <>

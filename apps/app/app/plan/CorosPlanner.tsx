@@ -29,7 +29,7 @@ export function CorosPlanner({ conn }: { conn: CorosConnection | null }) {
  * import of its schedule, its library of workouts and its plans, and the export of what is planned here and not on
  * COROS yet, or changed here since; what COROS's tools cannot do (move or remove a workout) said where it matters.
  */
-function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanFile) => Promise<void>; demo: boolean; conn: CorosConnection | null }) {
+function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (next: PlanFile, from: PlanFile) => Promise<void>; demo: boolean; conn: CorosConnection | null }) {
   const [work, setWork] = useState<string | null>(null);
   /** the part whose task runs, its progress said there */
   const [where, setWhere] = useState<'import' | 'send'>('import');
@@ -59,13 +59,13 @@ function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanF
   };
   const doImport = () => withWork('import', t('Reading COROS…'), async (call) => {
     const { file: next, report } = await importFromCoros(file, call, { today, parts, progress: (what, done, total) => setWork(`${t(PART_WORDS[what])} · ${done + 1} / ${total}`) });
-    await save(next);
+    await save(next, file);
     setConflicts(report.conflicts);
     return importText(report);
   });
   const doSend = () => withWork('send', t('Sending to COROS…'), async (call) => {
     const { file: next, report } = await sendPlanned(file, [...picked], call, today);
-    await save(next);
+    await save(next, file);
     setChosen(null);
     return exportText(report);
   });
@@ -78,7 +78,7 @@ function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanF
       texts.push(exportText(r.report));
       if (r.report.stopped) break;
     }
-    await save(next);
+    await save(next, file);
     return texts.join(' ');
   });
 
@@ -93,7 +93,7 @@ function CorosPlan({ file, save, demo, conn }: { file: PlanFile; save: (f: PlanF
               <li key={`${c.kind}-${c.id}`} className="plan-conflict">
                 <span className="small"><b>{c.name || t('Workout')}</b> <span className="muted">· {c.kind === 'scheduled' ? t('on {day}', { day: dayShort(c.day) }) : c.kind === 'library' ? t('in the library') : t('a plan')}</span></span>
                 <span className="spacer" />
-                <button type="button" className="btn sm" onClick={async () => { await save(takeTheirs(file, c)); settle(c); }}>{t('Take COROS’s')}</button>
+                <button type="button" className="btn sm" onClick={async () => { await save(takeTheirs(file, c), file); settle(c); }}>{t('Take COROS’s')}</button>
                 <button type="button" className="btn sm" onClick={() => settle(c)}>{t('Keep mine')}</button>
               </li>
             ))}
