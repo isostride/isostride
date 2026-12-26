@@ -34,7 +34,7 @@ export type SeriesBy = 'item' | ContextField;
  * view aggregated, up to 6 series and the rest "other"): the items, or each value of a field of the context of one segment's
  * efforts (shoes, sensor, watch, tags); each effort, each run, each week or each month a point, its metrics' means.
  */
-export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kind, seriesBy, onSeriesBy, seriesItem, onSeriesItem, cut, onCut, runs, by, onBy, bins, onBins, onSwap, evened, onEvened, effortsOf, instanceOf, markers, domain, join, fit, computing }: {
+export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kind, seriesBy, onSeriesBy, seriesItem, onSeriesItem, cut, onCut, runs, by, onBy, bins, onBins, onSwap, evened, onEvened, effortsOf, instanceOf, markers, domain, join, fit, computing, tile }: {
   items: ViewItem[];
   /** the metrics of Over time, a chart each */
   metrics: BlockMetric[];
@@ -71,6 +71,8 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
   join: boolean;
   fit: boolean;
   computing: boolean;
+  /** on a tile of the Dashboard: the height of its charts, px, with nothing to choose (as it was pinned or saved) */
+  tile?: number;
 }) {
   const known = useMetrics();
   const view = known.view;
@@ -102,6 +104,7 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
     const fitRoom = () => {
       const el = main.current;
       if (!el) return;
+      if (tile) { setRoom(tile); return; }
       // The note under the charts, the card's foot and the page's margin below them: the page does not scroll.
       setRoom(Math.max(300, Math.round(innerHeight - el.getBoundingClientRect().top - (kind === 'time' ? 184 : kind === 'dist' ? 160 : 156))));
     };
@@ -110,7 +113,7 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
     const ro = new ResizeObserver(fitRoom);
     if (main.current?.parentElement?.parentElement) ro.observe(main.current.parentElement.parentElement);
     return () => { removeEventListener('resize', fitRoom); ro.disconnect(); };
-  }, [kind, metrics.length, seriesBy, axes.dy]);
+  }, [kind, metrics.length, seriesBy, axes.dy, tile]);
   const n = Math.max(1, metrics.length);
 
   // The segments a field can make series of (a run added whole has no context to tell), and their fields with two values or more.
@@ -177,20 +180,20 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
           the aggregation, and the series' items to the right of the Series button): one row. */}
       <div className="toolbar compare-split">
         {/* The series and their keys a section of their own, apart from the aggregation by a line (the two sections set apart to the eye). */}
-        <label className="compare-pick compare-series">{t('Series')}
+        {!tile && <label className="compare-pick compare-series">{t('Series')}
           <select className="select small" value={field ?? 'item'} onChange={(e) => { setHidden(new Set()); onSeriesBy(e.target.value as SeriesBy); }}>
             <option value="item">{t('Segments and runs added')}</option>
             {fields.map((f) => <option key={f} value={f}>{fieldLabel(f, kindNames)}</option>)}
           </select>
-        </label>
-        {field && segments.length > 1 && (
+        </label>}
+        {!tile && field && segments.length > 1 && (
           <label className="compare-pick">{t('of')}
             <select className="select small" value={segment?.id} onChange={(e) => onSeriesItem(e.target.value)}>
               {segments.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
             </select>
           </label>
         )}
-        {range && field && (
+        {!tile && range && field && (
           <label className="compare-pick">{t('split at')}
             <input key={field} className="input small cut" aria-label={t('Split at')} size={6} placeholder={median === null ? '' : rangeText(field, median)}
               defaultValue={cut === null ? '' : rangeText(field, cut).split(' ')[0]} onChange={(e) => { setHidden(new Set()); onCut(parseRange(field, e.target.value)); }} />
@@ -212,12 +215,14 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
         <div ref={main} className="run-chart-main">
           {/* Over time's metrics chosen at its y axis as in the other views, several at once, a chart each (done as in the
               other views: the y axis may take several metrics, and then there are several charts). */}
-          {kind === 'time' && (
+          {!tile && kind === 'time' && (
             <div className="axis-pick-row y">
               <AxisMenu axis="y" multi name={t('Y axis')} chosen={metrics} onPick={onToggleMetric} options={known.blockKeys.map((k) => ({ key: k, label: view(k).name }))} />
               {evened && <EvenedMark />}
             </div>
           )}
+          {/* A tile chooses nothing, and says that its values are at the same pace. */}
+          {tile && evened && <EvenedMark />}
           {/* In the charts' place, under the y axis's row: over it, the row jumped up as the runs were read (layout shift 0). */}
           {computing && <div className="chart-loading muted small" style={{ height: room }}>{t('Reading the runs…')}</div>}
           {!computing && kind === 'time' && metrics.map((mt, k) => {
@@ -231,36 +236,37 @@ export function CompareViews({ items, metrics, onToggleMetric, axes, onAxes, kin
               <div key={mt} className="stacked">
                 <div className="metric-head" style={{ paddingLeft: 52 }}><span className="metric-title">{v.short}<span className="muted"> · {v.name.replace(/^.*\((.*)\)$/, '$1')}</span></span></div>
                 <OverTimeChart title={v.name} groups={groups} format={v.fmt} tick={v.tick} minSpan={v.minSpan} invert={v.invert} markers={markers}
-                  domain={domain} join={join} fit={fit} labels={k === 0} height={Math.max(170, Math.floor((room - n * 30) / n))} />
+                  domain={domain} join={join} fit={fit} labels={k === 0} height={tile ?? Math.max(170, Math.floor((room - n * 30) / n))} />
               </div>
             );
           })}
-          {!computing && kind === 'time' && <div className="axis-pick-row x">{resolution}{paceEven}</div>}
+          {!tile && !computing && kind === 'time' && <div className="axis-pick-row x">{resolution}{paceEven}</div>}
           {/* What Over time's lines are, under them and drawn with them: nothing moves when they come (Core Web Vitals). */}
-          {!computing && kind === 'time' && <div className="chart-note">{t("Thin line: the points in date order. Thick line: the fitted trend through the runs, its band the noise about it (±1 standard deviation of the runs from the line). Click a point to open its run.")}</div>}
+          {!tile && !computing && kind === 'time' && <div className="chart-note">{t("Thin line: the points in date order. Thick line: the fitted trend through the runs, its band the noise about it (±1 standard deviation of the runs from the line). Click a point to open its run.")}</div>}
           {/* A distribution of the metric at x: none on y (None offered there), a histogram of the efforts' shares; a second metric, a heatmap. */}
           {!computing && kind === 'dist' && (
             <div className="dist-view">
-              <div className="axis-pick-row y">{axisPick('y', axes.dy, (k) => onAxes({ dy: k }), t('None'), axes.dx)}{evened && <EvenedMark />}</div>
+              {!tile && <div className="axis-pick-row y">{axisPick('y', axes.dy, (k) => onAxes({ dy: k }), t('None'), axes.dx)}{evened && <EvenedMark />}</div>}
+              {tile && axes.dy && <b className="relation-axes">{t('{y} against {x}', { y: view(axes.dy).name, x: view(axes.dx).name })}</b>}
               {axes.dy ? (
-                <GroupHeatmap x={heatAxis(axes.dx)} y={heatAxis(axes.dy)} bins={bins ?? undefined} scale={heat} countText={pointName} height={Math.max(240, room)}
+                <GroupHeatmap x={heatAxis(axes.dx)} y={heatAxis(axes.dy)} bins={bins ?? undefined} scale={heat} countText={pointName} height={Math.max(tile ?? 240, room)}
                   groups={shown.map((s) => ({ key: s.key, label: s.label, color: s.color, points: s.points.flatMap((p) => (p.mean[axes.dx] !== null && p.mean[axes.dy!] !== null ? [{ x: p.mean[axes.dx]!, y: p.mean[axes.dy!]! }] : [])) }))} />
               ) : (
-                <GroupDistribution heads={false} countText={pointName} bins={bins ?? undefined} bandHeight={Math.max(200, room)} bands={[axes.dx].map((mt): DistBand => {
+                <GroupDistribution heads={!!tile} countText={pointName} bins={bins ?? undefined} bandHeight={Math.max(tile ?? 200, room)} bands={[axes.dx].map((mt): DistBand => {
                   const v = view(mt);
                   return { key: mt, title: v.name, format: v.fmt, tick: v.tick, minSpan: v.minSpan, invert: v.invert, binWidth: binWidthOf(zones[mt], v.minSpan, v.steps, ownBins[mt]),
                     groups: shown.map((s) => ({ key: s.key, label: s.label, color: s.color, values: s.points.flatMap((p) => (p.mean[mt] === null ? [] : [p.mean[mt]!])) })) };
                 })} />
               )}
-              <div className="axis-pick-row x">{resolution}{paceEven}{axisPick('x', axes.dx, (k) => k && onAxes(k === axes.dy ? { dx: k, dy: axes.dx } : { dx: k }))}</div>
+              {!tile && <div className="axis-pick-row x">{resolution}{paceEven}{axisPick('x', axes.dx, (k) => k && onAxes(k === axes.dy ? { dx: k, dy: axes.dx } : { dx: k }))}</div>}
             </div>
           )}
           {!computing && kind === 'rel' && (
-            <RunRelation picks={{
+            <RunRelation picks={tile ? undefined : {
               y: axisPick('y', ym, (k) => k && onAxes(k === xm ? { ry: k, rx: ym } : { ry: k })),
               x: <>{resolution}{axisPick('x', xm, (k) => k && onAxes(k === ym ? { rx: k, ry: xm ?? undefined } : { rx: k }))}</>,
             }} metrics={[xm, ym].filter((k): k is string => !!k).map((mt) => { const v = view(mt); return { key: mt, title: v.title, short: v.short, format: v.fmt, tick: v.tick, minSpan: v.minSpan, invert: v.invert, steps: v.steps }; })}
-              xKey={xm} yKey={ym} onSwap={onSwap} groups={relGroups} height={Math.max(300, room)} minPerBin={2}
+              xKey={xm} yKey={ym} onSwap={tile ? undefined : onSwap} groups={relGroups} height={Math.max(tile ?? 300, room)} minPerBin={2}
               countText={pointName} about={t('each bin its mean ± SD')} />
           )}
         </div>

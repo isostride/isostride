@@ -1,6 +1,6 @@
 import type { RunFile } from '@isostride/core/kernel';
 import { workLaps } from './laps';
-import { hrRecovery, rangeStats, windowsInRanges, type RangeStats, type ValueRanges } from './range';
+import { hrRecovery, lapEnd, rangeStats, windowsInRanges, type RangeStats, type ValueRanges } from './range';
 import { secondsInRanges, windowSeriesOf, withSecondExtremes, type secondsOf } from './series';
 
 /**
@@ -51,7 +51,7 @@ export function selectedLaps(run: RunFile, s: Selection, metrics: readonly strin
   return run.laps.flatMap((l, i) => {
     const [a, b] = [Math.max(l.start, s.from), Math.min(l.end, s.to)];
     if (b - a <= 1) return [];
-    const part = cut && (a > l.start + 1 || b < l.end - 1);
+    const part = cut && (a > l.start + 1 || b < lapEnd(run, l) - 1);
     const per = rangeStats(run, part ? a : l.start, part ? b : l.end, s.keep).metrics;
     return [{
       lap: i, part, work: work[i], values: metrics.map((m) => per[m]?.[end ? 'end' : 'avg'] ?? null),

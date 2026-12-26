@@ -25,7 +25,7 @@ export function WorkoutLibrary() {
 }
 
 /** The library: its workouts at the left, the one open in the builder at the right, put on a day or sent to COROS from there. */
-function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: Anchors; save: (f: PlanFile) => Promise<void>; demo: boolean }) {
+function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: Anchors; save: (next: PlanFile, from: PlanFile) => Promise<void>; demo: boolean }) {
   const [confirmDialog, confirm] = useConfirm();
   // A workout asked for by the link (one saved from a run on its screen) open first.
   const asked = useSearchParams().get('workout');
@@ -38,7 +38,7 @@ function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: A
     if (!draft) return;
     const w = { ...draft, name: draft.name.trim() || t('Workout') };
     setDraft(w);
-    await save(saveWorkout(file, w));
+    await save(saveWorkout(file, w), file);
   };
   const shown = file.library.filter((w) => !q.trim() || `${w.name} ${w.description}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
@@ -51,7 +51,7 @@ function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: A
         {!file.library.length && (
           <div className="muted small plan-empty">
             <p>{t('No workouts yet: build one, start from four common ones, or import yours from COROS in Settings, Data.')}</p>
-            <button type="button" className="btn sm" onClick={async () => { const ws = starterWorkouts(); await save({ ...file, library: [...file.library, ...ws] }); void choose(ws[0], true); }}>{t('Add an easy run, a tempo run, intervals and a long run')}</button>
+            <button type="button" className="btn sm" onClick={async () => { const ws = starterWorkouts(); await save({ ...file, library: [...file.library, ...ws] }, file); void choose(ws[0], true); }}>{t('Add an easy run, a tempo run, intervals and a long run')}</button>
           </div>
         )}
         <ul className="plan-items">
@@ -77,21 +77,21 @@ function WorkoutsTab({ file, anchors, save, demo }: { file: PlanFile; anchors: A
             <div className="plan-foot">
               {stored && <button type="button" className="btn danger" onClick={async () => {
                 if (!(await confirm({ title: t('Delete {name}?', { name: stored.name || t('Workout') }), message: t('It leaves the library; the days it was put on keep their own copies.'), confirm: t('Delete'), danger: true }))) return;
-                await save(removeWorkout(file, stored.id));
+                await save(removeWorkout(file, stored.id), file);
                 void choose(file.library.find((w) => w.id !== stored.id) ?? null, true);
               }}>{t('Delete')}</button>}
               {/* A new workout not saved yet: let go at once, nothing of it in the library. */}
               {!stored && <button type="button" className="btn danger" title={t('Not saved: it leaves nothing in the library')} onClick={() => void choose(null, true)}>{t('Discard')}</button>}
-              {stored && <button type="button" className="btn" onClick={async () => { const c = { ...copyWorkout(draft), name: t('{name} (copy)', { name: draft.name }) }; await save(saveWorkout(file, c)); void choose(c, true); }}>{t('Duplicate')}</button>}
+              {stored && <button type="button" className="btn" onClick={async () => { const c = { ...copyWorkout(draft), name: t('{name} (copy)', { name: draft.name }) }; await save(saveWorkout(file, c), file); void choose(c, true); }}>{t('Duplicate')}</button>}
               {stored && <CompareDone workout={stored} />}
               <span className="spacer" />
               <label className="small">{t('On')} <input type="date" aria-label={t('The day to put it on')} min={todayDay()} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} /></label>
-              <button type="button" className="btn" disabled={day < todayDay()} onClick={async () => { await save(addPlanned(saveWorkout(file, draft), day, draft).file); notify({ text: t('{name} planned on {day}.', { name: draft.name || t('Workout'), day: dayText(day, { day: 'numeric', month: 'long' }) }) }); }}>{t('Put on the day')}</button>
+              <button type="button" className="btn" disabled={day < todayDay()} onClick={async () => { await save(addPlanned(saveWorkout(file, draft), day, draft).file, file); notify({ text: t('{name} planned on {day}.', { name: draft.name || t('Workout'), day: dayText(day, { day: 'numeric', month: 'long' }) }) }); }}>{t('Put on the day')}</button>
               <button type="button" className="btn" disabled={busy || demo || !stored} title={demo ? t('Off in the demo') : !stored ? t('Save it first') : undefined} onClick={async () => {
                 setBusy(true);
                 notify({ text: await withCoros(async (call) => {
                   const { file: next, report } = await sendWorkout(saveWorkout(file, draft), draft.id, call);
-                  await save(next);
+                  await save(next, file);
                   setDraft(structuredClone(next.library.find((w) => w.id === draft.id)!));
                   return exportText(report);
                 }) });

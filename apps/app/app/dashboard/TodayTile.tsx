@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom';
 import { dateText, distanceUnit, number, paceUnit, t, toDistance } from '@isostride/core/i18n';
 import { weekFigures } from '@isostride/core/dashboard';
 import { duration, km, pace } from '@isostride/core/format';
-import { useBoxHeight } from '@/components';
+import { useBoxHeight, useToday } from '@/components';
 import type { IndexedRun } from '@isostride/core/kernel';
 import { complianceOf, dayAfter, estimate, estimateStep, expand, isRepeat, matchRuns, mondayOfDay, plannedOn, todayDay, totalsOf, type Anchors, type DoneRun, type PlanFile, type Step, type Workout } from '@isostride/core/plan';
 import { zoneColor } from '@isostride/core/settings';
@@ -26,7 +26,7 @@ const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFull
  */
 export function TodayTile({ runs, days, onDays }: { runs: IndexedRun[]; days: TodayDays; onDays: (d: TodayDays) => void }) {
   const planner = usePlanner();
-  const today = todayDay();
+  const today = useToday();
   const shown = days === 'tomorrow' ? [today, dayAfter(today, 1)] : [today];
   const done = useMemo<DoneRun[]>(() => runs.filter((r) => localDay(r.startTime) === today).map((r) => ({ id: r.id, day: today, distance: r.distance, duration: r.duration, laps: r.laps })), [runs, today]);
   const unit = planner.loadUnit;

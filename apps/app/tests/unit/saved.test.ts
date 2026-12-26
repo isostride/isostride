@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { analysisChanged, analysisQuery, defaultAnalysisName, removeAnalysis, upsertAnalysis } from '@isostride/core/compare';
+import { definitionFromRule, ruleOf } from '@isostride/core/blocks';
+import { analysisChanged, analysisQuery, defaultAnalysisName, linkRule, linkRuleId, removeAnalysis, upsertAnalysis } from '@isostride/core/compare';
 
 const NOW = new Date('2026-11-22T12:00:00Z');
 
@@ -26,5 +27,17 @@ describe('Saved pivots', () => {
     expect(analysisChanged(list[1], `items=b%3At%3A0&m=heartRate&a=${first.id}`)).toBe(false);
     expect(analysisChanged(list[1], 'items=b%3At%3A0&m=speed')).toBe(true);
     expect(removeAnalysis(list, first.id).map((x) => x.name)).toEqual(['Tempo (2)']);
+  });
+
+  it('A segment kept nowhere else is kept with the comparison that names it, and no longer than that', () => {
+    const near = definitionFromRule('Like this stretch', ruleOf({ type: 'run' })), other = definitionFromRule('Other', ruleOf({ type: 'lap' }));
+    const { list, saved } = upsertAnalysis([], { name: 'Promenade', query: 'items=q:t~1:0', segments: { 't~1': near, 't~2': other } }, NOW);
+    expect(Object.keys(saved.segments!)).toEqual(['t~1']);
+    // In a tab that never saw it, it opens from there.
+    expect(linkRule('t~1')).toBeNull();
+    expect(linkRule('t~1', saved.segments)).toMatchObject({ id: linkRuleId('t~1'), name: 'Like this stretch' });
+    // Saved again by a screen that does not know it: still there; taken off the comparison: gone.
+    expect(upsertAnalysis(list, { id: saved.id, name: 'Promenade', query: 'items=q:t~1:0&m=speed' }, NOW).saved.segments).toEqual(saved.segments);
+    expect(upsertAnalysis(list, { id: saved.id, name: 'Promenade', query: 'items=r:r1:0' }, NOW).saved.segments).toBeUndefined();
   });
 });

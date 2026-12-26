@@ -1,5 +1,5 @@
 import type { BlockInstance } from '@isostride/core/blocks';
-import { KNOWN_METRICS } from '@isostride/core/kernel';
+import { KNOWN_METRICS, dayOfTime } from '@isostride/core/kernel';
 
 /** One row per block instance, with its context fields and metric means (spec F15). */
 export function instancesCsv(instances: BlockInstance[], names: Map<string, string> = new Map(), kindNames: Record<string, string> = {}): string {
@@ -17,7 +17,7 @@ export function instancesCsv(instances: BlockInstance[], names: Map<string, stri
     ...metrics, ...kinds.map((k) => `tag: ${kindNames[k] ?? k}`),
   ];
   const rows = instances.map((i) => [
-    names.get(i.definitionId) ?? i.definitionId, i.runId, i.runStart.slice(0, 10), (i.start / 60).toFixed(1), (i.end / 60).toFixed(1),
+    names.get(i.definitionId) ?? i.definitionId, i.runId, dayOfTime(i.runStart), (i.start / 60).toFixed(1), (i.end / 60).toFixed(1),
     i.duration, i.distance, i.status, i.reasons.join('; '),
     i.context.block.pace, i.context.block.grade, i.context.block.cv, i.context.block.heading ?? '', i.context.before.minuteOfRun,
     i.context.before.kmOfRun, i.context.before.effortBefore ?? '', i.context.before.lap ?? '',

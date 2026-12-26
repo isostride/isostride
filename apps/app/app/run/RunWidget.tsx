@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { RunChart, WithExpandedHeight, clampDomain, clock, rollingMean, smoothSpan, type Domain, type RunLine } from '@/components';
+import { RunChart, WithExpandedHeight, clampDomain, clock, rollingMean, smoothSpan, useDataVersion, type Domain, type RunLine } from '@/components';
 import { type DataFolder, readRunFile } from '@isostride/core/fs';
 import { duration, km, pace } from '@isostride/core/format';
 import { distanceUnit, paceUnit, t } from '@isostride/core/i18n';
@@ -22,11 +22,13 @@ export function RunWidget({ folder, id, metrics }: { folder: DataFolder; id: str
   const [focus, setFocus] = useState<string | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const [zoom, setZoom] = useState<Domain | null>(null);
+  /** the run written again (a tag, its gear, a recompute) while its tile stands on the Dashboard */
+  const version = useDataVersion();
   useEffect(() => {
     let live = true;
     readRunFile(folder, id).then((f) => live && setRun(f)).catch(() => live && setRun(null));
     return () => { live = false; };
-  }, [folder, id]);
+  }, [folder, id, version]);
 
   const view = useMemo(() => {
     if (!run) return null;

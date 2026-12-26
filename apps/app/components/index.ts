@@ -18,6 +18,7 @@ export * from './mapCamera';
 export * from './runView';
 export * from './screenTrail';
 export * from './dataVersion';
+export * from './today';
 export * from './SetupSteps';
 export * from './AddedRuns';
 export * from './notify';

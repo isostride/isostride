@@ -20,6 +20,12 @@ export function clampDomain([a, b]: Domain, total: number): Domain {
   return [from, from + span];
 }
 
+/** A stretch chosen by its own ends (a lap, an effort): shown exactly, however short, only cut where the run ends. */
+export function exactDomain([a, b]: Domain, total: number): Domain {
+  const [from, to] = [Math.max(0, a), Math.min(total, b)];
+  return to - from >= 1 ? [from, to] : clampDomain([a, b], total);
+}
+
 /** The range zoomed by `factor` (0.5: in, 2: out) around a time that keeps its place on the chart. */
 export function zoomDomain(d: Domain, factor: number, around: number, total: number): Domain {
   const span = Math.min(total, Math.max(Math.min(MIN_SPAN, total), (d[1] - d[0]) * factor));

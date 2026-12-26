@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { changeMeasurements } from '@isostride/core/edit';
 import { weeksOf } from '@isostride/core/log';
-import { complianceOf, estimate, matchRuns, readPlan, todayDay, type DoneRun } from '@isostride/core/plan';
+import { complianceOf, estimate, matchRuns, mondayOfDay, readPlan, todayDay, type DoneRun } from '@isostride/core/plan';
 import {
   DAY_NOTE_MAX, FROM_RUNS, LOG_ZONE_METRICS, MEASURED_KINDS, MEASURE_RANGES, MEASURE_WORDS, addDays, parseMeasurements, readDayNotes, sameEntry, sortBoundaries, withMeasurement, withoutMeasurement, writeDayNote, type Measurement,
 } from '@isostride/core/settings';
@@ -18,12 +18,15 @@ export function measurementRow(m: Measurement) {
 export const logTools = [
   tool({
     name: 'get_log', title: 'The Log', kind: 'read',
-    description: 'The training calendar week by week, the latest first: each day with its runs, the workouts planned and how they went, the note of the day and the measurements.',
+    description: 'The training calendar week by week, the latest first: each week whole, from its Monday; each day with its runs, the workouts planned and how they went, the note of the day and the measurements.',
     input: { from: day.optional().describe('four weeks back by default'), to: day.optional().describe('today by default; a later day shows the plan ahead') },
     run: async (ws, a) => {
       const today = todayDay();
-      const [from, to] = [a.from ?? addDays(today, -27), a.to ?? today];
-      if (from > to) throw new ToolError('The first day is after the last.');
+      if (a.from && a.from > (a.to ?? today)) throw new ToolError('The first day is after the last.');
+      // Whole weeks, as the app sums them: a week cut at the days asked for was given with a part of its runs and distance.
+      const from = mondayOfDay(a.from ?? addDays(a.to ?? today, -27));
+      const sunday = addDays(mondayOfDay(a.to ?? today), 6);
+      const to = !a.to || a.to >= today ? a.to ?? today : sunday < today ? sunday : today;
       const [all, settings, plan, notes] = await Promise.all([ws.runs(), ws.settings(), readPlan(ws.folder), readDayNotes(ws.folder)]);
       const anchors = await ws.anchors(settings);
       const runs = all.filter((r) => { const d = dayOfRun(r); return d >= from && d <= to; });

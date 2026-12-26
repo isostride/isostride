@@ -6,16 +6,16 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { ChartKindSwitch, EditButton, Expandable, ItemKey, ReadError, useDataVersion, useMetrics, SLOT_COLORS, SLOT_SHAPES, type ChartKind, type Marker, type OverTimeGroup, eager } from '@/components';
 import { RECOMMENDATIONS_PATH, asRule, definitionFromProfile, definitionFromRoute, definitionFromRule, encodeRule, fromRecommendation, readDefinitions, writeDefinitions, type BlockDefinition, type BlockInstance, type BlockInstancesFile, type BlockMetric, type Recommendation, type Rule, ruleOf } from '@isostride/core/blocks';
 import { instancesInWorker, runInWorker, similarInWorker, useChartSettings, useOpenFolder } from '@/lib/client';
-import { ANALYSIS_VIEWS, MAX_ITEMS, SAVED_PARAM, addItem, type SavedAnalysesFile, computeTrend, effortsOfTrends, firstUsableMetric, formatItems, instancesCsv, linkRule, linkRuleId, metricsUsed, parseItems, readComparison, runAsEffort, runMean, type AnalysisItem, type SeriesEffort, type ViewAxes } from '@isostride/core/compare';
+import { ANALYSIS_VIEWS, MAX_ITEMS, SAVED_PARAM, addItem, type SavedAnalysesFile, computeTrend, effortsOfTrends, firstUsableMetric, formatItems, tileQuery, timeDomain, instancesCsv, linkRule, linkRuleId, metricsUsed, parseItems, readComparison, runAsEffort, runMean, type AnalysisItem, type SeriesEffort, type ViewAxes } from '@isostride/core/compare';
 import type { SeriesBy } from './CompareViews';
 import { PATHS, isOutdated, readJson, readManifest, readRunFile } from '@isostride/core/fs';
-import { t } from '@isostride/core/i18n';
+import { t, tn } from '@isostride/core/i18n';
 import { readGear, type Gear } from '@isostride/core/gear';
 import type { RunFile, RunsIndex } from '@isostride/core/kernel';
 import { runName, segmentName, similarName } from '@isostride/core/compare';
 import { runHref } from './links';
 import type { BuilderOptions } from '@isostride/core/statistics';
-import { isUnsaved, keepUnsaved, readUnsaved } from './unsaved';
+import { isUnsaved, keepUnsaved, readUnsaved, rememberSaved } from './unsaved';
 import { ComparisonsTabs } from './ComparisonsTabs';
 
 // The tabs' parts load when the tab is first opened (ADR "Built with React": 200 KB of script per route).
@@ -110,6 +110,8 @@ function AnalysisPage() {
   /** the efforts drawn on the overlay of the Efforts tab, per segment, by key (run:start) */
 
   const load = useCallback(async () => {
+    // The segments a saved comparison keeps with it: its link opens in any tab.
+    rememberSaved((await readJson<SavedAnalysesFile>(folder, PATHS.analyses).catch(() => null))?.analyses ?? []);
     setDefs((await readDefinitions(folder)).filter((d) => d.status === 'active'));
     setKept((await readJson<BlockInstancesFile>(folder, PATHS.blockInstances))?.instances ?? []);
     setRecs((await readJson<{ recommendations: Recommendation[] }>(folder, RECOMMENDATIONS_PATH))?.recommendations ?? []);
@@ -126,12 +128,15 @@ function AnalysisPage() {
 
   // The items live in the URL; with none given, none (the screen starts empty,
   // and a saved analysis opens what it kept), or the segment a link names (def=…).
+  const there = useCallback((i: AnalysisItem) => (i.kind === 'block' ? defs.some((d) => d.id === i.id) : i.kind === 'run' ? runs.some((r) => r.id === i.id) : linkDef(i.id) !== null), [defs, runs]);
   const items: AnalysisItem[] = useMemo(() => {
     const given = parseItems(params.get('items'));
-    if (given.length || params.has('items')) return given.filter((i) => (i.kind === 'block' ? defs.some((d) => d.id === i.id) : i.kind === 'run' ? runs.some((r) => r.id === i.id) : linkDef(i.id) !== null));
+    if (given.length || params.has('items')) return given.filter(there);
     const def = params.get('def');
     return def && defs.some((d) => d.id === def) ? [{ kind: 'block' as const, id: def, slot: 0 }] : [];
-  }, [params, defs, runs]);
+  }, [params, defs, there]);
+  /** what the link names and is not there any more: said, not left out without a word */
+  const lost = useMemo(() => (loaded ? parseItems(params.get('items')).filter((i) => !there(i)) : []), [loaded, params, there]);
   // The latest items, ahead of the link: a change after a save must build on what is shown.
   const latest = useRef(items);
   useEffect(() => { latest.current = items; }, [items]);
@@ -327,12 +332,12 @@ function AnalysisPage() {
   const instances = useMemo(() => new Map(all.map((i) => [i.id, i])), [all]);
   const instanceOf = useCallback((id: string) => instances.get(id), [instances]);
 
-  // The analysis as its Dashboard widget keeps it: its items and metrics.
-  const pinQuery = `items=${formatItems(items)}&m=${metrics.join(',')}`;
+  // The analysis as its Dashboard widget keeps it: its items, its metrics and how they are shown.
+  const pinQuery = tileQuery(params, formatItems(items), metrics);
   // One time range for every Over time chart.
   const groupsByMetric = metrics.map((mt) => ({ mt, groups: groupsFor(mt) }));
   const allT = groupsByMetric.flatMap((g) => g.groups.flatMap((x) => x.points.map((p) => p.t)));
-  const domain: [number, number] | undefined = allT.length ? [Math.min(...allT) - 4 * DAY, Math.max(...allT) + 4 * DAY] : undefined;
+  const domain = timeDomain(allT, by);
   const markers: Marker[] = useMemo(() => gear.map((g) => ({ date: `${g.from}T00:00:00`, label: `${g.type === 'shoes' ? '👟' : '♥'} ${g.name}` })), [gear]);
 
   const exportCsv = () => {
@@ -425,6 +430,16 @@ function AnalysisPage() {
         </div>
       )}
 
+      {lost.length > 0 && (
+        <div className="banner warn" role="status">
+          {[
+            [lost.filter((i) => i.kind === 'block').length, (n: number) => tn(n, 'A segment of this comparison was deleted: it is left out.', '{n} segments of this comparison were deleted: they are left out.')] as const,
+            [lost.filter((i) => i.kind === 'run').length, (n: number) => tn(n, 'A run of this comparison is not there any more: it is left out.', '{n} runs of this comparison are not there any more: they are left out.')] as const,
+            [lost.filter((i) => i.kind === 'rule').length, (n: number) => tn(n, 'A segment of this comparison was never saved and is known only in the tab it was made in: it is left out.', '{n} segments of this comparison were never saved and are known only in the tab they were made in: they are left out.')] as const,
+          ].filter(([n]) => n > 0).map(([n, say]) => say(n)).join(' ')}
+        </div>
+      )}
+
       {/* No analysis chosen: no tabs to show nothing; the analyses saved, then a start. */}
       {!items.length && (
         <div className="analysis-empty">
@@ -461,7 +476,7 @@ function AnalysisPage() {
           {finding && <div className="card empty" role="status">{finding}</div>}
           {/* One card, its views at its left (switches between the kinds of view, instead of Trends and Efforts A/B). */}
           <Expandable className="card chart pin-host compare-card" title={t('Comparisons')}>
-            <PinButton folder={folder} kind="compare" target={pinQuery} name={t('Over time · {items}', { items: items.map(label).join(', ') })} />
+            <PinButton folder={folder} kind="compare" target={pinQuery} name={(kind === 'dist' ? t('Distribution · {items}', { items: items.map(label).join(', ') }) : kind === 'rel' ? t('Relation · {items}', { items: items.map(label).join(', ') }) : t('Over time · {items}', { items: items.map(label).join(', ') }))} />
             <CompareViews items={viewItems} metrics={metrics} onToggleMetric={toggleMetric} axes={axes} onAxes={setAxes} kind={kind} onSwap={swap} evened={corrected} onEvened={setCorrected}
               seriesBy={seriesBy} onSeriesBy={(s) => setParam('series', s === 'item' ? null : s, 'cut')} seriesItem={link.of} onSeriesItem={(id) => setParam('si', id, 'cut')}
               cut={cut} onCut={(v) => setParam('cut', v === null ? null : String(v))} runs={runRows}

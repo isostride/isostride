@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { addTile, hasTile, readDashboard, removeTile, writeDashboard, type TileKind } from '@isostride/core/dashboard';
+import { addTile, hasTile, readDashboard, removeTile, changeDashboard, type TileKind } from '@isostride/core/dashboard';
 import type { DataFolder } from '@isostride/core/fs';
 import { t } from '@isostride/core/i18n';
 
@@ -15,10 +15,11 @@ export function PinButton({ folder, kind, target: id, name, opts, inline }: { fo
   const [pinned, setPinned] = useState<boolean | null>(null);
   useEffect(() => { readDashboard(folder).then((t) => setPinned(hasTile(t, kind, id))).catch(() => setPinned(false)); }, [folder, kind, id]);
   const toggle = async () => {
-    const tiles = await readDashboard(folder);
-    const on = hasTile(tiles, kind, id);
-    await writeDashboard(folder, on ? removeTile(tiles, tiles.find((t) => t.kind === kind && t.ref === id)!.id) : addTile(tiles, kind, id, { name, opts }));
-    setPinned(!on);
+    const after = await changeDashboard(folder, (tiles) => {
+      const there = tiles.find((t) => t.kind === kind && t.ref === id);
+      return there ? removeTile(tiles, there.id) : addTile(tiles, kind, id, { name, opts });
+    });
+    setPinned(hasTile(after, kind, id));
   };
   return (
     <button type="button" className={`pin-btn${inline ? ' inline' : ''}${pinned ? ' pinned' : ''}`} disabled={pinned === null} aria-pressed={!!pinned} aria-label={t('Pin {name} to the dashboard', { name })}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { runInWorker, useOpenFolder } from '@/lib/client';
+import { runInWorker, useOpenFolder, useUnsaved } from '@/lib/client';
 import { changeModel } from '@isostride/core/edit';
 import { PATHS, readJson } from '@isostride/core/fs';
 import { paceUnit, t, toPace } from '@isostride/core/i18n';
@@ -90,6 +90,7 @@ export function PerformanceCard({ onSaved, onReady }: { onSaved?: () => void; on
 
   const now = JSON.stringify({ t: texts, load: p.load, curve: p.curve, sex: p.sex });
   const dirty = saved !== '' && now !== saved;
+  useUnsaved(dirty);
   /** The changes not saved left: the values as saved. */
   const discard = () => {
     const s = JSON.parse(saved) as { t: typeof texts; load: PerformanceSettings['load']; curve: PerformanceSettings['curve']; sex: PerformanceSettings['sex'] };

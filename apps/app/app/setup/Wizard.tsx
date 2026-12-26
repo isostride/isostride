@@ -3,17 +3,17 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { browserName, runInWorker, useFolder, useLocale, useOpenFolder, watchJob, type JobState } from '@/lib/client';
-import { PATHS, listFitFiles, readJson } from '@isostride/core/fs';
+import { browserName, runInWorker, useFolder, useLocale, useOpenFolder, useUnsaved, watchJob, type JobState } from '@/lib/client';
+import { PATHS, alone, listFitFiles, readJson } from '@isostride/core/fs';
 import { dateText, distanceUnit, fromPace, msg, number, paceUnit, t, tn, toPace } from '@isostride/core/i18n';
-import { dayOf, newGearId, readGear, writeGear, type Gear, type GearType } from '@isostride/core/gear';
-import type { RunsIndex } from '@isostride/core/kernel';
+import { changeGear } from '@isostride/core/edit';
+import { dayOf, newGearId, readGear, type Gear, type GearType } from '@isostride/core/gear';
 import { autoMaxHr, criticalByRun, summariesCurrent, type LoadSummary } from '@isostride/core/load';
-import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, byDay, isLogZone, today, withMeasurement, type Measurement, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@isostride/core/settings';
+import { DEFAULT_PERFORMANCE, DEFAULT_ZONES, LOAD_MODELS, byDay, isLogZone, today, withMeasurement, type Measurement, zoneMetricsOf, formatBoundaries, invalidPerformance, parseBoundaries, parsePerformance, readSettings, withEntries, writeSettings, writeSetup, zonesFromMaxHr, zonesFromPace, zonesFromPower, type LoadModel, type PerformanceSettings, type ZoneMetric } from '@isostride/core/settings';
 import { LoadModelChoice } from '../performance/LoadModelPicker';
 import { DisplayCard, LanguageCard, RunChartCard } from '../settings/DeviceCards';
 import { LibraryPicker, SetupSteps, useMetrics } from '@/components';
-import { minSec } from '@isostride/core/kernel';
+import { isPace, minSec, rebaseList, type RunsIndex } from '@isostride/core/kernel';
 
 const STEPS = [msg('Your runs'), msg('You'), msg('Zones'), msg('Gear'), msg('Load model'), msg('Look & feel'), msg('Done')] as const;
 /** The zones in groups, every metric's shown (the zones of such metrics as vertical oscillation and ground contact too). */
@@ -31,6 +31,8 @@ const paceOf = (t: string): number | null | undefined => {
   const m = t.trim().match(/^(\d{1,2}):([0-5]\d)$/);
   return m ? fromPace(Number(m[1]) * 60 + Number(m[2])) : undefined;
 };
+/** The threshold pace's field among those of the paces. */
+const THRESHOLD = 'thresholdPace'; // i18n-ignore
 const GEAR_NAME: Record<GearType, string> = { shoes: msg('Shoes'), hrSensor: msg('Heart rate strap'), footPod: msg('Foot pod') };
 /** A day of the gear (yyyy-mm-dd), in the language in use, read as a local day. */
 const day = (d: string) => dateText(`${d}T00:00`, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -82,14 +84,23 @@ export function Wizard() {
   const [have, setHave] = useState<Have | null>(null);
   const [job, setJob] = useState<JobState | null>(null);
   const [p, setP] = useState<PerformanceSettings>(DEFAULT_PERFORMANCE);
+  /** the settings as read when it opened: what is not changed here stays as the file holds it at the end */
+  const [loaded, setLoaded] = useState<PerformanceSettings>(DEFAULT_PERFORMANCE);
   const [texts, setTexts] = useState({ restHr: '60', maxHr: '', thresholdPace: '', thresholdPower: '', fitnessDays: '42', fatigueDays: '7' });
   const [gear, setGear] = useState<Gear[]>([]);
-  const [gearSaved, setGearSaved] = useState('[]');
+  const [gearSaved, setGearSaved] = useState<Gear[]>([]);
   const [newGear, setNewGear] = useState<{ type: GearType; name: string; from: string }>({ type: 'shoes', name: '', from: '' });
   const [zones, setZones] = useState<Record<string, string>>({});
   /** the zones as saved, and whether they are the defaults: unchanged defaults are not saved as the runner's own */
-  const [savedZones, setSavedZones] = useState<{ texts: Record<string, string>; defaults: boolean }>({ texts: {}, defaults: true });
+  const [savedZones, setSavedZones] = useState<{ zones: Record<string, number[]>; defaults: boolean }>({ zones: {}, defaults: true });
+  /** the paces behind the texts of the fields, s/km: a text says them to the second in its own unit, and is read back to them while it stays as it is */
+  const [exact, setExact] = useState<Record<string, { text: string; values: number[] }>>({});
+  /** the unit the paces are typed in, as its seconds to a second per km */
+  const factor = toPace(1);
+  const [typedIn, setTypedIn] = useState(factor);
   const [saving, setSaving] = useState<string | null>(null);
+  // Another program's change opens the screen anew: not this one, with its step and what is typed in it.
+  useUnsaved(true);
 
   /** What the folder holds now: its FIT files, its runs and their summaries (built once when missing). */
   const read = useCallback(async () => {
@@ -110,13 +121,16 @@ export function Wizard() {
     // What is saved fills the steps: the wizard opened again from Settings starts from it.
     readSettings(folder).then((s) => {
       setP(s.performance);
+      setLoaded(s.performance);
       const q = s.performance;
       setTexts({ restHr: String(q.restHr), maxHr: q.maxHr === null ? '' : String(q.maxHr), thresholdPace: q.thresholdPace === null ? '' : mmss(q.thresholdPace), thresholdPower: q.thresholdPower === null ? '' : String(q.thresholdPower), fitnessDays: String(q.fitnessDays), fatigueDays: String(q.fatigueDays) });
       const z = Object.fromEntries([...new Set([...ALL, ...Object.keys(s.zones)])].map((k) => [k, formatBoundaries(k, s.zones[k] ?? [])]));
       setZones(z);
-      setSavedZones({ texts: z, defaults: !!s.defaults });
+      setSavedZones({ zones: s.zones, defaults: !!s.defaults });
+      setExact({ ...Object.fromEntries(Object.entries(s.zones).filter(([k]) => isPace(k)).map(([k, values]) => [k, { text: z[k], values }])), ...(q.thresholdPace === null ? {} : { [THRESHOLD]: { text: mmss(q.thresholdPace), values: [q.thresholdPace] } }) });
+      setTypedIn(toPace(1));
     }).catch(() => undefined);
-    readGear(folder).then((g) => { setGear(g); setGearSaved(JSON.stringify(g)); }).catch(() => undefined);
+    readGear(folder).then((g) => { setGear(g); setGearSaved(g); }).catch(() => undefined);
     // The runs are imported by themselves (components/AutoImport): their progress shown, the step read again when it ends.
     let was = false;
     return watchJob((j) => {
@@ -127,17 +141,35 @@ export function Wizard() {
     });
   }, [folder, read]);
 
+  const zonesOf = (k: string, text: string) => (exact[k]?.text === text ? exact[k].values : text.trim() ? parseBoundaries(k, text) : []);
+  const thresholdOf = (text: string) => (exact[THRESHOLD]?.text === text ? exact[THRESHOLD].values[0] : paceOf(text));
+  // The unit changed in the look & feel step: the paces typed before it said in the new one, not read as if typed in it.
+  if (typedIn !== factor) {
+    const said: typeof exact = {};
+    const say = (k: string, text: string, read: number[] | null, write: (values: number[]) => string): string => {
+      if (!text.trim() || !read) return text;
+      const values = exact[k]?.text === text ? read : read.map((v) => (v * factor) / typedIn);
+      said[k] = { text: write(values), values };
+      return said[k].text;
+    };
+    setTypedIn(factor);
+    setZones(Object.fromEntries(Object.entries(zones).map(([k, text]) => [k, isPace(k) ? say(k, text, zonesOf(k, text), (v) => formatBoundaries(k, v)) : text])));
+    const threshold = thresholdOf(texts.thresholdPace);
+    setTexts({ ...texts, thresholdPace: say(THRESHOLD, texts.thresholdPace, threshold ? [threshold] : null, ([v]) => mmss(v)) });
+    setExact(said);
+  }
   const rest = num(texts.restHr);
   const max = num(texts.maxHr);
   const NONE = { restHr: null, maxHr: null, thresholdPace: null, thresholdPower: null, fitnessDays: null, fatigueDays: null };
   // The ranges and the pairs the model's card asks too (core/settings): past them a value was saved as the
   // default without a word (fitness 28 and fatigue 28 as 42 and 7, a maximum under the resting rate as none).
   const badYou = rest === null || (texts.maxHr.trim() !== '' && max === null) || invalidPerformance({ ...NONE, restHr: rest, maxHr: max }).length > 0;
-  const parsedZones = Object.fromEntries(ALL.map((k) => [k, (zones[k] ?? '').trim() ? parseBoundaries(k, zones[k]) : []]));
+  const parsedZones = Object.fromEntries(ALL.map((k) => [k, zonesOf(k, zones[k] ?? '')]));
   const badZones = ALL.filter((k) => parsedZones[k] === null);
   const maxForZones = max ?? have?.maxHr ?? null;
-  const zonesChanged = ALL.some((k) => (zones[k] ?? '').trim() !== (savedZones.texts[k] ?? '').trim());
-  const tPace = paceOf(texts.thresholdPace);
+  const zoneChanged = (k: string) => (zones[k] ?? '').trim() !== formatBoundaries(k, savedZones.zones[k] ?? []);
+  const zonesChanged = ALL.some(zoneChanged);
+  const tPace = thresholdOf(texts.thresholdPace);
   const tPower = texts.thresholdPower.trim() ? num(texts.thresholdPower) : null;
   const fitness = num(texts.fitnessDays);
   const fatigue = num(texts.fatigueDays);
@@ -153,14 +185,22 @@ export function Wizard() {
   const skip = async () => { await writeSetup(folder, 'skipped'); router.push('/dashboard'); };
   const finish = async () => {
     setSaving(t('Saving…'));
+    await alone(PATHS.settings, write);
+    if (JSON.stringify(gear) !== JSON.stringify(gearSaved)) await changeGear(folder, (all) => rebaseList(all, gearSaved, gear, (g) => g.id));
+    if (have?.runs.length) { setSaving(t('Recomputing the loads…')); await runInWorker('context', handle); }
+    await writeSetup(folder, 'done');
+    router.push('/dashboard');
+  };
+  const write = async () => {
     const s = await readSettings(folder);
+    const zonesChangedHere = zonesDefault ? {} : Object.fromEntries(ALL.filter(zoneChanged).map((k) => [k, parsedZones[k] ?? []]));
     // The zones as shown; the defaults left as they were are not saved as the runner's own.
-    const z = zonesDefault ? undefined : Object.fromEntries(ALL.map((k) => [k, parsedZones[k] ?? []]));
-    const performance = parsePerformance({ ...s.performance, load: p.load, sex: p.sex, restHr: rest ?? s.performance.restHr, maxHr: max, thresholdPace: tPace ?? null, thresholdPower: tPower, fitnessDays: fitness, fatigueDays: fatigue, confirmed: true });
+    const z = zonesDefault ? undefined : { ...s.zones, ...zonesChangedHere };
+    const mine = { load: p.load, sex: p.sex, restHr: rest ?? s.performance.restHr, maxHr: max, thresholdPace: tPace ?? null, thresholdPower: tPower, fitnessDays: fitness, fatigueDays: fatigue };
+    const performance = parsePerformance({ ...s.performance, ...Object.fromEntries(Object.entries(mine).filter(([k, v]) => v !== loaded[k as keyof typeof mine])), confirmed: true });
     // The first setup: what is typed here is the runner's first measurements, on the day of the first run (the Log then holds every
     // value the runs are computed by; core/settings/measurements), the zones that change with fitness among them. Run again, a value
     // changed holds from today; the runs before keep the earlier. Only the zones changed here: zones as shares of a measurement stay so.
-    const zonesChangedHere = z && Object.fromEntries(Object.entries(z).filter(([k]) => (zones[k] ?? '').trim() !== (savedZones.texts[k] ?? '').trim()));
     const first: Measurement[] = [
       { day: firstDay, kind: 'restHr', value: performance.restHr },
       ...(['maxHr', 'thresholdPace', 'thresholdPower'] as const).filter((k) => performance[k] !== null).map((k): Measurement => ({ day: firstDay, kind: k, value: performance[k] })),
@@ -168,14 +208,10 @@ export function Wizard() {
     ];
     const changed: Measurement[] = !s.measurements?.length ? [] : [
       ...(['restHr', 'maxHr', 'thresholdPace', 'thresholdPower'] as const).filter((k) => performance[k] !== s.performance[k]).map((k): Measurement => ({ day: today(), kind: k, value: performance[k] })),
-      ...Object.entries(zonesChangedHere ?? {}).filter(([k]) => isLogZone(k)).map(([k, b]): Measurement => ({ day: today(), kind: 'zones', metric: k, value: b })),
+      ...Object.entries(zonesChangedHere).filter(([k]) => isLogZone(k)).map(([k, b]): Measurement => ({ day: today(), kind: 'zones', metric: k, value: b })),
     ];
     const measurements = s.measurements?.length ? changed.reduce(withMeasurement, s.measurements) : byDay(first);
-    await writeSettings(folder, { schemaVersion: 1, ...(z ? { zones: z } : {}), performance, measurements });
-    if (JSON.stringify(gear) !== gearSaved) await writeGear(folder, gear);
-    if (have?.runs.length) { setSaving(t('Recomputing the loads…')); await runInWorker('context', handle); }
-    await writeSetup(folder, 'done');
-    router.push('/dashboard');
+    await writeSettings(folder, { schemaVersion: 1, ...(z ? { zones: z } : {}), performance, measurements, own: withEntries(s, measurements).own });
   };
 
   const canNext = step === 1 ? !badYou : step === 2 ? badZones.length === 0 : step === 4 ? !badModel : true;
@@ -197,7 +233,7 @@ export function Wizard() {
         <span className="form-row-label"><span>{t('{metric} zones', { metric: t(m.title) })}</span><small>{m.unit ? t(m.unit) : m.unit} · {fill ? fill[1] : t('no common bands: yours, or none')}</small></span>
         <span className="form-row-input">
           <input className="input setup-zone-input" aria-label={t('{metric} zones', { metric: t(m.title) })} aria-invalid={parsedZones[m.key] === null} value={zones[m.key] ?? ''} placeholder={m.pace ? t('e.g. {example}', { example: '6:00, 5:15, 4:45, 4:15' }) : t('none')} onChange={(e) => setZones((z) => ({ ...z, [m.key]: e.target.value }))} />
-          {fill && <button type="button" className="btn sm" aria-label={`${fill[0]}: ${t(m.title)}`} onClick={() => setZones((z) => ({ ...z, [m.key]: formatBoundaries(m.key, fill[2]) }))}>{fill[0]}</button>}
+          {fill && <button type="button" className="btn sm" aria-label={`${fill[0]}: ${t(m.title)}`} onClick={() => { const text = formatBoundaries(m.key, fill[2]); setZones((z) => ({ ...z, [m.key]: text })); if (m.pace) setExact((x) => ({ ...x, [m.key]: { text, values: fill[2] } })); }}>{fill[0]}</button>}
         </span>
       </label>
     );

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import type { ChartsData, SeriesKey, View } from '@isostride/core/motion';
 import { msg, number, t } from '@isostride/core/i18n';
 import type { Text } from './text';
@@ -50,7 +51,7 @@ export function Charts({ data, view, playhead, range, onRange }: {
   const [zoom, setZoom] = useState<[number, number] | null>(null);
   const [on, setOn] = useState(() => (readPref(KEY)?.split(',') ?? USUAL));
   const [hover, setHover] = useState<{ row: number; band: string; x: number; y: number } | null>(null);
-  const pressed = useRef<number | null>(null), before = useRef(range), first = useRef<HTMLButtonElement>(null);
+  const pressed = useRef<number | null>(null), before = useRef(range), head = useRef<HTMLElement>(null);
 
   const available = useMemo(() => BANDS.filter(b => b.series.some(([k]) => rows.filter(r => r[k] !== null).length > rows.length / 5)), [rows]);
   const bands = available.filter(b => on.includes(b.id));
@@ -109,13 +110,15 @@ export function Charts({ data, view, playhead, range, onRange }: {
 
   /** The same as dragging, from the keyboard and on a small screen: a part begins or ends at the frame that is shown. */
   const cut = (end: 0 | 1) => {
-    const row = Math.min(Math.max(playhead.row, from), to), [a, b] = range ?? [from, to];
-    const next: [number, number] = end ? [a < row ? a : from, row] : [row, b > row ? b : to];
-    if (next[0] < next[1]) onRange(next);
+    const { row } = playhead, [a, b] = range ?? [from, to];
+    onRange(end ? [a < row ? a : from, row] : [row, b > row ? b : to]);
   };
+  // Not at a frame outside of what is zoomed in on, nor where nothing is left on that side
+  const canBegin = useSyncExternalStore(playhead.subscribe, () => playhead.row >= from && playhead.row < to);
+  const canEnd = useSyncExternalStore(playhead.subscribe, () => playhead.row > from && playhead.row <= to);
 
   /** The button pressed goes away with what it did, and the focus with it. */
-  const then = (act: () => void) => () => { act(); first.current?.focus({ preventScroll: true }); };
+  const then = (act: () => void) => () => { flushSync(act); head.current?.querySelector<HTMLElement>('button:enabled')?.focus({ preventScroll: true }); };
 
   const steps = useMemo(() => contacts(data), [data]);
   const timeTicks = ticks(t0, t1, Math.max(2, Math.floor(wide / 90)));
@@ -125,13 +128,13 @@ export function Charts({ data, view, playhead, range, onRange }: {
 
   return (
     <section className="card pad charts">
-      <header className="card-head">
+      <header ref={head} className="card-head">
         <h2>{t('Charts')}</h2>
         <span className="legend"><i className="left" />{sideName('left')}<i className="right" />{sideName('right')}
           {data.slow && <><i style={{ height: 13, verticalAlign: -2, background: HATCH }} />{t('slow motion')}</>}</span>
         <span className="spacer" />
-        <button ref={first} type="button" className="btn sm" title={t('Select from the frame that is shown')} onClick={() => cut(0)}>{t('From here')}</button>
-        <button type="button" className="btn sm" title={t('Select up to the frame that is shown')} onClick={() => cut(1)}>{t('Up to here')}</button>
+        <button type="button" className="btn sm" disabled={!canBegin} title={t('Select from the frame that is shown')} onClick={() => cut(0)}>{t('From here')}</button>
+        <button type="button" className="btn sm" disabled={!canEnd} title={t('Select up to the frame that is shown')} onClick={() => cut(1)}>{t('Up to here')}</button>
         {range && !zoom && range[1] - range[0] >= 4 && <button type="button" className="btn sm" onClick={then(() => { setZoom(range); onRange(null); })}>{t('Zoom in')}</button>}
         {zoom && <button type="button" className="btn sm" onClick={then(() => setZoom(null))}>{t('Whole run')}</button>}
         {range && <button type="button" className="btn sm" onClick={then(() => onRange(null))}>{t('Clear the selection')}</button>}

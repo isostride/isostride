@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useWidth } from '@/components';
+import { useToday, useWidth } from '@/components';
 import { distanceUnit, number, t, toDistance } from '@isostride/core/i18n';
-import { LOAD_JUMP_WEEKS, dayAfter, daysBetween, loadJump, mondayOfDay, nextRace, todayDay, totalsOf, type Anchors, type PlanFile } from '@isostride/core/plan';
-import type { RunsIndex } from '@isostride/core/kernel';
+import { LOAD_JUMP_WEEKS, dayAfter, daysBetween, loadJump, mondayOfDay, nextRace, totalsOf, type Anchors, type PlanFile } from '@isostride/core/plan';
+import { dayOfTime, type RunsIndex } from '@isostride/core/kernel';
 import { planForecast } from '@isostride/core/planner';
 import { DAY_SHORT, dayText, estimateText, loadUnit } from '@isostride/core/planner';
 
@@ -19,24 +19,25 @@ export function LoadAhead({ file, anchors, index, form }: { file: PlanFile; anch
   const [box, width] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
   const unit = loadUnit(anchors);
+  const today = useToday();
   const weeks = useMemo(() => {
-    const now = mondayOfDay(todayDay());
+    const now = mondayOfDay(today);
     return Array.from({ length: WEEKS_EACH_SIDE * 2 + 1 }, (_, i) => {
       const start = dayAfter(now, (i - WEEKS_EACH_SIDE) * 7);
       const end = dayAfter(start, 6);
-      const runs = (index?.runs ?? []).filter((r) => { const d = r.startTime.slice(0, 10); return d >= start && d <= end; });
+      const runs = (index?.runs ?? []).filter((r) => { const d = dayOfTime(r.startTime); return d >= start && d <= end; });
       const planned = totalsOf(file.schedule.filter((p) => p.day >= start && p.day <= end), anchors);
       return { start, done: runs.reduce((a, r) => a + (r.load ?? 0), 0), doneKm: runs.reduce((a, r) => a + r.distance, 0), planned, current: start === now };
     });
-  }, [file, anchors, index]);
+  }, [file, anchors, index, today]);
   // A week to come whose load jumps over the 4 before: a week gone by at its runs' load, this week and those after at the planned, or the run when more.
   const jumps = useMemo(() => {
     const loads = weeks.map((w, i) => (i < WEEKS_EACH_SIDE ? w.done : Math.max(w.done, w.planned.load)));
     return weeks.map((w, i) => (i >= WEEKS_EACH_SIDE && w.planned.load > 0 ? loadJump(loads, i) : null));
   }, [weeks]);
-  const race = nextRace(file, todayDay());
+  const race = nextRace(file, today);
   // Fitness and form ahead as the plan has them (Banister's model of the Fitness screen).
-  const forecast = useMemo(() => (form ? planForecast((index?.runs ?? []).filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), file.schedule, anchors, form, todayDay(), race) : null), [file, anchors, index, form, race]);
+  const forecast = useMemo(() => (form ? planForecast((index?.runs ?? []).filter((r) => typeof r.load === 'number').map((r) => ({ startTime: r.startTime, load: r.load as number })), file.schedule, anchors, form, today, race) : null), [file, anchors, index, form, race, today]);
   const max = Math.max(1, ...weeks.flatMap((w) => [w.done, w.planned.load]));
   const H = 88;
   const bw = width / weeks.length;
@@ -101,8 +102,8 @@ const signed = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v)}`;
 function FormAhead({ days, start, weeks, width, race }: { days: { date: string; fitness: number; fatigue: number; form: number }[]; start: string; weeks: number; width: number; /** the race day, marked */ race: string | null }) {
   const H = 64;
   const shown = days.filter((d) => d.date >= start && daysBetween(start, d.date) < weeks * 7);
+  const today = useToday();
   if (shown.length < 2) return null;
-  const today = todayDay();
   const lo = Math.min(0, ...shown.map((d) => d.form));
   const hi = Math.max(1, ...shown.flatMap((d) => [d.fitness, d.fatigue, d.form]));
   const x = (day: string) => ((daysBetween(start, day) + 0.5) / (weeks * 7)) * width;

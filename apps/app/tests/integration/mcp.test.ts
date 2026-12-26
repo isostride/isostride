@@ -7,11 +7,12 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PATHS, readJson, readOutside, writeJson } from '@isostride/core/fs';
 import { ALGORITHM_VERSION, dayOfTime, type RunsIndex } from '@isostride/core/kernel';
-import { seedDemo } from '@isostride/core/pipeline';
+import { importFolder, seedDemo } from '@isostride/core/pipeline';
 import { dayAfter, mondayOfDay, readPlan, todayDay } from '@isostride/core/plan';
 import { readSettings } from '@isostride/core/settings';
 import { DiskFolder } from '../../../mcp/src/diskFolder';
 import { INSTRUCTIONS, TOOLS, createServer } from '../../../mcp/src/server';
+import { Workspace } from '../../../mcp/src/workspace';
 import { recordMeasure } from '../support/fixtures';
 
 /**
@@ -120,6 +121,13 @@ describe('Reading', () => {
     expect(found.total_km).toBeCloseTo(month.reduce((n, r) => n + r.distance, 0) / 1000, 0);
     expect(await refused('search_runs', { filter: { by: { colour: { in: ['red'] } } } })).toContain('colour');
     expect(await refused('get_run', { id: 'nope' })).toContain('search_runs');
+  });
+
+  it('A week of the Log is given whole, whatever day it is asked from', async () => {
+    const day = dayAfter(mondayOfDay(todayDay()), -11);   // a Thursday
+    const monday = mondayOfDay(day), runs = (await index()).filter((r) => { const d = dayOfTime(r.startTime); return d >= monday && d <= dayAfter(monday, 6); });
+    const weeks = await call('get_log', { from: day, to: day }) as { week_from: string; runs: number }[];
+    expect(weeks.map((w) => [w.week_from, w.runs])).toEqual([[monday, runs.length]]);
   });
 
   it('Statistics sum what the runs hold, in a table or in plain numbers', async () => {
@@ -514,6 +522,23 @@ describe('The folder on disk', () => {
     expect(newer).toMatchObject({ error: true });
     expect(newer.said).toContain('newer version');
     await c.close();
+  });
+
+  it('While another program has a part of the runs written, a reading waits for them all, and says so when it takes long', async () => {
+    const other = new DiskFolder(path.join(dir, 'half'));
+    const files = fs.readdirSync(path.join(folder.root, 'fit')).filter((f) => f.endsWith('.fit')).slice(0, 2);
+    fs.mkdirSync(path.join(other.root, 'fit'), { recursive: true });
+    fs.copyFileSync(path.join(folder.root, 'fit', files[0]), path.join(other.root, 'fit', files[0]));
+    await importFolder(other);
+    fs.copyFileSync(path.join(folder.root, 'fit', files[1]), path.join(other.root, 'fit', files[1]));
+    const lock = (until: number) => writeJson(other, PATHS.lock, { by: 'app', id: 'x', until });
+    await lock(Date.now() + 60_000);
+    const count = (w: Workspace) => w.read(async () => (await w.runs()).length);
+    await expect(count(new Workspace(other, null, 50))).rejects.toThrow(/importing or computing.*1 FIT files/s);
+    const waiting = count(new Workspace(other));
+    await importFolder(other);
+    await lock(0);
+    expect(await waiting).toBe(2);
   });
 
   it('No path leads out of the folder, and a file is written whole or not at all', async () => {

@@ -126,15 +126,18 @@ export function useMeasurements(): [SettingsFile | null, (s: SettingsFile) => vo
   return [settings, setSettings];
 }
 
+/** What changes the Log's entries, made to those the file holds then. */
+export type ChangeMeasurements = (all: Measurement[]) => Measurement[];
+
 /**
  * The measurements written, read back, and said to whatever shows them; then the loads recomputed, as
  * the runs of those days are computed by other values. `onStatus` hears the state of the saving.
  */
-export function useSaveMeasurements(onStatus: (s: string | null) => void): (settings: SettingsFile, next: Measurement[]) => Promise<SettingsFile> {
+export function useSaveMeasurements(onStatus: (s: string | null) => void): (change: ChangeMeasurements) => Promise<SettingsFile> {
   const { folder, handle } = useOpenFolder();
-  return async (_settings, next) => {
+  return async (change) => {
     onStatus(t('Saving…'));
-    const read = await changeMeasurements(folder, () => next);
+    const read = await changeMeasurements(folder, change);
     window.dispatchEvent(new Event(VALUES_CHANGED));
     onStatus(t('Recomputing the loads…'));
     await runInWorker('context', handle);

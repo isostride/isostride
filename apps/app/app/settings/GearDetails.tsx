@@ -6,7 +6,7 @@ import { columnPath, useWidth } from '@/components';
 import { duration, pace } from '@isostride/core/format';
 import type { Gear } from '@isostride/core/gear';
 import { dateText, distanceText, distanceUnit, number, t, tn, toDistance } from '@isostride/core/i18n';
-import type { IndexedRun } from '@isostride/core/kernel';
+import { dayOfTime, type IndexedRun } from '@isostride/core/kernel';
 import { FootpodCard, type FootpodState } from './FootpodCard';
 
 /** The distance most running shoes last, from and to (m): the shoes' bar of wear is drawn against it. */
@@ -104,7 +104,7 @@ function MonthChart({ runs, colour }: { runs: IndexedRun[]; colour: string }) {
   const [box, W] = useWidth<HTMLDivElement>(640);
   const [hover, setHover] = useState<number | null>(null);
   const months = useMemo(() => {
-    const key = (iso: string) => iso.slice(0, 7);
+    const key = (iso: string) => dayOfTime(iso).slice(0, 7);
     const by = new Map<string, { distance: number; count: number }>();
     for (const r of runs) { const m = by.get(key(r.startTime)) ?? { distance: 0, count: 0 }; m.distance += r.distance; m.count++; by.set(key(r.startTime), m); }
     const out: { month: string; distance: number; count: number }[] = [];

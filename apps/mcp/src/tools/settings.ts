@@ -5,7 +5,8 @@ import { PATHS, readJson } from '@isostride/core/fs';
 import { shoeSummary, type FootpodFile } from '@isostride/core/footpod';
 import { addKind, newGearId, newKindId, readGear, readRunTags, renameKind, tagKindsOf, withKindValues, type Gear, type RunTagsFile } from '@isostride/core/gear';
 import { HEIGHT, MOTION_DEFAULTS, parseScore, readMotionSettings, SCORE_FIELDS, SIDES_TO_CHOOSE, STEPS, SURE, VIEWS_TO_CHOOSE, writeMotionSettings, wrongScore, type MotionSettings } from '@isostride/core/motion';
-import { THRESHOLD_FIELDS, thresholdValue, thresholdsOf } from '@isostride/core/load';
+import { dayOfTime } from '@isostride/core/kernel';
+import { THRESHOLD_FIELDS, shownThreshold, storedThreshold, thresholdValue, thresholdsOf } from '@isostride/core/load';
 import {
   CURVE_MODELS, HEAT_SCALES, LOAD_MODELS, PERFORMANCE_RANGES, RUN_FIGURES, isLogZone, readScreens, sortBoundaries, writeScreens, zoneMetricsOf, type CurveModel, type LoadModel, type RunFigure,
 } from '@isostride/core/settings';
@@ -47,13 +48,13 @@ export const settingsTools = [
           load_model: p.load, load_models: LOAD_MODELS.map((m) => `${m.key}: ${m.name} (${m.unit})`), curve_model: p.curve, curve_models: CURVE_MODELS.map((m) => `${m.key}: ${m.name}`), sex: p.sex, fitness_days: p.fitnessDays, fatigue_days: p.fatigueDays,
           resting_hr: p.restHr, max_hr: p.maxHr, threshold_pace_s_per_km: p.thresholdPace, threshold_power_w: p.thresholdPower,
         }),
-        check_thresholds: THRESHOLD_FIELDS.map((f) => kept({ key: f.key, what: `${f.group}: ${f.label}`, value: round(thresholdValue(thresholds, f.key) * f.scale, 2), unit: f.unit, from: f.min, to: f.max, own: p.thresholds[f.key] !== undefined || null })),
+        check_thresholds: THRESHOLD_FIELDS.map((f) => kept({ key: f.key, what: `${f.group}: ${f.label}`, value: round(shownThreshold(f, thresholdValue(thresholds, f.key)), 2), unit: f.unit, from: f.min, to: f.max, own: p.thresholds[f.key] !== undefined || null })),
         foot_pod_correction: s.podCorrection ?? false,
         gear: gear.map((g) => {
           const of = worn(g);
           return kept({
             id: g.id, type: g.type, name: g.name, from: g.from, to: g.to, ...(g.type === 'footPod' ? {} : { runs: of.length, km: round(of.reduce((n, r) => n + r.distance, 0) / 1000) }),
-            judged: g.type === 'footPod' ? shoeSummary(pods?.runs ?? [], g.id).map((x) => kept({ shoes: gear.find((y) => y.id === x.shoesId)?.name, watch: x.device, runs: x.runs, error_percent: x.error === null ? null : round(x.error * 100, 1), change_the_factor_in_the_watch_by_percent: x.change === null ? null : round(x.change * 100, 1), last_run: x.last.slice(0, 10) })) : null,
+            judged: g.type === 'footPod' ? shoeSummary(pods?.runs ?? [], g.id).map((x) => kept({ shoes: gear.find((y) => y.id === x.shoesId)?.name, watch: x.device, runs: x.runs, error_percent: x.error === null ? null : round(x.error * 100, 1), change_the_factor_in_the_watch_by_percent: x.change === null ? null : round(x.change * 100, 1), last_run: dayOfTime(x.last) })) : null,
           });
         }),
         tags: tagKindsOf(tags.dictionary).map((k) => kept({ id: k.id, name: k.own ?? k.name, values: k.values, built_in: k.builtIn || null, segments_choosing_by_it: defs.filter((d) => usesTagKind(d, k.id)).length || null })),
@@ -107,7 +108,7 @@ export const settingsTools = [
           if (!f) throw new ToolError(`No threshold "${k}": ${THRESHOLD_FIELDS.map((x) => x.key).join(', ')}.`);
           if (v === null) { delete own[k]; continue; }
           if (v < f.min || v > f.max) throw new ToolError(`${k} lies between ${f.min} and ${f.max} ${f.unit}.`);
-          own[k] = v / f.scale;
+          own[k] = storedThreshold(f, v);
         }
         await changeCheckThresholds(folder, own);
         said.push(`thresholds ${Object.keys(a.check_thresholds).join(', ')}`);

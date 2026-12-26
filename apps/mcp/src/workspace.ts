@@ -1,5 +1,5 @@
 import type { BlockInstance, BlockInstancesFile, BlockDefinition } from '@isostride/core/blocks';
-import { PATHS, forgetRunFiles, keepRunFiles, markOutside, readJson, readManifest, type DataFolder } from '@isostride/core/fs';
+import { PATHS, filesToImport, forgetRunFiles, isLocked, keepRunFiles, markOutside, readJson, readManifest, type DataFolder } from '@isostride/core/fs';
 import { ALGORITHM_VERSION, dayOfTime, type IndexedRun, type MetricInfo, type RunsIndex } from '@isostride/core/kernel';
 import { formSeries, summariesCurrent, type FormDay, type LoadSummary } from '@isostride/core/load';
 import { cached, dataStamp, refreshBlocks, refreshContext } from '@isostride/core/pipeline';
@@ -19,6 +19,10 @@ export class ToolError extends Error {}
 
 export const COROS_OFF = 'COROS is off in the demo: its runner is made up.';
 
+/** How long a reading waits for the runs another program is importing or building again, ms, and how often it looks. */
+const WAIT_FOR_RUNS = 20_000;
+const LOOK_EVERY = 300;
+
 /** The run files kept in memory between the tools, in values (the app's worker keeps as many). */
 const KEEP_VALUES = 12_000_000;
 
@@ -30,7 +34,7 @@ export class Workspace {
   private turn: Promise<unknown> = Promise.resolve();
   private keptFor: string | null = null;
 
-  constructor(readonly folder: DataFolder, private readonly account: CorosAccount | null = null) {}
+  constructor(readonly folder: DataFolder, private readonly account: CorosAccount | null = null, private readonly waitForRuns = WAIT_FOR_RUNS) {}
 
   /** The runner's COROS account; none with the demo, whose runner is made up. */
   get hasCoros(): boolean {
@@ -47,9 +51,21 @@ export class Workspace {
     return next;
   }
 
+  /** Waits while another program has only a part of the runs written: their count and distance would be given as the whole. */
+  private async whole(): Promise<void> {
+    const until = Date.now() + this.waitForRuns;
+    while (await isLocked(this.folder)) {
+      const { unseen, pending } = await filesToImport(this.folder);
+      if (!unseen.length && !pending) return;
+      if (Date.now() >= until) throw new ToolError(`IsoStride is importing or computing this folder's runs now${unseen.length ? `, ${unseen.length} FIT files still to be read` : ''}: an answer would hold a part of them only. Try again in a moment.`);
+      await new Promise((r) => setTimeout(r, LOOK_EVERY));
+    }
+  }
+
   /** A reading of the folder. What it computes is kept in derived/cache, so it writes too, but nothing the runner entered. */
   read<T>(work: () => Promise<T>): Promise<T> {
     return this.inTurn(async () => {
+      await this.whole();
       // Nothing is written into a folder never imported, not even the stamp: it may be the wrong one.
       const stamp = (await readManifest(this.folder)) ? await dataStamp(this.folder) : null;
       if (stamp !== this.keptFor) { forgetRunFiles(); this.keptFor = stamp; }

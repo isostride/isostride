@@ -184,7 +184,11 @@ export const COMPARE: Dictionary = {
   Comparison: 'Porównanie',
   'Open {name}': 'Otwórz {name}',
   'Reading the comparison…': 'Wczytuję porównanie…',
-  'An unsaved segment': 'Niezapisany segment',
+  '{n} segments of this comparison were deleted: they are left out.': { one: 'Segment tego porównania został usunięty: jest pominięty.', few: '{n} segmenty tego porównania zostały usunięte: są pominięte.', many: '{n} segmentów tego porównania zostało usuniętych: są pominięte.', other: '{n} segmentu tego porównania zostało usunięte: są pominięte.' },
+  '{n} runs of this comparison are not there any more: they are left out.': { one: 'Biegu z tego porównania już nie ma: jest pominięty.', few: '{n} biegów z tego porównania już nie ma: są pominięte.', many: '{n} biegów z tego porównania już nie ma: są pominięte.', other: '{n} biegu z tego porównania już nie ma: są pominięte.' },
+  '{n} segments of this comparison were never saved and are known only in the tab they were made in: they are left out.': { one: 'Segment tego porównania nie był zapisany i zna go tylko karta, w której powstał: jest pominięty.', few: '{n} segmenty tego porównania nie były zapisane i zna je tylko karta, w której powstały: są pominięte.', many: '{n} segmentów tego porównania nie było zapisanych i zna je tylko karta, w której powstały: są pominięte.', other: '{n} segmentu tego porównania nie było zapisane i zna je tylko karta, w której powstały: są pominięte.' },
+  'Distribution · {items}': 'Rozkład · {items}',
+  'Relation · {items}': 'Zależność · {items}',
   '{n} unsaved segments are not kept: save it in Comparisons to see it here.': { one: 'Niezapisany segment nie jest zachowany: zapisz go na ekranie Porównania, aby go tu zobaczyć.', few: '{n} niezapisane segmenty nie są zachowane: zapisz je na ekranie Porównania, aby je tu zobaczyć.', many: '{n} niezapisanych segmentów nie jest zachowanych: zapisz je na ekranie Porównania, aby je tu zobaczyć.', other: '{n} niezapisanego segmentu nie jest zachowane: zapisz je na ekranie Porównania, aby je tu zobaczyć.' },
   'Open in Comparisons →': 'Otwórz w Porównaniach →',
   // Efforts by run (the Rep by rep tab merged into Efforts).

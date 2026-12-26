@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { notify, useConfirm } from '@/components';
 import { PLAN_PROBLEM_WORDS, PLAN_START_WITHIN, PLAN_WEEKS, corosPlanText, exportText, planProblems, sendPlan } from '@isostride/core/coros';
 import { distanceUnit, msg, number, t, tn, toDistance } from '@isostride/core/i18n';
@@ -30,17 +30,37 @@ function phaseOfWeek(plan: TrainingPlan, week: number): Phase | null {
 }
 
 /**
+ * How many weeks a plan has, as typed: at once while no workout goes with it; a number that takes workouts away waits
+ * until the field is left or Enter is pressed, and asks (the 1 of a 12 took all but a week's).
+ */
+function WeeksField({ weeks, losing, ask, onSet }: { weeks: number; losing: (weeks: number) => number; ask: (weeks: number) => Promise<boolean>; onSet: (weeks: number) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const asking = useRef(false);
+  const read = (text: string) => { const n = Math.round(Number(text)); return n >= 1 ? Math.min(52, n) : null; };
+  const done = async () => {
+    if (typed === null || asking.current) return;
+    const n = read(typed);
+    asking.current = true;
+    if (n !== null && n !== weeks && (!losing(n) || await ask(n))) onSet(n);
+    asking.current = false;
+    setTyped(null);
+  };
+  return <input type="number" min={1} max={52} style={{ width: 72 }} value={typed ?? weeks} onBlur={() => void done()} onKeyDown={(e) => { if (e.key !== 'Enter') return; e.preventDefault(); /* or it presses the button of the question that gets the focus */ void done(); }}
+    onChange={(e) => { setTyped(e.target.value); const n = read(e.target.value); if (n !== null && !losing(n)) onSet(n); }} />;
+}
+
+/**
  * The plans of weeks (COROS's Training Hub's plans: the runner wanted all the Hub has): a plan's
  * name, overview, weeks and phases, its workouts day by day in a grid of weeks with each week's totals; a week
  * copied to the next; the plan applied to the Log's calendar from a Monday or to end in the week of a race, and
  * taken off again; sent to COROS as a plan of its own from a start day.
  */
-export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; anchors: Anchors; /** the runs done, set against the plans applied */ runs: DoneRun[]; save: (f: PlanFile) => Promise<void>; demo: boolean }) {
+export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; anchors: Anchors; /** the runs done, set against the plans applied */ runs: DoneRun[]; save: (next: PlanFile, from: PlanFile) => Promise<void>; demo: boolean }) {
   const { open, draft, setDraft, stored, choose, dirty } = useDraft(file.plans);
   // A plan is saved by itself as it is changed (its grid is changed in dialogs; nothing is lost going to another).
-  const { take } = useAutosave(draft, dirty, (d) => { void save(savePlan(file, d)); });
+  const { take } = useAutosave(draft, dirty, (d) => { void save(savePlan(file, d), file); });
   /** another plan opened, the change still waiting saved first */
-  const pick = (p: TrainingPlan | null) => { const d = take(); if (d) void save(savePlan(file, d)); void choose(p, true); };
+  const pick = (p: TrainingPlan | null) => { const d = take(); if (d) void save(savePlan(file, d), file); void choose(p, true); };
   const [cell, setCell] = useState<{ day: number; index: number | null } | null>(null);
   const [start, setStart] = useState(mondayOfDay(dayAfter(todayDay(), 7)));
   const [race, setRace] = useState('');
@@ -55,6 +75,8 @@ export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; 
   /** the day a workout is dragged over */
   const [over, setOver] = useState<number | null>(null);
   const of = (day: number) => draft?.days.find((d) => d.day === day)?.workouts ?? [];
+  /** the workouts past the last of so many weeks */
+  const losing = (weeks: number) => (draft?.days ?? []).filter((d) => d.day >= weeks * 7).reduce((a, d) => a + d.workouts.length, 0);
   const phaseWeeks = draft?.phases.reduce((a, p) => a + p.weeks, 0) ?? 0;
   const applications = file.applied.filter((a) => a.plan === open);
   // Each week's load, to tell a week that jumps over the weeks before it.
@@ -87,7 +109,9 @@ export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; 
             <div className="workout-head">
               <label className="field-col grow"><span className="muted small">{t('Name')}</span><input type="text" maxLength={90} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
               <label className="field-col"><span className="muted small">{t('Weeks')}</span>
-                <input type="number" min={1} max={52} style={{ width: 72 }} value={draft.weeks} onChange={(e) => { const weeks = Math.max(1, Math.min(52, Math.round(Number(e.target.value) || 1))); setDraft({ ...draft, weeks, days: draft.days.filter((d) => d.day < weeks * 7) }); }} />
+                <WeeksField key={draft.id} weeks={draft.weeks} losing={losing}
+                  ask={(weeks) => confirm({ title: t('Shorten the plan?'), message: tn(losing(weeks), 'The weeks taken off hold {n} workout: it goes with them.', 'The weeks taken off hold {n} workouts: they go with them.'), confirm: t('Shorten'), danger: true })}
+                  onSet={(weeks) => setDraft((d) => (d?.id === draft.id ? { ...d, weeks, days: d.days.filter((x) => x.day < weeks * 7) } : d))} />
               </label>
             </div>
             <label className="field-col"><span className="muted small">{t('Overview')}</span><textarea rows={2} value={draft.overview} onChange={(e) => setDraft({ ...draft, overview: e.target.value })} /></label>
@@ -172,7 +196,7 @@ export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; 
               {stored && <button type="button" className="btn danger" onClick={async () => {
                 if (!(await confirm({ title: t('Delete {name}?', { name: stored.name || t('Plan') }), message: t('The plan is deleted; the days it was applied to keep their workouts.'), confirm: t('Delete'), danger: true }))) return;
                 take();
-                await save(removePlan(file, stored.id));
+                await save(removePlan(file, stored.id), file);
                 void choose(file.plans.find((p) => p.id !== stored.id) ?? null, true);
               }}>{t('Delete')}</button>}
               <span className="spacer" />
@@ -198,7 +222,7 @@ export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; 
                     }
                     // The race day kept with it when the plan was set to end in its week: the forecast's day.
                     const { file: next } = applyPlan(base, draft.id, start, race && startForEnd(race, draft.weeks) === start ? race : undefined);
-                    await save(next);
+                    await save(next, file);
                     notify({ text: t('{name} applied from {day}: see the Log.', { name: draft.name || t('Plan'), day: dayLong(start) }) });
                   }}>{t('Apply from {day}', { day: dayLong(start) })}</button>
                 </div>
@@ -210,7 +234,7 @@ export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; 
                           <span className="small">{t('Applied from {day}', { day: dayLong(a.start) })}{a.race ? ` · ${t('race on {day}', { day: dayLong(a.race) })}` : ''}</span>
                           <button type="button" className="btn sm" onClick={async () => {
                             if (!(await confirm({ title: t('Take the plan off the calendar?'), message: t('Its workouts from today on are removed; the days gone by stay.'), confirm: t('Take off'), danger: true }))) return;
-                            await save(unapplyPlan(file, a.id, today));
+                            await save(unapplyPlan(file, a.id, today), file);
                           }}>{t('Take off from today')}</button>
                         </div>
                         <Progress weeks={appliedProgress(file, a.id, runs, anchors, today)} />
@@ -228,7 +252,7 @@ export function PlansTab({ file, anchors, runs, save, demo }: { file: PlanFile; 
                     setBusy(true);
                     notify({ text: await withCoros(async (call) => {
                       const { file: next, report } = await sendPlan(withDraft(), draft.id, corosStart, call, today);
-                      await save(next);
+                      await save(next, file);
                       return exportText(report);
                     }) });
                     setBusy(false);

@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunLaps, RunRelation, clampDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunView, backTarget, previousPage, runStartOf, eager, useDataVersion } from '@/components';
+import { ChartKindSwitch, CollapseButton, FullScreenIcon, MIN_SPAN, RouteMap, RunChart, RunDistribution, RunLaps, RunRelation, clampDomain, exactDomain, clock, useTouch, distanceMap, mergeParams, rollingMean, smoothSpan, viewFromParams, viewToParams, SCREEN_LEAVE, type Domain, type MapCamera, type RunLine, type RunView, backTarget, previousPage, runStartOf, eager, useDataVersion } from '@/components';
 import { readChartSettings, runInWorker, useChartSettings, useLocale, useOpenFolder } from '@/lib/client';
 import { distanceUnit, elevationText, msg, number, paceUnit, signOf, t, tn, toElevation } from '@isostride/core/i18n';
 import { readGear, readRunTags, saveRunTag, type Gear, type RunTag, type RunTagsFile } from '@isostride/core/gear';
 import { PATHS, readJson, readRunFile, markRunsSeen } from '@isostride/core/fs';
 import type { RunFile, RunsIndex } from '@isostride/core/kernel';
 import type { FootpodFile, PodBasis, PodRun } from '@isostride/core/footpod';
-import { END_SECONDS, UNEVEN_PACE, asRule, levelledRun, keptStretches, secondsOf, selectedLaps, selectedPairs, selectedSeconds, selectionOf, windowSeriesOf, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@isostride/core/blocks';
+import { END_SECONDS, UNEVEN_PACE, asRule, lapAt, levelledRun, keptStretches, secondsOf, selectedLaps, selectedPairs, selectedSeconds, selectionOf, windowSeriesOf, type ValueRange, type ValueRanges, readDefinitions, reasonText, shownName, zoneShares, type BlockInstance, type Rule } from '@isostride/core/blocks';
 import { date, duration, km, pace, time } from '@isostride/core/format';
 import { DEFAULT_RUN_FIGURES, LOAD_MODELS, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, valuesAtOf, zoneOf, zoneTint, type RunFigure } from '@isostride/core/settings';
 import { runMetric, runMetricsOf, slotsFor, type WindowKey } from './metrics';
@@ -518,8 +518,9 @@ function RunPage() {
   const { x, laps, series, total, dmap } = view;
   /** the x axis drawn: by distance only when the run has one */
   const xAxis = axis === 'distance' && dmap.max > 0 ? 'distance' : 'time';
-  // A stretch chosen anyhow becomes the range shown, exactly: the selection is the range.
+  // A stretch chosen anyhow becomes the range shown: the selection is the range. One dragged is widened to what can be read, a lap or an effort is shown as it is.
   const select = (b: { from: number; to: number }) => setDomain(clampDomain([b.from, b.to], total));
+  const selectExactly = (b: { from: number; to: number }) => setDomain(exactDomain([b.from, b.to], total));
   // Clear selection takes off the stretch and every range of values (the runner asked for a way to clear it, its icon shown too).
   const clear = () => { setZoom(null); setMapLed(false); setValues({}); };
   const anySelection = zoom !== null || !!stats?.keep;
@@ -561,7 +562,7 @@ function RunPage() {
   };
   const zoomed = zoom !== null;
   // The lap the selection is, if it is one.
-  const lapIndex = selection ? run.laps.findIndex((l) => l.start === selection.from && l.end === selection.to) : -1;
+  const lapIndex = selection ? lapAt(run, selection.from, selection.to) : -1;
   // The pace bars of the laps: from the slowest lap (a short bar) to the fastest (a full one).
   const lapSpeeds = run.laps.map((l) => (l.duration ? l.distance / l.duration : 0)).filter((v) => v > 0);
   const [slowestLap, fastestLap] = [Math.min(...lapSpeeds), Math.max(...lapSpeeds)];
@@ -783,7 +784,7 @@ function RunPage() {
                     {run.laps.map((l, i) => {
                       const v = l.duration ? l.distance / l.duration : 0;
                       return (
-                        <tr key={i} className={i === lapIndex ? 'on' : ''} aria-selected={i === lapIndex} onClick={() => select({ from: l.start, to: l.end })}>
+                        <tr key={i} className={i === lapIndex ? 'on' : ''} aria-selected={i === lapIndex} onClick={() => selectExactly({ from: l.start, to: l.end })}>
                           <td className="lap-no">{i + 1}{planned?.steps[i] && <LapStepName step={planned.steps[i]} />}</td>
                           <td className="num">{km(l.distance)}</td>
                           <td className="num">{duration(l.duration)}</td>
@@ -810,7 +811,7 @@ function RunPage() {
                 <div className="run-list run-efforts" id="run-segments" role="group" aria-label={t('Efforts of your segments in this run')}>
                   {blocks.map((b) => (
                     <button key={b.id} type="button" className={`run-block${b.status === 'accepted' ? '' : ' rejected'}`} title={b.reasons.length ? t('Not counted: {reasons}', { reasons: b.reasons.map(reasonText).join(' · ') }) : t('Select it on the chart')}
-                      onMouseEnter={() => setPointed(b.id)} onMouseLeave={() => setPointed(null)} onFocus={() => setPointed(b.id)} onBlur={() => setPointed(null)} onClick={() => select({ from: b.start, to: b.end })}>
+                      onMouseEnter={() => setPointed(b.id)} onMouseLeave={() => setPointed(null)} onFocus={() => setPointed(b.id)} onBlur={() => setPointed(null)} onClick={() => selectExactly({ from: b.start, to: b.end })}>
                       <span className="dot" style={{ background: b.status === 'accepted' ? 'var(--ok)' : 'var(--muted)' }} />
                       <b>{b.name}</b><span className="muted tnum">min {Math.floor(b.start / 60)}–{Math.ceil(b.end / 60)} · {pace(b.metrics.speed)} {paceUnit()}</span>
                     </button>

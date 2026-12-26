@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { fakeFolderPicker, fitFiles, importAll, openData, openWithFolder, putFitFiles, putText, readText, recordMeasure } from './support';
+import { fakeFolderPicker, fitFiles, importAll, madeHistory, openData, openWithFolder, putFitFiles, putRuns, putText, readData, readText, recordMeasure } from './support';
 
 /** The serious or critical WCAG 2.2 AA violations axe finds on the page. */
 const violations = async (page: Page) => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations
@@ -91,6 +91,31 @@ test.describe('Pick data folder', () => {
 });
 
 test.describe('Reopen same folder', () => {
+  test('Miles chosen after a pace was typed in the setup leave it the pace it was', async ({ page }) => {
+    await fakeFolderPicker(page, { wizard: true });
+    await page.goto('/');
+    await putRuns(page, madeHistory(2));
+    await page.getByRole('button', { name: 'Choose data folder' }).click();
+    await page.waitForURL(/\/setup$/);
+    const next = page.getByRole('button', { name: 'Next', exact: true }), back = page.locator('.setup-nav').getByRole('button', { name: 'Back' });
+    const step = (name: string) => page.getByRole('region', { name, exact: true });
+    await step('Your runs').waitFor();
+    for (const name of ['You', 'Zones', 'Gear', 'Load model']) { await next.click(); await step(name).waitFor(); if (name === 'You') await step(name).getByLabel('Maximum heart rate').fill('190'); }
+    const pace = step('Load model').getByLabel('Threshold pace');
+    await pace.fill('4:00');
+    await next.click();
+    await page.getByRole('radio', { name: 'Miles', exact: true }).click();
+    await back.click();
+    // 4:00 a kilometre is 6:26 a mile; back in kilometres it is what was typed
+    await expect(pace).toHaveValue('6:26');
+    await next.click();
+    await next.click();
+    await page.getByRole('button', { name: 'Save and finish' }).click();
+    await page.waitForURL(/\/dashboard$/, { timeout: 60_000 });
+    const kept = (await readData(page, '.isostride/user/settings.json')).measurements.find((m: { kind: string }) => m.kind === 'thresholdPace');
+    expect(kept.value).toBeCloseTo(240, 6);
+  });
+
   test('Later launch reopens folder', async ({ page }) => {
     await openWithFolder(page, await fitFiles(1));
     // A later launch: the remembered folder opens once access is confirmed (here, at once).

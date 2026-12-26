@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useOpenFolder } from '@/lib/client';
 import { OverTimeCard, RunChartCard } from './DeviceCards';
 import { distanceUnit, fromPace, msg, number, t, toPace } from '@isostride/core/i18n';
-import { DEFAULT_BINS, DEFAULT_HEAT, DEFAULT_LOG, DEFAULT_RUN_FIGURES, HEAT_SCALES, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, writeScreens, type FigureInfo, type HeatScale, type LogShown, type ScreensFile } from '@isostride/core/settings';
+import { DEFAULT_BINS, DEFAULT_HEAT, DEFAULT_LOG, DEFAULT_RUN_FIGURES, HEAT_SCALES, RUN_FIGURES, SCREENS_CHANGED, readScreens, readSettings, changeScreens, type FigureInfo, type HeatScale, type LogShown, type ScreensFile } from '@isostride/core/settings';
 
 /**
  * Settings, Screens (a Screens tab with a Run category where the runner sets what is shown): what each screen
@@ -40,7 +40,7 @@ export function ScreensCard() {
   if (!file) return <section className="card display-card muted small" style={{ padding: 18 }}>{t('Loading…')}</section>;
   const save = (next: ScreensFile) => {
     setFile(next);
-    writeScreens(folder, next).then(() => window.dispatchEvent(new Event(SCREENS_CHANGED))).catch(() => undefined);
+    changeScreens(folder, file, next).then(() => window.dispatchEvent(new Event(SCREENS_CHANGED))).catch(() => undefined);
   };
   return (
     <section className="screens-tab" aria-label={t('Screens')}>
@@ -213,7 +213,7 @@ function BinsCard({ bins, onChange }: { bins: Record<string, number>; onChange: 
           const v = view(k);
           const pace = !!v.invert;
           const auto = binWidthOf(zones[k], v.minSpan, v.steps);
-          const shown = (w: number) => number(pace ? toPace(w) : w, pace ? 0 : 2).replace(/[.,]?0+$/, '');
+          const shown = (w: number) => number(pace ? toPace(w) : w, pace ? 0 : 2).replace(/([.,]\d*?)0+$/, '$1').replace(/[.,]$/, '');
           const set = (text: string) => {
             const next = { ...bins };
             const n = Number(text.trim().replace(',', '.'));

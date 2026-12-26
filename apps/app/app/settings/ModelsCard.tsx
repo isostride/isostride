@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useOpenFolder } from '@/lib/client';
+import { useOpenFolder, useUnsaved } from '@/lib/client';
 import { number, t } from '@isostride/core/i18n';
-import { THRESHOLDS, THRESHOLD_FIELDS, thresholdValue } from '@isostride/core/load';
+import { THRESHOLDS, THRESHOLD_FIELDS, shownThreshold, storedThreshold, thresholdValue, type ThresholdField } from '@isostride/core/load';
 import { changeCheckThresholds } from '@isostride/core/edit';
 import { readSettings } from '@isostride/core/settings';
 
@@ -11,7 +11,7 @@ import { readSettings } from '@isostride/core/settings';
 const key = (t: Record<string, string>) => JSON.stringify(Object.entries(t).filter(([, v]) => v.trim()).sort());
 
 /** A stored value in the unit shown: a share as a percentage, to at most two decimals, written in the language in use (read back with a comma or a point). */
-const shown = (v: number, scale: number) => number(Math.round(v * scale * 100) / 100);
+const shown = (f: ThresholdField, stored: number) => number(Math.round(shownThreshold(f, stored) * 100) / 100);
 
 /**
  * The thresholds of the models' checks, set by the runner in Settings (such as the share of runs with
@@ -31,7 +31,7 @@ export function ModelsCard() {
   useEffect(() => {
     readSettings(folder).then((s) => {
       const own = s.performance.thresholds;
-      const typed = Object.fromEntries(THRESHOLD_FIELDS.filter((f) => f.key in own).map((f) => [f.key, shown(own[f.key], f.scale)]));
+      const typed = Object.fromEntries(THRESHOLD_FIELDS.filter((f) => f.key in own).map((f) => [f.key, shown(f, own[f.key])]));
       setTexts(typed);
       setBase(typed);
       setSaved(key(typed));
@@ -43,12 +43,13 @@ export function ModelsCard() {
     const text = (texts[f.key] ?? '').trim().replace(',', '.');
     if (!text) return { f, value: null, bad: false };
     const n = Number(text);
-    return Number.isFinite(n) && n >= f.min && n <= f.max ? { f, value: n / f.scale, bad: false } : { f, value: null, bad: true };
+    return Number.isFinite(n) && n >= f.min && n <= f.max ? { f, value: storedThreshold(f, n), bad: false } : { f, value: null, bad: true };
   }), [texts]);
   const bad = parsed.filter((p) => p.bad);
   const groups = [...new Set(THRESHOLD_FIELDS.map((f) => f.group))];
 
   const dirty = saved !== null && key(texts) !== saved;
+  useUnsaved(dirty);
 
   const save = async () => {
     if (bad.length) return;
@@ -86,10 +87,10 @@ export function ModelsCard() {
           <div className="form-rows">
             {parsed.filter((p) => p.f.group === g).map(({ f, bad: wrong }) => (
               <label key={f.key} className="form-row">
-                <span className="form-row-label"><span>{t(f.label)}</span><small>{t('default {value} {unit}', { value: shown(thresholdValue(THRESHOLDS, f.key), f.scale), unit: t(f.unit) })}</small></span>
+                <span className="form-row-label"><span>{t(f.label)}</span><small>{t('default {value} {unit}', { value: shown(f, thresholdValue(THRESHOLDS, f.key)), unit: t(f.unit) })}</small></span>
                 <span className="form-row-input">
                   <input className="input" inputMode="decimal" aria-label={t(f.label)} aria-invalid={wrong} value={texts[f.key] ?? ''}
-                    placeholder={shown(thresholdValue(THRESHOLDS, f.key), f.scale)} onChange={(e) => { setTexts((x) => ({ ...x, [f.key]: e.target.value })); setStatus(null); }} />
+                    placeholder={shown(f, thresholdValue(THRESHOLDS, f.key))} onChange={(e) => { setTexts((x) => ({ ...x, [f.key]: e.target.value })); setStatus(null); }} />
                   <span className="muted small">{t(f.unit)}</span>
                 </span>
               </label>

@@ -579,12 +579,13 @@ function measureRun(run: RunMetrics, frames: FrameMetrics[], options: GaitOption
     return { left: place(left), right: place(right) };
   };
   // From the front a foot on the ground does not go back, but down in the picture
-  const ground: Ground = (s, peak) => side && steady && shown[s].at.length
+  const byHips = (s: Side) => side && steady && shown[s].at.length > 0;
+  const ground: Ground = (s, peak) => byHips(s)
     ? contactSeen(s, lowestAt(raw[s], peak)) : lowOf(raw[s], foot[s], peak);
   // Somebody who stands has more than one lowest place in a contact
   for (const s of SIDES) peaks[s] = peaks[s].filter((p, i, all) => i === 0 || ground(s, p).left > ground(s, all[i - 1]).right);
   run.landing_events = landingEvents(peaks, ground);
-  const whole = wholeContacts(frames, fps, foot, peaks, ground);
+  const whole = wholeContacts(frames, fps, foot, peaks, ground, side && steady ? ['hip_x'] : []);
   const stances = (s: Side) => whole[s].map(p => prominenceOf(foot[s], p).prominence < CLEAR || !lasts(frames, ground(s, p)) ? null : stanceOf(frames, fps, facing, s, ground(s, p)));
   const under = { left: stances('left'), right: stances('right') };
   const main = options.side === 'left' || options.side === 'right' ? options.side : betterSeen(whole, under, facing);
@@ -842,14 +843,20 @@ function landingEvents(peaks: Contacts['peaks'], ground: Ground) {
 /**
  * Without the contacts whose landing or toe-off is not seen: a foot already down in the first frame landed
  * at some time nobody knows.
+ * @param byHips what else the times are told by: while the hips are hidden a foot seems to land with the first frame that shows them again
  */
-function wholeContacts(frames: FrameMetrics[], fps: number, foot: Record<Side, number[]>, peaks: Contacts['peaks'], ground: Ground): Contacts['peaks'] {
+function wholeContacts(
+  frames: FrameMetrics[], fps: number, foot: Record<Side, number[]>, peaks: Contacts['peaks'], ground: Ground, byHips: FrameField[],
+): Contacts['peaks'] {
   const depth = (side: Side, p: number) => prominenceOf(foot[side], p).prominence;
   const whole = (side: Side) => peaks[side].filter((p, _, all) => {
     // One that is cut off on the way down, or noise far away, is much weaker than the usual
     if (depth(side, p) < 0.4 * median(all.map(q => depth(side, q)))) return false;
-    const { left, right } = ground(side, p), field = `${side}_foot_y` as const;
-    return knownAbout(frames, fps, Math.ceil(left) - 1, field) && knownAbout(frames, fps, Math.floor(right), field);
+    const { left, right } = ground(side, p), fields: FrameField[] = [`${side}_foot_y`, ...byHips];
+    // And with the lowest place: one in the middle of a gap is given the times of the nearest contact that is seen
+    const before = Math.ceil(left) - 1, after = Math.floor(right), known = (at: number) => fields.every(f => knownAbout(frames, fps, at, f));
+    // Right beside a gap the speed of the foot is told from one side alone: a landing there came up to 6 frames of 60 a second late
+    return [before, p, after].every(known) && [before - 1, after + 1].every(at => at < 0 || at >= frames.length - 1 || known(at));
   });
   return { left: whole('left'), right: whole('right') };
 }

@@ -23,7 +23,7 @@ export function PlanDay({ day, file, anchors, runs, onSave, onClose, demo }: {
   day: string; file: PlanFile; anchors: Anchors;
   /** the runs of this day */
   runs: DoneRun[];
-  onSave: (next: PlanFile) => Promise<void>;
+  onSave: (next: PlanFile, from: PlanFile) => Promise<void>;
   onClose: () => void;
   /** the demo: COROS is off */
   demo: boolean;
@@ -55,7 +55,7 @@ export function PlanDay({ day, file, anchors, runs, onSave, onClose, demo }: {
     setBusy(true);
     setStatus(await withCoros(async (call) => {
       const { file: next, report } = await sendPlanned(file, [p.id], call, today);
-      await onSave(next);
+      await onSave(next, file);
       return exportText(report);
     }));
     setBusy(false);
@@ -68,11 +68,11 @@ export function PlanDay({ day, file, anchors, runs, onSave, onClose, demo }: {
         <WorkoutDialog title={p ? p.workout.name || t('Workout') : t('New workout')} initial={p ? structuredClone(p.workout) : blankWorkout()} anchors={anchors}
           library={p ? undefined : file.library} day={p ? p.day : undefined}
           onCancel={() => setEditing(undefined)}
-          onSave={async (w, on) => { await onSave(p ? updatePlanned(file, p.id, { workout: w, day: on ?? p.day }) : addPlanned(file, day, w).file); setEditing(undefined); }}
+          onSave={async (w, on) => { await onSave(p ? updatePlanned(file, p.id, { workout: w, day: on ?? p.day }) : addPlanned(file, day, w).file, file); setEditing(undefined); }}
           onDelete={p ? async () => {
             const onCoros = !!p.workout.coros?.idInPlan;
             if (!(await confirm({ title: t('Remove {name}?', { name: p.workout.name || t('this workout') }), message: onCoros ? t('It is removed here; on COROS remove it in the COROS app (its tools cannot remove a workout).') : t('It is removed from the calendar; the library keeps its own.'), confirm: t('Remove'), danger: true }))) return;
-            await onSave(removePlanned(file, p.id));
+            await onSave(removePlanned(file, p.id), file);
             setEditing(undefined);
           } : undefined} />
         {confirmDialog}
@@ -115,7 +115,7 @@ export function PlanDay({ day, file, anchors, runs, onSave, onClose, demo }: {
                   {done && <> · {t('Run')}: {number(toDistance(done.distance), 1)} {distanceUnit()} · {duration(done.duration)}</>}
                 </p>
                 <div className="planned-actions">
-                  <button type="button" className="btn sm" disabled={busy} onClick={async () => { await onSave(saveWorkout(file, copyWorkout(p.workout))); setStatus(t('{name} kept in the library.', { name: p.workout.name })); }}>{t('Keep in the library')}</button>
+                  <button type="button" className="btn sm" disabled={busy} onClick={async () => { await onSave(saveWorkout(file, copyWorkout(p.workout)), file); setStatus(t('{name} kept in the library.', { name: p.workout.name })); }}>{t('Keep in the library')}</button>
                   <button type="button" className="btn sm" disabled={busy || demo || p.day < today} title={demo ? t('Off in the demo') : undefined} onClick={() => send(p)}>{state === 'changed' ? t('Send the change to COROS') : t('Send to COROS')}</button>
                 </div>
               </li>

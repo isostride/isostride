@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { THRESHOLDS, bestEfforts, effortEvidence, effortOf, formSeries, performanceReport, summarizeLoad, thresholdValue, thresholdsOf, type BestOfLength, type LoadSummary, type ModelKey, type ModelReport, type ReportInput } from '@isostride/core/load';
+import { THRESHOLDS, THRESHOLD_FIELDS, shownThreshold, storedThreshold, bestEfforts, effortEvidence, effortOf, formSeries, performanceReport, summarizeLoad, thresholdValue, thresholdsOf, type BestOfLength, type LoadSummary, type ModelKey, type ModelReport, type ReportInput } from '@isostride/core/load';
 import { DEFAULT_PERFORMANCE, parsePerformance, type PerformanceSettings } from '@isostride/core/settings';
 import { syntheticRun } from '../support/synthetic';
 
@@ -83,6 +83,23 @@ describe('Model assumptions', () => {
     const by = report(exact, SET).by;
     expect(status(by.cs, 'precise')).toBe('met');
     expect(by.cs.trust).toBe('ok');
+  });
+
+  it('Each threshold has its default within its own limits, in the unit shown, and one set there is met or not by it', () => {
+    for (const f of THRESHOLD_FIELDS) {
+      const shown = shownThreshold(f, thresholdValue(THRESHOLDS, f.key));
+      expect(shown, f.key).toBeGreaterThanOrEqual(f.min);
+      expect(shown, f.key).toBeLessThanOrEqual(f.max);
+      expect(shownThreshold(f, storedThreshold(f, shown)), f.key).toBeCloseTo(shown, 9);
+      expect(thresholdValue(thresholdsOf({ [f.key]: storedThreshold(f, f.max) }), f.key), f.key).toBeCloseTo(storedThreshold(f, f.max), 9);
+    }
+    // 7 % faster is a ratio of 1.07; a file of before kept it as 0.07.
+    const clear = THRESHOLD_FIELDS.find((f) => f.key === 'ratioClear')!;
+    expect(storedThreshold(clear, 7)).toBe(1.07);
+    expect(shownThreshold(clear, 0.07)).toBe(7);
+    expect(thresholdsOf({ ratioClear: 0.07 }).ratioClear).toBe(1.07);
+    // The bests of ALL_OUT are faster than any limit but not by 30 %.
+    expect(status(report(ALL_OUT, { ...SET, thresholds: { ratioClear: storedThreshold(clear, 30), ratioFlat: storedThreshold(clear, 29) } }).by.efforts, 'shape')).toBe('unmet');
   });
 
   it('Assumptions checked against the data', () => {

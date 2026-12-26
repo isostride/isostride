@@ -6,7 +6,7 @@ import { useFolder } from '@/lib/client';
 import { readDefinitions } from '@isostride/core/blocks';
 import { PATHS, readJson } from '@isostride/core/fs';
 import { dateText, distanceUnit, msg, number, paceUnit, t, toDistance, toPace } from '@isostride/core/i18n';
-import type { RunsIndex } from '@isostride/core/kernel';
+import { dayOfTime, type RunsIndex } from '@isostride/core/kernel';
 import { SCREEN_LEAVE } from './screenTrail';
 
 type Group = 'Screens' | 'Actions' | 'Runs' | 'Segments' | 'Videos';
@@ -144,7 +144,7 @@ export function CommandPalette({ onTheme }: { onTheme: () => void }) {
           hint: [r.title ? dateText(d, { day: 'numeric', month: 'short', year: 'numeric' }) : null, r.workoutType, clock(r.duration), r.avgSpeed ? `${clock(toPace(1000 / r.avgSpeed))} ${paceUnit()}` : null].filter(Boolean).join(' · '),
           side: `${number(toDistance(r.distance), 1)} ${distanceUnit()}`,
           // Found by its month in English too, and by its month and weekday in the language in use.
-          keys: `${r.shoes ?? ''} ${r.startTime.slice(0, 10)} ${d.toLocaleDateString('en', { month: 'long' })} ${dateText(d, { month: 'long' })} ${dateText(d, { month: 'long', weekday: 'long' })}`,
+          keys: `${r.shoes ?? ''} ${dayOfTime(r.startTime)} ${d.toLocaleDateString('en', { month: 'long' })} ${dateText(d, { month: 'long' })} ${dateText(d, { month: 'long', weekday: 'long' })}`,
           run: go(`/run?id=${r.id}`),
         });
       }

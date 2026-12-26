@@ -15,7 +15,9 @@ const full = (time: string) => time.length === 5 ? `${time}:00` : time;
 /** The day of the recording, and the time where it is known: only by the time is the video set beside the watch. */
 export function RecordedDialog({ summary, onClose }: { summary: Summary; onClose: () => void }) {
   const place = usePlace(), { id, recordedAt, recordedDay } = summary;
-  const [day, setDay] = useState(recordedAt ? localDay(recordedAt) : recordedDay ?? ''), [time, setTime] = useState(recordedAt ? timeOf(recordedAt) : '');
+  // As it was opened: another tab may give the analysis another time meanwhile, which a Save of nothing leaves
+  const [opened] = useState(() => ({ day: recordedAt ? localDay(recordedAt) : recordedDay ?? '', time: recordedAt ? timeOf(recordedAt) : '' }));
+  const [day, setDay] = useState(opened.day), [time, setTime] = useState(opened.time);
   // What the camera wrote stays in the copy of the video, so a time changed by mistake can be taken from there again
   const [inFile, setInFile] = useState<string | null>(null);
   useEffect(() => {
@@ -25,7 +27,7 @@ export function RecordedDialog({ summary, onClose }: { summary: Summary; onClose
   }, [place, id]);
   const at = day && time ? new Date(`${day}T${time}`) : null, today = localDay(new Date().toISOString());
   const problem = time && !day ? t('Give the day as well.') : day > today || (at && at.getTime() > Date.now()) ? t('This is yet to come.') : null;
-  const same = recordedAt !== null && day === localDay(recordedAt) && time === timeOf(recordedAt);
+  const same = day === opened.day && time === opened.time;
   const save = async () => {
     // The seconds of the file's own time are finer than the field's
     try { if (!same) await setRecorded(place, id, at ? at.toISOString() : day || null); } catch { return notKept(); }
