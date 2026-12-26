@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFolder, useOpenFolder, useUnsaved } from '@/lib/client';
 import { PATHS, readJson } from '@isostride/core/fs';
 import type { RunsIndex } from '@isostride/core/kernel';
-import { PLAN_CHANGED, anchorsOf, readPlan, recentRuns, todayDay, usualPace, changePlan, type Anchors, type PlanFile } from '@isostride/core/plan';
+import { PLAN_CHANGED, anchorsOf, readPlan, recentRuns, usualPace, changePlan, type Anchors, type PlanFile } from '@isostride/core/plan';
 import { VALUES_CHANGED, readSettings, valuesOn } from '@isostride/core/settings';
 import { loadUnit } from '@isostride/core/planner';
 

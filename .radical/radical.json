@@ -1971,7 +1971,7 @@
       "tests/unit/rebase.test.ts › A change made to a list as it is now › Values by name",
       "tests/unit/rebase.test.ts › Files the runner’s changes go to › Workouts planned in two tabs are both on the calendar",
       "tests/unit/rebase.test.ts › Files the runner’s changes go to › A tile pinned in another tab stays when the tiles are changed here",
-      "tests/unit/rebase.test.ts › Files the runner’s changes go to › What Settings › Screens did not change is as the file has it",
+      "tests/unit/rebase.test.ts › Files the runner’s changes go to › What the Screens tab of Settings did not change is as the file has it",
       "tests/unit/rebase.test.ts › Files the runner’s changes go to › Changes of one file go one after the other, and one that fails does not stop the next",
       "tests/unit/shared-edits.test.ts › Changes of the settings › Entries written at once are all kept"
     ] },

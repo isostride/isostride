@@ -50,7 +50,7 @@ describe('Files the runner’s changes go to', () => {
     expect((await readDashboard(folder)).map((t) => t.id)).toEqual(['run:a', 'run:b', 'run:c']);
   });
 
-  it('What Settings › Screens did not change is as the file has it', async () => {
+  it('What the Screens tab of Settings did not change is as the file has it', async () => {
     const folder = memory(), seen = await readScreens(folder);
     await writeScreens(folder, { ...seen, bins: { ...seen.bins, speed: 10 } });
     await changeScreens(folder, seen, { ...seen, bins: { ...seen.bins, cadence: 2 } });

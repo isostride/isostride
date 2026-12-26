@@ -8,7 +8,7 @@ import { weekFigures } from '@isostride/core/dashboard';
 import { duration, km, pace } from '@isostride/core/format';
 import { useBoxHeight, useToday } from '@/components';
 import type { IndexedRun } from '@isostride/core/kernel';
-import { complianceOf, dayAfter, estimate, estimateStep, expand, isRepeat, matchRuns, mondayOfDay, plannedOn, todayDay, totalsOf, type Anchors, type DoneRun, type PlanFile, type Step, type Workout } from '@isostride/core/plan';
+import { complianceOf, dayAfter, estimate, estimateStep, expand, isRepeat, matchRuns, mondayOfDay, plannedOn, totalsOf, type Anchors, type DoneRun, type PlanFile, type Step, type Workout } from '@isostride/core/plan';
 import { zoneColor } from '@isostride/core/settings';
 import { usePlanner } from '../plan/usePlanner';
 import { COMPLIANCE_WORDS, SPORT_WORDS, STEP_WORDS, dayText, estimateText, intensityText, stepsLine, targetText } from '@isostride/core/planner';

@@ -14,11 +14,11 @@ import { readGear, type Gear, readRunTags, saveRunTag, tagKindsOf, type RunTag, 
 import { TagEditor } from './run/TagEditor';
 import { NO_SEARCH, addDays, isSearching, isoWeek, localDay, matchesSearch, mondayOf, monthsOf, runTagValue, searchFromParams, searchToParams, weeksOf, type LogWeek, type RunSearch } from '@isostride/core/log';
 import type { IndexedRun } from '@isostride/core/kernel';
-import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, today as todayOf, type DayNotes, type LogShown, type Measurement } from '@isostride/core/settings';
+import { DEFAULT_LOG, LOAD_MODELS, SCREENS_CHANGED, readScreens, readSettings, type DayNotes, type LogShown, type Measurement } from '@isostride/core/settings';
 import type { MetricInfo } from '@isostride/core/kernel';
 import type { DayVideo } from './motion/days';
 import { MeasureChip, NOTE, NoteChip, useDayNotes, useMeasurements, useSaveMeasurements } from './measures/Measures';
-import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, todayDay, type Anchors, type Compliance, type DoneRun, type Planned } from '@isostride/core/plan';
+import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, type Anchors, type Compliance, type DoneRun, type Planned } from '@isostride/core/plan';
 import { usePlanner } from './plan/usePlanner';
 import { COMPLIANCE_WORDS, estimateText } from '@isostride/core/planner';
 
