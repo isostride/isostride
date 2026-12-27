@@ -58,7 +58,7 @@ describe('App version shown', () => {
       if (sha === undefined) delete process.env.GITHUB_SHA; else process.env.GITHUB_SHA = sha;
     }
     // Both builds read it.
-    for (const f of ['apps/app/next.config.mjs', 'apps/site/next.config.mjs']) expect(read(f)).toMatch(/env: buildInfo\(\)/);
+    for (const f of ['apps/app/next.config.mjs', 'apps/site/next.config.mjs']) expect(read(f)).toMatch(/env: (\{ \.\.\.)?buildInfo\(\)/);
   });
 });
 

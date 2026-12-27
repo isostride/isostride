@@ -11,6 +11,8 @@ const stored = (page: Page) => page.evaluate(async () => {
 test.describe('Demo', () => {
   test('Demo opened from its link, looked around and left', async ({ page }) => {
     test.setTimeout(300_000);
+    const workers: string[] = [];
+    page.on('worker', (w) => workers.push(new URL(w.url()).search));
     // The link of the site: the app opens on the demo with nothing picked, saying what it is making.
     await page.goto('/dashboard?demo');
     await expect(page.getByRole('heading', { name: 'Preparing the demo' })).toBeVisible();
@@ -18,6 +20,9 @@ test.describe('Demo', () => {
     const bar = page.getByRole('complementary', { name: 'Demo data' });
     await expect(bar).toBeVisible({ timeout: 120_000 });
     await expect(bar).toContainText('A sample runner.');
+    // The address of a worker changes with the policy of the host, which a browser keeps with the worker's script.
+    expect(workers.length).toBeGreaterThan(0);
+    for (const search of workers) expect(search).toMatch(/^\?policy=[0-9a-f]{12}$/);
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
     expect(new URL(page.url()).search).toBe('');
     // No set-up wizard on it, and no folder was asked for.

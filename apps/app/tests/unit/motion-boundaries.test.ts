@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import csp from '../../../../infra/csp.json';
 
@@ -37,9 +39,20 @@ describe("Networks from the app's host", () => {
     for (const url of copies) expect(url).toMatch(/^https:\/\/huggingface\.co\/[\w./-]+\/resolve\/[0-9a-f]{40}\//);
   });
 
-  it('The policy of the app lets the networks run and a video of the folder play', () => {
+  it('The policy of the app lets the networks run and a video of the folder play', async () => {
     expect(csp.app).toMatch(/script-src [^;]*'wasm-unsafe-eval'/);
     expect(csp.app).toMatch(/media-src [^;]*blob:/);
+    // A browser keeps a worker's script with the policy it came with: another policy gives the worker another address
+    const { default: config } = (await import(pathToFileURL(path.join(ROOT, 'next.config.mjs')).href)) as { default: { env: Record<string, string> } };
+    expect(config.env.NEXT_PUBLIC_POLICY).toBe(createHash('sha256').update(csp.app).digest('hex').slice(0, 12));
+    vi.stubEnv('NEXT_PUBLIC_POLICY', 'abc');
+    class Stub { constructor(readonly url: URL, readonly options?: WorkerOptions) {} }
+    vi.stubGlobal('Worker', Stub);
+    const { withPolicy } = await import('@/lib/client/policyWorker');
+    const made = withPolicy(() => new Worker(new URL('https://app.isostride.com/w.js#params=1'), { type: 'module' })) as unknown as Stub;
+    expect([made.url.href, made.options]).toEqual(['https://app.isostride.com/w.js?policy=abc#params=1', { type: 'module' }]);
+    expect(globalThis.Worker).toBe(Stub);
+    for (const file of ['app/motion/client.ts', 'lib/client/worker.ts']) expect(fs.readFileSync(path.join(ROOT, file), 'utf8'), file).not.toMatch(/(?<!withPolicy\(\(\) => )new Worker\(/);
     // A deploy removes what the export has not: the networks stay
     expect(fs.readFileSync(path.join(ROOT, '../../.github/workflows/deploy.yml'), 'utf8')).toMatch(/APP_BUCKET \}\}" --delete [^\n]*--exclude "models\/\*"/);
   });

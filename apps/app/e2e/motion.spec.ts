@@ -758,7 +758,10 @@ test.describe('Motion on its screen', () => {
     await page.route('**/models/**', () => new Promise(() => undefined));
     await page.goto('/motion?view=new');
     await page.locator('.motion input[type=file]').setInputFiles(VIDEO);
+    const worker = page.waitForEvent('worker');
     await page.getByRole('button', { name: 'Analyse', exact: true }).click();
+    // The worker's address changes with the policy of the host, which a browser keeps with the worker's script
+    expect(new URL((await worker).url()).search).toMatch(/^\?policy=[0-9a-f]{12}$/);
     await expect(page.locator('.motion .task-steps')).toBeVisible();
     // Told on the list too, with the way back to it, whether the list has anything or not
     for (const kept of [false, true]) {
