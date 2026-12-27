@@ -18,7 +18,8 @@ test.describe('Kept as typed', () => {
     await openMade(page, madeHistory(1), { [PLAN]: { library: [], schedule: [], plans: [plan], applied: [] } });
     const kept = async () => { const p = (await readData(page, PLAN)).plans[0]; return [p.weeks, p.days.reduce((n: number, d: { workouts: object[] }) => n + d.workouts.length, 0)]; };
     await page.goto('/plan');
-    const weeks = page.getByRole('region', { name: 'Plan', exact: true }).getByLabel('Weeks', { exact: true });
+    await page.getByRole('button', { name: 'Details…' }).click();
+    const weeks = page.getByRole('dialog', { name: 'Details of the plan' }).getByLabel('Weeks', { exact: true });
     await weeks.waitFor();
     await typeOver(page, 'Weeks', '12');
     await weeks.press('Enter');

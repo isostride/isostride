@@ -42,8 +42,16 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - The Log given to an agent has its weeks whole: the first one had only the days asked for, with their distance given as the week's.
 
 ### Plan and workouts
+- The weeks of the plan have the whole width of the screen and come first: a week and its total fit on a laptop, and five weeks are seen there at once where one was. The plan is picked in a list over them, and the one running today is opened, at this week.
+- The plan and what you did of it are one: each day has its date, each workout gone by its mark (done, short, beyond, missed) and the distance run of the planned, and so has each week. A press on a date opens the plan of that day.
+- A plan changed while it is on the calendar says on which days the two differ. *Update the calendar from today* puts the plan there and leaves the days gone by; *Take the calendar's days* does the opposite, for a workout you moved in the Log. Both can be undone.
+- *+* on a day lists your library, and one press puts a workout there. *New workout* beside it opens the editor.
+- A week can be copied to any other weeks at once, and it says how many workouts it replaces.
+- The load and the form are a strip of figures, with the chart under *Show the chart*. The name, weeks and phases of a plan, its sending to COROS and its deleting are in *Details*.
+- On a phone the weeks gone by are folded, and the screen no longer scrolls sideways.
 - Typing 12 over the 8 weeks of a plan no longer deletes the workouts of weeks 2 to 8 on the way. A plan made shorter asks first when workouts would go with the weeks.
 - The ends of a pace range are put in order once you leave it, not while you type: 5:00–5:10 typed over 4:00–4:10 stays 5:00–5:10.
+- Settings opened right after a change of the plan always has the part of COROS for workouts and plans. It could be missing, when the plan was being saved at that very moment, until you opened Settings again.
 
 ### The Log, settings and runs
 - A value of yours whose only entry in the Log is removed is again what it was before that entry. It went on computing the load of every run.

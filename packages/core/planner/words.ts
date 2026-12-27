@@ -26,6 +26,9 @@ export const TARGET_WORDS: Record<TargetType, string> = { distance: msg('Distanc
 export const METRIC_WORDS: Record<IntensityMetric, string> = { hr: msg('Heart rate'), pace: msg('Pace'), effort: msg('Effort pace'), power: msg('Power') };
 export const PHASE_WORDS: Record<Phase, string> = { preparation: msg('Preparation'), base: msg('Base'), build: msg('Build'), peak: msg('Peak'), race: msg('Race'), transition: msg('Transition') };
 export const COMPLIANCE_WORDS: Record<Compliance, string> = { upcoming: msg('Planned'), today: msg('Today'), done: msg('Done as planned'), under: msg('Short of the plan'), over: msg('Beyond the plan'), missed: msg('Missed'), past: msg('Past') };
+/** The mark of how a planned workout went, the same on the Log's calendar and on the plan's grid; none for one still to come. */
+// i18n-ignore
+export const COMPLIANCE_MARKS: Partial<Record<Compliance, string>> = { done: '✓', under: '▼', over: '▲', missed: '✕' };
 export const PROBLEM_WORDS: Record<string, string> = {
   sport: msg('COROS takes the steps of a run or a trail run only.'),
   empty: msg('A workout needs a step, a repeat needs a step.'),

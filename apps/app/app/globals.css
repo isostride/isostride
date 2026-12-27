@@ -3171,40 +3171,63 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .plan-editor { padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
 .plan-phases { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .plan-phase { display: inline-flex; align-items: center; gap: 4px; }
+.plan-screen { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+/* A workout picked for a day, and a week copied to others. */
+.quick-add, .quick-add .plan-items { grid-template-columns: minmax(0, 1fr); }
+.quick-add .plan-library-head input { height: 34px; }
+.quick-add .plan-items { max-height: min(60vh, 520px); }
+.quick-add .plan-item-head > .muted { flex: none; }
+.copy-weeks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; max-height: 50vh; overflow: auto; }
+.copy-week { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.plan-bar, .plan-facts, .plan-differs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.plan-bar .spacer, .plan-differs .spacer { flex: 1; }
+.plan-pick { max-width: min(420px, 100%); font-weight: 600; text-overflow: ellipsis; }
+.plan-facts { gap: 4px 16px; }
+.plan-differs { padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+/* The plan's weeks: the whole of the screen's width, so that a week and its total fit on a laptop. */
 .plan-grid { border: 1px solid var(--line); border-radius: 12px; overflow: auto; }
-.plan-grid-row { display: grid; grid-template-columns: 110px repeat(7, minmax(92px, 1fr)) 110px; border-bottom: 1px solid var(--line); }
+.plan-grid-row { position: relative; display: grid; grid-template-columns: 92px repeat(7, minmax(84px, 1fr)) 104px; border-bottom: 1px solid var(--line); }
 .plan-grid-row:last-child { border-bottom: 0; }
 .plan-grid-head span { padding: 6px 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface-2); }
-.plan-week { padding: 6px 8px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
-.plan-grid-day { padding: 4px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; min-height: 58px; }
+.plan-grid-row.current { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.plan-grid-row.current::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--accent); border-left-width: 5px; pointer-events: none; }
+.plan-grid-row.current .plan-week { padding-left: 12px; }
+.plan-week { padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 12px; }
+.plan-week .cal-this-week { margin-top: 0; }
+.plan-week-fold { display: none; }
+.plan-grid-day { padding: 3px 4px 4px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.plan-grid-day.today { background: color-mix(in srgb, var(--accent) 17%, var(--surface)); }
+.plan-day-head { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+.plan-date { padding: 0 4px; font: inherit; font-size: 11px; color: var(--muted); white-space: nowrap; }
+button.plan-date { height: 24px; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+button.plan-date:hover { color: var(--accent); background: var(--accent-soft); }
+.plan-grid-day.today .plan-date { color: var(--text); font-weight: 700; }
+.plan-grid-add { margin-left: auto; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; font-size: 15px; line-height: 1; cursor: pointer; }
+.plan-grid-add:hover { color: var(--accent); background: var(--accent-soft); }
+.plan-date:focus-visible, .plan-grid-add:focus-visible, .plan-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .plan-chip { display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--surface); font: inherit; font-size: 11px; text-align: left; color: var(--text); cursor: pointer; min-width: 0; }
 .plan-chip:hover { border-color: var(--accent); }
-.plan-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.plan-chip .plan-tile-name { font-weight: 600; }
-.plan-grid-add { align-self: flex-start; border: 1px dashed var(--line-strong); background: none; color: var(--muted); border-radius: 8px; width: 26px; height: 22px; cursor: pointer; }
-.plan-grid-add:hover { color: var(--accent); border-color: var(--accent); }
+.plan-chip span { overflow: hidden; text-overflow: ellipsis; }
+.plan-chip > .muted { white-space: nowrap; }
+.plan-chip-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+.plan-chip.c-done { border-left-color: var(--ok); }
+.plan-chip.c-done .plan-mark { color: var(--ok); }
+.plan-chip.c-under, .plan-chip.c-over { border-left-color: var(--warn); }
+.plan-chip.c-under .plan-mark, .plan-chip.c-over .plan-mark { color: var(--warn); }
+.plan-chip.c-missed { border-left-color: var(--err); }
+.plan-chip.c-missed .plan-chip-name { color: var(--muted); text-decoration: line-through; }
+.plan-chip.c-missed .plan-mark { color: var(--err); }
+.plan-chip.differs { border-style: dashed; border-color: var(--warn); }
 .plan-week-total { padding: 6px 8px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; font-size: 11.5px; background: var(--surface-2); }
 .phase-chip { align-self: flex-start; font-size: 10.5px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
 .phase-chip.ph-base { background: color-mix(in srgb, var(--series-1) 14%, var(--surface)); }
 .phase-chip.ph-build { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
 .phase-chip.ph-peak, .phase-chip.ph-race { background: color-mix(in srgb, var(--err) 14%, var(--surface)); }
-.plan-actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 12px; }
 .plan-action { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; }
-.plan-action h3 { margin: 0; font-size: 13px; }
 .plan-action p { margin: 0; }
 .plan-applied { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.plan-applied { gap: 10px; }
 .plan-applied-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
-.plan-progress { display: grid; gap: 4px; margin-top: 4px; }
-.plan-progress p { margin: 0; }
-.plan-progress-table { border-collapse: collapse; width: 100%; }
-.plan-progress-table th, .plan-progress-table td { padding: 2px 6px; text-align: right; border-bottom: 1px solid var(--line); }
-.plan-progress-table th:first-child, .plan-progress-table thead th { text-align: left; font-weight: 600; color: var(--muted); }
-.plan-progress-table thead th:not(:first-child) { text-align: right; }
-.plan-progress-table .c-done { color: var(--ok); }
-.plan-progress-table .c-under, .plan-progress-table .c-over { color: var(--warn); }
-.plan-progress-table .c-missed { color: var(--err); }
-.load-jump { align-self: flex-start; padding: 0 6px; border-radius: 999px; color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--surface)); font-weight: 600; font-size: 11px; }
+.load-jump { align-self: flex-start; padding: 0 6px; border-radius: 999px; color: color-mix(in srgb, var(--warn) 72%, var(--text)); background: color-mix(in srgb, var(--warn) 12%, var(--surface)); font-weight: 600; font-size: 11px; }
 .load-jump-figure b { color: var(--warn); }
 .race-chip { align-self: flex-start; padding: 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: var(--surface); background: var(--warn); }
 .toast-undo { flex: none; align-self: center; }
@@ -3220,10 +3243,13 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 @media (max-width: 760px) { .plan-coros { grid-template-columns: minmax(0, 1fr); } }
 .plan-send-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 320px; overflow: auto; }
 .plan-send-list label { display: flex; align-items: baseline; gap: 8px; }
-.load-ahead { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 16px; padding: 12px 16px; margin-top: 12px; }
-.load-ahead-figures { display: grid; gap: 8px; }
+/* The load over the plan: a strip of figures, its chart opened from it. */
+.load-ahead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px 16px; margin-top: 12px; }
+.load-ahead-strip { display: flex; align-items: center; gap: 16px; }
+.load-ahead-strip > .btn { flex: none; }
+.load-ahead-figures { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; }
 .load-ahead-figures > div { display: flex; flex-direction: column; }
-.load-ahead-figures b { font-size: 18px; }
+.load-ahead-figures b { font-size: 16px; }
 .load-ahead-chart { min-width: 0; display: grid; gap: 4px; }
 .legend-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; margin-left: 8px; }
 .legend-swatch.run { background: var(--series-1); }
@@ -3234,19 +3260,31 @@ table.data.laps-table thead th:last-child, table.data.laps-table td:last-child {
 .legend-swatch.fitness { background: var(--series-2); }
 .legend-swatch.form { background: var(--accent); }
 @media (max-width: 900px) {
-  .plan-split, .load-ahead { grid-template-columns: minmax(0, 1fr); }
+  .plan-split { grid-template-columns: minmax(0, 1fr); }
   .plan-items { max-height: 280px; }
 }
 /* The plan's grid on a phone (the model's suggestion): a week a block, its name and
    totals on top, its days one under the other, each named. */
 @media (max-width: 760px) {
+  .load-ahead-strip { flex-direction: column; align-items: stretch; gap: 10px; }
+  .load-ahead-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  .plan-screen { padding: 12px; }
+  .plan-pick { flex: 1 1 100%; max-width: 100%; }
   .plan-grid-head { display: none; }
   .plan-grid-row { grid-template-columns: minmax(0, 1fr) auto; }
   .plan-week { grid-column: 1; grid-row: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--surface-2); }
-  .plan-week-total { grid-column: 2; grid-row: 1; border-left: 0; flex-direction: row; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
-  .plan-grid-day { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; align-items: center; min-height: 0; }
-  .plan-grid-day::before { content: attr(data-day); flex: none; width: 36px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
-  .plan-chip { max-width: calc(100% - 80px); }
+  .plan-week-total { grid-column: 2; grid-row: 1; border-left: 0; align-items: flex-end; }
+  .plan-grid-day { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .plan-grid-day::before { content: attr(data-day); flex: none; width: 34px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+  /* The date first, the day's workouts, and + at the end of the line: the head's two parts laid out in the day's own line. */
+  .plan-day-head { display: contents; }
+  .plan-date { flex: none; min-width: 48px; text-align: left; }
+  .plan-grid-add { order: 1; width: 36px; height: 36px; }
+  button.plan-date { height: 36px; }
+  .plan-chip { flex: 1 1 140px; }
+  /* A week gone by is its name and what was run of it, its days a press away. */
+  .plan-week-fold { display: inline; }
+  .plan-grid-row.gone .plan-week-copy, .plan-grid-row.gone:not(.unfolded) .plan-grid-day { display: none; }
 }
 /* The planner's COROS cards under the account's card in Settings › Data. */
 /* The planner's empty library, list and editor: a quiet note, no frame of its own (the card around it is the frame). */

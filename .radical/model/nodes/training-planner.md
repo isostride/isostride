@@ -50,3 +50,7 @@ The runner plans training as well as analysing it. They need workouts and plans 
 - The runner questioned the look of the widget of the day when it filled its tile with large blocks of colour over a description cut short.
 - The runner found that a workout could still be planned on a day gone by, and wants that stopped.
 - The runner wants the current week and the current day to stand out from the rest of the Log's calendar more than they did.
+- The runner found the Plan screen inefficient, and chose to have the weeks of the plan come first, over the whole width, with the load a strip and the rest of the plan in dialogs.
+- The runner chose to have the plan and what was done of it on one grid, with a plan changed while it is on the calendar put there from today.
+- The runner wants the plan's grid to open at the current week.
+- The runner chose to build a plan faster: a workout of the library added in one press, and a week copied to any others.

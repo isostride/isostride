@@ -20,7 +20,7 @@ import type { DayVideo } from './motion/days';
 import { MeasureChip, NOTE, NoteChip, useDayNotes, useMeasurements, useSaveMeasurements } from './measures/Measures';
 import { LOAD_JUMP_WEEKS, complianceOf, estimate, loadJump, matchRuns, movePlanned, copyPlanned, type Anchors, type Compliance, type DoneRun, type Planned } from '@isostride/core/plan';
 import { usePlanner } from './plan/usePlanner';
-import { COMPLIANCE_WORDS, estimateText } from '@isostride/core/planner';
+import { COMPLIANCE_MARKS, COMPLIANCE_WORDS, estimateText } from '@isostride/core/planner';
 
 /** The video of a day, by its mark. */
 function VideoChip({ v }: { v: DayVideo }) {
@@ -46,9 +46,6 @@ const VIEW_KEY = 'strideprism.runsView';
 /** The type of a planned workout dragged over the calendar. */
 // i18n-ignore
 const PLANNED_TYPE = 'application/x-isostride-planned';
-/** How a planned workout went, as a mark before its name: done, short of it, beyond it, missed. */
-// i18n-ignore
-const PLAN_MARKS: Partial<Record<Compliance, string>> = { done: '✓', under: '▼', over: '▲', missed: '✕' };
 const DAY_NAMES = [msg('Mon'), msg('Tue'), msg('Wed'), msg('Thu'), msg('Fri'), msg('Sat'), msg('Sun')];
 const dayNumber = (d: string) => Number(d.slice(8));
 /** The calendar's dates day first: British in English ("23 Nov"), else the language's own ("23 lis"). */
@@ -545,7 +542,7 @@ function Calendar({ weeks, match, searching, loadUnit, fresh, measures, notes, v
                         title={`${x.p.workout.name} · ${estimateText(x)} · ${t(COMPLIANCE_WORDS[x.status])}${x.ratio !== null ? ` · ${Math.round(x.ratio * 100)} %` : ''}`}
                         aria-label={t('Planned: {name}, {status}', { name: x.p.workout.name, status: t(COMPLIANCE_WORDS[x.status]) })}>
                         <span className="plan-tile-line">
-                          {PLAN_MARKS[x.status] && <span className="plan-mark" aria-hidden="true">{PLAN_MARKS[x.status]}</span>}
+                          {COMPLIANCE_MARKS[x.status] && <span className="plan-mark" aria-hidden="true">{COMPLIANCE_MARKS[x.status]}</span>}
                           <span className="plan-tile-name">{x.p.workout.name}</span>
                           {strip && x.ratio !== null && x.status !== 'done' && <span className="plan-ratio tnum">{number(Math.round(x.ratio * 100))} %</span>}
                         </span>

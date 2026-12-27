@@ -7,6 +7,9 @@ const KEEP_BYTES = 24_000_000;
 /** The channel the folders of this app tell each other on what they wrote or removed (the workers, the page, other tabs). */
 const CHANNEL = 'isostride-folder';
 type Change = { kind: 'written' | 'removed'; path: string };
+/** How many times a file being replaced is read, and the wait between, ms: a file that stays unreadable is told in a fifth of a second. */
+const READ_TRIES = 6;
+const READ_AGAIN_MS = 40;
 /** The files another program writes too: never answered from what is kept. */
 const sharedFile = (path: string) => path.startsWith(`${PATHS.user}/`) || path === PATHS.lock || path === PATHS.outside;
 
@@ -51,6 +54,8 @@ export class BrowserFolder implements DataFolder {
     const under = (p: string) => p === c.path || p.startsWith(`${c.path}/`);
     for (const p of [...this.texts.keys()]) if (under(p)) this.forget(p);
     for (const p of [...this.missing]) if (under(p)) this.missing.delete(p);
+    // A read under way may give the text from before the change, or fail on it: whoever asks from now on reads again.
+    for (const p of [...this.reading.keys()]) if (under(p)) this.reading.delete(p);
     if (c.kind === 'removed') {
       for (const p of [...this.dirs.keys()]) if (under(p)) this.dirs.delete(p);
       for (const p of [...this.fileHandles.keys()]) if (under(p)) this.fileHandles.delete(p);
@@ -120,6 +125,21 @@ export class BrowserFolder implements DataFolder {
     }
   }
 
+  /**
+   * Reads a file, again when it was replaced between being opened and read (NotReadableError: a write puts a new file in
+   * the old one's place). Not read again, a screen opened while the one before it saved stayed without its data.
+   */
+  private async whole<T>(read: () => Promise<T>): Promise<T> {
+    for (let tries = 1; ; tries++) {
+      try {
+        return await this.fresh(read);
+      } catch (e) {
+        if (tries === READ_TRIES || !(e instanceof DOMException && e.name === 'NotReadableError')) throw e;
+        await new Promise((r) => setTimeout(r, READ_AGAIN_MS));
+      }
+    }
+  }
+
   private split(path: string): [string, string] {
     const i = path.lastIndexOf('/');
     return i < 0 ? ['', path] : [path.slice(0, i), path.slice(i + 1)];
@@ -140,7 +160,7 @@ export class BrowserFolder implements DataFolder {
   }
 
   async readBytes(path: string): Promise<Uint8Array> {
-    return this.fresh(async () => {
+    return this.whole(async () => {
       const h = await this.file(path, false);
       if (!h) throw new Error(importReason(IMPORT_REASONS.notFound, { path }));
       BrowserFolder.operations += 2;
@@ -156,17 +176,19 @@ export class BrowserFolder implements DataFolder {
     }
     const now = this.reading.get(path);
     if (now) return now;
-    const read = this.fresh(async () => {
+    const read: Promise<string | null> = this.whole(async () => {
       const h = await this.file(path, false);
-      if (!h) { this.missing.add(path); return null; }
+      const current = () => this.reading.get(path) === read;
+      if (!h) { if (current()) this.missing.add(path); return null; }
       BrowserFolder.operations += 2;
       const text = await (await h.getFile()).text();
-      this.keep(path, text);
+      // Changed meanwhile: given to who asked, not kept for the next.
+      if (current()) this.keep(path, text);
       return text;
     }).catch((e) => {
-      if (isNotFound(e)) { this.fileHandles.delete(path); this.missing.add(path); return null; }
+      if (isNotFound(e)) { this.fileHandles.delete(path); if (this.reading.get(path) === read) this.missing.add(path); return null; }
       throw e;
-    }).finally(() => this.reading.delete(path));
+    }).finally(() => { if (this.reading.get(path) === read) this.reading.delete(path); });
     this.reading.set(path, read);
     return read;
   }

@@ -42,8 +42,9 @@ test.describe('Demo', () => {
     await expect(facts.locator('a[href="/workouts"]')).toContainText(/\d\d workouts in the library/);
     await expect(facts.locator('a[href="/plan"]')).toContainText(/% of the plan done|^Plan\s*Next /);
     await page.goto('/plan');
-    await expect(page.getByText('Autumn on the road').first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText('Base after the break').first()).toBeVisible();
+    const shown = page.getByRole('combobox', { name: 'The plan shown' });
+    await expect(shown).toContainText('Autumn on the road', { timeout: 30_000 });
+    await expect(shown).toContainText('Base after the break');
     await page.goto('/workouts');
     await expect(page.getByRole('region', { name: 'Library' })).toContainText('5 × 1 km');
     // Opened again, the demo is there at once: nothing is made a second time.

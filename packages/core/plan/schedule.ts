@@ -88,6 +88,9 @@ export function movePlanWorkout(plan: TrainingPlan, from: number, index: number,
   return withPlanDay(left, to, [...there, copy ? copyWorkout(w) : w]);
 }
 
+/** The most weeks a plan has. */
+export const MAX_WEEKS = 52;
+
 /** The Monday a plan starts on to end in the week of a day (a race). */
 export const startForEnd = (day: string, weeks: number): string => dayAfter(mondayOfDay(day), -7 * (weeks - 1));
 
@@ -121,6 +124,13 @@ export function unapplyPlan(file: PlanFile, appliedId: string, from: string): Pl
   const schedule = file.schedule.filter((p) => p.applied !== appliedId || p.day < from);
   const left = schedule.some((p) => p.applied === appliedId);
   return { ...file, schedule, applied: left ? file.applied : file.applied.filter((a) => a.id !== appliedId) };
+}
+
+/** The last day of an application: its plan's last, or, of a plan deleted, the last of its days on the calendar. */
+export function endOfApplied(file: PlanFile, a: Applied): string {
+  const weeks = file.plans.find((p) => p.id === a.plan)?.weeks;
+  const days = file.schedule.filter((p) => p.applied === a.id).map((p) => p.day).sort();
+  return weeks ? dayAfter(a.start, weeks * 7 - 1) : days[days.length - 1] ?? a.start;
 }
 
 /** The race day next of the plans applied, today or later; null without one. */
@@ -261,12 +271,7 @@ export interface PlanNow {
  * planned, short or beyond: all but the missed), as the Plans tab counts them; and the next workout planned.
  */
 export function planNow(file: PlanFile, runs: DoneRun[], anchors: Anchors, today: string): PlanNow {
-  const endOf = (a: Applied) => {
-    const weeks = file.plans.find((p) => p.id === a.plan)?.weeks;
-    const days = file.schedule.filter((p) => p.applied === a.id).map((p) => p.day).sort();
-    return weeks ? dayAfter(a.start, weeks * 7 - 1) : days[days.length - 1] ?? a.start;
-  };
-  const current = file.applied.filter((a) => a.start <= today && endOf(a) >= today).sort((a, b) => b.start.localeCompare(a.start))[0] ?? null;
+  const current = file.applied.filter((a) => a.start <= today && endOfApplied(file, a) >= today).sort((a, b) => b.start.localeCompare(a.start))[0] ?? null;
   let applied: PlanNow['applied'] = null;
   if (current) {
     const weeks = appliedProgress(file, current.id, runs, anchors, today);
