@@ -97,11 +97,39 @@ test.describe('Training planner', () => {
     await nav(page, 'Plan');
     await page.getByRole('button', { name: 'New plan' }).click();
     const plan = page.getByRole('region', { name: 'Plan', exact: true });
-    await plan.getByLabel('Name').fill('Ten weeks to 10K');
+    // Its details in a dialog over the grid, opened with a new plan, saved as they are typed.
+    const details = page.getByRole('dialog', { name: 'Details of the plan' });
+    await details.getByLabel('Name').fill('Ten weeks to 10K');
+    await details.getByRole('button', { name: 'Close' }).click();
+    await expect(plan.getByRole('combobox', { name: 'The plan shown' })).toContainText('Ten weeks to 10K');
     await plan.getByRole('button', { name: 'Add to week 1, Tue' }).click();
-    const pick = page.getByRole('dialog');
-    await pick.getByLabel('A workout of the library', { exact: true }).selectOption({ label: 'Intervals 4 × 1 km · Run' });
-    await pick.getByRole('button', { name: 'Save', exact: true }).click();
+    // One press on a workout of the library puts it there, Undo takes it back; Enter in the search takes the first found.
+    const pick = page.getByRole('dialog', { name: 'Add to week 1, Tue' });
+    await pick.getByRole('button', { name: /^Intervals 4 × 1 km/ }).click();
+    await expect(pick).toHaveCount(0);
+    await expect(plan.locator('.plan-chip')).toHaveCount(1);
+    await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+    await expect(plan.locator('.plan-chip')).toHaveCount(0);
+    await plan.getByRole('button', { name: 'Add to week 1, Tue' }).click();
+    await pick.getByLabel('Search the library').fill('4 × 1');
+    await page.keyboard.press('Enter');
+    await expect(plan.getByRole('button', { name: 'Intervals 4 × 1 km, week 1, Tue' })).toBeVisible();
+    // A new one is built in the editor, from the same place.
+    await plan.getByRole('button', { name: 'Add to week 1, Wed' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'New workout' }).click();
+    await page.getByRole('dialog', { name: 'Edit Week 1, Wed' }).getByRole('button', { name: 'Cancel' }).click();
+    // The week copied to two others at once, and over one that has workouts, said first; taken back with Undo.
+    await plan.getByRole('button', { name: 'Copy… week 1' }).click();
+    const copy = page.getByRole('dialog', { name: 'Edit Week 1' });
+    await expect(copy.getByRole('checkbox', { name: /^W2/ })).toBeChecked();
+    await copy.getByRole('checkbox', { name: /^W5/ }).check();
+    await copy.getByRole('button', { name: 'Copy to 2 weeks' }).click();
+    await expect(plan.locator('.plan-chip')).toHaveCount(3);
+    await expect(plan.getByRole('button', { name: 'Intervals 4 × 1 km, week 5, Tue' })).toBeVisible();
+    await plan.getByRole('button', { name: 'Copy… week 1' }).click();
+    await expect(copy).toContainText('1 workout there is replaced.');
+    await page.keyboard.press('Escape');
+    await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
     await expect(plan.locator('.plan-chip')).toHaveCount(1);
     // Dragged from Tuesday to Thursday in the grid; taken back with Undo, and dragged again.
     await plan.locator('.plan-chip').dragTo(plan.getByRole('button', { name: 'Add to week 1, Thu' }));
@@ -114,21 +142,48 @@ test.describe('Training planner', () => {
     await expect(plan.getByRole('status')).toHaveText('Saved');
     await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).plans.map((p: { name: string; days: { day: number }[] }) => [p.name, p.days.map((d) => d.day)])).toEqual([['Ten weeks to 10K', [3]]]);
     // A plan of one week to the race on Sunday 6 December: applied from Monday 30 November, the race day kept.
-    await plan.getByLabel('Weeks', { exact: true }).fill('1');
-    await plan.getByLabel('Race day').fill('2026-12-06');
-    await plan.getByRole('button', { name: /^Apply from / }).click();
-    await expect(plan).toContainText('Applied from');
-    await expect(plan.locator('.plan-applied')).toContainText('race on');
-    await expect(plan.locator('.plan-applied')).toContainText('Nothing of it due yet.');
-    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day)).toEqual(['2026-11-30', '2026-12-03']);
+    await plan.getByRole('button', { name: 'Details…' }).click();
+    await details.getByLabel('Weeks', { exact: true }).fill('1');
+    await page.keyboard.press('Escape');
+    await expect(details).toHaveCount(0);
+    const days = async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day);
+    const apply = page.getByRole('dialog', { name: 'Edit Ten weeks to 10K' });
+    await plan.getByRole('button', { name: 'Apply to the calendar…' }).click();
+    await apply.getByLabel('Race day').fill('2026-12-06');
+    await apply.getByRole('button', { name: /^Apply from / }).click();
+    await expect(plan.locator('.plan-facts')).toContainText('Applied from');
+    await expect(plan.locator('.plan-facts')).toContainText('race on');
+    await expect(plan.locator('.plan-facts')).toContainText('Nothing of it due yet.');
+    await expect.poll(days).toEqual(['2026-11-30', '2026-12-03']);
     // Applied again on the same weeks: replaced, not doubled.
-    await plan.getByRole('button', { name: /^Apply from / }).click();
+    await plan.getByRole('button', { name: 'Apply to the calendar…' }).click();
+    await expect(apply.locator('.plan-applied li')).toHaveCount(1);
+    await apply.getByLabel('Race day').fill('2026-12-06');
+    await apply.getByRole('button', { name: /^Apply from / }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Replace' }).click();
-    await expect(plan.locator('.plan-applied li')).toHaveCount(1);
-    await expect.poll(async () => JSON.parse(await readText(page, '.isostride/user/plan.json')).schedule.map((p: { day: string }) => p.day)).toEqual(['2026-11-30', '2026-12-03']);
+    await expect(apply).toHaveCount(0);
+    await expect.poll(days).toEqual(['2026-11-30', '2026-12-03']);
+    // The grid dated: the race on its day; a workout moved is not on the calendar until it is put there, and Undo takes that back.
+    await expect(plan.locator('.plan-grid-day', { has: page.getByRole('button', { name: 'Plan of Dec 6' }) })).toContainText('Race day');
+    await expect(plan.getByRole('group', { name: 'The plan and the calendar differ' })).toHaveCount(0);
+    await plan.locator('.plan-chip').dragTo(plan.getByRole('button', { name: 'Add to week 1, Fri' }));
+    const differ = plan.getByRole('group', { name: 'The plan and the calendar differ' });
+    await expect(differ).toContainText('differ on 2 days from today: Dec 3, Dec 4.');
+    await differ.getByRole('button', { name: 'Update the calendar from today' }).click();
+    await expect.poll(days).toEqual(['2026-11-30', '2026-12-04']);
+    await expect(differ).toHaveCount(0);
+    await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(days).toEqual(['2026-11-30', '2026-12-03']);
+    // Or the plan takes the calendar's days.
+    await differ.getByRole('button', { name: 'Take the calendar’s days' }).click();
+    await expect(differ).toHaveCount(0);
+    await expect(plan.getByRole('button', { name: /, week 1, Thu$/ })).toBeVisible();
     // The form ahead as the plan has it.
     const ahead = page.getByRole('region', { name: 'Load, run and planned' });
     await expect(ahead).toContainText('Form on race day');
+    // The chart is opened from the strip of figures, and stays open.
+    await expect(ahead.getByRole('img')).toHaveCount(0);
+    await ahead.getByRole('button', { name: 'Show the chart' }).click();
     await expect(ahead.getByRole('img', { name: /^Fitness, fatigue and form/ })).toBeVisible();
     await expect(ahead.getByRole('img', { name: /^Fitness, fatigue and form/ })).toContainText('Race day');
 
@@ -157,6 +212,58 @@ test.describe('Training planner', () => {
     const grid = page.getByRole('table', { name: 'The plan’s weeks' });
     await expect(grid).toBeVisible();
     expect(await grid.evaluate((g) => g.scrollWidth <= g.clientWidth + 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test('Plan and what was done of it on one grid', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Runs on 2, 4, 6, 7 and 9 November; today Thursday 26 November.
+    await openWithFolder(page, await fitFiles(6, '2026-11-02'));
+    await importAll(page);
+    const easy = (id: string) => ({ id, name: 'Easy run', description: '', sport: 'run', sections: [{ kind: 'run', target: 'distance', value: 8000 }] });
+    const plan = (id: string, name: string, weeks: number, days: number[]) => ({ id, name, overview: '', weeks, phases: [{ phase: 'base', weeks }], days: days.map((day) => ({ day, workouts: [easy(`${id}-${day}`)] })) });
+    const onDays = (applied: string, days: string[]) => days.map((day) => ({ id: `${applied}-${day}`, day, applied, workout: easy(`w-${applied}-${day}`) }));
+    await putText(page, '.isostride/user/plan.json', JSON.stringify({
+      library: [], plans: [plan('old', 'Summer', 2, [0]), plan('now', 'Autumn', 8, [2, 3, 24, 30])],
+      applied: [{ id: 'a-old', plan: 'old', start: '2026-08-03' }, { id: 'a-now', plan: 'now', start: '2026-11-02' }],
+      schedule: [...onDays('a-old', ['2026-08-03']), ...onDays('a-now', ['2026-11-04', '2026-11-05', '2026-11-26', '2026-12-02'])],
+    }));
+    await page.reload();
+    await nav(page, 'Plan');
+    const screen = page.getByRole('region', { name: 'Plan', exact: true });
+    // The plan running today, not the first of the list; this week and today told.
+    await expect(screen.getByRole('combobox', { name: 'The plan shown' })).toHaveValue('now');
+    const grid = screen.getByRole('table', { name: 'The plan’s weeks' });
+    await expect(grid.locator('.plan-grid-row.current')).toHaveAttribute('data-week', '2026-11-23');
+    await expect(grid.locator('.plan-grid-day.today')).toContainText('Nov 26');
+    // Done or missed on the workout itself, the distance run of the planned on it and on its week.
+    await expect(grid.locator('.plan-chip').first()).toContainText(/[\d.]+ of 8\.0 km/);
+    await expect(grid.getByRole('button', { name: 'Easy run, week 1, Thu, Missed' })).toBeVisible();
+    await expect(grid.locator('.plan-grid-row[data-week="2026-11-02"] .plan-week-total')).toContainText(/[\d.]+ of 16\.0 km/);
+    // The whole week and its total on a laptop, and the first weeks above the fold.
+    expect(await grid.evaluate((g) => g.scrollWidth <= g.clientWidth + 1)).toBe(true);
+    expect(await grid.locator('.plan-grid-row').evaluateAll((rows) => rows.slice(1).filter((x) => x.getBoundingClientRect().bottom <= innerHeight).length)).toBeGreaterThanOrEqual(5);
+    // Opened at this week: where it is on the screen nothing moves, on a lower one it is brought to its middle.
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.setViewportSize({ width: 1440, height: 560 });
+    await page.reload();
+    await expect(async () => {
+      const box = (await grid.locator('.plan-grid-row.current').boundingBox())!;
+      expect(Math.abs(box.y + box.height / 2 - 280)).toBeLessThan(40);
+    }).toPass({ timeout: 10_000 });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // A day opens the calendar's plan of it.
+    await grid.getByRole('button', { name: 'Plan of Nov 4' }).click();
+    await expect(page.getByRole('dialog').locator('.planned-card')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    // On a phone the weeks gone by are folded, their days a press away.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const first = grid.locator('.plan-grid-row[data-week="2026-11-02"]');
+    await expect(first.locator('.plan-chip').first()).toBeHidden();
+    await first.getByRole('button', { name: 'Show its days' }).click();
+    await expect(first.locator('.plan-chip').first()).toBeVisible();
+    await expect(grid.locator('.plan-grid-row.current .plan-chip')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
   test('Plan told apart from the runs in the Log', async ({ page }) => {

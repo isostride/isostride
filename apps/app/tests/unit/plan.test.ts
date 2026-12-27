@@ -4,7 +4,7 @@ import {
   EMPTY_PLAN, anchorsOf, appliedWithin, applyPlan, complianceOf, copyPlanned, courseProblems, estimate, expand, fromCourse, matchRuns, movePlanned,
   parsePlanFile, readPlan, removePlanned, removePlan, removeWorkout, savePlan, saveWorkout, shareOfHr, startForEnd, sumOf, toCourse, totalsOf, unapplyPlan, updatePlanned, writePlan,
   hrOfShare, hrSpeedOf, planNow, movePlanWorkout, addPlanned, mondayOfDay, dayAfter, daysBetween, plannedOn,
-  appliedProgress, hrSpeedSeries, loadJump, nextRace,
+  appliedProgress, hrSpeedSeries, loadJump, nextRace, nearestApplied, planAgainstCalendar, planChanges, planFromCalendar, updateApplied, copyPlanWeek,
   type Anchors, type PlanFile, type TrainingPlan, type Workout,
 } from '@isostride/core/plan';
 import { planForecast } from '@isostride/core/planner';
@@ -297,6 +297,63 @@ describe('The planner’s calendar', () => {
     expect(loadJump([100], 0)).toBeNull();
     // Only the 4 weeks before count.
     expect(loadJump([1000, 100, 100, 100, 100, 140], 5)).toBeCloseTo(0.4);
+  });
+
+  it('A plan changed while it is on the calendar: the calendar brought to it from today, or it to the calendar', () => {
+    const tempo: Workout = { ...threshold, id: 'w3', name: 'Tempo' };
+    const plan: TrainingPlan = { id: 'p', name: '10K', overview: '', weeks: 2, phases: [], days: [{ day: 1, workouts: [threshold] }, { day: 8, workouts: [threshold] }, { day: 10, workouts: [easy] }] };
+    const { file: f, applied } = applyPlan(savePlan(file, plan), 'p', '2026-11-30');
+    const today = '2026-12-03';
+    const days = (x: PlanFile) => x.schedule.map((p) => [p.day, p.workout.name]);
+    const kept = (x: PlanFile, day: string) => x.schedule.find((p) => p.day === day)!;
+    // As applied, the two are one: nothing to bring, and bringing it changes nothing.
+    expect(planChanges(f, plan, applied!, today)).toEqual([]);
+    expect(updateApplied(f, applied!.id, today)).toEqual(f);
+    // Changed: the day gone by, a workout of Tuesday week 2, the easy run moved to Saturday, one added on Sunday.
+    const changed: TrainingPlan = { ...plan, days: [{ day: 1, workouts: [easy] }, { day: 8, workouts: [tempo] }, { day: 12, workouts: [easy] }, { day: 13, workouts: [tempo] }] };
+    const onCoros = { ...f, schedule: f.schedule.map((p) => (p.day === '2026-12-08' ? { ...p, workout: { ...p.workout, coros: { sum: sumOf(p.workout), idInPlan: '7' } } } : p)) };
+    expect(planChanges(onCoros, changed, applied!, today)).toEqual(['2026-12-08', '2026-12-10', '2026-12-12', '2026-12-13']);
+    const next = updateApplied(savePlan(onCoros, changed), applied!.id, today);
+    expect(days(next)).toEqual([['2026-12-01', threshold.name], ['2026-12-08', 'Tempo'], ['2026-12-12', easy.name], ['2026-12-13', 'Tempo']]);
+    // The changed one keeps its entry and its place on COROS, the moved one its entry; the added one is of the application.
+    expect(kept(next, '2026-12-08')).toMatchObject({ id: kept(f, '2026-12-08').id, workout: { coros: { idInPlan: '7' } } });
+    expect(kept(next, '2026-12-12').id).toBe(kept(f, '2026-12-10').id);
+    expect(kept(next, '2026-12-13').applied).toBe(applied!.id);
+    expect(planChanges(next, changed, applied!, today)).toEqual([]);
+    // A workout taken off the plan leaves the calendar; one of the runner's own on that day stays.
+    const own = addPlanned(f, '2026-12-08', tempo).file;
+    expect(days(updateApplied(savePlan(own, { ...plan, days: plan.days.slice(0, 1) }), applied!.id, today))).toEqual([['2026-12-01', threshold.name], ['2026-12-08', 'Tempo']]);
+    // The other way: a day moved in the Log past the plan's end is the plan's, which is longer; the days gone by stay.
+    const moved = movePlanned(f, kept(f, '2026-12-10').id, '2026-12-15');
+    expect(planAgainstCalendar(moved, plan, applied!).get(15)).toMatchObject([{ index: null, same: false }]);
+    const taken = planFromCalendar(moved, plan, applied!, today);
+    expect([taken.weeks, taken.days.map((d) => d.day)]).toEqual([3, [1, 8, 15]]);
+    expect(planChanges(moved, taken, applied!, today)).toEqual([]);
+    expect(updateApplied(f, 'none', today)).toBe(f);
+  });
+
+  it('A week of a plan copied over others, whole, each with copies of its own', () => {
+    const plan: TrainingPlan = { id: 'p', name: '', overview: '', weeks: 4, phases: [], days: [{ day: 1, workouts: [threshold, easy] }, { day: 9, workouts: [easy] }, { day: 14, workouts: [easy] }] };
+    const next = copyPlanWeek(plan, 0, [1, 3, 3, 0, 9]);
+    expect(next.days.map((d) => [d.day, d.workouts.map((w) => w.name)])).toEqual([[1, [threshold.name, easy.name]], [8, [threshold.name, easy.name]], [14, [easy.name]], [22, [threshold.name, easy.name]]]);
+    expect(new Set(next.days.flatMap((d) => d.workouts.map((w) => w.id))).size).toBe(6);
+    // Backwards too; an empty week empties the others; nowhere to copy to, the plan as it was.
+    expect(copyPlanWeek(plan, 2, [0]).days.map((d) => d.day)).toEqual([0, 9, 14]);
+    expect(copyPlanWeek(plan, 3, [0, 1, 2]).days).toEqual([]);
+    expect(copyPlanWeek(plan, 0, [0, 9])).toBe(plan);
+  });
+
+  it('The plan a runner wants to see today: the one running, else the next, else the last', () => {
+    const plan = (id: string): TrainingPlan => ({ id, name: id, overview: '', weeks: 2, phases: [], days: [{ day: 0, workouts: [easy] }] });
+    let f = savePlan(savePlan(savePlan(file, plan('a')), plan('b')), plan('c'));
+    expect(nearestApplied(f, '2026-12-01')).toBeNull();
+    f = applyPlan(applyPlan(f, 'a', '2026-11-02').file, 'b', '2026-11-30').file;
+    f = applyPlan(f, 'c', '2027-01-04').file;
+    const shown = (today: string) => nearestApplied(f, today)?.plan;
+    expect([shown('2026-10-01'), shown('2026-11-15'), shown('2026-11-20'), shown('2026-12-13'), shown('2026-12-20'), shown('2027-03-01')]).toEqual(['a', 'a', 'b', 'b', 'c', 'c']);
+    expect(nearestApplied(f, '2026-12-01', 'a')?.start).toBe('2026-11-02');
+    // A plan deleted is not one to open.
+    expect(nearestApplied(removePlan(f, 'b'), '2026-12-01')?.plan).toBe('c');
   });
 });
 
