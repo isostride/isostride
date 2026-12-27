@@ -3,6 +3,15 @@ const notFound = () => new DOMException('not found', 'NotFoundError');
 
 export class MemFile {
   constructor(public data: string | Uint8Array = '') {}
+  /** how many of the next reads find the file replaced since it was opened, as a browser says it; `onRead` runs in each read */
+  replaced = 0;
+  onRead: (() => Promise<void>) | null = null;
+  async read(): Promise<string | Uint8Array> {
+    const d = this.data;
+    await this.onRead?.();
+    if (this.replaced > 0) { this.replaced--; throw new DOMException('replaced', 'NotReadableError'); }
+    return d;
+  }
 }
 export class MemDir {
   entriesMap = new Map<string, MemDir | MemFile>();
@@ -21,7 +30,7 @@ function fileHandle(dir: MemDir, name: string) {
       const f = dir.entriesMap.get(name);
       if (!(f instanceof MemFile)) throw notFound();
       const d = f.data;
-      return { name, size: typeof d === 'string' ? new TextEncoder().encode(d).length : d.length, text: async () => (typeof d === 'string' ? d : new TextDecoder().decode(d)), arrayBuffer: async () => (typeof d === 'string' ? new TextEncoder().encode(d) : d).buffer };
+      return { name, size: typeof d === 'string' ? new TextEncoder().encode(d).length : d.length, text: async () => { const r = await f.read(); return typeof r === 'string' ? r : new TextDecoder().decode(r); }, arrayBuffer: async () => { const r = await f.read(); return (typeof r === 'string' ? new TextEncoder().encode(r) : r).buffer; } };
     },
     async createWritable() {
       count('createWritable');

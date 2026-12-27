@@ -51,6 +51,7 @@ The versions of IsoStride (the app at app.isostride.com and the site at isostrid
 - On a phone the weeks gone by are folded, and the screen no longer scrolls sideways.
 - Typing 12 over the 8 weeks of a plan no longer deletes the workouts of weeks 2 to 8 on the way. A plan made shorter asks first when workouts would go with the weeks.
 - The ends of a pace range are put in order once you leave it, not while you type: 5:00–5:10 typed over 4:00–4:10 stays 5:00–5:10.
+- Settings opened right after a change of the plan always has the part of COROS for workouts and plans. It could be missing, when the plan was being saved at that very moment, until you opened Settings again.
 
 ### The Log, settings and runs
 - A value of yours whose only entry in the Log is removed is again what it was before that entry. It went on computing the load of every run.

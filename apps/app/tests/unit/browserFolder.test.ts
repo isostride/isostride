@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { BrowserFolder } from '@isostride/core/fs';
-import { MemDir, calls, dirHandle } from '../support/memFolder';
+import { MemDir, MemFile, calls, dirHandle } from '../support/memFolder';
 
 /**
  * The folder over the browser's File System Access API keeps what it learned (ADR "One reading worker,
@@ -76,5 +76,40 @@ describe('Folder keeps what it learned', () => {
     await f.writeText('.isostride/derived/b.json', 'b');
     expect((isostride.entriesMap.get('derived') as MemDir).entriesMap.has('b.json')).toBe(true);
     expect((await f.list('.isostride/derived')).map((e) => e.name)).toEqual(['b.json']);
+  });
+
+  it('A file replaced while it was read is read again; one that stays unreadable is told', async () => {
+    const root = new MemDir();
+    const f = folderOn(root);
+    await f.writeText('.isostride/user/plan.json', 'plan');
+    await f.writeBytes('fit/a.fit', new Uint8Array([1, 2, 3]));
+    const at = (dir: string, sub: string, name: string) => ((sub ? (root.entriesMap.get(dir) as MemDir).entriesMap.get(sub) : root.entriesMap.get(dir)) as MemDir).entriesMap.get(name) as MemFile;
+    const plan = at('.isostride', 'user', 'plan.json'), fit = at('fit', '', 'a.fit');
+    plan.replaced = 2;
+    fit.replaced = 1;
+    expect(await f.readText('.isostride/user/plan.json')).toBe('plan');
+    expect([...(await f.readBytes('fit/a.fit'))]).toEqual([1, 2, 3]);
+    plan.replaced = Infinity;
+    await expect(f.readText('.isostride/user/plan.json')).rejects.toThrow('replaced');
+  });
+
+  it('A read under way when the file is written is not given to who asks after the writing, nor kept', async () => {
+    const root = new MemDir();
+    const f = folderOn(root);
+    const path = '.isostride/derived/a.json';
+    await folderOn(root).writeText(path, 'old');
+    await settle();
+    const file = ((root.entriesMap.get('.isostride') as MemDir).entriesMap.get('derived') as MemDir).entriesMap.get('a.json') as MemFile;
+    let go = () => {};
+    file.onRead = () => new Promise<void>((r) => { go = r; });
+    const before = f.readText(path);
+    await settle();
+    file.onRead = null;
+    await f.writeText(path, 'new');
+    const after = f.readText(path);
+    go();
+    expect(await before).toBe('old');
+    expect(await after).toBe('new');
+    expect(await f.readText(path)).toBe('new');
   });
 });
