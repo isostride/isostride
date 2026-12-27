@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BrowserFolder } from '@isostride/core/fs';
 import { MemDir, MemFile, calls, dirHandle } from '../support/memFolder';
 
@@ -13,7 +13,7 @@ const opened: BrowserFolder[] = [];
 const folderOn = (root: MemDir) => { const f = new BrowserFolder(dirHandle(root)); opened.push(f); return f; };
 const settle = () => new Promise((r) => setTimeout(r, 2));
 
-afterEach(() => { reset(); opened.length = 0; });
+afterEach(() => { vi.useRealTimers(); reset(); opened.length = 0; });
 
 describe('Folder keeps what it learned', () => {
   it('A file read again, a missing file and the folders found once ask the system nothing', async () => {
@@ -87,10 +87,16 @@ describe('Folder keeps what it learned', () => {
     const plan = at('.isostride', 'user', 'plan.json'), fit = at('fit', '', 'a.fit');
     plan.replaced = 2;
     fit.replaced = 1;
-    expect(await f.readText('.isostride/user/plan.json')).toBe('plan');
-    expect([...(await f.readBytes('fit/a.fit'))]).toEqual([1, 2, 3]);
+    // The waits between the reads pass at once: a unit test takes no real time.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const text = f.readText('.isostride/user/plan.json'), bytes = f.readBytes('fit/a.fit');
+    await vi.runAllTimersAsync();
+    expect(await text).toBe('plan');
+    expect([...(await bytes)]).toEqual([1, 2, 3]);
     plan.replaced = Infinity;
-    await expect(f.readText('.isostride/user/plan.json')).rejects.toThrow('replaced');
+    const told = expect(f.readText('.isostride/user/plan.json')).rejects.toThrow('replaced');
+    await vi.runAllTimersAsync();
+    await told;
   });
 
   it('A read under way when the file is written is not given to who asks after the writing, nor kept', async () => {
