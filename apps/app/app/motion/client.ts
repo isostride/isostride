@@ -1,5 +1,6 @@
 import type { AnalysisOptions, AnalysisResult, Answer, ChartsData, PoseFrame, Progress, Request } from '@isostride/core/motion';
 import { msg } from '@isostride/core/i18n';
+import { withPolicy } from '@/lib/client';
 
 export class PipelineError extends Error {
   code: 'no-runner' | 'codec' | 'cancelled' | 'storage' | 'other';
@@ -16,7 +17,7 @@ let stop: (() => void) | null = null;
 function ask<T extends Answer['type']>(request: Request, wanted: T, onProgress: (p: Progress) => void) {
   // i18n-ignore: 'other' is a code
   if (stop) throw new PipelineError('other', msg('Another analysis is running'));
-  worker ??= new Worker(new URL('../../workers/motion/motion.worker.ts', import.meta.url), { type: 'module' });
+  worker ??= withPolicy(() => new Worker(new URL('../../workers/motion/motion.worker.ts', import.meta.url), { type: 'module' }));
   const mine = worker;
   return new Promise<Extract<Answer, { type: T }>>((resolve, reject) => {
     const end = () => { mine.terminate(); worker = null; };

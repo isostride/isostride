@@ -4,6 +4,7 @@ import type { BlockDefinition, BlockInstance } from '@isostride/core/blocks';
 import type { CurvePoint, CurveSource } from '@isostride/core/curve';
 import { t } from '@isostride/core/i18n';
 import type { CancelRequest, WorkerEvent, WorkerJob, WorkerRequest } from '@/workers';
+import { withPolicy } from './policyWorker';
 
 export type DoneEvent = Extract<WorkerEvent, { type: 'done' }>;
 /** The stretch a search for similar ones starts from, and what it finds (core/detection, through the worker's messages). */
@@ -113,7 +114,7 @@ function wired<R extends WorkerRequest>(request: R): R {
  */
 function start(request: WorkerRequest, onProgress?: Progress, signal?: AbortSignal, shown?: number): Promise<Final> {
   const job = request.type;
-  const w = new Worker(new URL('../../workers/pipeline.worker.ts', import.meta.url));
+  const w = withPolicy(() => new Worker(new URL('../../workers/pipeline.worker.ts', import.meta.url)));
   running.add(w);
   const k = shown ?? begin(job);
   const end = () => {
@@ -165,7 +166,7 @@ function readerWorker(handle: FileSystemDirectoryHandle): Worker {
   }
   readerHandle = handle;
   if (reader) return reader;
-  const w = new Worker(new URL('../../workers/pipeline.worker.ts', import.meta.url));
+  const w = withPolicy(() => new Worker(new URL('../../workers/pipeline.worker.ts', import.meta.url)));
   w.onmessage = (e: MessageEvent<WorkerEvent>) => {
     const m = e.data;
     if (m.type === 'copy-broken') return copyFailed();

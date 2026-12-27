@@ -6,3 +6,4 @@ export * from './handleStore';
 export * from './worker';
 export * from './settings';
 export { useUnsaved } from './unsaved';
+export { withPolicy } from './policyWorker';
