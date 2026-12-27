@@ -1395,7 +1395,9 @@
       "apps/app/tests/integration/codeql.test.ts › Static analysis › Security, quality and the code not read are measured apart",
       "apps/app/tests/integration/codeql.test.ts › Static analysis › An analysis that did not run measures nothing"
     ] },
-    { "element": "2cbd705e-24f6-4f98-945a-27fec35d5363", "name": "Every 3rd frame warned", "tests": ["tests/integration/motion/gait.test.ts › too few frames per second for the cadence are reported"] },
+    { "element": "2cbd705e-24f6-4f98-945a-27fec35d5363", "name": "Every 3rd frame warned", "tests": [
+      "tests/integration/motion/gait.test.ts › too few frames per second for the cadence are reported"
+    ] },
     { "element": "2714cdde-348a-4fb8-b736-e702e6c08985", "name": "Every 2nd frame accepted", "tests": [
       "tests/integration/motion/gait.test.ts › every 2nd frame of 30 per second is enough for the cadence",
       "tests/integration/motion/gait.test.ts › every 2nd frame of 29.97 per second is enough for the cadence"
@@ -1427,7 +1429,9 @@
       "tests/integration/motion/gait.test.ts › shoulders over 0.55 torsos apart, the left one on the right, are a view from the front",
       "tests/integration/motion/gait.test.ts › shoulders over 0.55 torsos apart, the left one on the left, are a view from the rear"
     ] },
-    { "element": "43a45c44-b8ae-4c83-8b14-55ef57871386", "name": "Strikes as people read them", "tests": ["tests/integration/motion/strike.test.ts"] },
+    { "element": "43a45c44-b8ae-4c83-8b14-55ef57871386", "name": "Strikes as people read them", "tests": [
+      "tests/integration/motion/strike.test.ts"
+    ] },
     { "element": "ffef3e0d-d527-4c7e-9341-8c76adeaa07e", "name": "Results open in the page", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › A kept analysis opens again with its video, charts, metrics, score and height"
     ] },
@@ -1440,7 +1444,9 @@
     { "element": "dd9db759-397d-4608-b204-4013b07a7f51", "name": "File that is no video", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › A file that is no video is explained, and the next one can be analysed"
     ] },
-    { "element": "323be32a-f730-4b19-a5ac-30e4bb076d4b", "name": "Analysis stopped by user", "tests": ["e2e/motion.spec.ts › Motion on its screen › An analysis is stopped, and that is no failure"] },
+    { "element": "323be32a-f730-4b19-a5ac-30e4bb076d4b", "name": "Analysis stopped by user", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › An analysis is stopped, and that is no failure"
+    ] },
     { "element": "c189d109-247b-4252-8b9b-5857c4e9b2f9", "name": "Runner comes back", "tests": [
       "tests/integration/motion/gait.test.ts › time without the runner is not time of the run, and the way back is not a foot behind the hips",
       "tests/integration/motion/gait.test.ts › cadence holds when the runner is not seen for 0.6 s, over the limit of 0.5 s, again and again"
@@ -1489,7 +1495,9 @@
     { "element": "66297a48-0227-437d-bb15-893703b005f8", "name": "Picture made wider", "tests": [
       "tests/integration/motion/measures.test.ts › from where the runner is seen does not depend on the shape of the picture"
     ] },
-    { "element": "d0ae423f-234a-451c-8b32-1fb5cae6fb38", "name": "Clock starts elsewhere", "tests": ["tests/integration/motion/measures.test.ts › when the clock of the video starts does not matter"] },
+    { "element": "d0ae423f-234a-451c-8b32-1fb5cae6fb38", "name": "Clock starts elsewhere", "tests": [
+      "tests/integration/motion/measures.test.ts › when the clock of the video starts does not matter"
+    ] },
     { "element": "83e9e802-71ec-41cc-9965-70e96d5c6080", "name": "Known bounce measured", "tests": [
       "tests/integration/motion/measures.test.ts › a bounce of 8 cm at 160 steps per minute is measured at any frame rate",
       "tests/integration/motion/measures.test.ts › a bounce of 12 cm at 160 steps per minute is measured at any frame rate",
@@ -1498,8 +1506,12 @@
       "tests/integration/motion/measures.test.ts › a bounce of 8 cm at 200 steps per minute is measured at any frame rate",
       "tests/integration/motion/measures.test.ts › a bounce of 12 cm at 200 steps per minute is measured at any frame rate"
     ] },
-    { "element": "f59efe60-5c74-4c58-81dd-b9d6118360eb", "name": "Arms held still", "tests": ["tests/integration/motion/measures.test.ts › the arms swing as far as they move, however they are held"] },
-    { "element": "97556b6c-130a-47a1-b848-fb5e6e5182e0", "name": "Tilted camera", "tests": ["tests/integration/motion/measures.test.ts › a tilted camera is no pelvis that drops"] },
+    { "element": "f59efe60-5c74-4c58-81dd-b9d6118360eb", "name": "Arms held still", "tests": [
+      "tests/integration/motion/measures.test.ts › the arms swing as far as they move, however they are held"
+    ] },
+    { "element": "97556b6c-130a-47a1-b848-fb5e6e5182e0", "name": "Tilted camera", "tests": [
+      "tests/integration/motion/measures.test.ts › a tilted camera is no pelvis that drops"
+    ] },
     { "element": "358fb832-2681-4680-9c2c-1c726e8730b6", "name": "Slow run counted whole", "tests": [
       "tests/integration/motion/measures.test.ts › all landings of a slow run are counted: 3 s at 30 frames per second",
       "tests/integration/motion/measures.test.ts › all landings of a slow run are counted: 8 s at 30 frames per second",
@@ -1512,7 +1524,9 @@
     { "element": "bbdc77d6-8f8d-4150-b586-1ce5a0076cb5", "name": "Legs mixed up", "tests": [
       "tests/integration/motion/measures.test.ts › a few steps with the legs taken for each other give no impossible cadence"
     ] },
-    { "element": "3d277478-177f-49bb-b678-49e7c584e63a", "name": "Cadence too high", "tests": ["tests/integration/motion/evaluator.test.ts › advice is for the side on which the value is off"] },
+    { "element": "3d277478-177f-49bb-b678-49e7c584e63a", "name": "Cadence too high", "tests": [
+      "tests/integration/motion/evaluator.test.ts › advice is for the side on which the value is off"
+    ] },
     { "element": "5f3a157f-41c6-44ac-b54b-5f0a6ed8f8a1", "name": "Praise or blame", "tests": [
       "tests/integration/motion/evaluator.test.ts › nothing is praised and blamed at once",
       "tests/integration/motion/evaluator.test.ts › a number is rounded alike in the score in detail and beside it"
@@ -1537,7 +1551,9 @@
       "e2e/motion.spec.ts › Motion on its screen › Frames, landings and a part of the run from the keyboard",
       "e2e/motion.spec.ts › Motion on its screen › In a narrow window the arrows scroll the table that has the focus"
     ] },
-    { "element": "9663b07e-ddbe-4cd8-8541-7f41a4aa3439", "name": "Video paused", "tests": ["e2e/motion.spec.ts › Motion on its screen › After a pause the number is of the frame that is seen"] },
+    { "element": "9663b07e-ddbe-4cd8-8541-7f41a4aa3439", "name": "Video paused", "tests": [
+      "e2e/motion.spec.ts › Motion on its screen › After a pause the number is of the frame that is seen"
+    ] },
     { "element": "b5fae5be-dbd3-4086-921c-7c65b546646e", "name": "Storage cannot be read", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › A folder that cannot be read is no folder without analyses",
       "e2e/motion.spec.ts › Motion on its screen › An analysis whose data are lost says so and can be deleted"
@@ -1546,7 +1562,9 @@
       "tests/integration/motion/words.test.ts › problems are told in the language of the page, an unknown one with the words of the browser",
       "e2e/motion.spec.ts › Motion on its screen › A file that is no video is explained, and the next one can be analysed"
     ] },
-    { "element": "92b147ff-e8f4-469a-b8b0-0fa01b37ecb6", "name": "Two side by side", "tests": ["tests/integration/motion/others.test.ts › of two who run side by side one is followed all the time"] },
+    { "element": "92b147ff-e8f4-469a-b8b0-0fa01b37ecb6", "name": "Two side by side", "tests": [
+      "tests/integration/motion/others.test.ts › of two who run side by side one is followed all the time"
+    ] },
     { "element": "28eb8c1d-77b2-466c-9fa6-8c598ea24a09", "name": "Detector surer of others", "tests": [
       "tests/integration/motion/others.test.ts › a runner who stays in the picture is followed at 30 frames per second, whoever the detector is surer of now and then",
       "tests/integration/motion/others.test.ts › a runner who stays in the picture is looked for where they have to be, at 30 frames per second, when they are not found",
@@ -1744,7 +1762,9 @@
     { "element": "55a0f160-2e9d-4a74-ae61-4c1d8e2beaec", "name": "Nearer leg measured", "tests": [
       "tests/integration/motion/measures.test.ts › the leg nearer to the camera is measured, unless its feet are out of the picture"
     ] },
-    { "element": "235d580d-60fe-4f8a-a6e9-500c2cf02e6d", "name": "Feet below the picture", "tests": ["tests/integration/motion/measures.test.ts › a foot that the picture cuts off is not measured"] },
+    { "element": "235d580d-60fe-4f8a-a6e9-500c2cf02e6d", "name": "Feet below the picture", "tests": [
+      "tests/integration/motion/measures.test.ts › a foot that the picture cuts off is not measured"
+    ] },
     { "element": "caf1f2aa-988f-4e6b-9f73-f5c666f51598", "name": "Runner in the middle", "tests": [
       "tests/integration/motion/others.test.ts › of two who run together the one nearer to the middle of the picture is followed, unless the detector is much surer of the other"
     ] },
@@ -1846,7 +1866,9 @@
     { "element": "4622f4cb-3c6c-5caf-98fd-809225526051", "name": "Folder changed meanwhile", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › An analysis ended after another folder was opened stays in its own, which is told"
     ] },
-    { "element": "20a9b8ca-2085-5530-96c4-7416806c2875", "name": "Demo left with a video", "tests": ["e2e/demo.spec.ts › Demo › Demo opened from its link, looked around and left"] },
+    { "element": "20a9b8ca-2085-5530-96c4-7416806c2875", "name": "Demo left with a video", "tests": [
+      "e2e/demo.spec.ts › Demo › Demo opened from its link, looked around and left"
+    ] },
     { "element": "e126310c-add6-53d7-8f4c-28f975c6684f", "name": "Video on its day", "tests": [
       "tests/unit/motion-store.test.ts › Video tied to its run › In the calendar a video is on the day of its recording, else of its run, and one with neither on none",
       "e2e/motion.spec.ts › Motion on its screen › A video is on its day in the calendar, with a run or without, until it is switched off"
@@ -2084,6 +2106,18 @@
     { "element": "311fc6f2-3d1a-4bbf-8408-9b727552deb5", "name": "Second one turned", "tests": [
       "e2e/motion.spec.ts › Motion on its screen › Two side by side › Mirrored, the second is turned with its skeleton, also changed over with the first, until another is chosen",
       "e2e/motion.spec.ts › Motion on its screen › Two side by side › From the list the two last ones open, the earlier first, and from an analysis the other beside it"
+    ] },
+    { "element": "950cdc60-ef5e-4635-964b-94e816b6915c", "name": "Plan with its runs on one grid", "tests": [
+      "e2e/plan.spec.ts › Training planner › Plan and what was done of it on one grid"
+    ] },
+    { "element": "2652a684-d5e3-4379-a419-773f1855ef84", "name": "Plan changed while on the calendar", "tests": [
+      "tests/unit/plan.test.ts › The planner’s calendar › A plan changed while it is on the calendar: the calendar brought to it from today, or it to the calendar"
+    ] },
+    { "element": "ddde230d-3efe-4d07-a381-dfb1d6ee3ea8", "name": "Plan to see today", "tests": [
+      "tests/unit/plan.test.ts › The planner’s calendar › The plan a runner wants to see today: the one running, else the next, else the last"
+    ] },
+    { "element": "03c68395-b0bb-43c6-8ad1-6345cf6bc537", "name": "Week copied over others", "tests": [
+      "tests/unit/plan.test.ts › The planner’s calendar › A week of a plan copied over others, whole, each with copies of its own"
     ] }
   ]
 }

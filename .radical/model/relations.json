@@ -3313,6 +3313,12 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "396c0f3a-e7a1-4c83-83ac-2fc6f9232ccb",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "27e86174-da76-4545-b4bc-4dbd8b254d6d"
+  },
+  {
     "id": "39767df4-b1f2-4e50-9e08-67418170b87c",
     "relationType": "constrains",
     "sourceId": "0cb25b47-770d-4a6d-8fb9-86089082b027",
@@ -3803,6 +3809,12 @@
     "relationType": "verifies",
     "sourceId": "d4170178-0675-49e2-9e92-0767eb151f2f",
     "targetId": "963972a3-59ff-4349-a241-9243356b180c"
+  },
+  {
+    "id": "434e5200-86c3-4659-af17-d25d210dfc1a",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "6ceb6a6a-de12-46e1-907e-e4524670e466"
   },
   {
     "id": "4355b1b9-d67c-470e-b3ef-dbe5d2eebe9f",
@@ -4297,6 +4309,12 @@
     "relationType": "realises",
     "sourceId": "a694fdc9-58ad-462b-a996-c49812b6da79",
     "targetId": "1cd3f54a-5563-44d5-8284-443db86b11e0"
+  },
+  {
+    "id": "4b911d20-3cd5-4720-afd8-f6db98d252ef",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "27e86174-da76-4545-b4bc-4dbd8b254d6d"
   },
   {
     "id": "4bee2889-1832-42e2-b10c-3bccb62f16ea",
@@ -4908,6 +4926,12 @@
     "targetId": "bae82c71-6502-53e6-82fb-29504dd16fb7"
   },
   {
+    "id": "58ff3045-d57e-4dae-8d90-cf2e32acda26",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "7e44f269-cff9-4b31-a34a-56589d3ce9fe"
+  },
+  {
     "id": "590cdddf-658c-41c4-9f03-9f9a7ef68b16",
     "quote": "On the Compare screen with no analysis chosen, the runner wants the saved analyses kept and listed as a proper table with a header, its whole row opening an analysis as on the Segments list, and one button to add a segment or run on the screen instead of two.",
     "relationType": "derives",
@@ -4932,6 +4956,12 @@
     "relationType": "verifies",
     "sourceId": "7a102838-f4ee-50a1-a232-caa241cca8e4",
     "targetId": "92f11cbd-27d4-5cea-862c-7120452999e9"
+  },
+  {
+    "id": "594e9511-3375-4233-8a64-a9437c911aca",
+    "relationType": "verifies",
+    "sourceId": "950cdc60-ef5e-4635-964b-94e816b6915c",
+    "targetId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630"
   },
   {
     "id": "599b88d0-79e6-490a-9152-bed539c5b53c",
@@ -5406,6 +5436,12 @@
     "relationType": "illustrates",
     "sourceId": "a58faa23-2592-4664-90ca-6b1c0143af21",
     "targetId": "e02b1e20-43f6-4549-83d9-f25472c2f6b6"
+  },
+  {
+    "id": "626af91e-27c5-4a1c-ae80-e74ffb9bfd89",
+    "relationType": "verifies",
+    "sourceId": "950cdc60-ef5e-4635-964b-94e816b6915c",
+    "targetId": "6ceb6a6a-de12-46e1-907e-e4524670e466"
   },
   {
     "id": "626b6fca-02ff-477b-9d3a-eed6c9d81bb8",
@@ -6286,6 +6322,12 @@
     "relationType": "derives",
     "sourceId": "d6e83e7b-9fee-4c63-9437-767f86bf5aed",
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
+  },
+  {
+    "id": "72cee054-f9c9-4780-ac49-628593f326a8",
+    "relationType": "verifies",
+    "sourceId": "ddde230d-3efe-4d07-a381-dfb1d6ee3ea8",
+    "targetId": "7e44f269-cff9-4b31-a34a-56589d3ce9fe"
   },
   {
     "id": "72d554e2-6dcb-490e-af0d-a8637559fa95",
@@ -7693,6 +7735,12 @@
     "targetId": "1f3b890f-c7bc-4503-87ca-92e0a78d4900"
   },
   {
+    "id": "8b1c4865-63a3-4746-ad30-fc195d27c791",
+    "relationType": "verifies",
+    "sourceId": "6a48ca41-ff31-4fd0-bd64-c27c7a07a97c",
+    "targetId": "27e86174-da76-4545-b4bc-4dbd8b254d6d"
+  },
+  {
     "id": "8b4ea015-679e-4988-8843-ae5f9cce0c65",
     "relationType": "derives",
     "sourceId": "5c74f072-bc1e-432a-b153-61e4dd5f1f64",
@@ -8164,6 +8212,13 @@
     "relationType": "verifies",
     "sourceId": "fb4d09da-7dc0-4127-9813-c478e3638ca5",
     "targetId": "b80c32c6-ab07-46e6-9b3a-92e7c6d4b40a"
+  },
+  {
+    "id": "93cf6366-40dd-4c76-af2e-016921327d72",
+    "quote": "a plan changed while it is on the calendar put there from today",
+    "relationType": "derives",
+    "sourceId": "27e86174-da76-4545-b4bc-4dbd8b254d6d",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "93f15374-d967-4d85-8923-fdf9a79bbc00",
@@ -8697,6 +8752,12 @@
     "targetId": "aff0e40d-b882-5967-96fb-02aa6d98fac8"
   },
   {
+    "id": "9f5be2c1-0ab2-42e9-ba74-0f7724d67bb6",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "7e44f269-cff9-4b31-a34a-56589d3ce9fe"
+  },
+  {
     "id": "9fadb1f9-ba05-4eb6-bfa9-98b410a1e251",
     "relationType": "satisfies",
     "sourceId": "07fa4d5a-08c1-40d9-a08a-5bc31ba55476",
@@ -9154,6 +9215,13 @@
     "targetId": "9af04b42-1352-4b04-880f-a46bcd62caf2"
   },
   {
+    "id": "a9303943-23da-4083-bcc8-5ee30ac77b19",
+    "quote": "a workout of the library added in one press, and a week copied to any others",
+    "relationType": "derives",
+    "sourceId": "0e5e6820-f81e-4e59-b84a-d4a5613f7ed5",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "a946dc3d-9557-4e7e-be26-6dc8a32cd09e",
     "relationType": "verifies",
     "sourceId": "e8262f6a-9c02-4d57-9d2b-6267b92e7f1f",
@@ -9440,6 +9508,12 @@
     "relationType": "verifies",
     "sourceId": "f30825bf-1a41-428d-999e-6be08ec3bbd3",
     "targetId": "72b101d0-3fe1-4167-987c-d7d2b0b47f78"
+  },
+  {
+    "id": "ad823264-e3e4-48bf-8f73-be1417459937",
+    "relationType": "verifies",
+    "sourceId": "950cdc60-ef5e-4635-964b-94e816b6915c",
+    "targetId": "7e44f269-cff9-4b31-a34a-56589d3ce9fe"
   },
   {
     "id": "ae3baaa1-f104-4fad-a373-2ae25ff9506f",
@@ -9823,6 +9897,12 @@
     "relationType": "traces-to",
     "sourceId": "fd4d31ab-6d98-4756-914f-954876020b2c",
     "targetId": "f1caed16-5140-4c23-8191-35d22546562a"
+  },
+  {
+    "id": "b3f97900-269f-4564-918a-6db1ed4ab1ed",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "0e5e6820-f81e-4e59-b84a-d4a5613f7ed5"
   },
   {
     "id": "b4036e4e-d07e-5b40-8a6c-49589367dc07",
@@ -10773,6 +10853,12 @@
     "targetId": "7d0e4864-3854-5db3-886a-b5cd0d9692fb"
   },
   {
+    "id": "c60a1585-028a-4a59-ae5b-09925a37f28c",
+    "relationType": "satisfies",
+    "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
+    "targetId": "0e5e6820-f81e-4e59-b84a-d4a5613f7ed5"
+  },
+  {
     "id": "c6201488-5d3f-438a-b586-d1cf7f0e497b",
     "relationType": "illustrates",
     "sourceId": "45412314-e70a-445a-bb9e-27340722d02c",
@@ -10893,6 +10979,13 @@
     "targetId": "e54a7ba9-36d5-4dfe-84b8-a3cf912726b9"
   },
   {
+    "id": "c88daf30-f975-4892-b86a-93d4c9960ed9",
+    "quote": "the weeks of the plan come first, over the whole width, with the load a strip and the rest of the plan in dialogs",
+    "relationType": "derives",
+    "sourceId": "e5bdd262-08e9-4f73-a0ad-b5b660c75630",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "c89d2b0a-cc12-4521-adb5-d627c7bd3658",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -10968,6 +11061,13 @@
     "targetId": "8d04762f-4c1c-468b-8e99-b6fb65dfa133"
   },
   {
+    "id": "ca7a5bcb-2023-4e19-b796-b6145807d6de",
+    "quote": "the plan's grid to open at the current week",
+    "relationType": "derives",
+    "sourceId": "7e44f269-cff9-4b31-a34a-56589d3ce9fe",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
+  },
+  {
     "id": "ca919e40-0420-4177-8539-c4bc4bdd806c",
     "quote": "The runner asked for Banister's model with its weights fitted to their own performances, the fitness markers being the performances it can be fitted to.",
     "relationType": "derives",
@@ -10997,6 +11097,13 @@
     "relationType": "constrains",
     "sourceId": "fc4d5152-99b5-44ae-8ff1-2728cb8cfdf5",
     "targetId": "a694fdc9-58ad-462b-a996-c49812b6da79"
+  },
+  {
+    "id": "cb1f953c-b751-4bd2-8c25-d7a7b8782a94",
+    "quote": "the plan and what was done of it on one grid",
+    "relationType": "derives",
+    "sourceId": "6ceb6a6a-de12-46e1-907e-e4524670e466",
+    "targetId": "0a27b19d-a418-49b0-a975-8ca588ffe672"
   },
   {
     "id": "cb673ffb-e7d5-46b4-a7e5-3ca9962e831a",
@@ -11355,6 +11462,12 @@
     "relationType": "derives",
     "sourceId": "611646c7-dc5e-4a79-b24d-e2ebce2e5627",
     "targetId": "252cf92b-e9fb-43f0-96a4-f3a652649990"
+  },
+  {
+    "id": "d1f87d4e-48e4-4103-bde2-1e4bbe8b3008",
+    "relationType": "verifies",
+    "sourceId": "6a48ca41-ff31-4fd0-bd64-c27c7a07a97c",
+    "targetId": "0e5e6820-f81e-4e59-b84a-d4a5613f7ed5"
   },
   {
     "id": "d1fa69c9-7fc5-42ab-b543-ab7d05603514",
@@ -12356,6 +12469,12 @@
     "targetId": "aff0e40d-b882-5967-96fb-02aa6d98fac8"
   },
   {
+    "id": "e52c39f5-63a3-4c84-b086-6b89c042d320",
+    "relationType": "satisfies",
+    "sourceId": "6098b05e-fe00-4454-b635-5dbd0bbcb2a0",
+    "targetId": "6ceb6a6a-de12-46e1-907e-e4524670e466"
+  },
+  {
     "id": "e52f7cd9-7267-45db-8bb7-a5493be4a88a",
     "relationType": "satisfies",
     "sourceId": "0765fef0-4b2e-4087-a745-30d31c103732",
@@ -12880,6 +12999,12 @@
     "targetId": "5e7104bc-1f8d-46ec-b006-82caaf25b9e6"
   },
   {
+    "id": "ee72e813-d230-4b91-b09e-6154a48f2fc9",
+    "relationType": "verifies",
+    "sourceId": "03c68395-b0bb-43c6-8ad1-6345cf6bc537",
+    "targetId": "0e5e6820-f81e-4e59-b84a-d4a5613f7ed5"
+  },
+  {
     "id": "ee8a0acd-1be2-4fe7-9481-c1ec19acdbc6",
     "relationType": "verifies",
     "sourceId": "ca0e2c80-7413-474f-ba55-6b57bcd216d8",
@@ -13167,6 +13292,12 @@
     "relationType": "verifies",
     "sourceId": "7ec54c1a-41c2-45c6-b21c-d0d8e608512c",
     "targetId": "62fbb21f-afe7-4bc8-a566-5a86a6480fed"
+  },
+  {
+    "id": "f3ded18c-859c-4f77-8e0a-fc240e682d50",
+    "relationType": "verifies",
+    "sourceId": "2652a684-d5e3-4379-a419-773f1855ef84",
+    "targetId": "27e86174-da76-4545-b4bc-4dbd8b254d6d"
   },
   {
     "id": "f3f89121-9281-41c2-9099-082279666b6a",
